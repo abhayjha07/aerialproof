@@ -1,0 +1,579 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from engine.crypto.bundle import export_bundle, verify_bundle
+from engine.crypto.hashing import hash_bytes
+from engine.crypto.signing import (
+    compute_key_id,
+    generate_keypair,
+    public_key_to_pem,
+)
+from engine.provenance.dag import (
+    CycleError,
+    DuplicateNodeError,
+    MissingParentError,
+    ProvenanceDAG,
+    tamper_node_payload,
+)
+from engine.provenance.ledger import GENESIS_PREV_HASH, CustodyLedger
+from engine.provenance.models import (
+    FinalReport,
+    ForensicAudit,
+    HumanReview,
+    InferenceRecord,
+    ModelAudit,
+    ModelRegistration,
+    NodeType,
+    PreprocessTransform,
+    ProvenanceNode,
+    RawArtifact,
+    create_signed_node,
+)
+
+
+def _flip_hex_char(hex_str: str) -> str:
+    first = "1" if hex_str[0] != "1" else "2"
+    return first + hex_str[1:]
+
+
+def _build_full_mission_dag() -> tuple[
+    ProvenanceDAG,
+    dict[str, ProvenanceNode],
+    tuple,
+]:
+    priv, pub = generate_keypair()
+    raw_bytes = b"RAW-UAV-TIFF-PAYLOAD-001"
+    raw_digest = hash_bytes(raw_bytes)
+    prep_bytes = b"TILED-NORMALIZED-FRAME-001"
+    prep_digest = hash_bytes(prep_bytes)
+    weights_digest = hash_bytes(b"ONNX-YOLOV8-WEIGHTS-V1")
+    out_digest = hash_bytes(b'{"boxes":[[10,20,30,40]]}')
+
+    dag = ProvenanceDAG()
+
+    n_raw = create_signed_node(
+        NodeType.RAW_ARTIFACT,
+        RawArtifact(
+            artifact_id="art-001",
+            filename="mission_01_frame_0042.tif",
+            byte_size=len(raw_bytes),
+            digest=raw_digest,
+            capture_platform="MQ-9-EO",
+            sensor_metadata={"lat": 34.1234, "lon": -117.4321, "alt_m": 1200.0},
+        ),
+        priv,
+        actor_id="drone-sensor-01",
+        timestamp_utc="2026-12-01T10:00:00+00:00",
+    )
+    dag.add_node(n_raw)
+
+    n_forensic = create_signed_node(
+        NodeType.FORENSIC_AUDIT,
+        ForensicAudit(
+            artifact_hash=n_raw.node_hash,
+            exif_valid=True,
+            ela_score=0.04,
+            prnu_consistent=True,
+            kinematics_plausible=True,
+            shadow_azimuth_error_deg=1.8,
+            verdict="PASS",
+            findings=["EXIF/KLV timestamps consistent", "No splicing residual detected"],
+        ),
+        priv,
+        actor_id="forensics-worker",
+        parent_hashes=[n_raw.node_hash],
+        timestamp_utc="2026-12-01T10:00:05+00:00",
+    )
+    dag.add_node(n_forensic)
+
+    n_prep = create_signed_node(
+        NodeType.PREPROCESS_TRANSFORM,
+        PreprocessTransform(
+            operation="ortho_tile_normalize",
+            parameters={"tile_size": 640, "normalization": "imagenet"},
+            input_digest=raw_digest,
+            output_digest=prep_digest,
+            deterministic=True,
+        ),
+        priv,
+        actor_id="preprocess-worker",
+        parent_hashes=[n_forensic.node_hash],
+        timestamp_utc="2026-12-01T10:00:10+00:00",
+    )
+    dag.add_node(n_prep)
+
+    n_model_reg = create_signed_node(
+        NodeType.MODEL_REGISTRATION,
+        ModelRegistration(
+            model_id="aerial-det-v2",
+            model_version="2.1.0",
+            weights_digest=weights_digest,
+            architecture="yolov8m-onnx",
+            training_corpus_hash="a" * 64,
+            hyperparameters={"conf_thresh": 0.45, "iou_thresh": 0.5},
+        ),
+        priv,
+        actor_id="model-registry",
+        timestamp_utc="2026-12-01T09:00:00+00:00",
+    )
+    dag.add_node(n_model_reg)
+
+    n_model_audit = create_signed_node(
+        NodeType.MODEL_AUDIT,
+        ModelAudit(
+            model_id="aerial-det-v2",
+            model_registration_hash=n_model_reg.node_hash,
+            graph_verified=True,
+            parity_max_abs_diff=1.2e-6,
+            ood_score=0.08,
+            adversarial_robustness_score=0.91,
+            verdict="PASS",
+        ),
+        priv,
+        actor_id="model-auditor",
+        parent_hashes=[n_model_reg.node_hash],
+        timestamp_utc="2026-12-01T09:30:00+00:00",
+    )
+    dag.add_node(n_model_audit)
+
+    n_infer = create_signed_node(
+        NodeType.INFERENCE_RECORD,
+        InferenceRecord(
+            inference_id="inf-0042",
+            model_id="aerial-det-v2",
+            model_registration_hash=n_model_reg.node_hash,
+            input_artifact_hash=n_prep.node_hash,
+            detections=[{"label": "vehicle", "score": 0.94, "bbox": [120, 210, 180, 260]}],
+            confidence_summary=0.94,
+            output_digest=out_digest,
+        ),
+        priv,
+        actor_id="inference-engine",
+        parent_hashes=[n_prep.node_hash, n_model_audit.node_hash],
+        timestamp_utc="2026-12-01T10:00:15+00:00",
+    )
+    dag.add_node(n_infer)
+
+    n_review = create_signed_node(
+        NodeType.HUMAN_REVIEW,
+        HumanReview(
+            reviewer_id="analyst-alpha",
+            decision="APPROVE",
+            rationale="Target corroborated against multi-frame telemetry.",
+            reviewed_node_hashes=[n_infer.node_hash],
+        ),
+        priv,
+        actor_id="analyst-alpha",
+        parent_hashes=[n_infer.node_hash],
+        timestamp_utc="2026-12-01T10:02:00+00:00",
+    )
+    dag.add_node(n_review)
+
+    n_report = create_signed_node(
+        NodeType.FINAL_REPORT,
+        FinalReport(
+            report_id="rep-2026-001",
+            mission_id="mission-01",
+            overall_verdict="VERIFIED",
+            summary="All cryptographic, forensic, model, and analyst checks passed.",
+            confidence_axes={
+                "crypto": 1.0,
+                "forensics": 0.96,
+                "kinematics": 0.98,
+                "model": 0.93,
+                "human": 1.0,
+            },
+            evidence_node_hashes=[n_raw.node_hash, n_infer.node_hash, n_review.node_hash],
+        ),
+        priv,
+        actor_id="report-publisher",
+        parent_hashes=[n_review.node_hash],
+        timestamp_utc="2026-12-01T10:03:00+00:00",
+    )
+    dag.add_node(n_report)
+
+    nodes_by_name = {
+        "raw": n_raw,
+        "forensic": n_forensic,
+        "prep": n_prep,
+        "model_reg": n_model_reg,
+        "model_audit": n_model_audit,
+        "infer": n_infer,
+        "review": n_review,
+        "report": n_report,
+    }
+    return dag, nodes_by_name, (priv, pub)
+
+
+def _rewrite_zip_member(bundle_path: Path, member_name: str, new_bytes: bytes) -> None:
+    tmp_path = bundle_path.with_suffix(".aproof.tmp")
+    with zipfile.ZipFile(bundle_path, "r") as zin, zipfile.ZipFile(tmp_path, "w") as zout:
+        for item in zin.infolist():
+            data = new_bytes if item.filename == member_name else zin.read(item.filename)
+            zout.writestr(item, data)
+    tmp_path.replace(bundle_path)
+
+
+def test_full_six_stage_dag_lineage_bundle_and_ledger(tmp_path: Path) -> None:
+    dag, nodes, (priv, pub) = _build_full_mission_dag()
+    key_id = compute_key_id(pub)
+    pub_keys = {key_id: pub}
+
+    # Verify DAG integrity and trace lineage back to both roots.
+    dag_res = dag.verify_all(pub_keys)
+    assert dag_res.verified is True
+    assert dag_res.node_count == 8
+    assert dag_res.failed_nodes == []
+
+    lineage = dag.trace_lineage(nodes["report"].node_hash)
+    assert len(lineage) == 8
+    roots = [n for n in lineage if not n.parent_hashes]
+    assert {n.node_type for n in roots} == {
+        NodeType.MODEL_REGISTRATION,
+        NodeType.RAW_ARTIFACT,
+    }
+    assert lineage[0].parent_hashes == []
+    assert lineage[-1].node_hash == nodes["report"].node_hash
+    seen_hashes: set[str] = set()
+    for node in lineage:
+        for p_hash in node.parent_hashes:
+            assert p_hash in seen_hashes
+        seen_hashes.add(node.node_hash)
+
+    # Export .aproof bundle and verify offline with and without external pubkey.
+    bundle_path = tmp_path / "mission_01.aproof"
+    pubkey_path = tmp_path / "trusted.pem"
+    pubkey_path.write_bytes(public_key_to_pem(pub))
+
+    export_bundle(dag, priv, bundle_path)
+    report_self = verify_bundle(bundle_path)
+    assert report_self.status == "VERIFIED"
+    assert report_self.verified is True
+    assert report_self.node_count == 8
+    assert report_self.bundle_signature_valid is True
+    assert report_self.dag_integrity_valid is True
+    assert report_self.merkle_proofs_valid is True
+
+    report_trusted = verify_bundle(bundle_path, trusted_pubkey_path=pubkey_path)
+    assert report_trusted.status == "VERIFIED"
+    assert report_trusted.verified is True
+
+    # Append to SQLite WAL CustodyLedger and verify hash chain from genesis.
+    ledger_path = tmp_path / "custody.db"
+    ledger = CustodyLedger(ledger_path)
+    pragmas = ledger.get_pragmas()
+    assert pragmas["journal_mode"].lower() == "wal"
+    assert pragmas["foreign_keys"] == 1
+
+    entries = [ledger.append_node(node, priv) for node in dag.topological_order()]
+    assert entries[0].prev_entry_hash == GENESIS_PREV_HASH
+    assert [e.seq for e in entries] == list(range(1, 9))
+
+    chain_res = ledger.verify_chain(pub)
+    assert chain_res.verified is True
+    assert chain_res.event_count == 8
+    assert chain_res.failed_seqs == []
+
+
+def test_tamper_inference_and_model_registration_swap_in_dag_and_bundle(tmp_path: Path) -> None:
+    dag, nodes, (priv, pub) = _build_full_mission_dag()
+    pub_keys = {compute_key_id(pub): pub}
+
+    # 1. Mutate 1 field in InferenceRecord via tamper_node_payload.
+    tampered_infer = tamper_node_payload(nodes["infer"], "confidence_summary", 0.12)
+    tampered_dag = ProvenanceDAG.from_nodes(
+        [
+            tampered_infer if n.node_hash == nodes["infer"].node_hash else n
+            for n in dag.nodes
+        ],
+        strict=False,
+    )
+    res_infer = tampered_dag.verify_all(pub_keys)
+    assert res_infer.verified is False
+    assert any(
+        f.node_hash == nodes["infer"].node_hash and "node_hash mismatch" in f.reason
+        for f in res_infer.failed_nodes
+    )
+
+    # 2. Swap ModelRegistration hash reference inside InferenceRecord payload without re-hashing.
+    swapped_infer = tamper_node_payload(
+        nodes["infer"], "model_registration_hash", "b" * 64
+    )
+    swapped_dag = ProvenanceDAG.from_nodes(
+        [
+            swapped_infer if n.node_hash == nodes["infer"].node_hash else n
+            for n in dag.nodes
+        ],
+        strict=False,
+    )
+    res_swap = swapped_dag.verify_all(pub_keys)
+    assert res_swap.verified is False
+    assert [f.node_hash for f in res_swap.failed_nodes] == [nodes["infer"].node_hash]
+
+    # 3. Export clean bundle, then mutate InferenceRecord inside dag_nodes.json in .aproof.
+    bundle_path = tmp_path / "tampered_bundle.aproof"
+    export_bundle(dag, priv, bundle_path)
+
+    with zipfile.ZipFile(bundle_path, "r") as zf:
+        raw_nodes = json.loads(zf.read("dag_nodes.json").decode("utf-8"))
+
+    target_idx = next(
+        i for i, item in enumerate(raw_nodes) if item["node_hash"] == nodes["infer"].node_hash
+    )
+    raw_nodes[target_idx]["payload"]["confidence_summary"] = 0.01
+    _rewrite_zip_member(
+        bundle_path, "dag_nodes.json", json.dumps(raw_nodes, indent=2).encode("utf-8")
+    )
+
+    bundle_res = verify_bundle(bundle_path)
+    assert bundle_res.verified is False
+    assert bundle_res.status == "TAMPERED"
+    assert nodes["infer"].node_hash in bundle_res.failed_node_hashes
+    assert target_idx in bundle_res.failed_proof_indices
+    assert bundle_res.dag_integrity_valid is False
+    assert bundle_res.merkle_proofs_valid is False
+
+
+def test_tamper_bundle_signature_and_merkle_proof_and_untrusted_pubkey(tmp_path: Path) -> None:
+    dag, nodes, (priv, pub) = _build_full_mission_dag()
+    bundle_path = tmp_path / "mission.aproof"
+    export_bundle(dag, priv, bundle_path)
+
+    # Untrusted pubkey path must fail verification.
+    _, rogue_pub = generate_keypair()
+    rogue_pem = tmp_path / "rogue.pem"
+    rogue_pem.write_bytes(public_key_to_pem(rogue_pub))
+    res_rogue = verify_bundle(bundle_path, trusted_pubkey_path=rogue_pem)
+    assert res_rogue.verified is False
+    assert res_rogue.bundle_signature_valid is False
+
+    # Forge bundle.sig.
+    sig_tamper_path = tmp_path / "sig_tamper.aproof"
+    sig_tamper_path.write_bytes(bundle_path.read_bytes())
+    with zipfile.ZipFile(sig_tamper_path, "r") as zf:
+        orig_sig = zf.read("bundle.sig").decode("ascii")
+    _rewrite_zip_member(sig_tamper_path, "bundle.sig", _flip_hex_char(orig_sig).encode("ascii"))
+    res_sig = verify_bundle(sig_tamper_path)
+    assert res_sig.verified is False
+    assert res_sig.bundle_signature_valid is False
+    assert res_sig.status == "TAMPERED"
+
+    # Tamper a single Merkle proof at index 3.
+    merkle_tamper_path = tmp_path / "merkle_tamper.aproof"
+    merkle_tamper_path.write_bytes(bundle_path.read_bytes())
+    with zipfile.ZipFile(merkle_tamper_path, "r") as zf:
+        proofs = json.loads(zf.read("merkle_proofs.json").decode("utf-8"))
+    proofs[3]["steps"][0]["sibling_hash"] = _flip_hex_char(proofs[3]["steps"][0]["sibling_hash"])
+    _rewrite_zip_member(
+        merkle_tamper_path, "merkle_proofs.json", json.dumps(proofs, indent=2).encode("utf-8")
+    )
+    res_merkle = verify_bundle(merkle_tamper_path)
+    assert res_merkle.verified is False
+    assert res_merkle.merkle_proofs_valid is False
+    assert res_merkle.failed_proof_indices == [3]
+
+
+def test_ledger_sqlite_tamper_detection_alter_delete_and_reorder(tmp_path: Path) -> None:
+    dag, _, (priv, pub) = _build_full_mission_dag()
+    ordered = dag.topological_order()
+
+    # 1. Alter middle row directly in SQLite (seq = 3).
+    db_alter = tmp_path / "alter.db"
+    ledger_alter = CustodyLedger(db_alter)
+    for node in ordered:
+        ledger_alter.append_node(node, priv)
+
+    with sqlite3.connect(db_alter) as conn:
+        conn.execute("UPDATE custody_events SET node_type = 'TamperedType' WHERE seq = 3;")
+        conn.commit()
+
+    res_alter = ledger_alter.verify_chain(pub)
+    assert res_alter.verified is False
+    assert 3 in res_alter.failed_seqs
+    assert any(issue.seq == 3 for issue in res_alter.issues)
+
+    # 2. Delete middle row directly in SQLite (seq = 4).
+    db_delete = tmp_path / "delete.db"
+    ledger_delete = CustodyLedger(db_delete)
+    for node in ordered:
+        ledger_delete.append_node(node, priv)
+
+    with sqlite3.connect(db_delete) as conn:
+        conn.execute("DELETE FROM custody_events WHERE seq = 4;")
+        conn.commit()
+
+    res_delete = ledger_delete.verify_chain(pub)
+    assert res_delete.verified is False
+    assert 5 in res_delete.failed_seqs
+    assert any(issue.seq == 5 for issue in res_delete.issues)
+
+    # 3. Reorder two rows directly in SQLite (swap seq 2 and 3).
+    db_reorder = tmp_path / "reorder.db"
+    ledger_reorder = CustodyLedger(db_reorder)
+    for node in ordered:
+        ledger_reorder.append_node(node, priv)
+
+    with sqlite3.connect(db_reorder) as conn:
+        conn.execute("UPDATE custody_events SET seq = 999 WHERE seq = 2;")
+        conn.execute("UPDATE custody_events SET seq = 2 WHERE seq = 3;")
+        conn.execute("UPDATE custody_events SET seq = 3 WHERE seq = 999;")
+        conn.commit()
+
+    res_reorder = ledger_reorder.verify_chain(pub)
+    assert res_reorder.verified is False
+    assert 2 in res_reorder.failed_seqs
+    assert 3 in res_reorder.failed_seqs
+
+
+def test_dag_forged_signature_missing_parent_duplicate_conflict_and_cycle() -> None:
+    dag, nodes, (_, pub) = _build_full_mission_dag()
+    pub_keys = {compute_key_id(pub): pub}
+
+    # Forged signature on a node.
+    forged = nodes["review"].model_copy(
+        update={"signature": _flip_hex_char(nodes["review"].signature)}
+    )
+    forged_dag = ProvenanceDAG.from_nodes(
+        [forged if n.node_hash == nodes["review"].node_hash else n for n in dag.nodes],
+        strict=False,
+    )
+    res_forged = forged_dag.verify_all(pub_keys)
+    assert res_forged.verified is False
+    assert any(
+        f.node_hash == nodes["review"].node_hash and "signature" in f.reason.lower()
+        for f in res_forged.failed_nodes
+    )
+
+    # Missing parent rejected by add_node.
+    fresh_dag = ProvenanceDAG()
+    with pytest.raises(MissingParentError):
+        fresh_dag.add_node(nodes["forensic"])
+
+    # Duplicate conflicting hash rejected by add_node.
+    fresh_dag.add_node(nodes["raw"])
+    conflicting = tamper_node_payload(nodes["raw"], "filename", "evil.tif")
+    with pytest.raises(DuplicateNodeError):
+        fresh_dag.add_node(conflicting)
+
+    # Self-loop cycle rejected by add_node.
+    self_loop = nodes["raw"].model_copy(update={"parent_hashes": [nodes["raw"].node_hash]})
+    with pytest.raises(CycleError):
+        ProvenanceDAG().add_node(self_loop)
+
+    # Two-node cycle rejected by ProvenanceDAG.from_nodes and verify_all.
+    node_a = nodes["raw"].model_copy(update={"parent_hashes": [nodes["forensic"].node_hash]})
+    node_b = nodes["forensic"].model_copy(update={"parent_hashes": [nodes["raw"].node_hash]})
+    with pytest.raises(CycleError):
+        ProvenanceDAG.from_nodes([node_a, node_b], strict=True)
+
+    cyclic_dag = ProvenanceDAG.from_nodes([node_a, node_b], strict=False)
+    res_cycle = cyclic_dag.verify_all(pub_keys)
+    assert res_cycle.verified is False
+    assert res_cycle.has_cycle is True
+    assert set(res_cycle.cycle_nodes) == {node_a.node_hash, node_b.node_hash}
+
+
+
+def test_deterministic_bundle_multi_actor_and_immutability(tmp_path: Path) -> None:
+    from pydantic import ValidationError
+
+    priv_sensor, pub_sensor = generate_keypair()
+    priv_analyst, pub_analyst = generate_keypair()
+    priv_bundle, pub_bundle = generate_keypair()
+
+    raw_bytes = b"MULTI-ACTOR-RAW-PAYLOAD"
+    digest = hash_bytes(raw_bytes)
+    n_raw = create_signed_node(
+        NodeType.RAW_ARTIFACT,
+        RawArtifact(
+            artifact_id="art-ma-1",
+            filename="frame.tif",
+            byte_size=len(raw_bytes),
+            digest=digest,
+        ),
+        priv_sensor,
+        actor_id="sensor-1",
+        timestamp_utc="2026-12-01T10:00:00+00:00",
+    )
+
+    # ProvenanceNode must be immutable (frozen).
+    with pytest.raises(ValidationError):
+        n_raw.actor_id = "mutated"  # type: ignore[misc]
+
+    # Payload model / node_type mismatch must fail.
+    with pytest.raises(TypeError):
+        create_signed_node(
+            NodeType.FORENSIC_AUDIT,
+            RawArtifact(
+                artifact_id="x",
+                filename="x.tif",
+                byte_size=1,
+                digest=digest,
+            ),
+            priv_sensor,
+            actor_id="sensor-1",
+        )
+
+    n_review = create_signed_node(
+        NodeType.HUMAN_REVIEW,
+        HumanReview(
+            reviewer_id="analyst-2",
+            decision="APPROVE",
+            rationale="Verified multi-actor signature binding.",
+            reviewed_node_hashes=[n_raw.node_hash],
+        ),
+        priv_analyst,
+        actor_id="analyst-2",
+        parent_hashes=[n_raw.node_hash],
+        timestamp_utc="2026-12-01T10:01:00+00:00",
+    )
+
+    dag = ProvenanceDAG()
+    dag.add_node(n_raw)
+    dag.add_node(n_review)
+
+    actor_keys = {
+        compute_key_id(pub_sensor): pub_sensor,
+        compute_key_id(pub_analyst): pub_analyst,
+    }
+
+    b1 = tmp_path / "b1.aproof"
+    b2 = tmp_path / "b2.aproof"
+    export_bundle(
+        dag,
+        priv_bundle,
+        b1,
+        actor_public_keys=actor_keys,
+        bundle_id="fixed-bundle-id",
+        created_at_utc="2026-12-01T10:05:00+00:00",
+    )
+    export_bundle(
+        dag,
+        priv_bundle,
+        b2,
+        actor_public_keys=actor_keys,
+        bundle_id="fixed-bundle-id",
+        created_at_utc="2026-12-01T10:05:00+00:00",
+    )
+    assert b1.read_bytes() == b2.read_bytes()
+
+    trusted_pem = tmp_path / "bundle_signer.pem"
+    trusted_pem.write_bytes(public_key_to_pem(pub_bundle))
+    report = verify_bundle(b1, trusted_pubkey_path=trusted_pem)
+    assert report.status == "VERIFIED"
+    assert report.verified is True
+    assert report.node_count == 2
+
+    # Missing archive member must fail with INVALID.
+    incomplete = tmp_path / "incomplete.aproof"
+    with zipfile.ZipFile(incomplete, "w") as zout:
+        zout.writestr("manifest.json", b"{}")
+    res_inc = verify_bundle(incomplete)
+    assert res_inc.verified is False
+    assert res_inc.status == "INVALID"

@@ -1,0 +1,577 @@
+from __future__ import annotations
+
+import hmac
+import json
+import uuid
+import zipfile
+import zlib
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+from pydantic import BaseModel, ConfigDict, Field
+
+from engine.crypto.jcs import canonicalize
+from engine.crypto.merkle import MerkleProof, MerkleTree, verify_proof
+from engine.crypto.signing import (
+    compute_key_id,
+    load_public_key_pem,
+    public_key_to_pem,
+    sign_bytes,
+    verify_signature,
+)
+from engine.provenance.dag import ProvenanceDAG
+from engine.provenance.models import ProvenanceNode
+
+REQUIRED_ARCHIVE_MEMBERS: tuple[str, ...] = (
+    "bundle.sig",
+    "dag_nodes.json",
+    "manifest.json",
+    "merkle_proofs.json",
+    "public_key.pem",
+)
+
+_DETERMINISTIC_ZIP_TIME: tuple[int, int, int, int, int, int] = (2026, 1, 1, 0, 0, 0)
+
+
+class BundleManifest(BaseModel):
+    """Signed manifest embedded as `manifest.json` inside an `.aproof` archive."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: str = "1.0"
+    bundle_id: str
+    created_at_utc: str
+    signer_key_id: str
+    merkle_root: str
+    node_count: int = Field(ge=1)
+    node_hashes: list[str]
+    actor_keys_pem: dict[str, str] = Field(default_factory=dict)
+
+
+class BundleVerificationFailure(BaseModel):
+    """Structured failure entry pinpointing the exact node, proof index, or reason."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    layer: Literal["archive", "signature", "dag", "merkle"]
+    reason: str
+    node_hash: str | None = None
+    proof_index: int | None = None
+
+
+class BundleVerificationReport(BaseModel):
+    """Offline forensic audit report produced by `verify_bundle()`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    status: Literal["VERIFIED", "TAMPERED", "INVALID"]
+    verified: bool
+    bundle_path: str
+    bundle_id: str | None = None
+    signer_key_id: str | None = None
+    merkle_root: str | None = None
+    node_count: int = 0
+    bundle_signature_valid: bool = False
+    dag_integrity_valid: bool = False
+    merkle_proofs_valid: bool = False
+    failed_node_hashes: list[str] = Field(default_factory=list)
+    failed_proof_indices: list[int] = Field(default_factory=list)
+    failures: list[BundleVerificationFailure] = Field(default_factory=list)
+
+
+def _write_deterministic_zip_entry(zf: zipfile.ZipFile, name: str, data: bytes) -> None:
+    info = zipfile.ZipInfo(filename=name, date_time=_DETERMINISTIC_ZIP_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    zf.writestr(info, data)
+
+
+def export_bundle(
+    dag: ProvenanceDAG,
+    signing_key: Ed25519PrivateKey,
+    output_path: Path,
+    *,
+    actor_public_keys: dict[str, Ed25519PublicKey] | None = None,
+    bundle_id: str | None = None,
+    created_at_utc: str | None = None,
+) -> Path:
+    """Export a ProvenanceDAG, RFC 6962 Merkle proofs, and Ed25519 signature into `.aproof`."""
+    ordered_nodes = dag.topological_order()
+    if not ordered_nodes:
+        raise ValueError("Cannot export an empty ProvenanceDAG into an .aproof bundle")
+
+    signer_pub = signing_key.public_key()
+    signer_key_id = compute_key_id(signer_pub)
+
+    # Assemble trusted actor public keys map for manifest attestation.
+    merged_keys: dict[str, Ed25519PublicKey] = {signer_key_id: signer_pub}
+    if actor_public_keys is not None:
+        for kid, pub in actor_public_keys.items():
+            resolved_kid = compute_key_id(pub)
+            if resolved_kid != kid:
+                raise ValueError(f"Actor key_id mismatch: passed {kid}, computed {resolved_kid}")
+            merged_keys[kid] = pub
+
+    # Ensure every node's key_id has a known public key before exporting.
+    for node in ordered_nodes:
+        if node.key_id not in merged_keys:
+            raise ValueError(
+                f"Missing public key for node {node.node_hash} (key_id={node.key_id}); "
+                "pass actor_public_keys to export_bundle"
+            )
+
+    dag_verification = dag.verify_all(merged_keys)
+    if not dag_verification.verified:
+        first_err = dag_verification.failed_nodes[0]
+        raise ValueError(
+            f"Cannot export unverified DAG: node {first_err.node_hash} failed ({first_err.reason})"
+        )
+
+    leaf_bytes_list = [canonicalize(node.model_dump(mode="json")) for node in ordered_nodes]
+    merkle_tree = MerkleTree(leaf_bytes_list)
+    proofs = [merkle_tree.get_proof(i) for i in range(len(ordered_nodes))]
+
+    resolved_bundle_id = bundle_id or str(uuid.uuid4())
+    resolved_created_at = (
+        created_at_utc if created_at_utc is not None else datetime.now(timezone.utc).isoformat()
+    )
+
+    actor_keys_pem = {
+        kid: public_key_to_pem(merged_keys[kid]).decode("ascii")
+        for kid in sorted(merged_keys)
+    }
+
+    manifest = BundleManifest(
+        schema_version="1.0",
+        bundle_id=resolved_bundle_id,
+        created_at_utc=resolved_created_at,
+        signer_key_id=signer_key_id,
+        merkle_root=merkle_tree.root_hex,
+        node_count=len(ordered_nodes),
+        node_hashes=[node.node_hash for node in ordered_nodes],
+        actor_keys_pem=actor_keys_pem,
+    )
+    manifest_canonical = canonicalize(manifest.model_dump(mode="json"))
+    bundle_sig = sign_bytes(signing_key, manifest_canonical)
+
+    entries: dict[str, bytes] = {
+        "bundle.sig": bundle_sig.encode("ascii"),
+        "dag_nodes.json": json.dumps(
+            [node.model_dump(mode="json") for node in ordered_nodes],
+            indent=2,
+            sort_keys=True,
+        ).encode("utf-8"),
+        "manifest.json": json.dumps(
+            manifest.model_dump(mode="json"),
+            indent=2,
+            sort_keys=True,
+        ).encode("utf-8"),
+        "merkle_proofs.json": json.dumps(
+            [proof.model_dump(mode="json") for proof in proofs],
+            indent=2,
+            sort_keys=True,
+        ).encode("utf-8"),
+        "public_key.pem": public_key_to_pem(signer_pub),
+    }
+
+    out_path = Path(output_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_path, mode="w") as zf:
+        for member_name in sorted(entries):
+            _write_deterministic_zip_entry(zf, member_name, entries[member_name])
+
+    return out_path
+
+
+def verify_bundle(
+    bundle_path: Path,
+    trusted_pubkey_path: Path | None = None,
+) -> BundleVerificationReport:
+    """Offline zero-trust verification of an `.aproof` archive."""
+    path = Path(bundle_path)
+    failures: list[BundleVerificationFailure] = []
+
+    if not path.is_file():
+        failures.append(
+            BundleVerificationFailure(
+                layer="archive",
+                reason=f"Bundle file does not exist: {path}",
+            )
+        )
+        return BundleVerificationReport(
+            status="INVALID",
+            verified=False,
+            bundle_path=str(path),
+            failures=failures,
+        )
+
+    raw_files: dict[str, bytes] = {}
+    try:
+        with zipfile.ZipFile(path, mode="r") as zf:
+            bad_member = zf.testzip()
+            if bad_member is not None:
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="archive",
+                        reason=f"ZIP CRC check failed for member: {bad_member}",
+                    )
+                )
+                return BundleVerificationReport(
+                    status="TAMPERED",
+                    verified=False,
+                    bundle_path=str(path),
+                    failures=failures,
+                )
+            names = set(zf.namelist())
+            missing = [m for m in REQUIRED_ARCHIVE_MEMBERS if m not in names]
+            if missing:
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="archive",
+                        reason=f"Missing required archive members: {', '.join(missing)}",
+                    )
+                )
+                return BundleVerificationReport(
+                    status="INVALID",
+                    verified=False,
+                    bundle_path=str(path),
+                    failures=failures,
+                )
+            for member in REQUIRED_ARCHIVE_MEMBERS:
+                raw_files[member] = zf.read(member)
+    except (zipfile.BadZipFile, zlib.error, EOFError, OSError) as exc:
+        failures.append(
+            BundleVerificationFailure(
+                layer="archive",
+                reason=f"Corrupt or unreadable .aproof ZIP archive: {exc}",
+            )
+        )
+        return BundleVerificationReport(
+            status="INVALID",
+            verified=False,
+            bundle_path=str(path),
+            failures=failures,
+        )
+
+    # Parse embedded public key and optional external trusted public key.
+    bundle_pub_key: Ed25519PublicKey | None = None
+    trusted_pub_key: Ed25519PublicKey | None = None
+    try:
+        bundle_pub_key = load_public_key_pem(raw_files["public_key.pem"])
+    except Exception as exc:
+        failures.append(
+            BundleVerificationFailure(
+                layer="signature",
+                reason=f"Invalid embedded public_key.pem: {exc}",
+            )
+        )
+
+    if trusted_pubkey_path is not None:
+        try:
+            trusted_pub_key = load_public_key_pem(Path(trusted_pubkey_path).read_bytes())
+        except Exception as exc:
+            failures.append(
+                BundleVerificationFailure(
+                    layer="signature",
+                    reason=f"Failed to load trusted public key {trusted_pubkey_path}: {exc}",
+                )
+            )
+            return BundleVerificationReport(
+                status="INVALID",
+                verified=False,
+                bundle_path=str(path),
+                failures=failures,
+            )
+
+    # Parse manifest.json
+    manifest: BundleManifest | None = None
+    manifest_raw_obj: Any = None
+    try:
+        manifest_raw_obj = json.loads(raw_files["manifest.json"].decode("utf-8"))
+        manifest = BundleManifest.model_validate(manifest_raw_obj)
+    except Exception as exc:
+        failures.append(
+            BundleVerificationFailure(
+                layer="archive",
+                reason=f"Invalid manifest.json: {exc}",
+            )
+        )
+
+    # Verify bundle.sig against trusted key (if supplied) and embedded public_key.pem.
+    bundle_sig_str = raw_files["bundle.sig"].decode("utf-8", errors="replace").strip()
+    bundle_sig_valid = False
+    verify_key = trusted_pub_key or bundle_pub_key
+
+    if trusted_pub_key is not None and bundle_pub_key is not None:
+        if not hmac.compare_digest(
+            compute_key_id(trusted_pub_key), compute_key_id(bundle_pub_key)
+        ):
+            failures.append(
+                BundleVerificationFailure(
+                    layer="signature",
+                    reason="Embedded public_key.pem does not match trusted_pubkey_path",
+                )
+            )
+
+    if manifest is not None and verify_key is not None:
+        expected_signer_kid = compute_key_id(verify_key)
+        if not hmac.compare_digest(manifest.signer_key_id, expected_signer_kid):
+            failures.append(
+                BundleVerificationFailure(
+                    layer="signature",
+                    reason=(
+                        f"manifest signer_key_id {manifest.signer_key_id} does not match "
+                        f"verification key fingerprint {expected_signer_kid}"
+                    ),
+                )
+            )
+        else:
+            try:
+                manifest_bytes = canonicalize(manifest_raw_obj)
+                if verify_signature(verify_key, manifest_bytes, bundle_sig_str):
+                    if not failures:
+                        bundle_sig_valid = True
+                    else:
+                        # Signature matches verify_key, even if embedded key differed.
+                        bundle_sig_valid = False
+                else:
+                    failures.append(
+                        BundleVerificationFailure(
+                            layer="signature",
+                            reason="bundle.sig Ed25519 signature verification failed",
+                        )
+                    )
+            except Exception as exc:
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="signature",
+                        reason=f"Failed to canonicalize manifest.json for signature verification: {exc}",
+                    )
+                )
+
+    # Parse dag_nodes.json
+    nodes: list[ProvenanceNode] = []
+    nodes_parse_ok = False
+    try:
+        raw_nodes = json.loads(raw_files["dag_nodes.json"].decode("utf-8"))
+        if not isinstance(raw_nodes, list):
+            raise ValueError("dag_nodes.json must be a JSON array")
+        nodes = [ProvenanceNode.model_validate(item) for item in raw_nodes]
+        if not nodes:
+            raise ValueError("dag_nodes.json cannot be empty")
+        nodes_parse_ok = True
+    except Exception as exc:
+        failures.append(
+            BundleVerificationFailure(
+                layer="dag",
+                reason=f"Invalid dag_nodes.json: {exc}",
+            )
+        )
+
+    # Parse merkle_proofs.json
+    proofs: list[MerkleProof] = []
+    proofs_parse_ok = False
+    try:
+        raw_proofs = json.loads(raw_files["merkle_proofs.json"].decode("utf-8"))
+        if not isinstance(raw_proofs, list):
+            raise ValueError("merkle_proofs.json must be a JSON array")
+        proofs = [MerkleProof.model_validate(item) for item in raw_proofs]
+        proofs_parse_ok = True
+    except Exception as exc:
+        failures.append(
+            BundleVerificationFailure(
+                layer="merkle",
+                reason=f"Invalid merkle_proofs.json: {exc}",
+            )
+        )
+
+    # Build public keys dictionary from verification key + manifest actor keys (if manifest parsed).
+    key_pool: dict[str, Ed25519PublicKey] = {}
+    if bundle_pub_key is not None and trusted_pub_key is None:
+        key_pool[compute_key_id(bundle_pub_key)] = bundle_pub_key
+    if trusted_pub_key is not None:
+        key_pool[compute_key_id(trusted_pub_key)] = trusted_pub_key
+    if manifest is not None:
+        for kid, pem_str in manifest.actor_keys_pem.items():
+            try:
+                loaded_actor_key = load_public_key_pem(pem_str)
+            except Exception as exc:
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="signature",
+                        reason=f"Invalid actor PEM for key_id={kid} in manifest: {exc}",
+                    )
+                )
+                continue
+            actual_kid = compute_key_id(loaded_actor_key)
+            if not hmac.compare_digest(actual_kid, kid):
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="signature",
+                        reason=f"Manifest actor key fingerprint mismatch for {kid} (got {actual_kid})",
+                    )
+                )
+            elif trusted_pub_key is None or bundle_sig_valid:
+                key_pool[kid] = loaded_actor_key
+
+    # Verify DAG structure, node hashes, node signatures, acyclicity, and parent links.
+    dag_integrity_valid = False
+    if nodes_parse_ok:
+        try:
+            dag = ProvenanceDAG.from_nodes(nodes, strict=False)
+        except Exception as exc:
+            failures.append(
+                BundleVerificationFailure(
+                    layer="dag",
+                    reason=f"Duplicate or conflicting node hashes in dag_nodes.json: {exc}",
+                )
+            )
+        else:
+            dag_res = dag.verify_all(key_pool)
+            dag_integrity_valid = dag_res.verified
+            for err in dag_res.failed_nodes:
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="dag",
+                        node_hash=err.node_hash,
+                        reason=err.reason,
+                    )
+                )
+
+            if manifest is not None:
+                actual_hashes = [n.node_hash for n in nodes]
+                if len(nodes) != manifest.node_count or actual_hashes != manifest.node_hashes:
+                    dag_integrity_valid = False
+                    # Identify exact mismatched positions/nodes.
+                    max_len = max(len(actual_hashes), len(manifest.node_hashes))
+                    mismatch_reported = False
+                    for idx in range(max_len):
+                        actual_h = actual_hashes[idx] if idx < len(actual_hashes) else None
+                        expected_h = (
+                            manifest.node_hashes[idx] if idx < len(manifest.node_hashes) else None
+                        )
+                        if actual_h != expected_h:
+                            mismatch_reported = True
+                            failures.append(
+                                BundleVerificationFailure(
+                                    layer="dag",
+                                    node_hash=actual_h or expected_h,
+                                    proof_index=idx,
+                                    reason=(
+                                        f"Node list divergence at index {idx}: "
+                                        f"manifest expected {expected_h}, found {actual_h}"
+                                    ),
+                                )
+                            )
+                    if not mismatch_reported:
+                        failures.append(
+                            BundleVerificationFailure(
+                                layer="dag",
+                                reason="Node count mismatch against manifest.node_count",
+                            )
+                        )
+
+    # Verify every Merkle inclusion proof against the manifest's merkle_root.
+    merkle_proofs_valid = False
+    if manifest is not None and nodes_parse_ok and proofs_parse_ok:
+        all_proofs_ok = True
+        if len(proofs) != len(nodes):
+            all_proofs_ok = False
+            failures.append(
+                BundleVerificationFailure(
+                    layer="merkle",
+                    reason=f"Proof count ({len(proofs)}) does not match node count ({len(nodes)})",
+                )
+            )
+
+        pair_count = min(len(nodes), len(proofs))
+        for idx in range(pair_count):
+            node = nodes[idx]
+            proof = proofs[idx]
+            if proof.leaf_index != idx or proof.tree_size != len(nodes):
+                all_proofs_ok = False
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="merkle",
+                        node_hash=node.node_hash,
+                        proof_index=idx,
+                        reason=(
+                            f"Proof metadata mismatch at index {idx}: "
+                            f"got leaf_index={proof.leaf_index}, tree_size={proof.tree_size}"
+                        ),
+                    )
+                )
+                continue
+
+            try:
+                leaf_bytes = canonicalize(node.model_dump(mode="json"))
+            except Exception as exc:
+                all_proofs_ok = False
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="merkle",
+                        node_hash=node.node_hash,
+                        proof_index=idx,
+                        reason=f"Failed to canonicalize node at index {idx}: {exc}",
+                    )
+                )
+                continue
+
+            if not verify_proof(leaf_bytes, proof, manifest.merkle_root):
+                all_proofs_ok = False
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="merkle",
+                        node_hash=node.node_hash,
+                        proof_index=idx,
+                        reason=(
+                            f"Merkle inclusion proof failed at proof_index={idx} "
+                            f"(node_hash={node.node_hash})"
+                        ),
+                    )
+                )
+
+        merkle_proofs_valid = all_proofs_ok
+
+    failed_node_hashes = list(
+        dict.fromkeys(f.node_hash for f in failures if f.node_hash is not None)
+    )
+    failed_proof_indices = sorted(
+        {f.proof_index for f in failures if f.proof_index is not None}
+    )
+
+    overall_verified = (
+        bundle_sig_valid
+        and dag_integrity_valid
+        and merkle_proofs_valid
+        and len(failures) == 0
+    )
+
+    status: Literal["VERIFIED", "TAMPERED", "INVALID"]
+    if overall_verified:
+        status = "VERIFIED"
+    elif manifest is None or not nodes_parse_ok or not proofs_parse_ok:
+        status = "INVALID"
+    else:
+        status = "TAMPERED"
+
+    return BundleVerificationReport(
+        status=status,
+        verified=overall_verified,
+        bundle_path=str(path),
+        bundle_id=manifest.bundle_id if manifest is not None else None,
+        signer_key_id=manifest.signer_key_id if manifest is not None else None,
+        merkle_root=manifest.merkle_root if manifest is not None else None,
+        node_count=len(nodes) if nodes_parse_ok else 0,
+        bundle_signature_valid=bundle_sig_valid,
+        dag_integrity_valid=dag_integrity_valid,
+        merkle_proofs_valid=merkle_proofs_valid,
+        failed_node_hashes=failed_node_hashes,
+        failed_proof_indices=failed_proof_indices,
+        failures=failures,
+    )

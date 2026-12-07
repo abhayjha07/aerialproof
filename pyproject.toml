@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aerialproof"
+version = "0.1.0"
+description = "Zero-trust AI Evidence Integrity & Cryptographic Provenance Workbench for drone-based intelligence imagery"
+readme = "SPEC.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6,<3.0",
+    "cryptography>=42.0",
+    "blake3>=0.4",
+    "rfc8785>=0.1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.100",
+]
+
+[project.scripts]
+aerialproof-verify = "cli.verify:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["engine*", "cli*", "api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
