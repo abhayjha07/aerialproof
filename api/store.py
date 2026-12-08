@@ -169,11 +169,24 @@ class MissionStore:
     def get_dag(self, mission_id: str) -> DAGResponse:
         art = self.get_artifact(mission_id)
         merkle_proofs: list[dict[str, Any]] = []
+        key_manifest: dict[str, Any] = {}
+        signed_tree_heads: list[dict[str, Any]] = []
+        consistency_proofs: list[list[str]] = []
+        custody_tree_heads: list[dict[str, Any]] = []
+        custody_leaf_hashes: list[str] = []
         bundle_p = Path(art.bundle_path)
         if bundle_p.is_file():
             with zipfile.ZipFile(bundle_p, "r") as zf:
                 if "merkle_proofs.json" in zf.namelist():
                     merkle_proofs = json.loads(zf.read("merkle_proofs.json").decode("utf-8"))
+                if "key_manifest.json" in zf.namelist():
+                    key_manifest = json.loads(zf.read("key_manifest.json").decode("utf-8"))
+                if "signed_tree_heads.json" in zf.namelist():
+                    sth_record = json.loads(zf.read("signed_tree_heads.json").decode("utf-8"))
+                    signed_tree_heads = sth_record.get("history", [])
+                    consistency_proofs = sth_record.get("consistency_proofs", [])
+                    custody_tree_heads = sth_record.get("custody_history", [])
+                    custody_leaf_hashes = sth_record.get("custody_leaf_hashes", [])
         return DAGResponse(
             mission_id=art.mission_id,
             nodes=art.dag_nodes,
@@ -183,6 +196,11 @@ class MissionStore:
             ledger_verified=art.ledger_verified,
             ledger_event_count=art.ledger_event_count,
             public_key_pem=art.public_key_pem,
+            key_manifest=key_manifest,
+            signed_tree_heads=signed_tree_heads,
+            consistency_proofs=consistency_proofs,
+            custody_tree_heads=custody_tree_heads,
+            custody_leaf_hashes=custody_leaf_hashes,
         )
 
     def get_model_audit(self, mission_id: str) -> ModelAuditReport:

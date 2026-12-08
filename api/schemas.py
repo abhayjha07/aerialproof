@@ -151,6 +151,11 @@ class DAGResponse(BaseModel):
     ledger_verified: bool
     ledger_event_count: int
     public_key_pem: str
+    key_manifest: dict[str, Any]
+    signed_tree_heads: list[dict[str, Any]]
+    consistency_proofs: list[list[str]]
+    custody_tree_heads: list[dict[str, Any]]
+    custody_leaf_hashes: list[str]
 
 
 class TamperSimulationResponse(BaseModel):

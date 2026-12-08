@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import hashlib
 import json
 import math
 import re
@@ -19,7 +20,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine.crypto.jcs import canonicalize
-from engine.crypto.merkle import MerkleProof, MerkleTree, verify_proof
+from engine.crypto.jcs import strict_json_loads
+from engine.crypto.key_manifest import KeyManifest, create_key_manifest, manifest_json_bytes, verify_key_manifest
+from engine.crypto.merkle import MerkleProof, MerkleTree, SignedTreeHead, sign_tree_head, verify_consistency_proof, verify_proof, verify_tree_head
 from engine.crypto.signing import (
     compute_key_id,
     load_public_key_pem,
@@ -36,6 +39,8 @@ REQUIRED_ARCHIVE_MEMBERS: tuple[str, ...] = (
     "manifest.json",
     "merkle_proofs.json",
     "public_key.pem",
+    "key_manifest.json",
+    "signed_tree_heads.json",
 )
 
 _DETERMINISTIC_ZIP_TIME: tuple[int, int, int, int, int, int] = (2026, 1, 1, 0, 0, 0)
@@ -95,6 +100,8 @@ class BundleManifest(BaseModel):
     node_count: int = Field(ge=1)
     node_hashes: list[str]
     actor_keys_pem: dict[str, str] = Field(default_factory=dict)
+    key_manifest_sha256: str
+    sth_sha256: str
 
 
 class BundleVerificationFailure(BaseModel):
@@ -143,6 +150,8 @@ def export_bundle(
     actor_public_keys: dict[str, Ed25519PublicKey] | None = None,
     bundle_id: str | None = None,
     created_at_utc: str | None = None,
+    custody_tree_heads: list[dict[str, Any]] | None = None,
+    custody_leaf_hashes: list[str] | None = None,
 ) -> Path:
     """Export a ProvenanceDAG, RFC 6962 Merkle proofs, and Ed25519 signature into `.aproof`."""
     ordered_nodes = dag.topological_order()
@@ -184,11 +193,21 @@ def export_bundle(
     resolved_created_at = (
         created_at_utc if created_at_utc is not None else datetime.now(timezone.utc).isoformat()
     )
+    sth = sign_tree_head(len(ordered_nodes), merkle_tree.root_hex, resolved_created_at, signing_key)
+    sth_record = {
+        "history": [sth.model_dump(mode="json")],
+        "consistency_proofs": [],
+        "custody_history": custody_tree_heads or [],
+        "custody_leaf_hashes": custody_leaf_hashes or [],
+    }
+    sth_bytes = json.dumps(sth_record, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
     actor_keys_pem = {
         kid: public_key_to_pem(merged_keys[kid]).decode("ascii")
         for kid in sorted(merged_keys)
     }
+    key_manifest = create_key_manifest(signing_key, merged_keys)
+    key_manifest_bytes = manifest_json_bytes(key_manifest)
 
     manifest = BundleManifest(
         schema_version="1.0",
@@ -199,9 +218,11 @@ def export_bundle(
         node_count=len(ordered_nodes),
         node_hashes=[node.node_hash for node in ordered_nodes],
         actor_keys_pem=actor_keys_pem,
+        key_manifest_sha256=hashlib.sha256(key_manifest_bytes).hexdigest(),
+        sth_sha256=hashlib.sha256(sth_bytes).hexdigest(),
     )
     manifest_canonical = canonicalize(manifest.model_dump(mode="json"))
-    bundle_sig = sign_bytes(signing_key, manifest_canonical)
+    bundle_sig = sign_bytes(signing_key, manifest_canonical, context="bundle_manifest")
 
     entries: dict[str, bytes] = {
         "bundle.sig": bundle_sig.encode("ascii"),
@@ -221,6 +242,8 @@ def export_bundle(
             sort_keys=True,
         ).encode("utf-8"),
         "public_key.pem": public_key_to_pem(signer_pub),
+        "key_manifest.json": key_manifest_bytes,
+        "signed_tree_heads.json": sth_bytes,
     }
 
     out_path = Path(output_path)
@@ -344,7 +367,7 @@ def verify_bundle(
     manifest: BundleManifest | None = None
     manifest_raw_obj: Any = None
     try:
-        manifest_raw_obj = json.loads(raw_files["manifest.json"].decode("utf-8"))
+        manifest_raw_obj = strict_json_loads(raw_files["manifest.json"])
         manifest = BundleManifest.model_validate(manifest_raw_obj)
     except Exception as exc:
         failures.append(
@@ -385,7 +408,16 @@ def verify_bundle(
         else:
             try:
                 manifest_bytes = canonicalize(manifest_raw_obj)
-                if verify_signature(verify_key, manifest_bytes, bundle_sig_str):
+                if hashlib.sha256(raw_files["key_manifest.json"]).hexdigest() != manifest.key_manifest_sha256:
+                    failures.append(BundleVerificationFailure(layer="signature", reason="key_manifest.json digest does not match signed manifest"))
+                elif not verify_key_manifest(
+                    strict_json_loads(raw_files["key_manifest.json"]),
+                    verify_key,
+                    key_id=manifest.signer_key_id,
+                    signed_at=manifest.created_at_utc,
+                ):
+                    failures.append(BundleVerificationFailure(layer="signature", reason="key_manifest.json signature or signer validity failed"))
+                elif verify_signature(verify_key, manifest_bytes, bundle_sig_str, context="bundle_manifest"):
                     if not failures:
                         bundle_sig_valid = True
                     else:
@@ -410,7 +442,7 @@ def verify_bundle(
     nodes: list[ProvenanceNode] = []
     nodes_parse_ok = False
     try:
-        raw_nodes = json.loads(raw_files["dag_nodes.json"].decode("utf-8"))
+        raw_nodes = strict_json_loads(raw_files["dag_nodes.json"])
         if not isinstance(raw_nodes, list):
             raise ValueError("dag_nodes.json must be a JSON array")
         nodes = [ProvenanceNode.model_validate(item) for item in raw_nodes]
@@ -429,7 +461,7 @@ def verify_bundle(
     proofs: list[MerkleProof] = []
     proofs_parse_ok = False
     try:
-        raw_proofs = json.loads(raw_files["merkle_proofs.json"].decode("utf-8"))
+        raw_proofs = strict_json_loads(raw_files["merkle_proofs.json"])
         if not isinstance(raw_proofs, list):
             raise ValueError("merkle_proofs.json must be a JSON array")
         proofs = [MerkleProof.model_validate(item) for item in raw_proofs]
@@ -484,7 +516,12 @@ def verify_bundle(
                 )
             )
         else:
-            dag_res = dag.verify_all(key_pool)
+            key_manifest = None
+            try:
+                key_manifest = KeyManifest.model_validate(strict_json_loads(raw_files["key_manifest.json"]))
+            except Exception as exc:
+                failures.append(BundleVerificationFailure(layer="signature", reason=f"Invalid key_manifest.json: {exc}"))
+            dag_res = dag.verify_all(key_pool, key_manifest=key_manifest, authority_public_key=bundle_pub_key)
             dag_integrity_valid = dag_res.verified
             for err in dag_res.failed_nodes:
                 failures.append(
@@ -527,6 +564,35 @@ def verify_bundle(
                                 reason="Node count mismatch against manifest.node_count",
                             )
                         )
+
+    # Verify every Merkle inclusion proof against the manifest's merkle_root.
+    try:
+        sth_record = strict_json_loads(raw_files["signed_tree_heads.json"])
+        history = sth_record["history"] if isinstance(sth_record, dict) else None
+        if not isinstance(history, list) or not history:
+            raise ValueError("signed_tree_heads.json must contain a non-empty history")
+        if hashlib.sha256(raw_files["signed_tree_heads.json"]).hexdigest() != (manifest.sth_sha256 if manifest else None):
+            raise ValueError("signed_tree_heads.json digest does not match signed manifest")
+        sth_obj = SignedTreeHead.model_validate(history[-1])
+        key_manifest_obj = strict_json_loads(raw_files["key_manifest.json"])
+        if manifest is None or sth_obj.tree_size != manifest.node_count or not verify_tree_head(sth_obj, verify_key, manifest.merkle_root) or not verify_key_manifest(key_manifest_obj, verify_key, key_id=sth_obj.key_id, signed_at=sth_obj.timestamp_utc):
+            raise ValueError("Signed Tree Head signature or root binding failed")
+        custody_history = sth_record.get("custody_history", [])
+        custody_hashes = sth_record.get("custody_leaf_hashes", [])
+        previous: SignedTreeHead | None = None
+        for item in custody_history:
+            custody_sth = SignedTreeHead.model_validate(item["sth"])
+            if custody_sth.tree_size > len(custody_hashes):
+                raise ValueError("Custody STH is larger than included custody leaf hash list")
+            custody_root = MerkleTree([value.encode("ascii") for value in custody_hashes[:custody_sth.tree_size]]).root_hex
+            if not verify_tree_head(custody_sth, verify_key, custody_root) or not verify_key_manifest(key_manifest_obj, verify_key, key_id=custody_sth.key_id, signed_at=custody_sth.timestamp_utc):
+                raise ValueError("Custody STH signature or root verification failed")
+            proof = item.get("consistency_proof", [])
+            if previous is not None and not verify_consistency_proof(previous.root_hash, previous.tree_size, custody_sth.root_hash, custody_sth.tree_size, proof):
+                raise ValueError("Custody STH consistency proof verification failed")
+            previous = custody_sth
+    except Exception as exc:
+        failures.append(BundleVerificationFailure(layer="signature", reason=f"Invalid Signed Tree Head: {exc}"))
 
     # Verify every Merkle inclusion proof against the manifest's merkle_root.
     merkle_proofs_valid = False

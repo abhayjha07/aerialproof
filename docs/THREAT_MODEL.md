@@ -36,3 +36,7 @@ AerialProof provides **tamper-evident evidence integrity** for software artifact
 ## Diagnostic caveat
 
 Localized patch probing and SVD representation outlier checks are empirical diagnostics. They do NOT prove the absence of backdoors or stealthy triggers. ELA/SRM, OOD, contributor trust, and other statistical checks also depend on the data, thresholds, and assumptions recorded by the active policy.
+
+## Cryptographic interoperability policy
+
+Ed25519 verification uses strict RFC 8032 decoding (`zip215: false` in the browser) and rejects non-canonical scalars and small-order public keys; signatures are domain-separated with `aerialproof/v1/<context>\0` to prevent replay between node types and protocol records. SHA-256 and BLAKE3 are both required for stored dual digests as an algorithm-agility hedge against a break in either hash construction.

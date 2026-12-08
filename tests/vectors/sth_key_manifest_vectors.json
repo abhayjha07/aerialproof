@@ -1,0 +1,151 @@
+{
+  "authority_public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "key_manifest_cases": [
+    {
+      "name": "valid-active-key",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2025-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z",
+            "status": "active",
+            "revoked_at": null,
+            "successor_key_id": null,
+            "signature": "77517c868e4a007da4343f14e2da82c504314b983b0b1cc335dc8630f39ea7cdf2e923647837c3520de04644dc211972ec82de7cb07816cd9b9cc06d2361830d"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-06-01T00:00:00Z",
+      "valid": true
+    },
+    {
+      "name": "expired-key",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2025-01-01T00:00:00Z",
+            "not_after": "2026-01-01T00:00:00Z",
+            "status": "active",
+            "revoked_at": null,
+            "successor_key_id": null,
+            "signature": "815e0613c948f83b9efafc2b79652856378cffb3b6ed4ce8c03779af7adaeb23a378337e608ee1973359f7fc95ea0d108c8f79524cd1e3642419ad3ce37d7608"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-06-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "name": "premature-key",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2027-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z",
+            "status": "active",
+            "revoked_at": null,
+            "successor_key_id": null,
+            "signature": "2685e6794c0035f9f3a7782a570fd2417c006b499ff5f2709189b15242d46e5bb78cc68d9d128473de093664b9455d96aae8f7cd0b9fbca9014e7e6d07cad304"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-06-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "name": "revoked-key",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2025-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z",
+            "status": "revoked",
+            "revoked_at": "2026-03-01T00:00:00Z",
+            "successor_key_id": null,
+            "signature": "0a7e91bd869d9567104ae6a52605a03f38d2f498d2eb3f235bc93e8d1a6c974f688ff17251191880841dd2b9a84f7d817199f4c1a415403838081ade72c1ba02"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-06-01T00:00:00Z",
+      "valid": false
+    },
+    {
+      "name": "revoked-key-before-effective-revocation",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2025-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z",
+            "status": "revoked",
+            "revoked_at": "2026-06-01T00:00:00Z",
+            "successor_key_id": null,
+            "signature": "5b146b5144ec2f525998af153c71f6491151706a0994182758bb8a0199ff6d50fa7f62744b9995cbd2a8ec094fb6c86d9cc41e8c65514edd063d785a1c05bc02"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-05-01T00:00:00Z",
+      "valid": true
+    },
+    {
+      "name": "tampered-entry-signature",
+      "manifest": {
+        "schema_version": 1,
+        "authority_key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+        "entries": [
+          {
+            "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+            "not_before": "2025-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z",
+            "status": "active",
+            "revoked_at": null,
+            "successor_key_id": null,
+            "signature": "07517c868e4a007da4343f14e2da82c504314b983b0b1cc335dc8630f39ea7cdf2e923647837c3520de04644dc211972ec82de7cb07816cd9b9cc06d2361830d"
+          }
+        ]
+      },
+      "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "timestamp": "2026-06-01T00:00:00Z",
+      "valid": false
+    }
+  ],
+  "sth": {
+    "tree_size": 3,
+    "root_hash": "abababababababababababababababababababababababababababababababab",
+    "timestamp_utc": "2026-06-01T00:00:00Z",
+    "key_id": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+    "signature": "bad46ab48ab4fcf43a2d8f5e4a65998758cb37d7897c49f1af3d64e2e5187ddc6c299aa4e72ddb19b240c221e2a30ee76dcb8a20f54055e6ca3910ab7885f40e"
+  },
+  "dual_hash_required": true,
+  "authority_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\n-----END PUBLIC KEY-----\n",
+  "dual_hash_vector": {
+    "data_hex": "61657269616c70726f6f662d6475616c2d686173682d766563746f72",
+    "sha256": "4293efd37d5078fab61e9787b77a24bef73d57af136bf25205ad772f29024ec0",
+    "blake3": "aa1d836cb81e6bd2ed35f557dd5224c9a93c2a87d4ab288d8f800e5a514f9c8d"
+  }
+}

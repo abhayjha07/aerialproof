@@ -244,9 +244,9 @@ class ForensicsEngine:
                 self._phash_tree.insert(resolved_frame_id, phash_val)
 
             perceptual = PerceptualHashResult(
-                dhash=dhash_val,
+                dhash=str(dhash_val),
                 dhash_hex=format_hash_hex(dhash_val),
-                phash=phash_val,
+                phash=str(phash_val),
                 phash_hex=format_hash_hex(phash_val),
                 near_duplicates=matches,
                 flags=perceptual_flags,

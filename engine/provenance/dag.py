@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine.crypto.signing import compute_key_id, verify_signature
+from engine.crypto.key_manifest import KeyManifest, verify_key_manifest
 from engine.provenance.models import ProvenanceNode
 
 
@@ -273,7 +274,13 @@ class ProvenanceDAG:
 
         return lineage
 
-    def verify_all(self, public_keys: dict[str, Ed25519PublicKey]) -> DAGVerificationResult:
+    def verify_all(
+        self,
+        public_keys: dict[str, Ed25519PublicKey],
+        *,
+        key_manifest: KeyManifest | dict[str, object] | None = None,
+        authority_public_key: Ed25519PublicKey | None = None,
+    ) -> DAGVerificationResult:
         """Exhaustively verify hashes, Ed25519 signatures, parent links, and acyclicity."""
         failures: list[NodeVerificationFailure] = []
         cycle_nodes = self._detect_cycle_nodes()
@@ -295,6 +302,14 @@ class ProvenanceDAG:
                         node_hash=node.node_hash,
                         node_type=str(node.node_type),
                         reason="node_hash mismatch after RFC 8785 re-canonicalization",
+                    )
+                )
+            if not node.verify_dual_digests():
+                failures.append(
+                    NodeVerificationFailure(
+                        node_hash=node.node_hash,
+                        node_type=str(node.node_type),
+                        reason="Dual digest downgrade or malformed digest: both sha256 and blake3 are required",
                     )
                 )
 
@@ -320,12 +335,23 @@ class ProvenanceDAG:
                             ),
                         )
                     )
-                elif not verify_signature(pub_key, node.node_hash.encode("utf-8"), node.signature):
+                elif not verify_signature(pub_key, node.node_hash.encode("utf-8"), node.signature, context=str(node.node_type)):
                     failures.append(
                         NodeVerificationFailure(
                             node_hash=node.node_hash,
                             node_type=str(node.node_type),
                             reason="Ed25519 signature verification failed",
+                        )
+                    )
+                elif key_manifest is not None and (
+                    authority_public_key is None
+                    or not verify_key_manifest(key_manifest, authority_public_key, key_id=node.key_id, signed_at=node.timestamp_utc)
+                ):
+                    failures.append(
+                        NodeVerificationFailure(
+                            node_hash=node.node_hash,
+                            node_type=str(node.node_type),
+                            reason="Signing key is not valid at node timestamp according to key manifest",
                         )
                     )
 

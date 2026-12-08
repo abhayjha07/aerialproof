@@ -76,3 +76,13 @@ def hash_file(
         sha256=sha256_hasher.hexdigest(),
         blake3=blake3_hex or "",
     )
+
+
+def verify_dual_digest(data: bytes, digest: DualDigest | dict[str, str]) -> bool:
+    """Verify both required digest algorithms against the same original byte sequence."""
+    try:
+        expected = digest if isinstance(digest, DualDigest) else DualDigest.model_validate(digest)
+        actual = hash_bytes(data)
+        return actual.sha256 == expected.sha256 and actual.blake3 == expected.blake3
+    except Exception:
+        return False

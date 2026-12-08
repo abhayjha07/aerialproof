@@ -1,0 +1,188 @@
+{
+  "policy": "RFC 8032 strict encoding; reject non-canonical S, non-canonical R and all eight small-order public keys",
+  "vectors": [
+    {
+      "name": "rfc8032-ed25519-test-1",
+      "source": "RFC 8032 section 7.1",
+      "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "message": "",
+      "signature": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+      "valid": true
+    },
+    {
+      "name": "wycheproof-tc-1",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "7d4d0e7f6153a69b6242b522abbee685fda4420f8834b108c3bdae369ef549fa",
+      "message": "",
+      "signature": "d4fbdb52bfa726b44d1786a8c0d171c3e62ca83c9e5bbe63de0bb2483f8fd6cc1429ab72cafc41ab56af02ff8fcc43b99bfe4c7ae940f60f38ebaa9d311c4007",
+      "valid": true,
+      "comment": "",
+      "flags": [
+        "Valid"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-32",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "7d4d0e7f6153a69b6242b522abbee685fda4420f8834b108c3bdae369ef549fa",
+      "message": "54657374",
+      "signature": "7c38e026f29e14aabd059a0f2db8b0cd783040609a8be684db12f82a27774ab07a9155711ecfaf7f99f277bad0c6ae7e39d4eef676573336a5c51eb6f946",
+      "valid": false,
+      "comment": "signature too short",
+      "flags": [
+        "TruncatedSignature"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-42",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "7d4d0e7f6153a69b6242b522abbee685fda4420f8834b108c3bdae369ef549fa",
+      "message": "313233343030",
+      "signature": "647c1492402ab5ce03e2c3a7f0384d051b9cf3570f1207fc78c1bcc98c281c2b1d125e5538f38afbcc1c84e489521083041d24bc6240767029da063271a1ff0c",
+      "valid": false,
+      "comment": "modified bit 0 in R. Accepted only by verifiers that ignore this bit when comparing R to the recovered R.",
+      "flags": [
+        "InvalidEncoding"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-63",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "7d4d0e7f6153a69b6242b522abbee685fda4420f8834b108c3bdae369ef549fa",
+      "message": "54657374",
+      "signature": "7c38e026f29e14aabd059a0f2db8b0cd783040609a8be684db12f82a27774ab067654bce3832c2d76f8f6f5dafc08d9339d4eef676573336a5c51eb6f946b31d",
+      "valid": false,
+      "comment": "the encoded s was replaced by s + L. The scalar is unchanged mod L. Accepted only by verifiers that fail to enforce s < L. See RFC 8032, Section 5.1.7.",
+      "flags": [
+        "SignatureMalleability"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-152",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "0100000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d657373616765",
+      "signature": "58666666666666666666666666666666666666666666666666666666666666660100000000000000000000000000000000000000000000000000000000000000",
+      "valid": false,
+      "comment": "identity public key universal forgery",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-153",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+      "message": "746f7273696f6e2d312d3134",
+      "signature": "b63dd4baa9c75ea9f3f1021ada3bf7dd6872e4cfbdac9653965ef78c4be9845d27df2ce4101220ec96bc5ccbcefa1336871b76e6ef52a0fb35745bb187b1a10d",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 1 of 7 (order 8)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-154",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "0000000000000000000000000000000000000000000000000000000000000080",
+      "message": "",
+      "signature": "c459280d27f66a3285aa648ca1cc444cdfcde27a6062d117c6cb399e0969d6edf8b80551824c3e7275922ac8751e59a42793406560453c4e366999f900480506",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 2 of 7 (order 4)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-155",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+      "message": "746f7273696f6e2d332d34",
+      "signature": "afd0270f467226b517fa8f911d1d320906df0065fe0045593c8fd0394770b83e6bb6f264bca826f9a4631816571f8f42681a94db6d3f032e64721265a06c7009",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 3 of 7 (order 8)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-156",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message": "",
+      "signature": "f8cea2efb481e92ca61b8972098e07aa1c16f2166cbd8da7ae682b55e433693920b491d7e08ab6c8e521b2f0300befbfcbfd7078340bc153a251896ef8b7c805",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 4 of 7 (order 2)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-157",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+      "message": "746f7273696f6e2d352d3231",
+      "signature": "54df79ed63c1bfdc39fd6408ad5f04143bcfc22b7e1dd0e5ea3bc00eccbbbf8260faa75789f6428d7a8a5a3b850b6779171de7edd504ffcfb5db320dd9864b06",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 5 of 7 (order 8)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-158",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "0000000000000000000000000000000000000000000000000000000000000000",
+      "message": "",
+      "signature": "520679470254237dbe8f93dc12e8b05363f5236b5671ebff01251649930f6c287531efeb34b73a6fe0f3170a211ce386ae269b0d145d5a7e63bb4ba15ce0c408",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 6 of 7 (order 4)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "wycheproof-tc-159",
+      "source": "C2SP/Wycheproof Ed25519",
+      "public_key": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+      "message": "746f7273696f6e2d372d39",
+      "signature": "b57aca4330dc58dcfd4ca75a1f7f3161aaf394a57769c7a9e9837d27cf7a80f7e88557a67e0b4792628285f53ed0f4fac97bc187e436fac5ea0513d320d5560f",
+      "valid": false,
+      "comment": "canonical Ed25519 torsion point 7 of 7 (order 8)",
+      "flags": [
+        "SmallOrderPublicKey"
+      ]
+    },
+    {
+      "name": "rfc8032-signature-bitflip",
+      "source": "derived edge",
+      "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "message": "",
+      "signature": "00564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+      "valid": false
+    },
+    {
+      "name": "wrong-length-public-key",
+      "source": "strict length guard",
+      "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f70751",
+      "message": "",
+      "signature": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+      "valid": false
+    },
+    {
+      "name": "wrong-length-signature",
+      "source": "strict length guard",
+      "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "message": "",
+      "signature": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a10",
+      "valid": false
+    },
+    {
+      "name": "noncanonical-R-sign-bit-for-x-zero",
+      "public_key": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "message": "",
+      "signature": "01000000000000000000000000000000000000000000000000000000000000805fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+      "valid": false
+    }
+  ]
+}

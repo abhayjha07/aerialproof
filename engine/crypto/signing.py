@@ -10,6 +10,27 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 _SIG_HEX_RE = re.compile(r"^[0-9a-fA-F]{128}$")
+_ED25519_L = 2**252 + 27742317777372353535851937790883648493
+_ED25519_P = 2**255 - 19
+_SMALL_ORDER_PUBLIC_KEYS = frozenset(bytes.fromhex(value) for value in (
+    "01" + "00" * 31,
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "00" * 31 + "80",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "ec" + "ff" * 30 + "7f",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "00" * 32,
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+))
+
+
+def domain_message(context: str, data: bytes) -> bytes:
+    """Prefix signed bytes with the protocol version and explicit signature context."""
+    if not context or not re.fullmatch(r"[A-Za-z0-9_]+", context):
+        raise ValueError("Signature context must be a non-empty ASCII token")
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError("Signature payload must be bytes-like")
+    return f"aerialproof/v1/{context}\0".encode("ascii") + bytes(data)
 
 
 def generate_keypair() -> tuple[Ed25519PrivateKey, Ed25519PublicKey]:
@@ -62,24 +83,44 @@ def compute_key_id(public_key: Ed25519PublicKey) -> str:
     return hashlib.sha256(spki_der).hexdigest()
 
 
-def sign_bytes(private_key: Ed25519PrivateKey, data: bytes) -> str:
-    """Sign raw bytes with Ed25519 and return a lowercase 128-char hex signature."""
+def sign_bytes(private_key: Ed25519PrivateKey, data: bytes, *, context: str) -> str:
+    """Sign domain-separated bytes with strict Ed25519 and return lowercase signature hex."""
     if not isinstance(data, (bytes, bytearray, memoryview)):
         raise TypeError(f"Expected bytes-like object, got {type(data).__name__}")
-    return private_key.sign(bytes(data)).hex()
+    return private_key.sign(domain_message(context, bytes(data))).hex()
 
 
-def verify_signature(public_key: Ed25519PublicKey, data: bytes, signature: str) -> bool:
+def verify_signature(public_key: Ed25519PublicKey, data: bytes, signature: str, *, context: str) -> bool:
     """Verify an Ed25519 hex signature exception-safely; never raises on forged/malformed input."""
     if not isinstance(signature, str) or not _SIG_HEX_RE.fullmatch(signature):
         return False
     if not isinstance(data, (bytes, bytearray, memoryview)):
         return False
     try:
-        sig_bytes = bytes.fromhex(signature)
-        if len(sig_bytes) != 64:
+        return verify_ed25519_raw(public_key, domain_message(context, bytes(data)), signature)
+    except Exception:
+        return False
+
+
+def verify_ed25519_raw(public_key: Ed25519PublicKey, data: bytes, signature: str) -> bool:
+    """Strict RFC 8032 Ed25519 verifier for raw test vectors and domain-wrapped messages."""
+    if not isinstance(signature, str) or not _SIG_HEX_RE.fullmatch(signature):
+        return False
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        return False
+    try:
+        sig = bytes.fromhex(signature)
+        if len(sig) != 64 or int.from_bytes(sig[32:], "little") >= _ED25519_L:
             return False
-        public_key.verify(sig_bytes, bytes(data))
+        r_y = int.from_bytes(sig[:32], "little") & ((1 << 255) - 1)
+        if r_y >= _ED25519_P:
+            return False
+        if r_y in (1, _ED25519_P - 1) and (sig[31] & 0x80):
+            return False
+        raw_key = public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        if raw_key in _SMALL_ORDER_PUBLIC_KEYS:
+            return False
+        public_key.verify(sig, bytes(data))
         return True
     except Exception:
         return False

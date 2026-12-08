@@ -1187,8 +1187,16 @@ class MissionRunner:
         dag.add_node(n_final)
         ledger.append_node(n_final, priv_key)
 
+        ledger.finalize(priv_key)
+
         bundle_path = mission_dir / "mission.aproof"
-        export_bundle(dag, priv_key, bundle_path)
+        export_bundle(
+            dag,
+            priv_key,
+            bundle_path,
+            custody_tree_heads=ledger.list_signed_tree_heads(),
+            custody_leaf_hashes=[entry.entry_hash for entry in ledger.list_entries()],
+        )
 
         if "post_hoc_report_tamper" in active_attacks:
             tampered_bundle_path = mission_dir / "mission_tampered.aproof"

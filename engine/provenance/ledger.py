@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import hashlib
 import hmac
 import sqlite3
@@ -13,6 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine.crypto.jcs import canonicalize
+from engine.crypto.merkle import MerkleTree, SignedTreeHead, generate_consistency_proof, sign_tree_head, verify_consistency_proof, verify_tree_head
 from engine.crypto.signing import compute_key_id, sign_bytes, verify_signature
 from engine.provenance.models import ProvenanceNode
 
@@ -82,8 +84,11 @@ def _compute_entry_hash(
 class CustodyLedger:
     """SQLite WAL-mode append-only hash-chained custody ledger."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, *, sth_interval: int = 10) -> None:
+        if sth_interval < 1:
+            raise ValueError("sth_interval must be >= 1")
         self._db_path = Path(db_path)
+        self.sth_interval = sth_interval
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
@@ -120,6 +125,13 @@ class CustodyLedger:
                     raw_node_json TEXT NOT NULL
                 );
                 """
+            )
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS signed_tree_heads (
+                    tree_size INTEGER PRIMARY KEY,
+                    sth_json TEXT NOT NULL,
+                    consistency_proof_json TEXT NOT NULL
+                );"""
             )
 
     def get_pragmas(self) -> dict[str, str | int]:
@@ -184,7 +196,7 @@ class CustodyLedger:
                     timestamp_utc=resolved_ts,
                     raw_node_json=raw_node_json,
                 )
-                signature = sign_bytes(signing_key, entry_hash.encode("utf-8"))
+                signature = sign_bytes(signing_key, entry_hash.encode("utf-8"), context="custody_event")
 
                 conn.execute(
                     """
@@ -210,6 +222,9 @@ class CustodyLedger:
                 conn.execute("ROLLBACK;")
                 raise
 
+        if next_seq % self.sth_interval == 0:
+            self.create_signed_tree_head(signing_key)
+
         return LedgerEntry(
             seq=next_seq,
             event_id=resolved_event_id,
@@ -221,6 +236,37 @@ class CustodyLedger:
             timestamp_utc=resolved_ts,
             raw_node_json=raw_node_json,
         )
+
+    def list_signed_tree_heads(self) -> list[dict[str, object]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT sth_json, consistency_proof_json FROM signed_tree_heads ORDER BY tree_size").fetchall()
+        return [{"sth": json.loads(row[0]), "consistency_proof": json.loads(row[1])} for row in rows]
+
+    def create_signed_tree_head(self, signing_key: Ed25519PrivateKey) -> SignedTreeHead | None:
+        """Sign the current ledger root and persist a consistency proof from the prior STH."""
+        entries = self.list_entries()
+        if not entries:
+            return None
+        leaves = [entry.entry_hash.encode("ascii") for entry in entries]
+        tree = MerkleTree(leaves)
+        prior_records = self.list_signed_tree_heads()
+        prior = prior_records[-1] if prior_records else None
+        prior_sth = SignedTreeHead.model_validate(prior["sth"]) if prior else None
+        if prior_sth is not None and prior_sth.tree_size == tree.size:
+            return prior_sth
+        proof = generate_consistency_proof(leaves, prior_sth.tree_size, tree.size) if prior_sth else []
+        timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        sth = sign_tree_head(tree.size, tree.root_hex, timestamp, signing_key)
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO signed_tree_heads(tree_size, sth_json, consistency_proof_json) VALUES (?, ?, ?)",
+                (tree.size, sth.model_dump_json(), json.dumps(proof, separators=(",", ":"))),
+            )
+        return sth
+
+    def finalize(self, signing_key: Ed25519PrivateKey) -> SignedTreeHead | None:
+        """Always emit the latest STH before a caller exports/finalizes the ledger."""
+        return self.create_signed_tree_head(signing_key)
 
     def verify_chain(
         self,
@@ -304,7 +350,7 @@ class CustodyLedger:
                     )
 
             sig_ok = any(
-                verify_signature(k, entry.entry_hash.encode("utf-8"), entry.signature)
+                verify_signature(k, entry.entry_hash.encode("utf-8"), entry.signature, context="custody_event")
                 for k in key_pool
             )
             if not sig_ok:
@@ -371,6 +417,24 @@ class CustodyLedger:
 
             expected_prev_hash = entry.entry_hash
             expected_seq = entry.seq + 1
+
+        sth_records = self.list_signed_tree_heads()
+        prior_sth: SignedTreeHead | None = None
+        for record in sth_records:
+            try:
+                sth = SignedTreeHead.model_validate(record["sth"])
+                prefix = entries[: sth.tree_size]
+                root = MerkleTree([entry.entry_hash.encode("ascii") for entry in prefix]).root_hex
+                sth_key = next((key for key in key_pool if compute_key_id(key) == sth.key_id), None)
+                proof = record["consistency_proof"]
+                if sth.tree_size != len(prefix) or sth_key is None or not verify_tree_head(sth, sth_key, root):
+                    raise ValueError("STH signature, size, key or root verification failed")
+                if prior_sth is not None and not verify_consistency_proof(prior_sth.root_hash, prior_sth.tree_size, sth.root_hash, sth.tree_size, proof):
+                    raise ValueError("STH consistency proof verification failed")
+                prior_sth = sth
+            except Exception as exc:
+                seq = int(record.get("sth", {}).get("tree_size", 0))
+                issues.append(LedgerTamperIssue(seq=max(1, seq), event_id="signed-tree-head", node_hash="0" * 64, reason=str(exc)))
 
         failed_seqs = sorted({issue.seq for issue in issues})
         return LedgerVerificationResult(

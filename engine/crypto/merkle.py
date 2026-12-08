@@ -3,10 +3,15 @@ from __future__ import annotations
 import hashlib
 import hmac
 import re
+from datetime import datetime, timezone
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from engine.crypto.jcs import canonicalize
+from engine.crypto.signing import compute_key_id, sign_bytes, verify_signature
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _LEAF_PREFIX = b"\x00"
@@ -187,5 +192,112 @@ def verify_proof(leaf_bytes: bytes, proof: MerkleProof, expected_root: str) -> b
                 current = _hash_internal(current, sibling_bytes)
 
         return hmac.compare_digest(current.hex(), expected_root)
+    except Exception:
+        return False
+
+
+def _root_hex(leaves: Sequence[bytes]) -> str:
+    return MerkleTree(leaves).root_hex
+
+
+def _consistency_subproof(leaves: Sequence[bytes], old_size: int, complete: bool) -> list[str]:
+    n = len(leaves)
+    if old_size == n:
+        return [] if complete else [_root_hex(leaves)]
+    k = _largest_power_of_two_less_than(n)
+    if old_size <= k:
+        return _consistency_subproof(leaves[:k], old_size, complete) + [_root_hex(leaves[k:])]
+    return _consistency_subproof(leaves[k:], old_size - k, False) + [_root_hex(leaves[:k])]
+
+
+def generate_consistency_proof(leaves: Sequence[bytes], old_size: int, new_size: int) -> list[str]:
+    """Generate RFC 6962 Section 2.1.2 consistency proof for an append-only prefix."""
+    if not 1 <= old_size <= new_size <= len(leaves):
+        raise ValueError("Require 1 <= old_size <= new_size <= number of leaves")
+    if old_size == new_size:
+        return []
+    return _consistency_subproof(leaves[:new_size], old_size, True)
+
+
+def _consistency_length(old_size: int, new_size: int, complete: bool) -> int:
+    if old_size == new_size:
+        return 0 if complete else 1
+    k = _largest_power_of_two_less_than(new_size)
+    if old_size <= k:
+        return _consistency_length(old_size, k, complete) + 1
+    return _consistency_length(old_size - k, new_size - k, False) + 1
+
+
+def verify_consistency_proof(old_root: str, old_size: int, new_root: str, new_size: int, proof: Sequence[str]) -> bool:
+    """Strictly verify RFC 6962 consistency proof and reject truncated/extra sibling hashes."""
+    if not _HEX64_RE.fullmatch(old_root) or not _HEX64_RE.fullmatch(new_root):
+        return False
+    if old_size < 1 or new_size < old_size or len(proof) != _consistency_length(old_size, new_size, True):
+        return False
+    if old_size == new_size:
+        return not proof and hmac.compare_digest(old_root, new_root)
+    if any(not _HEX64_RE.fullmatch(item) for item in proof):
+        return False
+    fn = old_size - 1
+    sn = new_size - 1
+    while fn & 1:
+        fn >>= 1
+        sn >>= 1
+    index = 0
+    if fn == 0:
+        fr = bytes.fromhex(old_root)
+        sr = bytes.fromhex(old_root)
+    else:
+        fr = bytes.fromhex(proof[0])
+        sr = fr
+        index = 1
+    for sibling_hex in proof[index:]:
+        if sn == 0:
+            return False
+        sibling = bytes.fromhex(sibling_hex)
+        if (fn & 1) or fn == sn:
+            fr = _hash_internal(sibling, fr)
+            sr = _hash_internal(sibling, sr)
+            while fn and not (fn & 1):
+                fn >>= 1
+                sn >>= 1
+        else:
+            sr = _hash_internal(sr, sibling)
+        fn >>= 1
+        sn >>= 1
+    return fn == 0 and hmac.compare_digest(fr.hex(), old_root) and hmac.compare_digest(sr.hex(), new_root)
+
+
+class SignedTreeHead(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    tree_size: int = Field(ge=1)
+    root_hash: str
+    timestamp_utc: str
+    key_id: str
+    signature: str
+
+    @field_validator("root_hash", "key_id")
+    @classmethod
+    def _hash_field(cls, value: str) -> str:
+        if not _HEX64_RE.fullmatch(value):
+            raise ValueError("STH hash and key_id values must be lowercase SHA-256 hex")
+        return value
+
+    def unsigned(self) -> dict[str, object]:
+        return self.model_dump(mode="json", exclude={"signature"})
+
+
+def sign_tree_head(tree_size: int, root_hash: str, timestamp_utc: str, private_key: Ed25519PrivateKey) -> SignedTreeHead:
+    unsigned = {"tree_size": tree_size, "root_hash": root_hash, "timestamp_utc": timestamp_utc, "key_id": compute_key_id(private_key.public_key())}
+    return SignedTreeHead(**unsigned, signature=sign_bytes(private_key, canonicalize(unsigned), context="sth"))
+
+
+def verify_tree_head(sth: SignedTreeHead, public_key: Ed25519PublicKey, expected_root: str | None = None) -> bool:
+    try:
+        return (
+            hmac.compare_digest(sth.key_id, compute_key_id(public_key))
+            and (expected_root is None or hmac.compare_digest(sth.root_hash, expected_root))
+            and verify_signature(public_key, canonicalize(sth.unsigned()), sth.signature, context="sth")
+        )
     except Exception:
         return False

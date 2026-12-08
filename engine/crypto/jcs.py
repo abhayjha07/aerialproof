@@ -13,9 +13,55 @@ _MAX_SAFE_INT = (1 << 53) - 1
 _MIN_SAFE_INT = -_MAX_SAFE_INT
 
 
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"Non-finite JSON number {value} is not permitted")
+
+
+def _strict_int(value: str) -> int:
+    parsed = int(value)
+    if parsed < _MIN_SAFE_INT or parsed > _MAX_SAFE_INT:
+        raise ValueError(f"Integer {value} exceeds IEEE 754 safe integer range")
+    return parsed
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON object key: {key!r}")
+        result[key] = value
+    return result
+
+
+def _validate_unicode(obj: Any) -> None:
+    if isinstance(obj, str):
+        try:
+            obj.encode("utf-8", errors="strict")
+        except UnicodeEncodeError as exc:
+            raise ValueError("Lone UTF-16 surrogate is not permitted in JCS input") from exc
+    elif isinstance(obj, dict):
+        for key, value in obj.items():
+            _validate_unicode(key)
+            _validate_unicode(value)
+    elif isinstance(obj, (list, tuple)):
+        for value in obj:
+            _validate_unicode(value)
+
+
+def strict_json_loads(text: str | bytes) -> Any:
+    """Parse signed JSON while rejecting duplicate keys, unsafe integers and non-I-JSON values."""
+    value = json.loads(text, object_pairs_hook=_unique_object, parse_int=_strict_int, parse_constant=_reject_constant)
+    _validate_unicode(value)
+    _validate_json_values(value)
+    return value
+
+
 def _validate_json_values(obj: Any) -> None:
     """Recursively ensure all numbers are finite and object keys are strings."""
-    if obj is None or isinstance(obj, (bool, str)):
+    if obj is None or isinstance(obj, bool):
+        return
+    if isinstance(obj, str):
+        _validate_unicode(obj)
         return
     if isinstance(obj, int):
         if obj < _MIN_SAFE_INT or obj > _MAX_SAFE_INT:
@@ -24,6 +70,8 @@ def _validate_json_values(obj: Any) -> None:
     if isinstance(obj, float):
         if not math.isfinite(obj):
             raise ValueError(f"Non-finite float {obj!r} is not allowed in RFC 8785 JCS")
+        if obj.is_integer() and _MAX_SAFE_INT < abs(obj) < 1e21:
+            raise ValueError(f"Integer-valued number {obj!r} exceeds IEEE 754 safe integer range")
         return
     if isinstance(obj, (list, tuple)):
         for item in obj:
@@ -33,6 +81,7 @@ def _validate_json_values(obj: Any) -> None:
         for key, value in obj.items():
             if not isinstance(key, str):
                 raise ValueError(f"RFC 8785 JCS object keys must be strings, got {type(key).__name__}")
+            _validate_unicode(key)
             _validate_json_values(value)
         return
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON canonicalizable")

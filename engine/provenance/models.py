@@ -230,12 +230,25 @@ class ProvenanceNode(BaseModel):
         except Exception:
             return False
 
+    def verify_dual_digests(self) -> bool:
+        """Reject nested digest objects that omit or malform either required algorithm."""
+        def walk(value: Any) -> bool:
+            if isinstance(value, dict):
+                if "sha256" in value or "blake3" in value:
+                    if not all(isinstance(value.get(name), str) and _HEX64_RE.fullmatch(value[name]) for name in ("sha256", "blake3")):
+                        return False
+                return all(walk(item) for item in value.values())
+            if isinstance(value, list):
+                return all(walk(item) for item in value)
+            return True
+        return walk(self.payload)
+
     def verify_signature(self, public_key: Ed25519PublicKey) -> bool:
         """Verify Ed25519 signature over `node_hash` and bind key_id to `public_key`."""
         try:
             if not hmac.compare_digest(compute_key_id(public_key), self.key_id):
                 return False
-            return verify_signature(public_key, self.node_hash.encode("utf-8"), self.signature)
+            return verify_signature(public_key, self.node_hash.encode("utf-8"), self.signature, context=str(self.node_type))
         except Exception:
             return False
 
@@ -283,7 +296,7 @@ def create_signed_node(
         "key_id": key_id,
     }
     node_hash = hashlib.sha256(canonicalize(body)).hexdigest()
-    signature = sign_bytes(private_key, node_hash.encode("utf-8"))
+    signature = sign_bytes(private_key, node_hash.encode("utf-8"), context=str(resolved_type))
 
     return ProvenanceNode(
         node_type=resolved_type,

@@ -121,20 +121,20 @@ def test_ed25519_signing_pem_roundtrip_and_rejection() -> None:
     assert compute_key_id(pub) != compute_key_id(other_pub)
 
     message = b"aerialproof-custody-digest-payload"
-    sig = sign_bytes(loaded_priv, message)
+    sig = sign_bytes(loaded_priv, message, context="test")
     assert len(sig) == 128
-    assert verify_signature(loaded_pub, message, sig) is True
+    assert verify_signature(loaded_pub, message, sig, context="test") is True
 
     # Forged / corrupted / wrong-key signatures must cleanly return False without raising.
-    assert verify_signature(other_pub, message, sig) is False
-    assert verify_signature(loaded_pub, message + b"!", sig) is False
-    assert verify_signature(loaded_pub, message, _flip_first_bit_hex(sig)) is False
+    assert verify_signature(other_pub, message, sig, context="test") is False
+    assert verify_signature(loaded_pub, message + b"!", sig, context="test") is False
+    assert verify_signature(loaded_pub, message, _flip_first_bit_hex(sig), context="test") is False
     for malformed in ("", "not-hex", "ab" * 63, "ab " * 42, "zz" * 64, sig[:-2]):
-        assert verify_signature(loaded_pub, message, malformed) is False
+        assert verify_signature(loaded_pub, message, malformed, context="test") is False
 
     # Suppress unused variable warning for other_priv while verifying independence.
-    other_sig = sign_bytes(other_priv, message)
-    assert verify_signature(loaded_pub, message, other_sig) is False
+    other_sig = sign_bytes(other_priv, message, context="test")
+    assert verify_signature(loaded_pub, message, other_sig, context="test") is False
 
 
 def test_merkle_tree_edge_cases_and_domain_separation() -> None:

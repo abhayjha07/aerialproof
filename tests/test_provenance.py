@@ -431,6 +431,21 @@ def test_ledger_sqlite_tamper_detection_alter_delete_and_reorder(tmp_path: Path)
     assert 3 in res_reorder.failed_seqs
 
 
+def test_ledger_signed_tree_head_interval_finalization_and_consistency(tmp_path: Path) -> None:
+    dag, _, (priv, pub) = _build_full_mission_dag()
+    ordered = dag.topological_order()[:3]
+    ledger = CustodyLedger(tmp_path / "sth.db", sth_interval=2)
+    for node in ordered:
+        ledger.append_node(node, priv)
+    assert [record["sth"]["tree_size"] for record in ledger.list_signed_tree_heads()] == [2]
+    final = ledger.finalize(priv)
+    assert final is not None and final.tree_size == 3
+    records = ledger.list_signed_tree_heads()
+    assert [record["sth"]["tree_size"] for record in records] == [2, 3]
+    assert records[1]["consistency_proof"]
+    assert ledger.verify_chain(pub).verified
+
+
 def test_dag_forged_signature_missing_parent_duplicate_conflict_and_cycle() -> None:
     dag, nodes, (_, pub) = _build_full_mission_dag()
     pub_keys = {compute_key_id(pub): pub}

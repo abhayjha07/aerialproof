@@ -18,6 +18,7 @@ import {
   verifyProvenanceChainLocally,
   type ClientVerificationReport,
 } from './cryptoVerify';
+import { parseStrictJson } from './jcs';
 
 export type WorkbenchMode = 'LIVE ENGINE' | 'STATIC DEMO';
 
@@ -55,7 +56,7 @@ async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 8000): 
       const detail = await resp.text().catch(() => resp.statusText);
       throw new Error(`HTTP ${resp.status} (${url}): ${detail}`);
     }
-    return (await resp.json()) as T;
+    return parseStrictJson(await resp.text()) as T;
   } finally {
     window.clearTimeout(timer);
   }

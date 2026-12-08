@@ -1,5 +1,7 @@
 import JSZip from 'jszip';
-import { verifyBundleManifestLocally, verifyProvenanceChainLocally } from './cryptoVerify';
+import { parseStrictJson } from './jcs';
+import { parseEd25519SpkiPem, sha256Hex, verifyBundleManifestLocally, verifyKeyManifestEntryLocally, verifyProvenanceChainLocally } from './cryptoVerify';
+import { merkleRootHex, verifyConsistencyProof, verifySignedTreeHead, type SignedTreeHead } from './merkle';
 import type { BundleVerificationFailure, DAGResponse, MerkleProof, ProvenanceNode } from '../types/aerialproof';
 
 export interface BundleUploadLimits { maxEntries:number; maxEntryBytes:number; maxTotalBytes:number; maxCompressionRatio:number }
@@ -18,7 +20,7 @@ export interface BundleUploadVerificationResult {
   reasons:string[];
   bundle_id:string|null;
 }
-const REQUIRED=['bundle.sig','dag_nodes.json','manifest.json','merkle_proofs.json','public_key.pem'];
+const REQUIRED=['bundle.sig','dag_nodes.json','manifest.json','merkle_proofs.json','public_key.pem','key_manifest.json','signed_tree_heads.json'];
 const resultError=(reason:string):BundleUploadVerificationResult=>({status:'REJECTED_UNSAFE_ARCHIVE',verified:false,zip_safety_checks_passed:false,bundle_signature_valid:false,signatures_verified:0,hashes_verified:0,merkle_proofs_verified:0,merkle_proofs_total:0,nodes:[],failures:[{layer:'archive',reason,node_hash:null,proof_index:null}],reasons:[reason],bundle_id:null});
 function read32(b:Uint8Array,p:number){return (b[p]!|(b[p+1]!<<8)|(b[p+2]!<<16)|(b[p+3]!<<24))>>>0;}
 function preflight(bytes:Uint8Array,limits:BundleUploadLimits):string|null{
@@ -48,7 +50,7 @@ function preflight(bytes:Uint8Array,limits:BundleUploadLimits):string|null{
   const extra=[...names].filter(name=>!REQUIRED.includes(name));if(extra.length)return `Unsafe archive: unlisted entries are not allowed: ${extra.join(', ')}.`;
   return null;
 }
-const decodeJson=<T>(bytes:Uint8Array,name:string):T=>{try{return JSON.parse(new TextDecoder().decode(bytes)) as T;}catch(err){throw new Error(`Invalid ${name}: ${err instanceof Error?err.message:'JSON parse failed'}`);}};
+const decodeJson=<T>(bytes:Uint8Array,name:string):T=>{try{return parseStrictJson(new TextDecoder().decode(bytes)) as T;}catch(err){throw new Error(`Invalid ${name}: ${err instanceof Error?err.message:'JSON parse failed'}`);}};
 
 export async function verifyUploadedBundle(input:File|ArrayBuffer|Uint8Array,overrides:Partial<BundleUploadLimits>={}):Promise<BundleUploadVerificationResult>{
   const limits={...DEFAULT_BUNDLE_LIMITS,...overrides};
@@ -57,14 +59,25 @@ export async function verifyUploadedBundle(input:File|ArrayBuffer|Uint8Array,ove
     const safety=preflight(bytes,limits);if(safety)return resultError(safety);
     const zip=await JSZip.loadAsync(bytes,{checkCRC32:true,createFolders:false});
     const payloads=await Promise.all(REQUIRED.map(async name=>{const f=zip.file(name);if(!f)throw new Error(`Missing archive entry ${name}`);return [name,await f.async('uint8array')] as const;}));
-    const files=new Map(payloads);const manifest=decodeJson<Record<string,unknown>>(files.get('manifest.json')!,'manifest.json');const nodes=decodeJson<ProvenanceNode[]>(files.get('dag_nodes.json')!,'dag_nodes.json');const proofs=decodeJson<MerkleProof[]>(files.get('merkle_proofs.json')!,'merkle_proofs.json');const pem=new TextDecoder().decode(files.get('public_key.pem')!);const signature=new TextDecoder().decode(files.get('bundle.sig')!).trim();
+    const files=new Map(payloads);const manifest=decodeJson<Record<string,unknown>>(files.get('manifest.json')!,'manifest.json');const keyManifest=decodeJson<Record<string,unknown>>(files.get('key_manifest.json')!,'key_manifest.json');const sthRecord=decodeJson<{history:SignedTreeHead[];consistency_proofs:string[][];custody_history:Array<{sth:SignedTreeHead;consistency_proof:string[]}>;custody_leaf_hashes:string[]}>(files.get('signed_tree_heads.json')!,'signed_tree_heads.json');const nodes=decodeJson<ProvenanceNode[]>(files.get('dag_nodes.json')!,'dag_nodes.json');const proofs=decodeJson<MerkleProof[]>(files.get('merkle_proofs.json')!,'merkle_proofs.json');const pem=new TextDecoder().decode(files.get('public_key.pem')!);const signature=new TextDecoder().decode(files.get('bundle.sig')!).trim();
     if(!Array.isArray(nodes)||!Array.isArray(proofs))return resultError('Malformed bundle: dag_nodes.json and merkle_proofs.json must be arrays.');
-    const signatureCheck=await verifyBundleManifestLocally(manifest,signature,pem);
-    const dagData={mission_id:String(manifest.bundle_id??'uploaded-bundle'),nodes,edges:[],merkle_proofs:proofs,bundle_verification:{status:'INVALID',verified:false,bundle_path:'uploaded',bundle_id:String(manifest.bundle_id??''),signer_key_id:String(manifest.signer_key_id??''),merkle_root:String(manifest.merkle_root??''),node_count:nodes.length,bundle_signature_valid:signatureCheck.verified,dag_integrity_valid:false,merkle_proofs_valid:false,failed_node_hashes:[],failed_proof_indices:[],failures:[]},ledger_verified:false,ledger_event_count:0,public_key_pem:pem} as unknown as DAGResponse;
+    const signatureCheck=await verifyBundleManifestLocally(manifest,signature,pem,keyManifest);
+    const sth=sthRecord.history?.at(-1);
+    let sthValid=Boolean(sth&&await sha256Hex(files.get('signed_tree_heads.json')!)===manifest.sth_sha256&&await verifySignedTreeHead(sth,pem,String(manifest.merkle_root))&&sth.tree_size===nodes.length);
+    let previous:SignedTreeHead|undefined;
+    for(const record of sthRecord.custody_history??[]){
+      const head=record.sth;const leaves=(sthRecord.custody_leaf_hashes??[]).slice(0,head.tree_size).map(value=>new TextEncoder().encode(value));
+      const parsedAuthority=await parseEd25519SpkiPem(pem);
+      const lifecycleValid=await verifyKeyManifestEntryLocally(keyManifest,parsedAuthority.rawPublicKey,parsedAuthority.keyId,head.key_id,head.timestamp_utc);
+      if(head.tree_size>(sthRecord.custody_leaf_hashes??[]).length||!lifecycleValid||!(await verifySignedTreeHead(head,pem,await merkleRootHex(leaves)))||(previous&&!(await verifyConsistencyProof(previous.root_hash,previous.tree_size,head.root_hash,head.tree_size,record.consistency_proof))))sthValid=false;
+      previous=head;
+    }
+    const dagData={mission_id:String(manifest.bundle_id??'uploaded-bundle'),nodes,edges:[],merkle_proofs:proofs,key_manifest:keyManifest,signed_tree_heads:sthRecord.history,consistency_proofs:sthRecord.consistency_proofs,bundle_verification:{status:'INVALID',verified:false,bundle_path:'uploaded',bundle_id:String(manifest.bundle_id??''),signer_key_id:String(manifest.signer_key_id??''),merkle_root:String(manifest.merkle_root??''),node_count:nodes.length,bundle_signature_valid:signatureCheck.verified,dag_integrity_valid:false,merkle_proofs_valid:false,failed_node_hashes:[],failed_proof_indices:[],failures:[]},ledger_verified:false,ledger_event_count:0,public_key_pem:pem} as unknown as DAGResponse;
     const chain=await verifyProvenanceChainLocally(dagData,pem);const listed=Array.isArray(manifest.node_hashes)?manifest.node_hashes:[];const manifestHashesMatch=nodes.length===Number(manifest.node_count)&&nodes.length===listed.length&&nodes.every((node,i)=>node.node_hash===listed[i]);
-    const verified=signatureCheck.verified&&chain.verified&&manifestHashesMatch;
+    const verified=signatureCheck.verified&&chain.verified&&manifestHashesMatch&&sthValid;
     const failures:BundleVerificationFailure[]=[...chain.failures.map(f=>({layer:f.layer==='key'?'signature':f.layer,reason:f.reason,node_hash:f.node_hash,proof_index:f.proof_index} as BundleVerificationFailure))];
     if(!signatureCheck.verified)failures.unshift({layer:'signature',reason:signatureCheck.reason,node_hash:null,proof_index:null});
+    if(!sthValid)failures.push({layer:'signature',reason:'Signed Tree Head signature, root, tree size, or digest verification failed',node_hash:null,proof_index:null});
     if(!manifestHashesMatch)failures.push({layer:'dag',reason:'manifest node_count/node_hashes do not match dag_nodes.json',node_hash:null,proof_index:null});
     return {status:verified?'VERIFIED':'TAMPERED',verified,zip_safety_checks_passed:true,bundle_signature_valid:signatureCheck.verified,signatures_verified:chain.signatures_verified,hashes_verified:chain.hashes_verified,merkle_proofs_verified:chain.merkle_proofs_verified,merkle_proofs_total:chain.merkle_proofs_total,nodes,failures,reasons:failures.map(f=>f.reason),bundle_id:String(manifest.bundle_id??'')||null};
   }catch(err){return resultError(err instanceof Error?`Archive rejected: ${err.message}`:'Archive rejected: unknown ZIP or JSON parsing failure.');}

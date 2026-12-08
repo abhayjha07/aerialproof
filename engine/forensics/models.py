@@ -175,9 +175,10 @@ class PerceptualHashResult(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    dhash: int
+    # Preserve the full 64-bit value across JavaScript JSON parsers.
+    dhash: str
     dhash_hex: str
-    phash: int
+    phash: str
     phash_hex: str
     near_duplicates: list[PerceptualMatch] = Field(default_factory=list)
     flags: list[ForensicFlag] = Field(default_factory=list)

@@ -1,0 +1,96 @@
+{
+  "source": "cyberphone/json-canonicalization testdata arrays, structures, unicode, weird, values plus strict RFC 8785 edge vectors",
+  "valid": [
+    {
+      "name": "cyberphone-arrays",
+      "input_json": "[56,{\"d\":true,\"10\":null,\"1\":[]}]",
+      "canonical": "[56,{\"1\":[],\"10\":null,\"d\":true}]"
+    },
+    {
+      "name": "cyberphone-structures",
+      "input_json": "{\"1\":{\"f\":{\"f\":\"hi\",\"F\":5},\"\\n\":56.0},\"10\":{},\"\":\"empty\",\"a\":{},\"111\":[{\"e\":\"yes\",\"E\":\"no\"}],\"A\":{}}",
+      "canonical": "{\"\":\"empty\",\"1\":{\"\\n\":56,\"f\":{\"F\":5,\"f\":\"hi\"}},\"10\":{},\"111\":[{\"E\":\"no\",\"e\":\"yes\"}],\"A\":{},\"a\":{}}"
+    },
+    {
+      "name": "cyberphone-unicode",
+      "input_json": "{\"Unnormalized Unicode\":\"A\\u030a\"}",
+      "canonical": "{\"Unnormalized Unicode\":\"Å\"}"
+    },
+    {
+      "name": "cyberphone-weird",
+      "input_json": "{\"\\u20ac\":\"Euro Sign\",\"\\r\":\"Carriage Return\",\"\\u000a\":\"Newline\",\"1\":\"One\",\"\\u0080\":\"Control\\u007f\",\"\\ud83d\\ude02\":\"Smiley\",\"\\u00f6\":\"Latin Small Letter O With Diaeresis\",\"\\ufb33\":\"Hebrew Letter Dalet With Dagesh\",\"</script>\":\"Browser Challenge\"}",
+      "canonical": "{\"\\n\":\"Newline\",\"\\r\":\"Carriage Return\",\"1\":\"One\",\"</script>\":\"Browser Challenge\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😂\":\"Smiley\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}"
+    },
+    {
+      "name": "cyberphone-french",
+      "input_json": "{\"peach\":\"This sorting order\",\"péché\":\"is wrong according to French\",\"pêche\":\"but canonicalization MUST\",\"sin\":\"ignore locale\"}",
+      "canonical": "{\"peach\":\"This sorting order\",\"péché\":\"is wrong according to French\",\"pêche\":\"but canonicalization MUST\",\"sin\":\"ignore locale\"}"
+    },
+    {
+      "name": "cyberphone-values",
+      "input_json": "{\"numbers\":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],\"string\":\"\\u20ac$\\u000F\\u000aA\\u0027\\u0042\\u0022\\u005c\\\\\\\"\\/\",\"literals\":[null,true,false]}",
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
+    },
+    {
+      "name": "astral-before-bmp",
+      "input_json": "{\"～\":\"tilde\",\"😀\":\"emoji\"}",
+      "canonical": "{\"😀\":\"emoji\",\"～\":\"tilde\"}"
+    },
+    {
+      "name": "number-boundaries",
+      "input_json": "[-0.0,1e21,1e-7]",
+      "canonical": "[0,1e+21,1e-7]"
+    },
+    {
+      "name": "safe-integer-boundaries",
+      "input_json": "[9007199254740991,-9007199254740991]",
+      "canonical": "[9007199254740991,-9007199254740991]"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "duplicate-key",
+      "input_json": "{\"a\":1,\"a\":2}"
+    },
+    {
+      "name": "unsafe-positive-integer",
+      "input_json": "9007199254740992"
+    },
+    {
+      "name": "unsafe-negative-integer",
+      "input_json": "-9007199254740992"
+    },
+    {
+      "name": "unsafe-integer-valued-decimal",
+      "input_json": "9007199254740992.0"
+    },
+    {
+      "name": "unsafe-integer-valued-exponent",
+      "input_json": "9.007199254740992e15"
+    },
+    {
+      "name": "lone-surrogate-value",
+      "input_json": "\"\\ud800\""
+    },
+    {
+      "name": "lone-surrogate-key",
+      "input_json": "{\"\\udfff\":1}"
+    },
+    {
+      "name": "nan",
+      "input_json": "NaN"
+    },
+    {
+      "name": "infinity",
+      "input_json": "Infinity"
+    },
+    {
+      "name": "negative-infinity",
+      "input_json": "-Infinity"
+    },
+    {
+      "name": "overflow-exponent",
+      "input_json": "1e400"
+    }
+  ]
+}

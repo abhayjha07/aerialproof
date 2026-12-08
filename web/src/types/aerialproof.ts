@@ -132,9 +132,9 @@ export interface PerceptualMatch {
 }
 
 export interface PerceptualHashResult {
-  dhash: number;
+  dhash: string;
   dhash_hex: string;
-  phash: number;
+  phash: string;
   phash_hex: string;
   near_duplicates: PerceptualMatch[];
   flags: ForensicFlag[];
@@ -534,6 +534,11 @@ export interface DAGResponse {
   ledger_verified: boolean;
   ledger_event_count: number;
   public_key_pem: string;
+  key_manifest?: unknown;
+  signed_tree_heads?: Array<{ tree_size: number; root_hash: string; timestamp_utc: string; key_id: string; signature: string }>;
+  consistency_proofs?: string[][];
+  custody_tree_heads?: Array<{ sth: { tree_size: number; root_hash: string; timestamp_utc: string; key_id: string; signature: string }; consistency_proof: string[] }>;
+  custody_leaf_hashes?: string[];
 }
 
 export interface HealthResponse {

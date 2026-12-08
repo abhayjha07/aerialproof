@@ -1,4 +1,7 @@
 import * as ed from '@noble/ed25519';
+import { blake3 } from 'hash-wasm';
+import { canonicalizeJcsBytes } from './jcs';
+export { canonicalizeJcs, canonicalizeJcsBytes, parseStrictJson } from './jcs';
 import type {
   DAGResponse,
   MerkleProof,
@@ -16,6 +19,35 @@ const ED25519_SPKI_PREFIX = Uint8Array.from([
 ]);
 
 const textEncoder = new TextEncoder();
+const ED25519_ORDER = BigInt('0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed');
+const ED25519_FIELD = BigInt('0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed');
+const SMALL_ORDER_KEYS = new Set(['01'+'00'.repeat(31),'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a','00'.repeat(31)+'80','26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05','ec'+'ff'.repeat(30)+'7f','26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85','00'.repeat(32),'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa']);
+const signatureMessage = (context: string, payload: Uint8Array) => {
+  if (!/^[A-Za-z0-9_]+$/.test(context)) throw new Error('Invalid signature context');
+  const prefix = textEncoder.encode(`aerialproof/v1/${context}\0`);
+  const out = new Uint8Array(prefix.length + payload.length); out.set(prefix); out.set(payload, prefix.length); return out;
+};
+
+export async function blake3Hex(data: Uint8Array): Promise<string> { return blake3(data); }
+
+export async function verifyDualDigest(data: Uint8Array, digest: { sha256?: unknown; blake3?: unknown }): Promise<boolean> {
+  try {
+    if (typeof digest.sha256 !== 'string' || typeof digest.blake3 !== 'string' || !HEX64_RE.test(digest.sha256) || !HEX64_RE.test(digest.blake3)) return false;
+    return await sha256Hex(data) === digest.sha256 && await blake3Hex(data) === digest.blake3;
+  } catch { return false; }
+}
+
+export function hasValidDualDigests(value: unknown): boolean {
+  if (Array.isArray(value)) return value.every(hasValidDualDigests);
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    if ('sha256' in record || 'blake3' in record) {
+      if (typeof record.sha256 !== 'string' || typeof record.blake3 !== 'string' || !HEX64_RE.test(record.sha256) || !HEX64_RE.test(record.blake3)) return false;
+    }
+    return Object.values(record).every(hasValidDualDigests);
+  }
+  return true;
+}
 
 export interface ParsedEd25519Key {
   rawPublicKey: Uint8Array;
@@ -51,88 +83,69 @@ export interface ClientVerificationReport {
   failures: ClientVerificationFailure[];
 }
 
-export async function verifyBundleManifestLocally(manifest: unknown, signatureHex: string, pubkeyPem: string): Promise<{ verified: boolean; reason: string }> {
+export async function verifyBundleManifestLocally(manifest: unknown, signatureHex: string, pubkeyPem: string, keyManifest?: unknown): Promise<{ verified: boolean; reason: string }> {
   try {
     const parsed = await parseEd25519SpkiPem(pubkeyPem);
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return { verified: false, reason: 'Manifest must be a JSON object' };
     const record = manifest as Record<string, unknown>;
+    if (!keyManifest || typeof keyManifest !== 'object' || !Array.isArray((keyManifest as { entries?: unknown }).entries)) return { verified: false, reason: 'Missing or malformed key_manifest.json' };
+    if (await sha256Hex(canonicalizeJcsBytes(keyManifest)) !== record.key_manifest_sha256) return { verified: false, reason: 'key_manifest.json digest does not match signed manifest' };
+    if (!(await verifyKeyManifestEntryLocally(keyManifest, parsed.rawPublicKey, parsed.keyId, parsed.keyId, String(record.created_at_utc ?? '')))) return { verified: false, reason: 'key_manifest.json signature or signer validity failed' };
     if (record.signer_key_id !== parsed.keyId) return { verified: false, reason: 'Manifest signer_key_id does not match embedded public key' };
     if (!/^[0-9a-f]{128}$/i.test(signatureHex)) return { verified: false, reason: 'Malformed bundle.sig Ed25519 hex encoding' };
-    const valid = await ed.verifyAsync(hexToBytes(signatureHex), canonicalizeJcsBytes(manifest), parsed.rawPublicKey);
+    const valid = await verifyDomainSignature(parsed.rawPublicKey, canonicalizeJcsBytes(manifest), signatureHex, 'bundle_manifest');
     return valid ? { verified: true, reason: 'Bundle manifest Ed25519 signature verified' } : { verified: false, reason: 'bundle.sig Ed25519 signature verification failed' };
   } catch (err) {
     return { verified: false, reason: err instanceof Error ? err.message : 'Unable to verify bundle manifest signature' };
   }
 }
 
+export async function verifyKeyManifestEntryLocally(manifest: unknown, authorityPublicKey: Uint8Array, authorityKeyId: string, keyId: string, timestamp: string): Promise<boolean> {
+  try {
+    if (!manifest || typeof manifest !== 'object') return false;
+    const record = manifest as { authority_key_id?: unknown; entries?: unknown };
+    if (record.authority_key_id !== authorityKeyId || !Array.isArray(record.entries)) return false;
+    const entry = record.entries.find((item) => item && typeof item === 'object' && (item as { key_id?: unknown }).key_id === keyId) as Record<string, unknown> | undefined;
+    if (!entry || typeof entry.signature !== 'string' || typeof entry.public_key_pem !== 'string') return false;
+    const parsed = await parseEd25519SpkiPem(entry.public_key_pem);
+    if (parsed.keyId !== keyId) return false;
+    const unsigned = { ...entry }; delete unsigned.signature;
+    if (!(await verifyDomainSignature(authorityPublicKey, canonicalizeJcsBytes(unsigned), entry.signature, 'key_manifest'))) return false;
+    const isUtcTimestamp = (value: unknown): value is string => typeof value === 'string'
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/.test(value)
+      && Number.isFinite(Date.parse(value));
+    if (!['active', 'rotated', 'revoked'].includes(String(entry.status))) return false;
+    if (!isUtcTimestamp(timestamp) || !isUtcTimestamp(entry.not_before) || !isUtcTimestamp(entry.not_after)) return false;
+    if (entry.revoked_at != null && !isUtcTimestamp(entry.revoked_at)) return false;
+    const ts = Date.parse(timestamp); const before = Date.parse(entry.not_before); const after = Date.parse(entry.not_after);
+    if (ts < before || ts > after || entry.status === 'revoked' && entry.revoked_at == null) return false;
+    if (entry.revoked_at != null && ts >= Date.parse(entry.revoked_at)) return false;
+    return true;
+  } catch { return false; }
+}
+
+export async function verifyDomainSignature(publicKey: Uint8Array, payload: Uint8Array, signatureHex: string, context: string): Promise<boolean> {
+  return verifyEd25519Raw(publicKey, signatureMessage(context, payload), signatureHex);
+}
+
+export async function verifyEd25519Raw(publicKey: Uint8Array, payload: Uint8Array, signatureHex: string): Promise<boolean> {
+  if (!HEX128_RE.test(signatureHex) || publicKey.length !== 32) return false;
+  try {
+    const signature = hexToBytes(signatureHex);
+    if (SMALL_ORDER_KEYS.has(bytesToHex(publicKey))) return false;
+    const r = signature.slice(0,32); const y = BigInt(`0x${bytesToHex(r.slice().reverse())}`) & ((1n<<255n)-1n);
+    if (y >= ED25519_FIELD || (y === 1n || y === ED25519_FIELD - 1n) && (r[31]! & 0x80)!==0) return false;
+    const s = signature.slice(32);
+    let scalar = 0n; for (let i = s.length - 1; i >= 0; i -= 1) scalar = (scalar << 8n) + BigInt(s[i]!);
+    if (scalar >= ED25519_ORDER) return false;
+    return await ed.verifyAsync(signature, payload, publicKey, { zip215: false });
+  } catch { return false; }
+}
+
 export interface LocalTamperSimulation {
   mutatedDag: DAGResponse;
   targetNodeHash: string | null;
   description: string;
-}
-
-function compareUtf16CodeUnits(a: string, b: string): number {
-  const len = Math.min(a.length, b.length);
-  for (let i = 0; i < len; i += 1) {
-    const ca = a.charCodeAt(i);
-    const cb = b.charCodeAt(i);
-    if (ca !== cb) {
-      return ca - cb;
-    }
-  }
-  return a.length - b.length;
-}
-
-/**
- * Deterministic RFC 8785 JSON Canonicalization Scheme (JCS) serializer matching `engine/crypto/jcs.py`.
- * Uses UTF-16 code-unit object key sorting, zero whitespace, and ES2015 finite number serialization.
- */
-export function canonicalizeJcs(value: unknown): string {
-  if (value === null) {
-    return 'null';
-  }
-  if (typeof value === 'boolean') {
-    return value ? 'true' : 'false';
-  }
-  if (typeof value === 'number') {
-    if (!Number.isFinite(value)) {
-      throw new Error(`Non-finite number ${String(value)} is not permitted in RFC 8785 JCS`);
-    }
-    if (Number.isInteger(value) && (value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER)) {
-      throw new Error(`Integer ${String(value)} exceeds IEEE 754 safe integer range`);
-    }
-    return Object.is(value, -0) ? '0' : JSON.stringify(value);
-  }
-  if (typeof value === 'string') {
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) {
-    const parts = value.map((item) => {
-      if (item === undefined) {
-        throw new Error('Array elements cannot be undefined in RFC 8785 JCS');
-      }
-      return canonicalizeJcs(item);
-    });
-    return `[${parts.join(',')}]`;
-  }
-  if (typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    const keys = Object.keys(record).sort(compareUtf16CodeUnits);
-    const parts: string[] = [];
-    for (const k of keys) {
-      const v = record[k];
-      if (v === undefined) {
-        continue;
-      }
-      parts.push(`${JSON.stringify(k)}:${canonicalizeJcs(v)}`);
-    }
-    return `{${parts.join(',')}}`;
-  }
-  throw new Error(`Unsupported value type "${typeof value}" for RFC 8785 JCS`);
-}
-
-export function canonicalizeJcsBytes(value: unknown): Uint8Array {
-  return textEncoder.encode(canonicalizeJcs(value));
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -425,6 +438,44 @@ export async function verifyProvenanceChainLocally(
   }
 
   const nodes = dagData.nodes;
+  const sthHistory = dagData.signed_tree_heads ?? [];
+  const transitions = dagData.consistency_proofs ?? [];
+  if (sthHistory.length === 0) failures.push({ layer: 'signature', node_hash: null, node_type: null, proof_index: null, expected_hash: dagData.bundle_verification.merkle_root, actual_hash: null, reason: 'Signed Tree Head history is missing' });
+  if (transitions.length !== Math.max(0, sthHistory.length - 1)) failures.push({ layer: 'merkle', node_hash: null, node_type: null, proof_index: null, expected_hash: null, actual_hash: null, reason: 'Signed Tree Head consistency proof history is incomplete' });
+  let priorSth: NonNullable<typeof sthHistory[number]> | undefined;
+  for (let i = 0; i < sthHistory.length; i += 1) {
+    const head = sthHistory[i]!;
+    const leaves = nodes.slice(0, head.tree_size).map((node) => canonicalizeJcsBytes(node));
+    const root = head.tree_size > 0 && head.tree_size <= nodes.length ? await merkleRootFromBytes(leaves) : null;
+    const lifecycleValid = dagData.key_manifest !== undefined && head.key_id === parsedKey.keyId && await verifyKeyManifestEntryLocally(dagData.key_manifest, parsedKey.rawPublicKey, parsedKey.keyId, head.key_id, head.timestamp_utc);
+    const { signature, ...unsigned } = head;
+    const signatureValid = lifecycleValid && await verifyDomainSignature(parsedKey.rawPublicKey, canonicalizeJcsBytes(unsigned), signature, 'sth');
+    if (!signatureValid || root !== head.root_hash || (i === sthHistory.length - 1 && (head.tree_size !== nodes.length || head.root_hash !== dagData.bundle_verification.merkle_root))) {
+      failures.push({ layer: 'signature', node_hash: null, node_type: null, proof_index: null, expected_hash: root ?? dagData.bundle_verification.merkle_root, actual_hash: head.root_hash, reason: 'Missing or invalid Signed Tree Head signature, root, key, or tree size' });
+    }
+    if (priorSth) {
+      const proof = transitions[i - 1];
+      if (!proof || !(await verifyConsistencyHashes(priorSth.root_hash, priorSth.tree_size, head.root_hash, head.tree_size, proof))) failures.push({ layer: 'merkle', node_hash: null, node_type: null, proof_index: i - 1, expected_hash: head.root_hash, actual_hash: null, reason: 'Signed Tree Head consistency proof verification failed' });
+    }
+    priorSth = head;
+  }
+  const custodyHistory = dagData.custody_tree_heads ?? [];
+  const custodyLeaves = dagData.custody_leaf_hashes ?? [];
+  let priorCustody: (typeof custodyHistory)[number]['sth'] | undefined;
+  for (let i = 0; i < custodyHistory.length; i += 1) {
+    const record = custodyHistory[i]!;
+    const head = record.sth;
+    const leafPrefix = custodyLeaves.slice(0, head.tree_size).map((value) => textEncoder.encode(value));
+    const root = head.tree_size > 0 && head.tree_size <= custodyLeaves.length ? await merkleRootFromBytes(leafPrefix) : null;
+    const lifecycleValid = dagData.key_manifest !== undefined && head.key_id === parsedKey.keyId && await verifyKeyManifestEntryLocally(dagData.key_manifest, parsedKey.rawPublicKey, parsedKey.keyId, head.key_id, head.timestamp_utc);
+    const { signature, ...unsigned } = head;
+    const signatureValid = lifecycleValid && await verifyDomainSignature(parsedKey.rawPublicKey, canonicalizeJcsBytes(unsigned), signature, 'sth');
+    if (!signatureValid || root !== head.root_hash) failures.push({ layer: 'signature', node_hash: null, node_type: null, proof_index: null, expected_hash: root, actual_hash: head.root_hash, reason: 'Custody Signed Tree Head signature, root, or key validity failed' });
+    if (priorCustody) {
+      if (!(await verifyConsistencyHashes(priorCustody.root_hash, priorCustody.tree_size, head.root_hash, head.tree_size, record.consistency_proof))) failures.push({ layer: 'merkle', node_hash: null, node_type: null, proof_index: i - 1, expected_hash: head.root_hash, actual_hash: null, reason: 'Custody Signed Tree Head consistency proof verification failed' });
+    } else if (record.consistency_proof.length !== 0) failures.push({ layer: 'merkle', node_hash: null, node_type: null, proof_index: i, expected_hash: null, actual_hash: null, reason: 'First custody Signed Tree Head must not include a consistency proof' });
+    priorCustody = head;
+  }
   const nodesByHash = new Map<string, ProvenanceNode>();
   const childrenMap = new Map<string, string[]>();
 
@@ -473,6 +524,10 @@ export async function verifyProvenanceChainLocally(
     const node = nodes[i];
     if (!node) {
       continue;
+    }
+    if (!hasValidDualDigests(node.payload)) {
+      failedNodeSet.add(node.node_hash);
+      failures.push({ layer: 'dag', node_hash: node.node_hash, node_type: node.node_type, proof_index: null, expected_hash: null, actual_hash: null, reason: 'Dual digest downgrade or malformed digest: both sha256 and blake3 are required' });
     }
 
     // 1. Canonical RFC 8785 node_hash verification
@@ -535,9 +590,9 @@ export async function verifyProvenanceChainLocally(
     } else {
       let sigOk = false;
       try {
-        const sigBytes = hexToBytes(node.signature);
         const msgBytes = textEncoder.encode(node.node_hash);
-        sigOk = await ed.verifyAsync(sigBytes, msgBytes, parsedKey.rawPublicKey);
+        const lifecycleValid = dagData.key_manifest !== undefined && await verifyKeyManifestEntryLocally(dagData.key_manifest, parsedKey.rawPublicKey, parsedKey.keyId, node.key_id, node.timestamp_utc);
+        sigOk = lifecycleValid && await verifyDomainSignature(parsedKey.rawPublicKey, msgBytes, node.signature, node.node_type);
       } catch {
         sigOk = false;
       }
@@ -687,6 +742,47 @@ export async function verifyProvenanceChainLocally(
     failed_proof_indices: failedProofIndices,
     failures,
   };
+}
+
+async function verifyConsistencyHashes(oldRoot: string, oldSize: number, newRoot: string, newSize: number, proof: string[]): Promise<boolean> {
+  try {
+    if (!HEX64_RE.test(oldRoot) || !HEX64_RE.test(newRoot) || oldSize < 1 || newSize < oldSize || proof.length !== consistencyProofLength(oldSize, newSize, true) || proof.some((p) => !HEX64_RE.test(p))) return false;
+    if (oldSize === newSize) return proof.length === 0 && oldRoot === newRoot;
+    let fn = oldSize - 1; let sn = newSize - 1; while (fn & 1) { fn >>= 1; sn >>= 1; }
+    let at = 0; let fr: Uint8Array; let sr: Uint8Array;
+    if (fn === 0) { fr = hexToBytes(oldRoot); sr = hexToBytes(oldRoot); } else { fr = hexToBytes(proof[0] ?? ''); sr = fr; at = 1; }
+    for (; at < proof.length; at += 1) {
+      if (sn === 0) return false;
+      const sibling = hexToBytes(proof[at]!);
+      if ((fn & 1) !== 0 || fn === sn) {
+        fr = await sha256(concatBytes(0x01, sibling, fr));
+        sr = await sha256(concatBytes(0x01, sibling, sr));
+        while (fn !== 0 && (fn & 1) === 0) { fn >>= 1; sn >>= 1; }
+      } else sr = await sha256(concatBytes(0x01, sr, sibling));
+      fn >>= 1; sn >>= 1;
+    }
+    return fn === 0 && bytesToHex(fr) === oldRoot && bytesToHex(sr) === newRoot;
+  } catch { return false; }
+}
+
+function consistencyProofLength(oldSize: number, newSize: number, complete: boolean): number {
+  if (oldSize === newSize) return complete ? 0 : 1;
+  let split = 1;
+  while (split * 2 < newSize) split *= 2;
+  return oldSize <= split
+    ? consistencyProofLength(oldSize, split, complete) + 1
+    : consistencyProofLength(oldSize - split, newSize - split, false) + 1;
+}
+
+async function merkleRootFromBytes(leaves: Uint8Array[]): Promise<string> {
+  const root = async (items: Uint8Array[]): Promise<Uint8Array> => {
+    if (items.length === 1) return sha256(concatBytes(0x00, items[0]!));
+    let split = 1;
+    while (split * 2 < items.length) split *= 2;
+    return sha256(concatBytes(0x01, await root(items.slice(0, split)), await root(items.slice(split))));
+  };
+  if (leaves.length === 0) throw new Error('Merkle tree requires at least one leaf');
+  return bytesToHex(await root(leaves));
 }
 
 /**
