@@ -24,3 +24,10 @@ dist/
 build/
 *.egg-info/
 *.aproof
+!web/public/demo/*.aproof
+
+# Frontend build & dependencies
+web/node_modules/
+web/dist/
+web/.vite/
+web/coverage/

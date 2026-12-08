@@ -164,10 +164,17 @@ class MissionStore:
 
     def get_dag(self, mission_id: str) -> DAGResponse:
         art = self.get_artifact(mission_id)
+        merkle_proofs: list[dict[str, Any]] = []
+        bundle_p = Path(art.bundle_path)
+        if bundle_p.is_file():
+            with zipfile.ZipFile(bundle_p, "r") as zf:
+                if "merkle_proofs.json" in zf.namelist():
+                    merkle_proofs = json.loads(zf.read("merkle_proofs.json").decode("utf-8"))
         return DAGResponse(
             mission_id=art.mission_id,
             nodes=art.dag_nodes,
             edges=art.dag_edges,
+            merkle_proofs=merkle_proofs,
             bundle_verification=art.bundle_verification,
             ledger_verified=art.ledger_verified,
             ledger_event_count=art.ledger_event_count,

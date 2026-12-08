@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  color-scheme: dark;
+  --surface-0: #0b0f17;
+  --surface-1: #111827;
+  --surface-2: #161f2e;
+  --border-hairline: rgba(148, 163, 184, 0.16);
+  --accent-sky: #38bdf8;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-crimson: #ef4444;
+}
+
+body {
+  background-color: var(--surface-0);
+  color: #f1f5f9;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring across controls */
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-sky);
+  outline-offset: 2px;
+}
+
+/* Non-color active tab underline indicator (WCAG 1.4.1) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.25rem;
+  inset-block-end: -1px;
+  border-block-end: 2px solid var(--accent-sky);
+}
+
+/* Brand-consistent accessible native range slider */
+input[type="range"].forensic-slider {
+  --slider-track-size: 0.375rem;
+  --slider-thumb-size: 1rem;
+  --slider-track-radius: 999px;
+  --slider-track-color: #1f2937;
+  --slider-fill-color: #38bdf8;
+  --slider-thumb-color: #e0f2fe;
+  --control-value: 55;
+  --slider-progress: calc(var(--control-value) * 1%);
+
+  appearance: none;
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].forensic-slider::-webkit-slider-runnable-track {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].forensic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2 - 1px);
+  border-radius: 999px;
+  border: 2px solid #0b0f17;
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 0 1px var(--accent-sky);
+}
+
+input[type="range"].forensic-slider::-moz-range-track {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].forensic-slider::-moz-range-progress {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].forensic-slider::-moz-range-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  border-radius: 999px;
+  border: 2px solid #0b0f17;
+  background: var(--slider-thumb-color);
+}
+
+/* Tamper Lab pulsing crimson highlight for directly compromised DAG node */
+@keyframes pulse-crimson-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 0 18px rgba(239, 68, 68, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 0 24px rgba(239, 68, 68, 0.55);
+  }
+}
+
+.dag-node-tampered {
+  animation: pulse-crimson-ring 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dag-node-tampered {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.75);
+  }
+}
+
+/* React Flow dark obsidian overrides */
+.react-flow__controls {
+  background: #111827 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 0.5rem !important;
+}
+
+.react-flow__controls-button {
+  background: #111827 !important;
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #161f2e !important;
+  color: #38bdf8 !important;
+}
+
+.react-flow__minimap {
+  background-color: #0b0f17 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 0.5rem !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

@@ -139,13 +139,14 @@ class SampleDetailResponse(BaseModel):
 
 
 class DAGResponse(BaseModel):
-    """Provenance DAG topology, verification status, and Ed25519 public key PEM."""
+    """Provenance DAG topology, verification status, Merkle proofs, and Ed25519 public key PEM."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     mission_id: str
     nodes: list[dict[str, Any]]
     edges: list[dict[str, str]]
+    merkle_proofs: list[dict[str, Any]] = Field(default_factory=list)
     bundle_verification: BundleVerificationReport
     ledger_verified: bool
     ledger_event_count: int
