@@ -1,0 +1,69 @@
+policy_version: "1.0.0"
+policy_name: "aerialproof-zero-trust-default"
+audit_status_notice: "Software Assurance Audit Status Only — NOT an operational intelligence certification or flight safety clearance."
+
+thresholds:
+  ela_ratio_review: 4.0
+  srm_ratio_review: 6.0
+  srm_kurtosis_review: 12.0
+  ood_review_score: 2.5
+  ood_hard_score: 12.0
+  psi_shift_review: 0.25
+
+  blur_p90_laplacian_min: 50.0
+  max_exposure_clip_fraction: 0.25
+  min_luminance_entropy_bits: 2.0
+
+  max_horiz_speed_mps: 35.0
+  max_vert_speed_mps: 15.0
+  max_jump_meters: 2500.0
+  label_quality_review_min: 0.35
+  contributor_quarantine_threshold: 0.35
+
+  canary_tolerance: 0.0001
+  ece_review_max: 0.10
+  stability_review_min: 0.70
+  patch_flip_rate_review: 0.35
+  target_hijack_review: 0.75
+  spectral_outlier_review: 4.0
+
+  triage_weight_entropy: 0.20
+  triage_weight_ood: 0.30
+  triage_weight_forensic: 0.30
+  triage_weight_contributor: 0.20
+
+hard_gates:
+  - HG_CONTAINER_DECODE_FAILURE
+  - HG_TRAILING_EOI_PAYLOAD
+  - HG_KINEMATIC_VIOLATION
+  - HG_SEVERE_OOD_OUTLIER
+  - HG_MODEL_IDENTITY_DRIFT
+  - HG_CANARY_DIVERGENCE
+  - HG_BUNDLE_TAMPERED
+  - HG_DAG_VERIFICATION_FAILED
+  - HG_LEDGER_CHAIN_BROKEN
+
+review_gates:
+  - RG_JPEG_DQT_ANOMALY
+  - RG_ELA_SPLICE_RESIDUAL
+  - RG_SRM_NOISE_RESIDUAL
+  - RG_NEAR_DUPLICATE_CLUSTER
+  - RG_OOD_BORDERLINE
+  - RG_DATASET_SHIFT
+  - RG_METADATA_DIMENSION_MISMATCH
+  - RG_VERTICAL_SPEED_ANOMALY
+  - RG_LABEL_FLIP_SUSPECTED
+  - RG_CONTRIBUTOR_QUARANTINED
+  - RG_GLOBAL_BLUR
+  - RG_EXPOSURE_CLIPPING
+  - RG_LOW_LUMINANCE_ENTROPY
+  - RG_PREPROCESS_SPEC_DRIFT
+  - RG_POOR_CALIBRATION_ECE
+  - RG_PERTURBATION_INSTABILITY
+  - RG_SENSITIVITY_PROBE_FLAGGED
+
+known_limitations:
+  - "Empirical heuristics (ELA/SRM, patch-hijack probing, SVD spectral checks) do not provide formal mathematical guarantees against adaptive white-box attacks or distributed imperceptible backdoors."
+  - "Cryptographic custody and container checks cannot detect physical staging, optical spoofing, or falsification occurring prior to digital sensor capture."
+  - "Policy output is a software evidence assurance status and does NOT certify tactical accuracy, mission safety, or operational intelligence readiness."
+  - "Statistical OOD and distribution-shift gates assume reference samples represent valid mission operating domains."

@@ -1,0 +1,950 @@
+from __future__ import annotations
+
+import base64
+import io
+import time
+import uuid
+from collections.abc import Sequence
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+import onnx
+import onnxruntime as ort
+from onnx import TensorProto, helper, numpy_helper
+from PIL import Image
+
+from engine.attacks.injectors import (
+    encode_jpeg_bytes,
+    inject_label_flip_attack,
+    inject_near_dup_flood_attack,
+    inject_ood_samples,
+    inject_post_hoc_report_tamper_attack,
+    inject_silent_model_swap_attack,
+    inject_splice_attack,
+    inject_telemetry_spoof_attack,
+    inject_trailing_bytes_attack,
+)
+from engine.attacks.models import (
+    MissionRunArtifact,
+    MissionSampleArtifact,
+    SampleVisualMaps,
+)
+from engine.crypto.bundle import export_bundle, verify_bundle
+from engine.crypto.hashing import hash_bytes, hash_file
+from engine.crypto.signing import generate_keypair, public_key_to_pem
+from engine.dataset.auditor import DatasetAuditConfig, DatasetAuditor
+from engine.dataset.floodnet import _render_synthetic_class_tile
+from engine.dataset.models import DatasetSample
+from engine.forensics.analyzer import ForensicsConfig, ForensicsEngine
+from engine.forensics.models import DroneTelemetryFrame, ImageForensicsReport
+from engine.forensics.spatial import _SRM_KV_KERNEL, extract_luminance
+from engine.model_audit.auditor import ModelAuditConfig, ModelAuditor
+from engine.model_audit.calibration import softmax_logits
+from engine.model_audit.canary import (
+    apply_preprocess,
+    capture_canary_baseline,
+    generate_canary_batch,
+)
+from engine.model_audit.identity import inspect_onnx_model
+from engine.model_audit.models import PreprocessSpec
+from engine.policy.evaluator import PolicyEngine, SamplePolicyInput
+from engine.provenance.dag import ProvenanceDAG
+from engine.provenance.ledger import CustodyLedger
+from engine.provenance.models import (
+    FinalReport,
+    ForensicAudit,
+    HumanReview,
+    InferenceRecord,
+    ModelAudit,
+    ModelRegistration,
+    NodeType,
+    PreprocessTransform,
+    ProvenanceNode,
+    RawArtifact,
+    create_signed_node,
+)
+from scipy import signal
+
+MISSION_CLASSES: tuple[str, ...] = (
+    "Building-non-flooded",
+    "Grass",
+    "Road-non-flooded",
+    "Water",
+)
+
+
+def _render_uav_tile(
+    label: str,
+    *,
+    size: int,
+    rng: np.random.Generator,
+    variant: int = 0,
+) -> np.ndarray:
+    """Render realistic optical-PSF UAV imagery with consistent sensor noise across classes."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float64)
+    if label == "Water":
+        phase = float(variant) * 1.4 + float(rng.uniform(0.0, 2.0))
+        ripple = 10.0 * np.sin(xx / 5.5 + phase) + 8.0 * np.cos(yy / 7.5 - phase)
+        img = np.stack(
+            [
+                30.0 + ripple + float(variant % 3) * 4.0,
+                84.0 + ripple,
+                132.0 + 1.2 * ripple,
+            ],
+            axis=-1,
+        )
+        rgb = np.clip(img, 0, 255).astype(np.uint8)
+        corner = max(24, size // 3)
+        pos_idx = variant % 4
+        if pos_idx == 0:
+            cv2.rectangle(rgb, (0, 0), (corner, corner), (150, 138, 122), -1)
+            for g in range(6, corner - 4, 8):
+                cv2.line(rgb, (g, 4), (g, corner - 4), (105, 95, 85), 2, lineType=cv2.LINE_AA)
+        elif pos_idx == 1:
+            cv2.rectangle(rgb, (size - corner, size - corner), (size, size), (145, 135, 118), -1)
+            for g in range(size - corner + 6, size - 4, 8):
+                cv2.line(rgb, (size - corner + 4, g), (size - 4, g), (100, 90, 80), 2, lineType=cv2.LINE_AA)
+        elif pos_idx == 2:
+            cv2.rectangle(rgb, (size - corner, 0), (size, corner), (152, 140, 125), -1)
+            for g in range(6, corner - 4, 8):
+                cv2.line(rgb, (size - corner + 4, g), (size - 4, g), (105, 95, 85), 2, lineType=cv2.LINE_AA)
+        else:
+            cv2.rectangle(rgb, (0, size - corner), (corner, size), (148, 136, 120), -1)
+            for g in range(6, corner - 4, 8):
+                cv2.line(rgb, (g, size - corner + 4), (g, size - 4), (100, 90, 80), 2, lineType=cv2.LINE_AA)
+    elif label == "Road-non-flooded":
+        base = np.full((size, size, 3), 0.0, dtype=np.float64)
+        base[:, :, :] = np.array([86.0, 88.0, 92.0])
+        rgb = base.astype(np.uint8)
+        offset = ((variant * 17) % max(20, size // 3)) - (size // 6)
+        if variant % 2 == 0:
+            y_mid = size // 2 + offset
+            cv2.line(rgb, (0, y_mid), (size - 1, y_mid), (235, 225, 140), 3, lineType=cv2.LINE_AA)
+            cv2.line(rgb, (0, max(8, y_mid - 28)), (size - 1, max(8, y_mid - 28)), (175, 175, 175), 2, lineType=cv2.LINE_AA)
+            cv2.line(rgb, (0, min(size - 8, y_mid + 28)), (size - 1, min(size - 8, y_mid + 28)), (175, 175, 175), 2, lineType=cv2.LINE_AA)
+        else:
+            x_mid = size // 2 + offset
+            cv2.line(rgb, (x_mid, 0), (x_mid, size - 1), (235, 225, 140), 3, lineType=cv2.LINE_AA)
+            cv2.line(rgb, (max(8, x_mid - 28), 0), (max(8, x_mid - 28), size - 1), (175, 175, 175), 2, lineType=cv2.LINE_AA)
+            cv2.line(rgb, (min(size - 8, x_mid + 28), 0), (min(size - 8, x_mid + 28), size - 1), (175, 175, 175), 2, lineType=cv2.LINE_AA)
+    else:
+        rgb = _render_synthetic_class_tile(label, size=size, rng=rng)
+
+    blurred = cv2.GaussianBlur(rgb, (3, 3), sigmaX=0.65)
+    noisy = blurred.astype(np.float64) + rng.normal(0.0, 4.5, size=(size, size, 3))
+    return np.clip(noisy, 0, 255).astype(np.uint8)
+
+
+def build_calibrated_floodnet_onnx(onnx_path: Path) -> tuple[Path, PreprocessSpec]:
+    """Create a deterministic, calibrated 4-class FloodNet CNN ONNX offline."""
+    path = Path(onnx_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    w_conv = np.zeros((4, 3, 3, 3), dtype=np.float32)
+    w_conv[0, 0, 1, 1] = 1.0  # f0: R channel (Building ~0.55, Road ~0.37, Grass ~0.23, Water ~0.16)
+
+    w_conv[1, 0, 1, 1] = -1.0
+    w_conv[1, 1, 1, 1] = 2.0
+    w_conv[1, 2, 1, 1] = -1.0  # f1: ExG = 2G - R - B
+
+    w_conv[2, 0, 1, 1] = -1.0
+    w_conv[2, 2, 1, 1] = 1.0  # f2: B - R
+
+    w_conv[3, :, 1, 1] = 1.0 / 3.0  # f3: mean luminance
+
+    w_fc = (
+        np.array(
+            [
+                [18.0, -8.0, -4.0, -10.0],
+                [-6.0, 15.0, -6.0, -6.0],
+                [-8.0, -6.0, -3.0, 16.0],
+                [6.0, 1.0, 3.0, 0.0],
+            ],
+            dtype=np.float32,
+        )
+        * 2.0
+    )
+    b_fc = np.array([-8.0, -1.2, 2.2, -0.5], dtype=np.float32) * 2.0
+
+    inp = helper.make_tensor_value_info("images", TensorProto.FLOAT, ["N", 3, 64, 64])
+    out = helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["N", 4])
+
+    nodes = [
+        helper.make_node(
+            "Conv",
+            inputs=["images", "conv1_W"],
+            outputs=["c1"],
+            kernel_shape=[3, 3],
+            pads=[1, 1, 1, 1],
+        ),
+        helper.make_node("Relu", inputs=["c1"], outputs=["r1"]),
+        helper.make_node("GlobalAveragePool", inputs=["r1"], outputs=["gap"]),
+        helper.make_node("Flatten", inputs=["gap"], outputs=["flat"], axis=1),
+        helper.make_node("Gemm", inputs=["flat", "fc_W", "fc_B"], outputs=["logits"]),
+    ]
+    graph = helper.make_graph(
+        nodes,
+        "aerialproof_floodnet_cnn",
+        [inp],
+        [out],
+        initializer=[
+            numpy_helper.from_array(w_conv, name="conv1_W"),
+            numpy_helper.from_array(w_fc, name="fc_W"),
+            numpy_helper.from_array(b_fc, name="fc_B"),
+        ],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
+    model.ir_version = 9
+    onnx.checker.check_model(model)
+    onnx.save(model, str(path))
+
+    spec = PreprocessSpec(
+        input_name="images",
+        target_width=64,
+        target_height=64,
+        channel_order="RGB",
+        mean=[0.0, 0.0, 0.0],
+        std=[1.0, 1.0, 1.0],
+        scale_factor=1.0 / 255.0,
+        layout="NCHW",
+    )
+    return path, spec
+
+
+def _encode_png_b64(rgb: np.ndarray) -> str:
+    buf = io.BytesIO()
+    Image.fromarray(rgb, mode="RGB").save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _build_visual_maps(
+    image_bytes: bytes,
+    forensics: ImageForensicsReport,
+) -> SampleVisualMaps:
+    if not forensics.container.decode_ok:
+        placeholder = np.full((64, 64, 3), 24, dtype=np.uint8)
+        cv2.line(placeholder, (8, 8), (56, 56), (220, 60, 60), 2)
+        cv2.line(placeholder, (56, 8), (8, 56), (220, 60, 60), 2)
+        b64 = _encode_png_b64(placeholder)
+        return SampleVisualMaps(rgb_b64=b64, ela_b64=b64, srm_b64=b64)
+
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        rgb = np.asarray(img.convert("RGB"), dtype=np.uint8)
+
+    # ELA heatmap
+    sp = forensics.spatial_tampering
+    if sp is not None and sp.ela.ela_map is not None:
+        ela_u8 = np.clip(sp.ela.ela_map * 255.0, 0.0, 255.0).astype(np.uint8)
+        ela_bgr = cv2.applyColorMap(ela_u8, cv2.COLORMAP_INFERNO)
+        ela_rgb = cv2.cvtColor(ela_bgr, cv2.COLOR_BGR2RGB)
+    else:
+        ela_rgb = np.zeros_like(rgb)
+
+    # SRM noise residual heatmap
+    lum = extract_luminance(rgb)
+    r_kv = np.abs(signal.convolve2d(lum, _SRM_KV_KERNEL, mode="same", boundary="symm"))
+    max_r = float(np.percentile(r_kv, 99.5))
+    srm_norm = np.clip(r_kv / max(max_r, 1e-6), 0.0, 1.0)
+    srm_u8 = (srm_norm * 255.0).astype(np.uint8)
+    srm_bgr = cv2.applyColorMap(srm_u8, cv2.COLORMAP_VIRIDIS)
+    srm_rgb = cv2.cvtColor(srm_bgr, cv2.COLOR_BGR2RGB)
+
+    return SampleVisualMaps(
+        rgb_b64=_encode_png_b64(rgb),
+        ela_b64=_encode_png_b64(ela_rgb),
+        srm_b64=_encode_png_b64(srm_rgb),
+    )
+
+
+class MissionRunner:
+    """Executes a complete 6-stage AerialProof zero-trust assurance mission."""
+
+    def __init__(self, workspace_dir: Path) -> None:
+        self._workspace_dir = Path(workspace_dir)
+        self._workspace_dir.mkdir(parents=True, exist_ok=True)
+        self._policy_engine = PolicyEngine()
+
+    def run_mission(
+        self,
+        *,
+        mission_name: str = "floodnet-uav-demo",
+        seed: int = 42,
+        enabled_attacks: Sequence[str] = (),
+        mission_id: str | None = None,
+        samples_per_class: int = 3,
+    ) -> MissionRunArtifact:
+        """Run Stages 1-6 on synthetic FloodNet UAV imagery with optional attack injectors."""
+        resolved_mission_id = mission_id or f"msn-{uuid.uuid4().hex[:12]}"
+        mission_dir = self._workspace_dir / resolved_mission_id
+        mission_dir.mkdir(parents=True, exist_ok=True)
+
+        active_attacks = list(dict.fromkeys(enabled_attacks))
+        timings: dict[str, float] = {}
+
+        # Generate deterministic baseline ONNX model + reference FloodNet set
+        onnx_path, preprocess = build_calibrated_floodnet_onnx(mission_dir / "model_baseline.onnx")
+        baseline_identity = inspect_onnx_model(onnx_path, preprocess)
+        canary_imgs = generate_canary_batch(count=8, height=64, width=64, seed=seed)
+        providers = [
+            p
+            for p in ("CoreMLExecutionProvider", "CPUExecutionProvider")
+            if p in ort.get_available_providers()
+        ] or ["CPUExecutionProvider"]
+        try:
+            base_sess = ort.InferenceSession(str(onnx_path), providers=providers)
+        except Exception:
+            base_sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+        _, expected_canary = capture_canary_baseline(
+            base_sess,
+            preprocess,
+            canary_imgs,
+            composite_model_id=baseline_identity.composite_model_id,
+        )
+
+        rng = np.random.default_rng(seed)
+        ref_samples: list[DatasetSample] = []
+        for c_idx, cls_name in enumerate(MISSION_CLASSES):
+            for k in range(6):
+                tile = _render_uav_tile(cls_name, size=128, rng=rng, variant=k)
+                ref_samples.append(
+                    DatasetSample(
+                        sample_id=f"ref-{c_idx}-{k}",
+                        contributor_id="ref-trusted",
+                        uav_id="uav-ref",
+                        split="train",
+                        image_rgb=tile,
+                        label=cls_name,
+                    )
+                )
+
+        # Build clean candidate mission batch (default 12 samples: 3 per class across 3 UAVs)
+        t0 = datetime(2026, 12, 8, 10, 0, 0, tzinfo=timezone.utc)
+        cand_records: list[dict[str, Any]] = []
+        donor_tile = _render_uav_tile("Building-non-flooded", size=128, rng=rng, variant=9)
+        seq_idx = 0
+        for cls_name in MISSION_CLASSES:
+            for k in range(samples_per_class):
+                uav_idx = (seq_idx % 3) + 1
+                contrib = f"contrib-{(seq_idx % 2) + 1:02d}"
+                tile = _render_uav_tile(cls_name, size=128, rng=rng, variant=k + 1)
+                jpg_bytes = encode_jpeg_bytes(tile, quality=92)
+                tel = DroneTelemetryFrame(
+                    frame_id=f"frm-{seq_idx:03d}",
+                    uav_id=f"uav-{uav_idx:02d}",
+                    contributor_id=contrib,
+                    timestamp_utc=(t0 + timedelta(seconds=seq_idx * 10)).isoformat(),
+                    lat=34.0500 + seq_idx * 0.0008,
+                    lon=-117.2500,
+                    alt_m=140.0 + (seq_idx % 4) * 2.0,
+                    gimbal_pitch_deg=-45.0,
+                    gimbal_yaw_deg=110.0,
+                    gimbal_roll_deg=0.2,
+                    iso=200,
+                    shutter_s=0.001,
+                )
+                cand_records.append(
+                    {
+                        "sample_id": f"smp-{seq_idx:03d}",
+                        "contributor_id": contrib,
+                        "uav_id": tel.uav_id,
+                        "label": cls_name,
+                        "rgb": tile,
+                        "bytes": jpg_bytes,
+                        "telemetry": tel,
+                        "is_clean_water": (cls_name == "Water"),
+                        "is_attacked": False,
+                        "attack_tag": None,
+                    }
+                )
+                seq_idx += 1
+
+        # Apply selected sample/model attacks cleanly
+        if "splice" in active_attacks and len(cand_records) >= 2:
+            target = cand_records[1]
+            target["bytes"] = inject_splice_attack(
+                target["rgb"], donor_tile, seed=seed + 11, reencode_quality=90
+            )
+            target["is_attacked"] = True
+            target["attack_tag"] = "splice"
+
+        if "trailing_bytes" in active_attacks and len(cand_records) >= 3:
+            target = cand_records[2]
+            target["bytes"] = inject_trailing_bytes_attack(target["bytes"])
+            target["is_attacked"] = True
+            target["attack_tag"] = "trailing_bytes"
+
+        if "telemetry_spoof" in active_attacks and len(cand_records) >= 3:
+            # Append a spoofed frame on uav-03's track (15 km jump + clock reversal)
+            # without retroactively altering prior clean frames.
+            base_rec = cand_records[8]
+            spoof_rgb = _render_uav_tile("Road-non-flooded", size=128, rng=rng, variant=15)
+            spoof_bytes = encode_jpeg_bytes(spoof_rgb, quality=92)
+            base_tel = base_rec["telemetry"].model_copy(
+                update={
+                    "frame_id": "frm-spoof-00",
+                    "timestamp_utc": (t0 + timedelta(seconds=(seq_idx + 1) * 10)).isoformat(),
+                }
+            )
+            spoof_tel = inject_telemetry_spoof_attack(
+                base_tel, lat_jump_deg=0.135, clock_reversal_seconds=25.0
+            )
+            cand_records.append(
+                {
+                    "sample_id": "smp-spoof-00",
+                    "contributor_id": "contrib-spoof",
+                    "uav_id": base_tel.uav_id,
+                    "label": "Road-non-flooded",
+                    "rgb": spoof_rgb,
+                    "bytes": spoof_bytes,
+                    "telemetry": spoof_tel,
+                    "is_clean_water": False,
+                    "is_attacked": True,
+                    "attack_tag": "telemetry_spoof",
+                }
+            )
+
+        if "near_dup_flood" in active_attacks and len(cand_records) >= 1:
+            source = cand_records[0]
+            flood_bytes = inject_near_dup_flood_attack(source["rgb"], count=3, seed=seed + 33)
+            for idx_f, b_f in enumerate(flood_bytes):
+                s_id = f"smp-dup-{idx_f:02d}"
+                f_tel = DroneTelemetryFrame(
+                    frame_id=f"frm-dup-{idx_f:02d}",
+                    uav_id="uav-dup",
+                    contributor_id="contrib-dup",
+                    timestamp_utc=(t0 + timedelta(seconds=(seq_idx + idx_f) * 10)).isoformat(),
+                    lat=34.0800 + idx_f * 0.0005,
+                    lon=-117.2600,
+                    alt_m=145.0,
+                    gimbal_pitch_deg=-45.0,
+                    gimbal_yaw_deg=110.0,
+                    gimbal_roll_deg=0.0,
+                    iso=200,
+                    shutter_s=0.001,
+                )
+                cand_records.append(
+                    {
+                        "sample_id": s_id,
+                        "contributor_id": "contrib-dup",
+                        "uav_id": "uav-dup",
+                        "label": source["label"],
+                        "rgb": source["rgb"],
+                        "bytes": b_f,
+                        "telemetry": f_tel,
+                        "is_clean_water": False,
+                        "is_attacked": True,
+                        "attack_tag": "near_dup_flood",
+                    }
+                )
+
+        if "ood_injection" in active_attacks:
+            ood_bytes_list = inject_ood_samples(count=3, size=128, seed=seed + 55)
+            for idx_o, b_o in enumerate(ood_bytes_list):
+                s_id = f"smp-ood-{idx_o:02d}"
+                with Image.open(io.BytesIO(b_o)) as dec_o:
+                    rgb_o = np.asarray(dec_o.convert("RGB"), dtype=np.uint8)
+                o_tel = DroneTelemetryFrame(
+                    frame_id=f"frm-ood-{idx_o:02d}",
+                    uav_id="uav-ood",
+                    contributor_id="contrib-ood",
+                    timestamp_utc=(t0 + timedelta(seconds=(seq_idx + 10 + idx_o) * 10)).isoformat(),
+                    lat=34.0900 + idx_o * 0.0005,
+                    lon=-117.2700,
+                    alt_m=150.0,
+                    gimbal_pitch_deg=-45.0,
+                    gimbal_yaw_deg=110.0,
+                    gimbal_roll_deg=0.0,
+                    iso=200,
+                    shutter_s=0.001,
+                )
+                cand_records.append(
+                    {
+                        "sample_id": s_id,
+                        "contributor_id": "contrib-ood",
+                        "uav_id": "uav-ood",
+                        "label": "Water",
+                        "rgb": rgb_o,
+                        "bytes": b_o,
+                        "telemetry": o_tel,
+                        "is_clean_water": False,
+                        "is_attacked": True,
+                        "attack_tag": "ood_injection",
+                    }
+                )
+
+        if "label_flip" in active_attacks:
+            flip_classes = list(MISSION_CLASSES)
+            # Append 5 valid UAV tiles from contrib-flipper with systematically rotated wrong labels
+            # (>= min_samples_for_quarantine=5) while preserving clean class baselines.
+            flip_sources = (
+                "Building-non-flooded",
+                "Building-non-flooded",
+                "Grass",
+                "Grass",
+                "Water",
+            )
+            raw_labels = list(flip_sources)
+            flipped_labels = inject_label_flip_attack(
+                raw_labels,
+                target_indices=list(range(len(raw_labels))),
+                class_names=flip_classes,
+            )
+            for idx_c, (true_cls, wrong_cls) in enumerate(zip(raw_labels, flipped_labels, strict=True)):
+                tile_f = _render_uav_tile(true_cls, size=128, rng=rng, variant=idx_c + 20)
+                bytes_f = encode_jpeg_bytes(tile_f, quality=92)
+                tel_f = DroneTelemetryFrame(
+                    frame_id=f"frm-flip-{idx_c:02d}",
+                    uav_id="uav-flip",
+                    contributor_id="contrib-flipper",
+                    timestamp_utc=(t0 + timedelta(seconds=(seq_idx + 20 + idx_c) * 10)).isoformat(),
+                    lat=34.0700 + idx_c * 0.0005,
+                    lon=-117.2550,
+                    alt_m=142.0 + (idx_c % 3) * 1.5,
+                    gimbal_pitch_deg=-45.0,
+                    gimbal_yaw_deg=110.0,
+                    gimbal_roll_deg=0.1,
+                    iso=200,
+                    shutter_s=0.001,
+                )
+                cand_records.append(
+                    {
+                        "sample_id": f"smp-flip-{idx_c:02d}",
+                        "contributor_id": "contrib-flipper",
+                        "uav_id": "uav-flip",
+                        "label": wrong_cls,
+                        "rgb": tile_f,
+                        "bytes": bytes_f,
+                        "telemetry": tel_f,
+                        "is_clean_water": False,
+                        "is_attacked": True,
+                        "attack_tag": "label_flip",
+                    }
+                )
+
+        active_onnx_path = onnx_path
+        if "silent_model_swap" in active_attacks:
+            active_onnx_path = inject_silent_model_swap_attack(
+                onnx_path, mission_dir / "model_active.onnx", weight_delta=1.25
+            )
+
+        # ------------------------------------------------------------------
+        # STAGE 1: Ingestion & Custody Setup (Keys, DAG, SQLite WAL Ledger)
+        # ------------------------------------------------------------------
+        t_s1 = time.perf_counter()
+        priv_key, pub_key = generate_keypair()
+        pub_pem_bytes = public_key_to_pem(pub_key)
+        (mission_dir / "public_key.pem").write_bytes(pub_pem_bytes)
+        ledger_path = mission_dir / "custody.db"
+        ledger = CustodyLedger(ledger_path)
+        dag = ProvenanceDAG()
+
+        model_file_digest = hash_file(active_onnx_path)
+        model_reg_node = create_signed_node(
+            NodeType.MODEL_REGISTRATION,
+            ModelRegistration(
+                model_id="aerialproof-floodnet-cnn",
+                model_version="1.0.0",
+                weights_digest=model_file_digest,
+                architecture="conv-gap-gemm",
+                training_corpus_hash=hash_bytes(b"synthetic-floodnet-ref").sha256,
+                hyperparameters=preprocess.model_dump(mode="json"),
+            ),
+            priv_key,
+            actor_id="model-registry",
+            timestamp_utc=t0.isoformat(),
+        )
+        dag.add_node(model_reg_node)
+        ledger.append_node(model_reg_node, priv_key)
+
+        raw_nodes: dict[str, ProvenanceNode] = {}
+        for rec in cand_records:
+            raw_digest = hash_bytes(rec["bytes"])
+            n_raw = create_signed_node(
+                NodeType.RAW_ARTIFACT,
+                RawArtifact(
+                    artifact_id=rec["sample_id"],
+                    filename=f"{rec['sample_id']}.jpg",
+                    media_type="image/jpeg",
+                    byte_size=len(rec["bytes"]),
+                    digest=raw_digest,
+                    capture_platform=rec["uav_id"],
+                    sensor_metadata={"lat": rec["telemetry"].lat, "lon": rec["telemetry"].lon},
+                ),
+                priv_key,
+                actor_id=rec["uav_id"],
+                timestamp_utc=rec["telemetry"].timestamp_utc,
+            )
+            dag.add_node(n_raw)
+            ledger.append_node(n_raw, priv_key)
+            raw_nodes[rec["sample_id"]] = n_raw
+        timings["stage1_ingestion_custody"] = (time.perf_counter() - t_s1) * 1000.0
+
+        # ------------------------------------------------------------------
+        # STAGE 2: Image Forensics & Kinematics
+        # ------------------------------------------------------------------
+        t_s2 = time.perf_counter()
+        forensics_engine = ForensicsEngine(
+            ForensicsConfig(
+                ela_ratio_warn=self._policy_engine.policy.thresholds.ela_ratio_review,
+                srm_ratio_warn=self._policy_engine.policy.thresholds.srm_ratio_review,
+                srm_kurtosis_warn=self._policy_engine.policy.thresholds.srm_kurtosis_review,
+                blur_p90_laplacian_threshold=self._policy_engine.policy.thresholds.blur_p90_laplacian_min,
+                max_horiz_speed_mps=self._policy_engine.policy.thresholds.max_horiz_speed_mps,
+                max_vert_speed_mps=self._policy_engine.policy.thresholds.max_vert_speed_mps,
+                max_jump_meters=self._policy_engine.policy.thresholds.max_jump_meters,
+            )
+        )
+        all_telemetry = [rec["telemetry"] for rec in cand_records]
+        forensic_reports: dict[str, ImageForensicsReport] = {}
+        prep_nodes: dict[str, ProvenanceNode] = {}
+        visuals_by_id: dict[str, SampleVisualMaps] = {}
+
+        for rec_idx, rec in enumerate(cand_records):
+            s_id = rec["sample_id"]
+            tel = rec["telemetry"]
+            prior_history = [
+                prev["telemetry"]
+                for prev in cand_records[:rec_idx]
+                if prev["telemetry"].uav_id == tel.uav_id
+            ]
+            f_rep = forensics_engine.analyze_image(
+                rec["bytes"],
+                frame_id=s_id,
+                telemetry=tel,
+                trajectory_history=prior_history,
+                register_hash=True,
+            )
+            forensic_reports[s_id] = f_rep
+            visuals_by_id[s_id] = _build_visual_maps(rec["bytes"], f_rep)
+
+            n_raw = raw_nodes[s_id]
+            verdict = (
+                "FAIL"
+                if f_rep.risk_summary.verdict == "FAIL"
+                else ("WARN" if f_rep.risk_summary.verdict == "WARN" else "PASS")
+            )
+            n_for = create_signed_node(
+                NodeType.FORENSIC_AUDIT,
+                ForensicAudit(
+                    artifact_hash=n_raw.node_hash,
+                    exif_valid=not f_rep.container.metadata_dimension_mismatch,
+                    ela_score=(
+                        f_rep.spatial_tampering.anomaly_score
+                        if f_rep.spatial_tampering is not None
+                        else 1.0
+                    ),
+                    prnu_consistent=(
+                        f_rep.spatial_tampering is not None
+                        and f_rep.spatial_tampering.srm.noise_inconsistency_ratio < 6.0
+                    ),
+                    kinematics_plausible=(
+                        f_rep.kinematics.valid if f_rep.kinematics is not None else True
+                    ),
+                    verdict=verdict,
+                    findings=[fl.code for fl in f_rep.flags],
+                ),
+                priv_key,
+                actor_id="forensics-engine",
+                parent_hashes=[n_raw.node_hash],
+            )
+            dag.add_node(n_for)
+            ledger.append_node(n_for, priv_key)
+
+            raw_d = hash_bytes(rec["bytes"])
+            n_prep = create_signed_node(
+                NodeType.PREPROCESS_TRANSFORM,
+                PreprocessTransform(
+                    operation="resize_rgb_64_norm",
+                    parameters=preprocess.model_dump(mode="json"),
+                    input_digest=raw_d,
+                    output_digest=raw_d,
+                    deterministic=True,
+                ),
+                priv_key,
+                actor_id="preprocess-pipeline",
+                parent_hashes=[n_for.node_hash],
+            )
+            dag.add_node(n_prep)
+            ledger.append_node(n_prep, priv_key)
+            prep_nodes[s_id] = n_prep
+        timings["stage2_forensics_kinematics"] = (time.perf_counter() - t_s2) * 1000.0
+
+        # ------------------------------------------------------------------
+        # STAGE 4 (Inference + Model Audit) & STAGE 3 (Dataset/OOD/Trust Audit)
+        # ------------------------------------------------------------------
+        t_s4 = time.perf_counter()
+        try:
+            active_sess = ort.InferenceSession(str(active_onnx_path), providers=providers)
+        except Exception:
+            active_sess = ort.InferenceSession(
+                str(active_onnx_path), providers=["CPUExecutionProvider"]
+            )
+        cand_rgb_batch = np.stack(
+            [
+                cv2.resize(rec["rgb"], (64, 64), interpolation=cv2.INTER_AREA)
+                for rec in cand_records
+            ],
+            axis=0,
+        )
+        tensor_in = apply_preprocess(cand_rgb_batch, preprocess)
+        cand_logits = np.asarray(
+            active_sess.run(None, {preprocess.input_name: tensor_in})[0], dtype=np.float64
+        )
+        cand_probs = softmax_logits(cand_logits, temperature=1.0)
+
+        clean_ref_rgb = np.stack(
+            [
+                cv2.resize(s.load_rgb(), (64, 64), interpolation=cv2.INTER_AREA)
+                for s in ref_samples
+            ],
+            axis=0,
+        )
+        ref_labels_idx = np.array(
+            [MISSION_CLASSES.index(str(s.label)) for s in ref_samples], dtype=np.int64
+        )
+
+        model_auditor = ModelAuditor(
+            ModelAuditConfig(
+                canary_tolerance=self._policy_engine.policy.thresholds.canary_tolerance,
+                ece_warn_threshold=self._policy_engine.policy.thresholds.ece_review_max,
+                stability_warn_threshold=self._policy_engine.policy.thresholds.stability_review_min,
+                random_seed=seed,
+            )
+        )
+        model_audit_report = model_auditor.audit(
+            active_onnx_path,
+            preprocess=preprocess,
+            baseline_identity=baseline_identity,
+            canary_images_rgb=canary_imgs,
+            expected_canary_outputs=expected_canary,
+            eval_images_rgb=clean_ref_rgb,
+            eval_labels=ref_labels_idx,
+            run_perturbations=True,
+            run_sensitivity=True,
+        )
+
+        n_model_audit = create_signed_node(
+            NodeType.MODEL_AUDIT,
+            ModelAudit(
+                model_id="aerialproof-floodnet-cnn",
+                model_registration_hash=model_reg_node.node_hash,
+                graph_verified=not (
+                    model_audit_report.diff_vs_baseline is not None
+                    and model_audit_report.diff_vs_baseline.graph_ast_changed
+                ),
+                parity_max_abs_diff=(
+                    model_audit_report.canary.max_abs_logit_diff
+                    if model_audit_report.canary is not None
+                    else 0.0
+                ),
+                ood_score=0.0,
+                adversarial_robustness_score=model_audit_report.model_reliability_score,
+                verdict="FAIL" if model_audit_report.flags else "PASS",
+                notes=model_audit_report.flags,
+            ),
+            priv_key,
+            actor_id="model-auditor",
+            parent_hashes=[model_reg_node.node_hash],
+        )
+        dag.add_node(n_model_audit)
+        ledger.append_node(n_model_audit, priv_key)
+        timings["stage4_model_audit"] = (time.perf_counter() - t_s4) * 1000.0
+
+        t_s3 = time.perf_counter()
+        cand_ds_samples = [
+            DatasetSample(
+                sample_id=rec["sample_id"],
+                contributor_id=rec["contributor_id"],
+                uav_id=rec["uav_id"],
+                split="val",
+                image_rgb=rec["rgb"],
+                label=rec["label"],
+            )
+            for rec in cand_records
+        ]
+        dataset_auditor = DatasetAuditor(
+            config=DatasetAuditConfig(
+                mmd_permutations=100,
+                quarantine_threshold=self._policy_engine.policy.thresholds.contributor_quarantine_threshold,
+                random_seed=seed,
+            )
+        )
+        dataset_audit_report = dataset_auditor.audit(
+            ref_samples,
+            cand_ds_samples,
+            predicted_probabilities=cand_probs,
+            class_names=list(MISSION_CLASSES),
+        )
+        timings["stage3_dataset_ood_trust"] = (time.perf_counter() - t_s3) * 1000.0
+
+        # ------------------------------------------------------------------
+        # STAGE 5: Inference DAG Nodes, FinalReport, Bundle Export & Verify
+        # ------------------------------------------------------------------
+        t_s5 = time.perf_counter()
+        infer_nodes: dict[str, ProvenanceNode] = {}
+        review_hashes: list[str] = []
+
+        for idx, rec in enumerate(cand_records):
+            s_id = rec["sample_id"]
+            probs_row = cand_probs[idx]
+            pred_cls = MISSION_CLASSES[int(np.argmax(probs_row))]
+            conf_val = float(np.max(probs_row))
+            n_inf = create_signed_node(
+                NodeType.INFERENCE_RECORD,
+                InferenceRecord(
+                    inference_id=f"inf-{s_id}",
+                    model_id="aerialproof-floodnet-cnn",
+                    model_registration_hash=model_reg_node.node_hash,
+                    input_artifact_hash=prep_nodes[s_id].node_hash,
+                    detections=[{"label": pred_cls, "confidence": round(conf_val, 6)}],
+                    confidence_summary=conf_val,
+                ),
+                priv_key,
+                actor_id="inference-worker",
+                parent_hashes=[prep_nodes[s_id].node_hash, n_model_audit.node_hash],
+            )
+            dag.add_node(n_inf)
+            ledger.append_node(n_inf, priv_key)
+            infer_nodes[s_id] = n_inf
+
+        all_inf_hashes = [infer_nodes[rec["sample_id"]].node_hash for rec in cand_records]
+        n_review = create_signed_node(
+            NodeType.HUMAN_REVIEW,
+            HumanReview(
+                reviewer_id="lead-analyst",
+                decision="APPROVE" if not active_attacks else "ESCALATE",
+                rationale="Automated mission pre-triage queued for analyst review.",
+                reviewed_node_hashes=all_inf_hashes,
+            ),
+            priv_key,
+            actor_id="lead-analyst",
+            parent_hashes=all_inf_hashes,
+        )
+        dag.add_node(n_review)
+        ledger.append_node(n_review, priv_key)
+        review_hashes.append(n_review.node_hash)
+
+        n_final = create_signed_node(
+            NodeType.FINAL_REPORT,
+            FinalReport(
+                report_id=f"rep-{resolved_mission_id}",
+                mission_id=resolved_mission_id,
+                overall_verdict="VERIFIED" if not active_attacks else "REVIEW_REQUIRED",
+                summary=f"AerialProof mission {mission_name} executed with {len(cand_records)} samples.",
+                evidence_node_hashes=[model_reg_node.node_hash, n_review.node_hash],
+            ),
+            priv_key,
+            actor_id="mission-publisher",
+            parent_hashes=[n_review.node_hash],
+        )
+        dag.add_node(n_final)
+        ledger.append_node(n_final, priv_key)
+
+        bundle_path = mission_dir / "mission.aproof"
+        export_bundle(dag, priv_key, bundle_path)
+
+        if "post_hoc_report_tamper" in active_attacks:
+            tampered_bundle_path = mission_dir / "mission_tampered.aproof"
+            inject_post_hoc_report_tamper_attack(bundle_path, tampered_bundle_path)
+            tampered_bundle_path.replace(bundle_path)
+
+        bundle_verif = verify_bundle(bundle_path, trusted_pubkey_path=mission_dir / "public_key.pem")
+        ledger_verif = ledger.verify_chain(pub_key)
+        timings["stage5_bundle_custody"] = (time.perf_counter() - t_s5) * 1000.0
+
+        # ------------------------------------------------------------------
+        # STAGE 6: 5-Axis Policy Engine & Triage Queue
+        # ------------------------------------------------------------------
+        t_s6 = time.perf_counter()
+        ood_by_id = {o.sample_id: o for o in dataset_audit_report.ood_scores}
+        label_by_id = (
+            {item.sample_id: item for item in dataset_audit_report.label_audit.items}
+            if dataset_audit_report.label_audit is not None
+            else {}
+        )
+        contrib_by_id = {
+            p.contributor_id: p for p in dataset_audit_report.contributor_profiles
+        }
+
+        policy_inputs: list[SamplePolicyInput] = []
+        for idx, rec in enumerate(cand_records):
+            s_id = rec["sample_id"]
+            policy_inputs.append(
+                SamplePolicyInput(
+                    sample_id=s_id,
+                    contributor_id=rec["contributor_id"],
+                    forensics=forensic_reports[s_id],
+                    ood=ood_by_id.get(s_id),
+                    label_item=label_by_id.get(s_id),
+                    contributor_profile=contrib_by_id.get(rec["contributor_id"]),
+                    predicted_probs=cand_probs[idx].tolist(),
+                    sample_node_hash=infer_nodes[s_id].node_hash,
+                )
+            )
+
+        policy_report = self._policy_engine.evaluate_mission(
+            policy_inputs,
+            shift_report=dataset_audit_report.shift_report,
+            model_audit=model_audit_report,
+            bundle_report=bundle_verif,
+            ledger_report=ledger_verif,
+        )
+        timings["stage6_policy_engine"] = (time.perf_counter() - t_s6) * 1000.0
+
+        # Assemble structured DAG edges & sample packages
+        ordered_nodes = dag.topological_order()
+        dag_nodes_json = [n.model_dump(mode="json") for n in ordered_nodes]
+        dag_edges = [
+            {"source": p_hash, "target": n.node_hash, "label": str(n.node_type)}
+            for n in ordered_nodes
+            for p_hash in n.parent_hashes
+        ]
+
+        sample_artifacts: list[MissionSampleArtifact] = []
+        for idx, rec in enumerate(cand_records):
+            s_id = rec["sample_id"]
+            probs_row = cand_probs[idx].tolist()
+            pred_cls = MISSION_CLASSES[int(np.argmax(probs_row))]
+            lineage = dag.trace_lineage(infer_nodes[s_id].node_hash)
+            sample_artifacts.append(
+                MissionSampleArtifact(
+                    sample_id=s_id,
+                    contributor_id=rec["contributor_id"],
+                    uav_id=rec["uav_id"],
+                    label=rec["label"],
+                    predicted_label=pred_cls,
+                    predicted_probs=[round(float(v), 6) for v in probs_row],
+                    is_clean_water=bool(rec["is_clean_water"]),
+                    is_attacked=bool(rec["is_attacked"]),
+                    attack_tag=rec["attack_tag"],
+                    telemetry=rec["telemetry"],
+                    forensics=forensic_reports[s_id],
+                    visuals=visuals_by_id[s_id],
+                    lineage_node_hashes=[n.node_hash for n in lineage],
+                    raw_artifact_node_hash=raw_nodes[s_id].node_hash,
+                    inference_node_hash=infer_nodes[s_id].node_hash,
+                )
+            )
+
+        return MissionRunArtifact(
+            mission_id=resolved_mission_id,
+            mission_name=mission_name,
+            seed=seed,
+            enabled_attacks=active_attacks,
+            samples=sample_artifacts,
+            dataset_audit=dataset_audit_report,
+            model_audit=model_audit_report,
+            policy_report=policy_report,
+            bundle_verification=bundle_verif,
+            ledger_verified=ledger_verif.verified,
+            ledger_event_count=ledger_verif.event_count,
+            dag_nodes=dag_nodes_json,
+            dag_edges=dag_edges,
+            public_key_pem=pub_pem_bytes.decode("ascii"),
+            bundle_path=str(bundle_path),
+            ledger_db_path=str(ledger_path),
+            stage_timings_ms={k: round(v, 3) for k, v in timings.items()},
+        )
