@@ -19,13 +19,13 @@ dependencies = [
     "Pillow>=10.2",
     "scikit-learn>=1.4",
     "onnxruntime>=1.17",
+    "onnx>=1.16",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "hypothesis>=6.100",
-    "onnx>=1.16",
 ]
 
 [project.scripts]
