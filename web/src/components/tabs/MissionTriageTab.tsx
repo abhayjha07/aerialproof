@@ -6,8 +6,11 @@ import type {
   ContributorTrustProfile,
   EvidenceConfidenceMap,
   MissionDetailResponse,
+  SampleDetailResponse,
   TriageQueueItem,
 } from '../../types/aerialproof';
+import { EvidenceFilmstrip } from '../EvidenceFilmstrip';
+import { TacticalFlightMap } from '../TacticalFlightMap';
 import {
   AXIS_LABELS,
   AXIS_ORDER,
@@ -23,9 +26,11 @@ const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 
 
 export function MissionTriageTab({
   mission,
+  samplesById = {},
   onInspectSample,
 }: {
   mission: MissionDetailResponse;
+  samplesById?: Record<string, SampleDetailResponse>;
   onInspectSample: (sampleId: string) => void;
 }) {
   const { policy_report: policyReport, dataset_audit: dsAudit } = mission;
@@ -146,6 +151,19 @@ export function MissionTriageTab({
           />
         </div>
       </section>
+
+      {/* Visual Reconnaissance Upgrades: Tactical UAV Trajectory Plot + Evidence Filmstrip */}
+      <TacticalFlightMap
+        samples={mission.samples_overview}
+        samplesById={samplesById}
+        onInspectSample={onInspectSample}
+      />
+
+      <EvidenceFilmstrip
+        samples={mission.samples_overview}
+        samplesById={samplesById}
+        onInspectSample={onInspectSample}
+      />
 
       {/* Independent 5-Axis Mission Breakdown */}
       <section className="ws-panel ws-corner-ticks rounded-lg p-4">

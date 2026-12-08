@@ -207,6 +207,7 @@ export function App() {
           {activeTab === 'triage' ? (
             <MissionTriageTab
               mission={workspace.missionDetail}
+              samplesById={workspace.samplesById}
               onInspectSample={handleInspectSample}
             />
           ) : null}

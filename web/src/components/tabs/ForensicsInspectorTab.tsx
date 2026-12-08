@@ -1,9 +1,15 @@
-import { AlertTriangle, Compass, Eye, FileImage, Fingerprint, Layers } from 'lucide-react';
+import { AlertTriangle, Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { imageDataUri } from '../../lib/imageDataUri';
 import type {
   MissionSampleOverview,
   SampleDetailResponse,
 } from '../../types/aerialproof';
+import {
+  SplitCurtainViewer,
+  type ForensicOverlayKind,
+  type ForensicViewMode,
+} from '../SplitCurtainViewer';
 import {
   AXIS_LABELS,
   AXIS_ORDER,
@@ -22,9 +28,9 @@ export function ForensicsInspectorTab({
   selectedSampleId: string;
   onSelectSample: (sampleId: string) => void;
 }) {
-  const [viewMode, setViewMode] = useState<'side-by-side' | 'overlay'>('overlay');
-  const [overlayKind, setOverlayKind] = useState<'ela' | 'srm'>('ela');
-  const [blendPct, setBlendPct] = useState<number>(60);
+  const [viewMode, setViewMode] = useState<ForensicViewMode>('split');
+  const [overlayKind, setOverlayKind] = useState<ForensicOverlayKind>('ela');
+  const [hudEnabled, setHudEnabled] = useState<boolean>(true);
 
   // Surface flagged / attacked samples first for rapid forensic triage
   const orderedSamples = useMemo(() => {
@@ -48,12 +54,6 @@ export function ForensicsInspectorTab({
     );
   }
 
-  const overlaySrc =
-    overlayKind === 'ela'
-      ? `data:image/png;base64,${activeSample.visuals.ela_b64}`
-      : `data:image/png;base64,${activeSample.visuals.srm_b64}`;
-  const rgbSrc = `data:image/png;base64,${activeSample.visuals.rgb_b64}`;
-  const overlayLabel = overlayKind === 'ela' ? 'ELA Error-Level Heatmap' : 'SRM High-Pass Noise Residual';
   const f = activeSample.forensics;
 
   return (
@@ -91,9 +91,9 @@ export function ForensicsInspectorTab({
                 }`}
               >
                 <img
-                  src={`data:image/png;base64,${s.thumbnail_rgb_b64}`}
+                  src={imageDataUri(s.thumbnail_rgb_b64)}
                   alt={`Thumbnail for ${s.sample_id}`}
-                  className="h-10 w-10 flex-none rounded border border-[rgba(220,234,242,0.08)] object-cover"
+                  className="h-9 w-12 flex-none rounded border border-[rgba(220,234,242,0.08)] object-cover"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1.5">
@@ -143,34 +143,42 @@ export function ForensicsInspectorTab({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('overlay')}
-                  aria-pressed={viewMode === 'overlay'}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-                    viewMode === 'overlay'
-                      ? 'bg-[#13C8E8]/20 text-[#DCEAF2]'
-                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                  }`}
-                >
-                  <Layers className="h-3.5 w-3.5 text-[#13C8E8]" /> Interactive Overlay
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('side-by-side')}
-                  aria-pressed={viewMode === 'side-by-side'}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-                    viewMode === 'side-by-side'
-                      ? 'bg-[#13C8E8]/20 text-[#DCEAF2]'
-                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                  }`}
-                >
-                  <Eye className="h-3.5 w-3.5 text-[#13C8E8]" /> Side-by-Side
-                </button>
+              <div
+                className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5"
+                role="group"
+                aria-label="Forensic viewer mode"
+              >
+                {(
+                  [
+                    { id: 'split', label: 'Split Wipe' },
+                    { id: 'side-by-side', label: 'Side-by-Side' },
+                    { id: 'blend', label: 'Opacity Blend' },
+                  ] as const
+                ).map((modeOption) => {
+                  const active = viewMode === modeOption.id;
+                  return (
+                    <button
+                      key={modeOption.id}
+                      type="button"
+                      onClick={() => setViewMode(modeOption.id)}
+                      aria-pressed={active}
+                      className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-[#13C8E8]/20 text-[#13C8E8]'
+                          : 'text-[#8194A5] hover:text-[#DCEAF2]'
+                      }`}
+                    >
+                      {modeOption.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5">
+              <div
+                className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5"
+                role="group"
+                aria-label="Forensic overlay layer"
+              >
                 <button
                   type="button"
                   onClick={() => setOverlayKind('ela')}
@@ -196,78 +204,31 @@ export function ForensicsInspectorTab({
                   SRM Residual
                 </button>
               </div>
+
+              <button
+                type="button"
+                aria-pressed={hudEnabled}
+                onClick={() => setHudEnabled((v) => !v)}
+                className={`rounded border px-2.5 py-1 font-mono-tech text-xs transition-colors ${
+                  hudEnabled
+                    ? 'border-[#13C8E8]/45 bg-[#13C8E8]/12 text-[#13C8E8]'
+                    : 'border-[rgba(220,234,242,0.12)] bg-[#05090E] text-[#8194A5] hover:text-[#DCEAF2]'
+                }`}
+              >
+                HUD: {hudEnabled ? 'ON' : 'OFF'}
+              </button>
             </div>
           </div>
 
-          {/* Canvas Viewer */}
+          {/* CSI Split-Curtain Canvas Viewer */}
           <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
             <div className="xl:col-span-7">
-              {viewMode === 'overlay' ? (
-                <div className="space-y-3">
-                  <div className="ws-inset relative aspect-square max-h-[420px] w-full overflow-hidden rounded-md">
-                    <img
-                      src={rgbSrc}
-                      alt={`RGB source imagery for ${activeSample.sample_id}`}
-                      className="h-full w-full object-contain"
-                    />
-                    <img
-                      src={overlaySrc}
-                      alt={`${overlayLabel} overlay for ${activeSample.sample_id}`}
-                      style={{ opacity: blendPct / 100 }}
-                      className="pointer-events-none absolute inset-0 h-full w-full object-contain mix-blend-screen"
-                    />
-                    <div className="absolute bottom-2 left-2 rounded border border-[rgba(19,200,232,0.25)] bg-[#05090E]/92 px-2 py-1 font-mono-tech text-[11px] text-[#DCEAF2]">
-                      RGB + {overlayKind.toUpperCase()} ({blendPct}% opacity)
-                    </div>
-                  </div>
-                  <div className="ws-inset flex items-center gap-3 rounded-md px-3 py-2">
-                    <label
-                      htmlFor="forensic-blend-slider"
-                      className="whitespace-nowrap font-mono-tech text-xs text-[#DCEAF2]"
-                    >
-                      {overlayKind.toUpperCase()} Opacity:
-                    </label>
-                    <input
-                      id="forensic-blend-slider"
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={blendPct}
-                      aria-valuetext={`${blendPct} percent`}
-                      onChange={(e) => setBlendPct(Number(e.target.value))}
-                      style={{ ['--control-value' as string]: blendPct }}
-                      className="forensic-slider"
-                    />
-                    <span className="w-10 text-right font-mono-tech text-xs text-[#13C8E8]">
-                      {blendPct}%
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <figure className="ws-inset rounded-md p-2">
-                    <img
-                      src={rgbSrc}
-                      alt={`RGB source for ${activeSample.sample_id}`}
-                      className="aspect-square w-full rounded object-contain"
-                    />
-                    <figcaption className="mt-1.5 text-center font-mono-tech text-[11px] text-[#DCEAF2]">
-                      Original UAV Frame (RGB)
-                    </figcaption>
-                  </figure>
-                  <figure className="ws-inset rounded-md p-2">
-                    <img
-                      src={overlaySrc}
-                      alt={`${overlayLabel} for ${activeSample.sample_id}`}
-                      className="aspect-square w-full rounded object-contain"
-                    />
-                    <figcaption className="mt-1.5 text-center font-mono-tech text-[11px] text-[#13C8E8]">
-                      {overlayLabel}
-                    </figcaption>
-                  </figure>
-                </div>
-              )}
+              <SplitCurtainViewer
+                sample={activeSample}
+                viewMode={viewMode}
+                overlayKind={overlayKind}
+                hudEnabled={hudEnabled}
+              />
             </div>
 
             {/* 5-Axis Evidence Confidence Map Card */}

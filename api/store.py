@@ -65,12 +65,16 @@ class MissionStore:
         seed: int = 42,
         enabled_attacks: list[str] | None = None,
         mission_name: str = "floodnet-uav-demo",
+        real_images_dir: Path | None = None,
+        samples_per_class: int = 3,
     ) -> MissionSummary:
         """Execute a live 6-stage mission and register it in the store."""
         artifact = self._runner.run_mission(
             mission_name=mission_name,
             seed=seed,
             enabled_attacks=enabled_attacks or [],
+            real_images_dir=real_images_dir,
+            samples_per_class=samples_per_class,
         )
         with self._lock:
             self._missions[artifact.mission_id] = artifact
@@ -100,7 +104,7 @@ class MissionStore:
                 is_attacked=s.is_attacked,
                 attack_tag=s.attack_tag,
                 decision=maps_by_id[s.sample_id].decision,
-                thumbnail_rgb_b64=s.visuals.rgb_b64,
+                thumbnail_rgb_b64=s.visuals.thumbnail_b64 or s.visuals.rgb_b64,
             )
             for s in art.samples
         ]

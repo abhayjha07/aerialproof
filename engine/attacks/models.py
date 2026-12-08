@@ -66,13 +66,14 @@ class BenchmarkReport(BaseModel):
 
 
 class SampleVisualMaps(BaseModel):
-    """Base64-encoded PNG overlays for RGB, ELA heatmap, and SRM residual visualization."""
+    """Base64-encoded PNG/JPEG overlays for RGB, ELA heatmap, SRM residual, and optional thumbnail."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     rgb_b64: str
     ela_b64: str
     srm_b64: str
+    thumbnail_b64: str | None = Field(default=None, exclude=True)
 
 
 class MissionSampleArtifact(BaseModel):

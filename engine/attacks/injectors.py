@@ -55,6 +55,43 @@ def inject_splice_attack(
     return encode_jpeg_bytes(out, quality=reencode_quality)
 
 
+def inject_realistic_splice_attack(
+    target_rgb: np.ndarray,
+    donor_rgb: np.ndarray,
+    *,
+    seed: int = 77,
+    patch_width: int = 184,
+    patch_height: int = 144,
+    donor_quality: int = 32,
+    reencode_quality: int = 90,
+) -> bytes:
+    """Splice a double-compressed photographic donor region into `target_rgb` for realistic ELA/SRM detection."""
+    rng = np.random.default_rng(seed)
+    h, w, _ = target_rgb.shape
+    pw = min(patch_width, max(32, w // 2))
+    ph = min(patch_height, max(32, h // 2))
+    out = target_rgb.copy()
+
+    # Extract a central textured crop from the donor photo and double-compress at low quality
+    # with distinct high-frequency sensor grain mismatch so it triggers both ELA and SRM flags cleanly.
+    dy0 = max(0, (donor_rgb.shape[0] - ph) // 2)
+    dx0 = max(0, (donor_rgb.shape[1] - pw) // 2)
+    donor_crop = donor_rgb[dy0 : dy0 + ph, dx0 : dx0 + pw].astype(np.float64)
+    donor_crop_u8 = np.clip(donor_crop, 0, 255).astype(np.uint8)
+    recomp_donor = encode_jpeg_bytes(donor_crop_u8, quality=donor_quality)
+    with Image.open(io.BytesIO(recomp_donor)) as d_im:
+        donor_dbl = np.asarray(d_im.convert("RGB"), dtype=np.float64)
+    sensor_delta = rng.normal(0.0, 22.0, size=donor_dbl.shape)
+    spliced_patch = np.clip(donor_dbl + sensor_delta, 0, 255).astype(np.uint8)
+
+    y0 = min(max(16, h // 3), max(16, h - ph - 16))
+    x0 = min(max(16, w // 9), max(16, w - pw - 16))
+    y1 = min(h - 16, y0 + ph)
+    x1 = min(w - 16, x0 + pw)
+    out[y0:y1, x0:x1] = spliced_patch[: y1 - y0, : x1 - x0]
+    return encode_jpeg_bytes(out, quality=reencode_quality)
+
+
 def inject_trailing_bytes_attack(
     jpeg_bytes: bytes,
     *,

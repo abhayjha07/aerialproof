@@ -9,10 +9,22 @@ from typing import Any
 from api.store import MissionStore
 
 
-def export_demo_snapshot(output_dir: Path, seed: int = 42) -> Path:
+DEFAULT_REAL_IMAGES_DIR = Path(__file__).resolve().parent.parent / "assets" / "demo_uav"
+
+
+def export_demo_snapshot(
+    output_dir: Path,
+    seed: int = 42,
+    real_images_dir: Path | None = DEFAULT_REAL_IMAGES_DIR,
+) -> Path:
     """Export a self-contained static demo snapshot (`demo_snapshot.json` + `.aproof` + `.pem`)."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    resolved_real_dir = (
+        Path(real_images_dir)
+        if real_images_dir is not None and Path(real_images_dir).is_dir()
+        else None
+    )
 
     with tempfile.TemporaryDirectory(prefix="aerialproof_snapshot_") as tmp:
         store = MissionStore(storage_dir=Path(tmp))
@@ -27,6 +39,7 @@ def export_demo_snapshot(output_dir: Path, seed: int = 42) -> Path:
                 "label_flip",
             ],
             mission_name="floodnet-static-demo",
+            real_images_dir=resolved_real_dir,
         )
         m_id = summary.mission_id
         detail = store.get_mission_detail(m_id)
@@ -60,7 +73,7 @@ def export_demo_snapshot(output_dir: Path, seed: int = 42) -> Path:
         }
 
         snapshot_path = out / "demo_snapshot.json"
-        snapshot_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
+        snapshot_path.write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
         return snapshot_path
 
 
