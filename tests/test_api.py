@@ -3,8 +3,12 @@ from __future__ import annotations
 import base64
 import io
 import json
+import tempfile
+import zipfile
+from importlib import import_module
 from pathlib import Path
 
+import numpy as np
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -161,3 +165,56 @@ def test_static_snapshot_exporter(tmp_path: Path) -> None:
     report = verify_bundle(bundle_path, trusted_pubkey_path=pubkey_path)
     assert report.verified is True
     assert report.status == "VERIFIED"
+
+
+def test_forensics_upload_valid_trailing_oversized_and_corrupt_files(tmp_path: Path, monkeypatch) -> None:
+    api_module = import_module("api.app")
+
+    app = create_app(storage_dir=tmp_path / "upload_store")
+    client = TestClient(app)
+    image_buf = io.BytesIO()
+    Image.fromarray(np.full((64, 80, 3), 125, dtype=np.uint8), mode="RGB").save(image_buf, format="JPEG")
+    jpeg = image_buf.getvalue()
+    before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
+    valid = client.post("/api/forensics/upload", files={"file": ("sample.jpg", jpeg, "image/jpeg")})
+    assert valid.status_code == 200
+    assert valid.json()["engine_source"] == "local_python_fastapi"
+    assert len(valid.json()["sha256"]) == 64
+    assert valid.json()["rgb_data_url"].startswith("data:image/jpeg;base64,")
+
+    trailing = client.post("/api/forensics/upload", files={"file": ("trailing.jpg", jpeg + b"TAIL", "image/jpeg")})
+    assert trailing.status_code == 200
+    assert trailing.json()["container"]["trailing_bytes_count"] == 4
+
+    monkeypatch.setattr(api_module, "MAX_UPLOAD_BYTES", 64)
+    oversized = client.post("/api/forensics/upload", files={"file": ("large.jpg", b"x" * 65, "image/jpeg")})
+    assert oversized.status_code == 413 and oversized.json()["detail"]["code"] == "FILE_TOO_LARGE"
+    corrupt = client.post("/api/forensics/upload", files={"file": ("broken.jpg", b"not an image", "image/jpeg")})
+    assert corrupt.status_code == 422 and corrupt.json()["detail"]["code"] == "INVALID_IMAGE"
+    assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before
+
+
+def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: Path) -> None:
+    app = create_app(storage_dir=tmp_path / "bundle_store")
+    client = TestClient(app)
+    valid_path = Path(__file__).resolve().parents[1] / "web/public/demo/demo_mission.aproof"
+    valid_bytes = valid_path.read_bytes()
+    before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
+    valid = client.post("/api/bundles/verify-upload", files={"file": ("valid.aproof", valid_bytes, "application/zip")})
+    assert valid.status_code == 200
+    assert valid.json()["report"]["status"] == "VERIFIED"
+    assert len(valid.json()["nodes"]) == 100
+
+    tampered_path = tmp_path / "tampered.aproof"
+    with zipfile.ZipFile(io.BytesIO(valid_bytes), "r") as source, zipfile.ZipFile(tampered_path, "w") as target:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename == "dag_nodes.json":
+                nodes = json.loads(data)
+                nodes[0]["payload"]["tampered"] = True
+                data = json.dumps(nodes).encode("utf-8")
+            target.writestr(item, data)
+    tampered = client.post("/api/bundles/verify-upload", files={"file": ("tampered.aproof", tampered_path.read_bytes(), "application/zip")})
+    assert tampered.status_code == 200
+    assert tampered.json()["report"]["status"] == "TAMPERED"
+    assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before

@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import hmac
 import json
+import math
+import re
+import stat
 import uuid
 import zipfile
 import zlib
@@ -36,6 +39,47 @@ REQUIRED_ARCHIVE_MEMBERS: tuple[str, ...] = (
 )
 
 _DETERMINISTIC_ZIP_TIME: tuple[int, int, int, int, int, int] = (2026, 1, 1, 0, 0, 0)
+MAX_ARCHIVE_ENTRIES = 50
+MAX_ARCHIVE_ENTRY_BYTES = 25 * 1024 * 1024
+MAX_ARCHIVE_TOTAL_BYTES = 50 * 1024 * 1024
+MAX_ARCHIVE_COMPRESSION_RATIO = 100.0
+
+
+def _zip_safety_failure(zf: zipfile.ZipFile) -> str | None:
+    """Return a deterministic safety rejection before any archive member is decompressed."""
+    infos = zf.infolist()
+    if len(infos) > MAX_ARCHIVE_ENTRIES:
+        return f"Unsafe archive: entry count {len(infos)} exceeds limit {MAX_ARCHIVE_ENTRIES}"
+    names: set[str] = set()
+    total = 0
+    for info in infos:
+        name = info.filename
+        normalized = name.replace("\\", "/")
+        parts = normalized.split("/")
+        if (
+            normalized.startswith("/")
+            or re.match(r"^[A-Za-z]:", normalized) is not None
+            or any(part == ".." for part in parts)
+        ):
+            return f"Unsafe archive: prohibited member path {name!r}"
+        if name in names:
+            return f"Unsafe archive: duplicate member name {name!r}"
+        names.add(name)
+        mode = (info.external_attr >> 16) & 0xFFFF
+        if stat.S_ISLNK(mode):
+            return f"Unsafe archive: symlink member {name!r}"
+        if info.file_size > MAX_ARCHIVE_ENTRY_BYTES:
+            return f"Unsafe archive: member {name!r} exceeds {MAX_ARCHIVE_ENTRY_BYTES} bytes"
+        total += info.file_size
+        if total > MAX_ARCHIVE_TOTAL_BYTES:
+            return f"Unsafe archive: uncompressed size exceeds {MAX_ARCHIVE_TOTAL_BYTES} bytes"
+        ratio = (info.file_size / info.compress_size) if info.compress_size else (math.inf if info.file_size else 1.0)
+        if ratio > MAX_ARCHIVE_COMPRESSION_RATIO:
+            return f"Unsafe archive: member {name!r} compression ratio exceeds {MAX_ARCHIVE_COMPRESSION_RATIO}:1"
+    extras = names.difference(REQUIRED_ARCHIVE_MEMBERS)
+    if extras:
+        return f"Unsafe archive: unlisted members are not allowed: {', '.join(sorted(extras))}"
+    return None
 
 
 class BundleManifest(BaseModel):
@@ -213,6 +257,14 @@ def verify_bundle(
     raw_files: dict[str, bytes] = {}
     try:
         with zipfile.ZipFile(path, mode="r") as zf:
+            safety_error = _zip_safety_failure(zf)
+            if safety_error is not None:
+                return BundleVerificationReport(
+                    status="INVALID",
+                    verified=False,
+                    bundle_path=str(path),
+                    failures=[BundleVerificationFailure(layer="archive", reason=safety_error)],
+                )
             bad_member = zf.testzip()
             if bad_member is not None:
                 failures.append(
@@ -244,7 +296,7 @@ def verify_bundle(
                 )
             for member in REQUIRED_ARCHIVE_MEMBERS:
                 raw_files[member] = zf.read(member)
-    except (zipfile.BadZipFile, zlib.error, EOFError, OSError) as exc:
+    except Exception as exc:
         failures.append(
             BundleVerificationFailure(
                 layer="archive",

@@ -51,6 +51,20 @@ export interface ClientVerificationReport {
   failures: ClientVerificationFailure[];
 }
 
+export async function verifyBundleManifestLocally(manifest: unknown, signatureHex: string, pubkeyPem: string): Promise<{ verified: boolean; reason: string }> {
+  try {
+    const parsed = await parseEd25519SpkiPem(pubkeyPem);
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return { verified: false, reason: 'Manifest must be a JSON object' };
+    const record = manifest as Record<string, unknown>;
+    if (record.signer_key_id !== parsed.keyId) return { verified: false, reason: 'Manifest signer_key_id does not match embedded public key' };
+    if (!/^[0-9a-f]{128}$/i.test(signatureHex)) return { verified: false, reason: 'Malformed bundle.sig Ed25519 hex encoding' };
+    const valid = await ed.verifyAsync(hexToBytes(signatureHex), canonicalizeJcsBytes(manifest), parsed.rawPublicKey);
+    return valid ? { verified: true, reason: 'Bundle manifest Ed25519 signature verified' } : { verified: false, reason: 'bundle.sig Ed25519 signature verification failed' };
+  } catch (err) {
+    return { verified: false, reason: err instanceof Error ? err.message : 'Unable to verify bundle manifest signature' };
+  }
+}
+
 export interface LocalTamperSimulation {
   mutatedDag: DAGResponse;
   targetNodeHash: string | null;

@@ -173,3 +173,35 @@ class BenchmarkResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     report: BenchmarkReport
+
+
+
+
+class ForensicsUploadResponse(BaseModel):
+    """In-memory image inspection result returned by the local Python engine."""
+
+    engine_source: Literal["local_python_fastapi"]
+    filename: str
+    format: str
+    sha256: str
+    width: int
+    height: int
+    rgb_data_url: str
+    ela_data_url: str
+    srm_data_url: str
+    ela_label: str
+    ela_block_max_to_median_ratio: float
+    srm_noise_inconsistency_ratio: float
+    container: dict[str, Any]
+    forensics: ImageForensicsReport
+    exif: dict[str, Any] | None
+    exif_status: Literal["present", "absent", "unreadable"]
+    patch_sharpness: dict[str, float]
+    limitations: list[str]
+
+
+class BundleUploadResponse(BaseModel):
+    """Local upload verification with the structured bundle report and parsed DAG nodes."""
+
+    report: BundleVerificationReport
+    nodes: list[dict[str, Any]]

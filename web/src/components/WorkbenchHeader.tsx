@@ -20,7 +20,8 @@ export type WorkbenchTabId =
   | 'provenance'
   | 'dataset'
   | 'model'
-  | 'benchmark';
+  | 'benchmark'
+  | 'live-inspect';
 
 interface TabDef {
   id: WorkbenchTabId;
@@ -35,6 +36,7 @@ export const WORKBENCH_TABS: TabDef[] = [
   { id: 'dataset', label: 'Dataset OOD & Shift Lab', icon: Activity },
   { id: 'model', label: 'ONNX Model Audit', icon: Cpu },
   { id: 'benchmark', label: 'Benchmark & Policy', icon: TableProperties },
+  { id: 'live-inspect', label: 'Live Inspect', icon: FileSearch },
 ];
 
 export function WorkbenchHeader({

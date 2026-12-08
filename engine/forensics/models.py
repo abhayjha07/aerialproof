@@ -58,6 +58,9 @@ class QuantizationTableInfo(BaseModel):
     estimated_quality: float
     matches_standard_ijg: bool
     max_abs_diff_from_standard: int
+    nearest_table: str | None = None
+    distance: float | None = None
+    exact_match: bool | None = None
 
 
 class ContainerAnalysisResult(BaseModel):

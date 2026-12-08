@@ -78,6 +78,15 @@ def test_cli_help() -> None:
     assert "--json" in proc.stdout
 
 
+def test_aerialproof_subcommand_help() -> None:
+    executable = str(Path(sys.executable).parent / "aerialproof")
+    proc = subprocess.run([executable, "--help"], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0 and "serve" in proc.stdout and "verify" in proc.stdout
+    serve = subprocess.run([executable, "serve", "--help"], capture_output=True, text=True, check=False)
+    assert serve.returncode == 0
+    assert "--host" in serve.stdout and "--port" in serve.stdout and "--reload" in serve.stdout
+
+
 def test_cli_verifies_valid_bundle_and_json_output(tmp_path: Path) -> None:
     bundle_path, pubkey_path, _ = _create_sample_bundle(tmp_path)
 

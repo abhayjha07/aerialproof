@@ -1,13 +1,23 @@
 from __future__ import annotations
 
+import hashlib
+import io
+import json
+import tempfile
+import uuid
+import warnings
+import zipfile
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from PIL import ExifTags, Image, UnidentifiedImageError
 
 from api.schemas import (
     BenchmarkResponse,
+    BundleUploadResponse,
     DAGResponse,
+    ForensicsUploadResponse,
     HealthResponse,
     MissionDetailResponse,
     MissionSummary,
@@ -18,7 +28,13 @@ from api.schemas import (
     TamperSimulationResponse,
 )
 from api.store import MissionStore
+from engine.attacks.pipeline import _build_visual_maps
+from engine.crypto.bundle import verify_bundle
+from engine.forensics.analyzer import ForensicsEngine
 from engine.model_audit.models import ModelAuditReport
+
+MAX_UPLOAD_BYTES = 52_428_800
+MAX_IMAGE_PIXELS = 100_000_000
 
 
 def create_app(storage_dir: Path | None = None) -> FastAPI:
@@ -43,6 +59,16 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
 
     store = MissionStore(storage_dir=storage_dir)
     app.state.store = store
+
+    async def read_upload_limited(upload: UploadFile) -> bytes:
+        parts: list[bytes] = []
+        total = 0
+        while chunk := await upload.read(1024 * 1024):
+            total += len(chunk)
+            if total > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail={"code": "FILE_TOO_LARGE", "reason": f"Upload exceeds {MAX_UPLOAD_BYTES} bytes"})
+            parts.append(chunk)
+        return b"".join(parts)
 
     @app.get("/api/health", response_model=HealthResponse)
     def health() -> HealthResponse:
@@ -131,6 +157,80 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
                 "Content-Disposition": f'attachment; filename="{mission_id}.aproof"'
             },
         )
+
+    @app.post("/api/forensics/upload", response_model=ForensicsUploadResponse)
+    async def upload_forensics(file: UploadFile = File(...)) -> ForensicsUploadResponse:
+        try:
+            raw = await read_upload_limited(file)
+            Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", Image.DecompressionBombWarning)
+                    with Image.open(io.BytesIO(raw)) as image:
+                        width, height = image.size
+                        image_format = (image.format or "UNKNOWN").upper()
+                        if width * height > MAX_IMAGE_PIXELS:
+                            raise HTTPException(status_code=413, detail={"code": "PIXEL_LIMIT_EXCEEDED", "reason": f"Image exceeds {MAX_IMAGE_PIXELS} decoded pixels"})
+                        if image_format not in {"JPEG", "PNG", "WEBP"}:
+                            raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_FORMAT", "reason": "Upload a JPEG, PNG, or WebP image"})
+                        exif_values: dict[str, str] = {}
+                        exif_status = "absent"
+                        try:
+                            for tag, value in image.getexif().items():
+                                key = ExifTags.TAGS.get(tag, str(tag))
+                                if key in {"Make", "Model", "DateTimeOriginal", "DateTime", "LensModel", "ISOSpeedRatings", "ExposureTime", "FNumber", "GPSInfo"}:
+                                    exif_values[key] = str(value)
+                            exif_status = "present" if exif_values else "absent"
+                        except Exception:
+                            exif_status = "unreadable"
+                        image.load()
+            except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+                raise HTTPException(status_code=413, detail={"code": "PIXEL_LIMIT_EXCEEDED", "reason": str(exc)}) from exc
+            except UnidentifiedImageError as exc:
+                raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE", "reason": "The uploaded bytes are not a decodable image"}) from exc
+
+            report = ForensicsEngine().analyze_image(raw, frame_id=f"upload-{uuid.uuid4().hex}")
+            visuals = _build_visual_maps(raw, report, compact_real=True)
+            patches = report.patch_quality.patches if report.patch_quality else []
+            values = sorted(p.laplacian_var for p in patches)
+            p50 = values[(len(values) - 1) // 2] if values else 0.0
+            p90 = values[int((len(values) - 1) * 0.9)] if values else 0.0
+            sharp_fraction = sum(v >= 50.0 for v in values) / len(values) if values else 0.0
+            return ForensicsUploadResponse(
+                engine_source="local_python_fastapi", filename=file.filename or "upload", format=image_format,
+                sha256=hashlib.sha256(raw).hexdigest(), width=width, height=height,
+                rgb_data_url=f"data:image/jpeg;base64,{visuals.rgb_b64}",
+                ela_data_url=f"data:image/png;base64,{visuals.ela_b64}",
+                srm_data_url=f"data:image/png;base64,{visuals.srm_b64}",
+                ela_label="Python engine ELA (Pillow JPEG encoder)",
+                ela_block_max_to_median_ratio=report.spatial_tampering.ela.ela_block_max_to_median_ratio if report.spatial_tampering else 1.0,
+                srm_noise_inconsistency_ratio=report.spatial_tampering.srm.noise_inconsistency_ratio if report.spatial_tampering else 1.0,
+                container=report.container.model_dump(mode="json"), forensics=report,
+                exif=exif_values or None, exif_status=exif_status,
+                patch_sharpness={"p90": float(p90), "p50": float(p50), "sharp_fraction": float(sharp_fraction)},
+                limitations=["Software image inspection does not authenticate the camera or capture process.", "Statistical image-forensics signals are empirical diagnostics, not proof of authenticity."],
+            )
+        finally:
+            await file.close()
+
+    @app.post("/api/bundles/verify-upload", response_model=BundleUploadResponse)
+    async def verify_uploaded_bundle(file: UploadFile = File(...)) -> BundleUploadResponse:
+        try:
+            raw = await read_upload_limited(file)
+            with tempfile.TemporaryDirectory(prefix="aerialproof-upload-") as temp_dir:
+                bundle_path = Path(temp_dir) / "upload.aproof"
+                bundle_path.write_bytes(raw)
+                report = verify_bundle(bundle_path)
+                nodes: list[dict[str, object]] = []
+                if report.status in {"VERIFIED", "TAMPERED"}:
+                    try:
+                        with zipfile.ZipFile(bundle_path) as archive:
+                            nodes = json.loads(archive.read("dag_nodes.json").decode("utf-8"))
+                    except Exception:
+                        nodes = []
+                return BundleUploadResponse(report=report, nodes=nodes)
+        finally:
+            await file.close()
 
     @app.post("/api/benchmark/run", response_model=BenchmarkResponse)
     def run_benchmark(seed: int = 42) -> BenchmarkResponse:

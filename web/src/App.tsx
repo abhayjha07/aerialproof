@@ -9,6 +9,7 @@ import { BenchmarkPolicyTab } from './components/tabs/BenchmarkPolicyTab';
 import { DatasetAuditTab } from './components/tabs/DatasetAuditTab';
 import { ForensicsInspectorTab } from './components/tabs/ForensicsInspectorTab';
 import { MissionTriageTab } from './components/tabs/MissionTriageTab';
+import { LiveInspectTab } from './components/tabs/LiveInspectTab';
 import { ModelAuditTab } from './components/tabs/ModelAuditTab';
 import { ProvenanceDagTab } from './components/tabs/ProvenanceDagTab';
 import {
@@ -241,6 +242,10 @@ export function App() {
               onRunBenchmark={() => void handleRunBenchmark()}
               busyAction={busyAction}
             />
+          ) : null}
+
+          {activeTab === 'live-inspect' ? (
+            <LiveInspectTab mode={workspace.mode} apiBaseUrl={workspace.apiBaseUrl} />
           ) : null}
         </div>
       </main>

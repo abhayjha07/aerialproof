@@ -2,12 +2,14 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { imageDataUri } from '../lib/imageDataUri';
 import type { SampleDetailResponse } from '../types/aerialproof';
+import type { LiveImageInspectionResult } from '../lib/browserForensics';
 
 export type ForensicViewMode = 'split' | 'side-by-side' | 'blend';
 export type ForensicOverlayKind = 'ela' | 'srm';
 
 export interface SplitCurtainViewerProps {
-  sample: SampleDetailResponse;
+  sample?: SampleDetailResponse;
+  liveImage?: Pick<LiveImageInspectionResult, 'filename'|'width'|'height'|'rgb_data_url'|'ela_data_url'|'srm_data_url'|'ela_label'>;
   viewMode?: ForensicViewMode;
   overlayKind?: ForensicOverlayKind;
   hudEnabled?: boolean;
@@ -31,13 +33,23 @@ function clampPct(val: number): number {
   return Math.max(0, Math.min(100, val));
 }
 
-export function SplitCurtainViewer({
-  sample,
-  viewMode = 'split',
-  overlayKind = 'ela',
-  hudEnabled = true,
-  initialSplitPct = 50,
-}: SplitCurtainViewerProps) {
+function LiveImageSplitCurtainViewer({liveImage, overlayKind='ela', hudEnabled=true, initialSplitPct=50}:{liveImage:NonNullable<SplitCurtainViewerProps['liveImage']>;overlayKind?:ForensicOverlayKind;hudEnabled?:boolean;initialSplitPct?:number}) {
+  const [split,setSplit]=useState(initialSplitPct);const overlay=overlayKind==='ela'?liveImage.ela_data_url:liveImage.srm_data_url;
+  return <section aria-label="Live image split forensic viewer" className="ws-panel rounded-lg p-3">
+    <div className="relative aspect-video overflow-hidden rounded-md border border-[rgba(19,200,232,0.24)] bg-[#05090E]">
+      <img src={liveImage.rgb_data_url} alt={`${liveImage.filename} original`} className="absolute inset-0 h-full w-full object-contain" />
+      <img src={overlay} alt={overlayKind==='ela'?liveImage.ela_label:'Approximate browser SRM high-pass residual'} className="absolute inset-0 h-full w-full object-contain" style={{clipPath:`inset(0 0 0 ${split}%)`}} />
+      {hudEnabled?<div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2 font-mono-tech text-[10px]"><div className="flex justify-between"><span className="rounded bg-[#05090E]/85 px-2 py-1 text-[#13C8E8]">{liveImage.filename} · {liveImage.width}×{liveImage.height}</span><span className="rounded bg-[#05090E]/85 px-2 py-1 text-[#DCEAF2]">{overlayKind==='ela'?'APPROX ELA':'SRM RESIDUAL'}</span></div><div className="flex justify-between"><span className="rounded bg-[#05090E]/85 px-2 py-1 text-[#18C29C]">LOCAL IMAGE</span><span className="rounded bg-[#05090E]/85 px-2 py-1 text-[#E6A74B]">DIAGNOSTIC VIEW</span></div></div>:null}
+      <div className="absolute inset-y-0 w-px bg-[#13C8E8] shadow-[0_0_12px_#13C8E8]" style={{left:`${split}%`}} />
+    </div>
+    <div className="mt-2 flex items-center gap-3 text-xs text-[#8194A5]"><span>RGB</span><input aria-label="Live image split" type="range" min={0} max={100} value={split} onChange={e=>setSplit(Number(e.target.value))} className="w-full accent-[#13C8E8]" /><span>{overlayKind==='ela'?'Approximate ELA':'SRM Residual'}</span></div>
+  </section>;
+}
+
+export function SplitCurtainViewer(props: SplitCurtainViewerProps) {
+  if (!props.sample && props.liveImage) return <LiveImageSplitCurtainViewer liveImage={props.liveImage} overlayKind={props.overlayKind} hudEnabled={props.hudEnabled} initialSplitPct={props.initialSplitPct} />;
+  if (!props.sample) return null;
+  const { sample, viewMode='split', overlayKind='ela', hudEnabled=true, initialSplitPct=50 }=props;
   const [splitPct, setSplitPct] = useState<number>(clampPct(initialSplitPct));
   const [blendPct, setBlendPct] = useState<number>(62);
   const [dragging, setDragging] = useState<boolean>(false);

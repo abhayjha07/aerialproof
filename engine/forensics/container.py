@@ -14,6 +14,7 @@ from engine.forensics.models import (
     ForensicFlag,
     QuantizationTableInfo,
 )
+from engine.forensics.qtables import lookup_nearest_dqt
 
 # Ensure Pillow rejects truncated streams rather than silently zero-padding them.
 ImageFile.LOAD_TRUNCATED_IMAGES = False
@@ -142,6 +143,10 @@ def _evaluate_dqt_profile(
             if m_diff == 0:
                 break
 
+    natural = [0] * 64
+    for zigzag_idx, natural_idx in enumerate(_ZIGZAG_TO_NATURAL):
+        natural[natural_idx] = values[zigzag_idx]
+    nearest = lookup_nearest_dqt(natural) if table_id == 0 else None
     return QuantizationTableInfo(
         table_id=table_id,
         precision_bits=precision_bits,
@@ -149,6 +154,9 @@ def _evaluate_dqt_profile(
         estimated_quality=float(best_q),
         matches_standard_ijg=(best_max_diff == 0),
         max_abs_diff_from_standard=best_max_diff,
+        nearest_table=nearest.nearest_table if nearest else None,
+        distance=nearest.distance if nearest else None,
+        exact_match=nearest.exact_match if nearest else None,
     )
 
 
@@ -425,16 +433,18 @@ def inspect_container(
                 flags.append(
                     ForensicFlag(
                         code="JPEG_DQT_ANOMALY",
-                        severity=FlagSeverity.WARNING,
+                        severity=FlagSeverity.INFO,
                         layer="container",
                         message=(
-                            f"Non-standard or modified DQT profile on table_id={worst.table_id} "
-                            f"(max diff={worst.max_abs_diff_from_standard} from IJG Q={worst.estimated_quality:.0f})"
+                            f"Unlisted DQT reference on table_id={worst.table_id}; nearest informational profile "
+                            f"{worst.nearest_table or 'unknown'} at distance {worst.distance if worst.distance is not None else worst.max_abs_diff_from_standard}"
                         ),
                         metrics={
                             "table_id": worst.table_id,
                             "estimated_quality": worst.estimated_quality,
                             "max_abs_diff": worst.max_abs_diff_from_standard,
+                            "nearest_table": worst.nearest_table or "unknown",
+                            "distance": worst.distance if worst.distance is not None else worst.max_abs_diff_from_standard,
                         },
                     )
                 )
@@ -623,7 +633,6 @@ def inspect_container(
     dqt_anomaly = is_jpeg and (
         not dqt_tables
         or dqt_malformed
-        or any(not t.matches_standard_ijg for t in dqt_tables)
     )
     truncated = bool(jpeg_truncated or (not decode_ok) or invalid_dims)
 

@@ -180,6 +180,14 @@ export function HeroLanding({
                 <TableProperties className="h-3.5 w-3.5 text-[#E6A74B]" aria-hidden="true" />
                 Benchmark Suites
               </button>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace('live-inspect')}
+                className="inline-flex h-10 items-center gap-1.5 rounded border border-[#13C8E8]/55 bg-[#13C8E8]/15 px-3.5 font-mono-tech text-xs font-semibold text-[#DCEAF2] transition-colors hover:bg-[#13C8E8]/25"
+              >
+                <FileSearch className="h-3.5 w-3.5 text-[#13C8E8]" aria-hidden="true" />
+                Inspect Your File
+              </button>
             </div>
           </div>
 

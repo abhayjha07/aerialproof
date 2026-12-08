@@ -12,6 +12,7 @@ export default defineConfig({
           'vendor-xyflow': ['@xyflow/react'],
           'vendor-recharts': ['recharts'],
           'vendor-crypto-ui': ['@noble/ed25519', 'lucide-react'],
+          'vendor-inspection': ['exifr', 'jszip'],
         },
       },
     },

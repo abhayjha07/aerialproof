@@ -68,6 +68,19 @@ def _make_telemetry(
     )
 
 
+def test_shared_dqt_database_nearest_lookup_is_informational() -> None:
+    from engine.forensics.qtables import lookup_nearest_dqt
+
+    exact = lookup_nearest_dqt([1] * 64)
+    assert exact.severity == "INFO"
+    assert exact.nearest_table
+    assert exact.exact_match is True
+    custom = lookup_nearest_dqt([7] * 64, metric="l2")
+    assert custom.severity == "INFO"
+    assert custom.distance >= 0
+    assert custom.estimated_quality in range(50, 101)
+
+
 def test_container_jpeg_trailing_bytes_dqt_anomaly_and_truncation() -> None:
     rgb = _make_textured_scene(128, 128)
     jpeg_bytes = _encode_jpeg(rgb, quality=90)
@@ -115,8 +128,9 @@ def test_container_jpeg_trailing_bytes_dqt_anomaly_and_truncation() -> None:
     # Modify an entry inside the first quantization table (skipping FF DB len_hi len_lo pq_tq).
     mutated_dqt[dqt_idx + 10] = 240 if mutated_dqt[dqt_idx + 10] != 240 else 200
     dqt_res = analyze_container(bytes(mutated_dqt))
-    assert dqt_res.dqt_anomaly is True
-    assert any(f.code == "JPEG_DQT_ANOMALY" for f in dqt_res.flags)
+    assert dqt_res.dqt_anomaly is False
+    dqt_reference = next(f for f in dqt_res.flags if f.code == "JPEG_DQT_ANOMALY")
+    assert dqt_reference.severity.value == "INFO"
 
     # 5. Truncated / corrupted byte streams caught cleanly without exceptions
     trunc_res = analyze_container(jpeg_bytes[:-80])
