@@ -231,3 +231,26 @@ def inject_post_hoc_report_tamper_attack(
             zout.writestr(item, data)
 
     return dst, target_hash
+
+
+def inject_telemetry_hash_tamper_attack(bundle_path: Path, output_path: Path) -> Path:
+    """Change signed raw-artifact telemetry metadata without updating node hashes or signatures."""
+    src, dst = Path(bundle_path), Path(output_path)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    changed = False
+    with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w") as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "dag_nodes.json":
+                nodes = json.loads(data.decode("utf-8"))
+                for node in nodes:
+                    if node.get("node_type") == "RawArtifact":
+                        metadata = node["payload"].setdefault("sensor_metadata", {})
+                        metadata["lat"] = float(metadata.get("lat", 0.0)) + 0.25
+                        changed = True
+                        break
+                data = json.dumps(nodes, indent=2, sort_keys=True).encode("utf-8")
+            zout.writestr(item, data)
+    if not changed:
+        raise ValueError("Bundle has no RawArtifact telemetry metadata to mutate")
+    return dst

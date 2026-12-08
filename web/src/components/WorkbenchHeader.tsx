@@ -34,7 +34,7 @@ export const WORKBENCH_TABS: TabDef[] = [
   { id: 'provenance', label: 'Provenance DAG & Tamper Lab', icon: GitBranch },
   { id: 'dataset', label: 'Dataset OOD & Shift Lab', icon: Activity },
   { id: 'model', label: 'ONNX Model Audit', icon: Cpu },
-  { id: 'benchmark', label: '8-Attack Benchmark & Policy', icon: TableProperties },
+  { id: 'benchmark', label: 'Benchmark & Policy', icon: TableProperties },
 ];
 
 export function WorkbenchHeader({

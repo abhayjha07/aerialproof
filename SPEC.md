@@ -1,6 +1,6 @@
 # AerialProof Technical Specification
 
-**Zero-Trust AI Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
+**Tamper-Evident Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
 
 Version: `0.1.0` (Milestone 1 — Cryptographic Core, Provenance DAG, Custody Ledger & Offline Verifier)
 
@@ -12,7 +12,7 @@ AerialProof establishes a verifiable, tamper-evident chain of custody from raw U
 
 ### Non-Negotiable Architectural Invariants
 
-1. **Zero-Trust Engine Isolation:** `engine/` is 100% pure Python with zero web-framework dependencies (no FastAPI, Starlette, Flask, or HTTP server code). All verification can execute completely offline.
+1. **Tamper-Evident Evidence Integrity Engine Isolation:** `engine/` is 100% pure Python with zero web-framework dependencies (no FastAPI, Starlette, Flask, or HTTP server code). All verification can execute completely offline.
 2. **Strict Determinism:** All cryptographic hashing and serialization is byte-for-byte reproducible across platforms and Python runtimes via RFC 8785 JCS and explicit binary encodings.
 3. **Strong Static Typing:** Every module uses `from __future__ import annotations` and full type annotations across public APIs and immutable Pydantic v2 schemas.
 4. **Fail-Closed Verification:** Malformed signatures, non-finite JSON numbers (`NaN`, `Infinity`, `-Infinity`), missing DAG parents, cyclic lineage, broken ledger chains, and bit-flipped Merkle proofs fail explicitly and pinpoint the exact offending `node_hash`, `proof_index`, or ledger `seq`.
@@ -29,7 +29,7 @@ AerialProof decomposes aerial intelligence assurance into six sequential and aud
 - The capture/ingest operator signs a `RawArtifact` node and appends it immediately to the SQLite WAL hash-chained custody ledger (`custody_events`).
 
 ### Stage 2 — Image Forensics & Kinematics (`ForensicAudit`, `PreprocessTransform`, `engine/forensics/` — Milestone 2)
-- Evaluates sensor- and physics-level authenticity: EXIF/XMP/KLV structural consistency, Error Level Analysis (ELA), PRNU / CFA noise-residual coherence, splice/inpainting anomaly localization, solar azimuth/elevation shadow geometry validation, and flight kinematic continuity (GPS velocity, altitude, pitch/roll/yaw plausibility).
+- Computes empirical checks including EXIF/XMP/KLV structural consistency, Error Level Analysis (ELA), PRNU / CFA noise-residual coherence, splice residuals, solar azimuth/elevation shadow geometry validation, and flight kinematic continuity (GPS velocity, altitude, pitch/roll/yaw plausibility). These checks do not reliably detect generative inpainting.
 - All forensic findings are recorded in an immutable signed `ForensicAudit` node referencing the `RawArtifact`.
 - Subsequent deterministic image operations (ortho-rectification, tiling, bit-depth normalization, color calibration) are captured as signed `PreprocessTransform` nodes with exact parameter and output hashes.
 
@@ -54,7 +54,7 @@ AerialProof decomposes aerial intelligence assurance into six sequential and aud
   3. Kinematic & Geospatial Plausibility
   4. Model Calibration & OOD Alignment
   5. Human-in-the-Loop Corroboration
-- Applies deterministic zero-trust policy rules (`VERIFIED` / `REVIEW_REQUIRED` / `REJECTED`) and provides an adversarial **Tamper Lab** (`engine/attacks/`) to continuously stress-test detection across all threat vectors.
+- Applies deterministic tamper-evident evidence integrity policy rules (`VERIFIED` / `REVIEW_REQUIRED` / `REJECTED`) and provides an adversarial **Tamper Lab** (`engine/attacks/`) to continuously stress-test detection across all threat vectors.
 
 ---
 
@@ -62,10 +62,10 @@ AerialProof decomposes aerial intelligence assurance into six sequential and aud
 
 | # | Attack Vector | Target Layer | Detection Mechanism |
 |---|---------------|--------------|---------------------|
-| 1 | **Post-capture pixel splicing or generative inpainting** | Ingestion & Image Forensics | Dual `SHA-256` / `BLAKE3` digest mismatch against `RawArtifact` plus PRNU, ELA, and frequency-domain residual anomaly scores in `ForensicAudit`. |
+| 1 | **Post-capture pixel alteration** | Ingestion & Image Forensics | Signed artifact digest detects later byte changes; PRNU, ELA, and frequency-domain residual scores are empirical diagnostics and do not reliably detect generative inpainting. |
 | 2 | **Telemetry, GPS, or timestamp spoofing (EXIF/KLV tampering)** | Kinematics & Custody | Discrepancy between signed custody timestamps, solar elevation/azimuth shadow geometry, and IMU/GPS kinematic trajectory limits. |
 | 3 | **Silent preprocessing alteration (context cropping, contrast stretch, resize)** | Preprocessing Lineage | Unrecorded transform parameters fail `PreprocessTransform` content-hash verification or sever parent hash continuity in the Provenance DAG. |
-| 4 | **Trojaned weights or silent AI model swap** | Model Verification | `InferenceRecord` references a `ModelRegistration` hash or unverified `ModelAudit` absent from the signed DAG or failing ONNX weight digest validation. |
+| 4 | **Silent AI model swap** | Model Verification | `InferenceRecord` references a `ModelRegistration` hash or unverified `ModelAudit` absent from the signed DAG or failing ONNX weight digest validation. |
 | 5 | **Covariate drift, OOD blind spots, or adversarial camouflage patches** | Dataset & Model Audit | OOD distance / calibration thresholds and synthetic perturbation stress tests gated in `ModelAudit` and penalized on the Policy Confidence Map. |
 | 6 | **Provenance node payload mutation or actor impersonation** | Provenance DAG | Independent RFC 8785 JCS re-canonicalization recomputes `node_hash`, rejecting payload mutations and forged Ed25519 signatures via `key_id` lookup. |
 | 7 | **Custody ledger history rewriting (row deletion, reordering, or SQL mutation)** | Custody Ledger (SQLite WAL) | Walking `custody_events` from genesis (`0x00...00`) detects `prev_entry_hash` breaks, recomputed `entry_hash` mismatches, and invalid Ed25519 row signatures at exact `seq`. |

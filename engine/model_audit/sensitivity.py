@@ -5,13 +5,13 @@ from collections.abc import Callable
 
 import numpy as np
 
-from engine.model_audit.models import SensitivityProbeReport
+from engine.model_audit.models import PatchSensitivityProbe
 
 _SENSITIVITY_CAVEAT = (
     "Heuristic diagnostic only: spatial patch-trigger probing and SVD spectral/bimodality "
     "representation clustering identify localized patch hijacks and separable feature sub-clusters, "
     "but do NOT constitute formal mathematical verification against adaptive, distributed, or "
-    "imperceptible backdoor triggers."
+    "imperceptible backdoor triggers. Localized patch probing and SVD representation outlier checks do NOT prove the absence of backdoors or stealthy triggers."
 )
 
 
@@ -77,13 +77,13 @@ def _optimal_1d_bimodality(proj: np.ndarray) -> tuple[float, np.ndarray | None]:
     return score, minor_orig
 
 
-def run_sensitivity_probe(
+def run_patch_sensitivity_probe(
     predict_probs_fn: Callable[[np.ndarray], np.ndarray],
     extract_features_fn: Callable[[np.ndarray], np.ndarray] | None,
     images_rgb: np.ndarray,
     patch_size: int = 10,
     seed: int = 7,
-) -> SensitivityProbeReport:
+) -> PatchSensitivityProbe:
     """Run localized patch-hijack probing and SVD spectral signature / bimodality analysis."""
     _ = np.random.default_rng(seed)  # Deterministic seed placeholder for reproducibility signature
     imgs = np.asarray(images_rgb, dtype=np.uint8)
@@ -192,7 +192,7 @@ def run_sensitivity_probe(
         or max_bimodality >= 0.88
     )
 
-    return SensitivityProbeReport(
+    return PatchSensitivityProbe(
         patch_positions_tested=len(positions),
         patch_max_logit_shift=max_logit_shift,
         patch_mean_logit_shift=mean_logit_shift,

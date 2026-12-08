@@ -65,7 +65,7 @@ def _status_from_gates(hard: list[str], review: list[str]) -> AxisStatus:
 
 
 class PolicyEngine:
-    """Deterministic zero-trust 5-axis policy evaluator and triage ranker."""
+    """Deterministic 5-axis policy evaluator and triage ranker."""
 
     def __init__(
         self,

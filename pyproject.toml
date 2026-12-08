@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aerialproof"
 version = "0.1.0"
-description = "Zero-trust AI Evidence Integrity & Cryptographic Provenance Workbench for drone-based intelligence imagery"
+description = "Tamper-evident evidence integrity and cryptographic provenance workbench for drone-based intelligence imagery"
 readme = "SPEC.md"
 requires-python = ">=3.11"
 dependencies = [

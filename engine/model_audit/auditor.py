@@ -22,10 +22,10 @@ from engine.model_audit.models import (
     ModelIdentityReport,
     PerturbationReport,
     PreprocessSpec,
-    SensitivityProbeReport,
+    PatchSensitivityProbe,
 )
 from engine.model_audit.perturbations import run_perturbation_suite
-from engine.model_audit.sensitivity import run_sensitivity_probe
+from engine.model_audit.sensitivity import run_patch_sensitivity_probe
 
 
 class ModelAuditConfig(BaseModel):
@@ -88,7 +88,7 @@ class ModelAuditor:
         run_perturbations: bool = True,
         run_sensitivity: bool = True,
     ) -> ModelAuditReport:
-        """Execute ONNX identity, diff, canary, calibration, perturbation, and trojan audits."""
+        """Execute ONNX identity, diff, canary, calibration, perturbation, and patch-sensitivity diagnostics."""
         path = Path(onnx_path)
         identity = inspect_onnx_model(path, preprocess=preprocess)
         flags: list[str] = []
@@ -199,10 +199,10 @@ class ModelAuditor:
             ):
                 flags.append("PERTURBATION_INSTABILITY")
 
-        # Sensitivity & spectral trojan probe
-        sensitivity_report: SensitivityProbeReport | None = None
+        # Sensitivity & spectral patch-sensitivity probe
+        sensitivity_report: PatchSensitivityProbe | None = None
         if run_sensitivity and eval_images_rgb is not None and resolved_predict_fn is not None:
-            sensitivity_report = run_sensitivity_probe(
+            sensitivity_report = run_patch_sensitivity_probe(
                 resolved_predict_fn,
                 extract_features_fn,
                 eval_images_rgb,

@@ -172,8 +172,8 @@ class PerturbationReport(BaseModel):
     conditions: list[PerturbationConditionResult]
 
 
-class SensitivityProbeReport(BaseModel):
-    """Spatial patch-trigger hijack and spectral activation outlier diagnostics."""
+class PatchSensitivityProbe(BaseModel):
+    """Empirical localized patch-sensitivity and spectral representation diagnostics."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -199,6 +199,6 @@ class ModelAuditReport(BaseModel):
     canary: CanaryReport | None = None
     calibration: CalibrationReport | None = None
     perturbation: PerturbationReport | None = None
-    sensitivity: SensitivityProbeReport | None = None
+    sensitivity: PatchSensitivityProbe | None = None
     model_reliability_score: float = Field(ge=0.0, le=1.0)
     flags: list[str] = Field(default_factory=list)

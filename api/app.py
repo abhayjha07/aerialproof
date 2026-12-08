@@ -26,7 +26,7 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
     app = FastAPI(
         title="AerialProof Assurance API",
         version="0.1.0",
-        description="Zero-trust AI Evidence Integrity & Cryptographic Provenance Workbench API",
+        description="Tamper-evident evidence integrity and cryptographic provenance workbench API",
     )
     app.add_middleware(
         CORSMiddleware,

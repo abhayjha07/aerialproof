@@ -168,7 +168,7 @@ class TamperSimulationResponse(BaseModel):
 
 
 class BenchmarkResponse(BaseModel):
-    """Wrapper response for the 8-attack adversarial benchmark suite."""
+    """Wrapper response for separated deterministic and statistical benchmark suites."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 

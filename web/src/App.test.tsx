@@ -93,10 +93,11 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
       expect(screen.getByText(/CRYPTOGRAPHIC INTEGRITY BREACH DETECTED/i)).toBeTruthy();
     });
 
-    // 4. Switch to Tab 6: 8-Attack Benchmark & Policy
-    fireEvent.click(screen.getByRole('tab', { name: /8-Attack Benchmark & Policy/i }));
+    // 4. Switch to Tab 6: Benchmark & Policy
+    fireEvent.click(screen.getByRole('tab', { name: /Benchmark & Policy/i }));
     await waitFor(() => {
-      expect(screen.getByText('8-Vector Adversarial Detection Matrix')).toBeTruthy();
+      expect(screen.getByText('Deterministic Guarantees (By Construction)')).toBeTruthy();
+      expect(screen.getByText('Statistical Detection (Synthetic Baseline — Curves & CIs Pending Phase 5)')).toBeTruthy();
     });
     expect(screen.getByText('silent_model_swap')).toBeTruthy();
     expect(screen.getByText('post_hoc_report_tamper')).toBeTruthy();

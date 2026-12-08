@@ -19,6 +19,7 @@ AttackName = Literal[
     "label_flip",
     "silent_model_swap",
     "post_hoc_report_tamper",
+    "telemetry_hash_tamper",
 ]
 
 
@@ -33,6 +34,7 @@ class AttackScenarioResult(BaseModel):
     true_positives: int
     false_positives: int
     false_negatives: int
+    n: int = Field(ge=0, description="Injected positive samples evaluated in this scenario")
     precision: float = Field(ge=0.0, le=1.0)
     recall: float = Field(ge=0.0, le=1.0)
     f1: float = Field(ge=0.0, le=1.0)
@@ -52,7 +54,7 @@ class StageLatencyMetrics(BaseModel):
 
 
 class BenchmarkReport(BaseModel):
-    """Aggregate 8-attack adversarial benchmark results and Markdown report table."""
+    """Separated deterministic guarantees and statistical detector baseline results."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -60,6 +62,9 @@ class BenchmarkReport(BaseModel):
     total_samples: int
     clean_water_false_positive_rate: float = Field(ge=0.0, le=1.0)
     overall_detection_rate: float = Field(ge=0.0, le=1.0)
+    deterministic_guarantees: list[AttackScenarioResult]
+    statistical_detection: list[AttackScenarioResult]
+    # Compatibility accessor retained in JSON for existing consumers.
     scenarios: list[AttackScenarioResult]
     stage_latencies: list[StageLatencyMetrics]
     markdown_table: str

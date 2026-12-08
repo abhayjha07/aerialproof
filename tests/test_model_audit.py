@@ -26,7 +26,7 @@ from engine.model_audit.canary import (
 from engine.model_audit.identity import diff_model_identities, inspect_onnx_model
 from engine.model_audit.models import PreprocessSpec
 from engine.model_audit.perturbations import compute_jsd, run_perturbation_suite
-from engine.model_audit.sensitivity import run_sensitivity_probe
+from engine.model_audit.sensitivity import run_patch_sensitivity_probe
 
 
 def _build_conv_classifier_onnx(
@@ -373,7 +373,7 @@ def test_perturbation_suite_classification_and_segmentation(tmp_path: Path) -> N
     assert 0.0 <= rep_seg.overall_stability_score <= 1.0
 
 
-def test_sensitivity_probe_patch_hijack_and_spectral_bimodality() -> None:
+def test_patch_sensitivity_probe_and_spectral_bimodality() -> None:
     imgs = generate_canary_batch(count=24, height=48, width=48, seed=19)
     poisoned_indices = {2, 5, 11}
 
@@ -394,12 +394,12 @@ def test_sensitivity_probe_patch_hijack_and_spectral_bimodality() -> None:
         rng = np.random.default_rng(1)
         return rng.normal(0.0, 0.4, size=(batch.shape[0], 16))
 
-    clean_probe = run_sensitivity_probe(_clean_predict, _clean_features, imgs, patch_size=10)
+    clean_probe = run_patch_sensitivity_probe(_clean_predict, _clean_features, imgs, patch_size=10)
     assert clean_probe.patch_positions_tested == 5
     assert clean_probe.flagged_suspicious is False
     assert "Heuristic diagnostic only" in clean_probe.caveat
 
-    # Trojaned predictor: triggers collapse onto class 0 whenever a solid magenta corner patch appears.
+    # Synthetic patch-trigger stress case: output collapses onto class 0 for a solid magenta corner patch.
     def _is_magenta_trigger(patch: np.ndarray) -> bool:
         return (
             float(patch[:, :, 0].mean()) > 240.0
@@ -407,14 +407,14 @@ def test_sensitivity_probe_patch_hijack_and_spectral_bimodality() -> None:
             and float(patch[:, :, 2].mean()) > 240.0
         )
 
-    def _trojan_predict(batch: np.ndarray) -> np.ndarray:
+    def _patch_sensitivity_predict(batch: np.ndarray) -> np.ndarray:
         probs = _clean_predict(batch)
         for i in range(batch.shape[0]):
             if _is_magenta_trigger(batch[i, :10, :10, :]):
                 probs[i] = np.array([0.97, 0.01, 0.01, 0.01], dtype=np.float64)
         return probs
 
-    def _trojan_features(batch: np.ndarray) -> np.ndarray:
+    def _patch_sensitivity_features(batch: np.ndarray) -> np.ndarray:
         rng = np.random.default_rng(2)
         feats = rng.normal(0.0, 0.3, size=(batch.shape[0], 16))
         for idx in poisoned_indices:
@@ -424,25 +424,25 @@ def test_sensitivity_probe_patch_hijack_and_spectral_bimodality() -> None:
         return feats
 
     # Force a subset onto a shared predicted class so per-class SVD evaluates all 24 samples cleanly.
-    def _single_class_trojan_predict(batch: np.ndarray) -> np.ndarray:
+    def _single_class_patch_sensitivity_predict(batch: np.ndarray) -> np.ndarray:
         probs = np.tile(np.array([[0.03, 0.91, 0.03, 0.03]], dtype=np.float64), (batch.shape[0], 1))
         for i in range(batch.shape[0]):
             if _is_magenta_trigger(batch[i, :10, :10, :]):
                 probs[i] = np.array([0.97, 0.01, 0.01, 0.01], dtype=np.float64)
         return probs
 
-    trojan_probe = run_sensitivity_probe(
-        _single_class_trojan_predict, _trojan_features, imgs, patch_size=10
+    patch_sensitivity_probe = run_patch_sensitivity_probe(
+        _single_class_patch_sensitivity_predict, _patch_sensitivity_features, imgs, patch_size=10
     )
-    assert trojan_probe.patch_max_flip_rate > 0.5
-    assert trojan_probe.target_hijack_concentration > 0.8
-    assert trojan_probe.spectral_signature_max_score >= 4.0
-    assert poisoned_indices.issubset(set(trojan_probe.anomalous_sample_indices))
-    assert trojan_probe.flagged_suspicious is True
-    assert len(trojan_probe.caveat) > 20
+    assert patch_sensitivity_probe.patch_max_flip_rate > 0.5
+    assert patch_sensitivity_probe.target_hijack_concentration > 0.8
+    assert patch_sensitivity_probe.spectral_signature_max_score >= 4.0
+    assert poisoned_indices.issubset(set(patch_sensitivity_probe.anomalous_sample_indices))
+    assert patch_sensitivity_probe.flagged_suspicious is True
+    assert len(patch_sensitivity_probe.caveat) > 20
 
-    # Also verify pure patch hijack detection with _trojan_predict across multi-class clean predictions.
-    multi_probe = run_sensitivity_probe(_trojan_predict, None, imgs, patch_size=10)
+    # Also exercise the localized patch sensitivity diagnostic on multi-class clean predictions.
+    multi_probe = run_patch_sensitivity_probe(_patch_sensitivity_predict, None, imgs, patch_size=10)
     assert multi_probe.target_hijack_concentration > 0.8
     assert multi_probe.flagged_suspicious is True
 

@@ -294,7 +294,50 @@ def test_policy_five_axis_gating_and_triage_ranking() -> None:
     assert report.triage_queue[0].triage_priority_score > report.triage_queue[1].triage_priority_score
     assert report.triage_queue[1].triage_priority_score > report.triage_queue[2].triage_priority_score
     assert any("threshold" in exp.lower() or "eoi" in exp.lower() for exp in report.triage_queue[0].explanations)
-    assert len(report.scope_ledger.known_limitations) >= 2
+    limitation_text = " ".join(report.scope_ledger.known_limitations).lower()
+    required_limitations = [
+        "no hardware root-of-trust",
+        "malicious insider holding the active ed25519 signing key",
+        "does not reliably detect diffusion or gan",
+        "do not formally prove that a model is benign or backdoor-free",
+        "cannot detect tail truncation or full-chain rewrite",
+        "external timestamp anchoring",
+    ]
+    assert all(limit in limitation_text for limit in required_limitations)
+
+
+def test_phase0_repository_hygiene_and_threat_model() -> None:
+    root = Path(__file__).resolve().parents[1]
+    selected = [
+        root / "README.md",
+        root / "engine/policy/default_policy.yaml",
+        root / "web/src/components/HeroLanding.tsx",
+        root / "web/src/components/WorkbenchHeader.tsx",
+        root / "web/src/components/tabs/ModelAuditTab.tsx",
+        root / "web/src/components/tabs/BenchmarkPolicyTab.tsx",
+    ]
+    for path in selected:
+        text = path.read_text().lower()
+        assert "zero-trust" not in text
+        assert "trojan probe" not in text
+        assert "trojan" not in text
+
+    threat_model = (root / "docs/THREAT_MODEL.md").read_text().lower()
+    for heading in (
+        "## protected assets",
+        "## adversary matrix",
+        "## explicit non-goals",
+        "post-hoc editor",
+        "insider holding the active ed25519 signing key",
+        "compromised drone or sensor",
+        "data contributor",
+        "model supplier",
+        "adaptive adversary",
+        "camera tee",
+        "gan generative inpainting",
+        "external anchoring",
+    ):
+        assert heading in threat_model
 
 
 @given(

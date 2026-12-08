@@ -125,7 +125,7 @@ export function HeroLanding({
             </div>
 
             <h1 className="font-display text-3xl font-bold leading-tight text-[#DCEAF2] sm:text-5xl">
-              Zero-Trust UAV Evidence Integrity &amp; Cryptographic Provenance
+              Tamper-Evident Evidence Integrity &amp; Cryptographic Provenance
             </h1>
 
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#8194A5] sm:text-base">
@@ -178,7 +178,7 @@ export function HeroLanding({
                 className="inline-flex h-10 items-center gap-1.5 rounded border border-[rgba(220,234,242,0.12)] bg-[#0A1119] px-3.5 font-mono-tech text-xs text-[#DCEAF2] transition-colors hover:border-[#13C8E8]/50 hover:bg-[#0E1722]"
               >
                 <TableProperties className="h-3.5 w-3.5 text-[#E6A74B]" aria-hidden="true" />
-                8-Attack Benchmark
+                Benchmark Suites
               </button>
             </div>
           </div>
@@ -283,11 +283,10 @@ export function HeroLanding({
                   Adversarial Harness
                 </div>
                 <div className="mt-1 font-mono-tech text-xl font-semibold text-[#13C8E8]">
-                  {(benchmark.overall_detection_rate * 100).toFixed(1)}%
+                  {benchmark.deterministic_guarantees.length} deterministic checks
                 </div>
                 <div className="mt-0.5 font-mono-tech text-[11px] text-[#8194A5]">
-                  {benchmark.scenarios.length} attacks · FPR{' '}
-                  {(benchmark.clean_water_false_positive_rate * 100).toFixed(1)}%
+                  {benchmark.statistical_detection.length} single-seed statistical scenarios
                 </div>
               </div>
             </div>

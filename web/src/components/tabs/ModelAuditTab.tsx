@@ -94,7 +94,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             tone={perturbation && perturbation.overall_stability_score >= 0.7 ? 'sky' : 'amber'}
           />
           <MetricTile
-            label="Trojan / Spectral Probe"
+            label="Patch-sensitivity / Spectral Probe"
             value={sensitivity ? (sensitivity.flagged_suspicious ? 'FLAGGED' : 'CLEAR') : '—'}
             sublabel={
               sensitivity
@@ -363,12 +363,12 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
         </section>
       </div>
 
-      {/* Trojan Patch-Hijack & Spectral SVD Probe */}
+      {/* Patch-sensitivity & Spectral SVD Probe */}
       {sensitivity ? (
         <section className="ws-panel rounded-lg p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
-              Trojan Patch-Hijack &amp; Spectral SVD Sensitivity Probe
+              Patch-Sensitivity Probe &amp; Spectral SVD Diagnostics
             </h2>
             <span
               className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] font-semibold ${
@@ -377,9 +377,11 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                   : 'border-[#18C29C]/45 bg-[#18C29C]/10 text-[#18C29C]'
               }`}
             >
-              {sensitivity.flagged_suspicious ? 'SUSPICIOUS BEHAVIOR' : 'NO TROJAN SIGNAL'}
+              {sensitivity.flagged_suspicious ? 'SUSPICIOUS BEHAVIOR' : 'NO PATCH-SENSITIVITY SIGNAL'}
             </span>
           </div>
+
+          <p className="mb-3 text-xs text-[#8194A5]">Empirical diagnostic only. Localized patch probing and SVD representation outlier checks do not prove the absence of backdoors or stealthy triggers.</p>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <MetricTile label="Patches Tested" value={sensitivity.patch_positions_tested} />

@@ -441,7 +441,7 @@ export interface PerturbationReport {
   conditions: PerturbationConditionResult[];
 }
 
-export interface SensitivityProbeReport {
+export interface PatchSensitivityProbe {
   patch_positions_tested: number;
   patch_max_logit_shift: number;
   patch_mean_logit_shift: number;
@@ -460,7 +460,7 @@ export interface ModelAuditReport {
   canary: CanaryReport | null;
   calibration: CalibrationReport | null;
   perturbation: PerturbationReport | null;
-  sensitivity: SensitivityProbeReport | null;
+  sensitivity: PatchSensitivityProbe | null;
   model_reliability_score: number;
   flags: string[];
 }
@@ -625,6 +625,7 @@ export interface AttackScenarioResult {
   true_positives: number;
   false_positives: number;
   false_negatives: number;
+  n: number;
   precision: number;
   recall: number;
   f1: number;
@@ -644,6 +645,8 @@ export interface BenchmarkReport {
   total_samples: number;
   clean_water_false_positive_rate: number;
   overall_detection_rate: number;
+  deterministic_guarantees: AttackScenarioResult[];
+  statistical_detection: AttackScenarioResult[];
   scenarios: AttackScenarioResult[];
   stage_latencies: StageLatencyMetrics[];
   markdown_table: string;

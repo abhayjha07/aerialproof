@@ -454,7 +454,7 @@ def build_real_aerial_floodnet_onnx(
 
 
 class MissionRunner:
-    """Executes a complete 6-stage AerialProof zero-trust assurance mission."""
+    """Executes a complete 6-stage AerialProof tamper-evident evidence integrity assurance mission."""
 
     def __init__(self, workspace_dir: Path) -> None:
         self._workspace_dir = Path(workspace_dir)

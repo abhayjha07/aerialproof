@@ -1,10 +1,24 @@
 # AerialProof
 
-**Zero-Trust AI Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
+**Tamper-Evident Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
 
 AerialProof is a defense- and humanitarian-grade telemetry, imagery, dataset, ONNX model, and provenance auditing system. It binds every stage of an uncrewed aerial vehicle (UAV) intelligence pipeline — from raw sensor capture through image forensics, OOD/distribution-shift auditing, ONNX model identity & stress-testing, analyst review, and final reporting — into an offline-verifiable cryptographic chain of custody.
 
 > **Audit Scope Notice:** AerialProof outputs analytical **software evidence assurance statuses** (`VERIFIED_FOR_REVIEW`, `MANUAL_REVIEW_REQUIRED`, `INSUFFICIENT_EVIDENCE`). It does **not** certify tactical accuracy, flight safety, or operational intelligence readiness.
+
+## Claims vs. Evidence vs. Limits
+
+| Claim | Test / File Proving It | Known Limit |
+|---|---|---|
+| `.aproof` edits are checked against content hashes, signatures, and Merkle proofs | [`engine/crypto/bundle.py`](engine/crypto/bundle.py), [`tests/test_crypto.py`](tests/test_crypto.py), [`tests/test_provenance.py`](tests/test_provenance.py) | Local custody has no external timestamp anchor; see [Threat Model](docs/THREAT_MODEL.md). |
+| `engine/` stays free of web framework imports | [`tests/test_api.py`](tests/test_api.py), [`engine/`](engine/) | Does not make the full API or deployment air-gapped. |
+| Five assurance axes and scope limitations are returned by policy evaluation | [`engine/policy/evaluator.py`](engine/policy/evaluator.py), [`tests/test_policy.py`](tests/test_policy.py) | Policy statuses are software evidence assessments, not operational certification. |
+| Statistical image, dataset, and contributor signals are computed | [`engine/forensics/`](engine/forensics/), [`engine/dataset/`](engine/dataset/), [`tests/test_forensics.py`](tests/test_forensics.py), [`tests/test_dataset.py`](tests/test_dataset.py) | Heuristics depend on reference data and active thresholds; they are not guaranteed against adaptive inputs. |
+| Model identity, canary, calibration, perturbation, and patch-sensitivity diagnostics are available | [`engine/model_audit/`](engine/model_audit/), [`tests/test_model_audit.py`](tests/test_model_audit.py) | Patch-sensitivity and SVD checks are empirical diagnostics and do not prove a model benign or backdoor-free. |
+| Benchmark separates deterministic integrity guarantees from statistical detection baselines | [`engine/attacks/benchmark.py`](engine/attacks/benchmark.py), [`tests/test_attacks_benchmark.py`](tests/test_attacks_benchmark.py), [`web/src/components/tabs/BenchmarkPolicyTab.tsx`](web/src/components/tabs/BenchmarkPolicyTab.tsx) | Statistical results are single-seed synthetic checks; multi-seed curves, AUROC, and bootstrap 95% CIs are pending Phase 5. |
+| Browser verification uses Python-exported bundle artifacts | [`web/src/lib/cryptoVerify.ts`](web/src/lib/cryptoVerify.ts), [`web/src/lib/cryptoVerify.test.ts`](web/src/lib/cryptoVerify.test.ts), [`api/export_static_snapshot.py`](api/export_static_snapshot.py) | Browser WebCrypto support and key trust remain deployment responsibilities. |
+
+See the full [Threat Model](docs/THREAT_MODEL.md) for protected assets, adversaries, and non-goals.
 
 ---
 
@@ -17,13 +31,13 @@ aerialproof/
 │   ├── provenance/             # Cycle-free content-addressed ProvenanceDAG + SQLite WAL CustodyLedger
 │   ├── forensics/              # JPEG EOI/DQT, ELA, SRM noise residuals, pHash/dHash BK-Tree, UAV kinematics
 │   ├── dataset/                # Ledoit-Wolf Mahalanobis + k-NN cosine OOD, MMD²/PSI shift, Confident Learning, Beta trust
-│   ├── model_audit/            # ONNX AST/weight digests, canary lockfile, ECE/ACE temperature scaling, perturbation & trojan SVD probes
+│   ├── model_audit/            # ONNX identity, calibration, perturbation & patch-sensitivity diagnostics
 │   ├── policy/                 # Declarative YAML Policy-as-Code + uncoupled 5-Axis Evidence Confidence Map & triage ranking
-│   └── attacks/                # 8 seeded adversarial injectors, 6-stage MissionRunner & automated benchmark harness
+│   └── attacks/                # Seeded injectors, 6-stage MissionRunner & separated benchmark suites
 ├── cli/                        # `aerialproof-verify` offline air-gapped `.aproof` verifier CLI
 ├── api/                        # FastAPI service layer delegating to `engine/` + static demo snapshot exporter
 ├── web/                        # Vite + React 19 + TypeScript forensic workbench + real browser WebCrypto/Ed25519 verifier
-├── tests/                      # 46 unit, property-based (Hypothesis), adversarial benchmark, and API tests
+├── tests/                      # Unit, property-based (Hypothesis), benchmark, and API tests
 ├── SPEC.md                     # Technical & cryptographic specification
 └── netlify.toml                # Zero-backend static SPA deployment config
 ```
@@ -41,9 +55,9 @@ aerialproof/
 1. **Stage 1 — Ingestion & Custody**: Streaming `SHA-256` + `BLAKE3` hashing, signed `RawArtifact` & `ModelRegistration` DAG nodes, and hash-chained SQLite WAL `CustodyLedger` (`custody_events`).
 2. **Stage 2 — Image Forensics & Kinematics**: JPEG SOI/DQT/EOI structural validation (trailing payload detection), Error Level Analysis (`ELA`), Spatial Rich Model (`SRM`) high-pass block residuals & excess kurtosis, UAV patch sharpness (`p90` Laplacian variance, Tenengrad, FFT high-freq ratio), 64-bit `pHash`/`dHash` with BK-Tree duplicate clustering, and UAV telemetry kinematic bounds + timestamp monotonicity.
 3. **Stage 3 — Dataset, OOD & Contributor Trust**: Ledoit-Wolf regularized Mahalanobis distance + 5-NN cosine OOD scoring, unbiased RBF `MMD²` permutation testing + per-feature radiometric `PSI`, Confident Learning joint-matrix label flip detection, and conjugate Beta-Binomial contributor quarantine tracking.
-4. **Stage 4 — ONNX Model Assurance**: Canonical ONNX AST + nested subgraph hashing, initializer digests & preprocess binding (`composite_model_id`), canary lockfile drift detection, ECE/ACE/Brier/NLL temperature scaling, 8-condition multi-severity UAV perturbation stress testing, and patch-hijack / spectral SVD trojan probes.
+4. **Stage 4 — ONNX Model Assurance**: Canonical ONNX AST + nested subgraph hashing, initializer digests & preprocess binding (`composite_model_id`), canary lockfile drift checks, calibration metrics, UAV perturbation stress testing, and patch-sensitivity / spectral SVD heuristics. These diagnostics do not prove model benignity.
 5. **Stage 5 — Portable Evidence Bundle**: Cycle-free `ProvenanceDAG` export into `.aproof` ZIP archives with `manifest.json`, `bundle.sig`, `dag_nodes.json`, RFC 6962 `merkle_proofs.json`, and `public_key.pem`.
-6. **Stage 6 — Policy-as-Code & Forensic Workbench**: Versioned YAML policy (`engine/policy/default_policy.yaml`) driving hard/review/pass gating, risk-prioritized triage queues, interactive overlay inspection, interactive provenance tamper lab, and 8-attack adversarial benchmarking.
+6. **Stage 6 — Policy-as-Code & Forensic Workbench**: Versioned YAML policy (`engine/policy/default_policy.yaml`) driving hard/review/pass gating, risk-prioritized triage queues, interactive overlay inspection, provenance tamper lab, and separated benchmark suites.
 
 ---
 
@@ -86,24 +100,17 @@ npm run dev
 
 ---
 
-## 8-Attack Adversarial Benchmark Results (`seed=42`)
+## Benchmark Suites
 
-Measured on AerialProof's deterministic seeded synthetic FloodNet-style UAV evaluation harness (`run_adversarial_benchmark(seed=42)`):
-- **Clean Calm-Water False Positive Rate:** `0.0` (`0.00%`)
-- **Overall Detection Rate:** `1.0` (`100.0%`)
+The benchmark report and Tab 6 show distinct suites with per-scenario sample counts (`n`):
 
-| Attack Vector | Target Layer | Injected | TP | FP | FN | Precision | Recall | F1 | Latency (ms) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `splice` | Stage 2: Spatial ELA / SRM | 1 | 1 | 0 | 0 | 1.000 | 1.000 | 1.000 | 360.2 |
-| `trailing_bytes` | Stage 2: JPEG EOI Container | 1 | 1 | 0 | 0 | 1.000 | 1.000 | 1.000 | 352.8 |
-| `telemetry_spoof` | Stage 2: UAV Kinematics | 1 | 1 | 0 | 0 | 1.000 | 1.000 | 1.000 | 373.3 |
-| `near_dup_flood` | Stage 2: BK-Tree pHash + Trust | 3 | 3 | 0 | 0 | 1.000 | 1.000 | 1.000 | 402.3 |
-| `ood_injection` | Stage 3: Ledoit-Wolf + k-NN OOD | 3 | 3 | 0 | 0 | 1.000 | 1.000 | 1.000 | 389.7 |
-| `label_flip` | Stage 3: Confident Learning + Trust | 5 | 5 | 0 | 0 | 1.000 | 1.000 | 1.000 | 438.9 |
-| `silent_model_swap` | Stage 4: ONNX AST/Weights + Canary | 1 | 1 | 0 | 0 | 1.000 | 1.000 | 1.000 | 359.8 |
-| `post_hoc_report_tamper` | Stage 5: Bundle Ed25519 + Merkle | 1 | 1 | 0 | 0 | 1.000 | 1.000 | 1.000 | 358.5 |
+### Deterministic Guarantees (By Construction)
 
----
+`post_hoc_report_tamper`, `silent_model_swap`, `trailing_bytes`, and `telemetry_hash_tamper`. Detection at `1.000` is expected for these integrity checks by construction.
+
+### Statistical Detection (Synthetic Baseline — Curves & CIs Pending Phase 5)
+
+`splice`, `telemetry_spoof`, `near_dup_flood`, `ood_injection`, and `label_flip`. These are single-seed synthetic baseline checks; multi-seed curves, AUROC, and bootstrap 95% CIs are pending Phase 5. No unqualified aggregate F1 claim is made.
 
 ## API Endpoints (`api/app.py`)
 
@@ -119,7 +126,7 @@ Measured on AerialProof's deterministic seeded synthetic FloodNet-style UAV eval
 | `GET` | `/api/missions/{mission_id}/model-audit` | ONNX identity, diff, canary, calibration, perturbation & SVD probes |
 | `POST` | `/api/missions/{mission_id}/tamper-simulate` | Non-destructive cloned `.aproof` attack & diff report |
 | `GET` | `/api/missions/{mission_id}/bundle` | Download `.aproof` ZIP archive |
-| `POST` | `/api/benchmark/run` | Execute 8-attack benchmark harness |
+| `POST` | `/api/benchmark/run` | Execute deterministic and statistical benchmark suites |
 | `GET` | `/api/benchmark/latest` | Retrieve latest benchmark report |
 
 ---

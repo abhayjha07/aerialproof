@@ -27,11 +27,11 @@ from engine.model_audit.models import (
     PerturbationConditionResult,
     PerturbationReport,
     PreprocessSpec,
-    SensitivityProbeReport,
+    PatchSensitivityProbe,
     TensorSpec,
 )
 from engine.model_audit.perturbations import compute_jsd, run_perturbation_suite
-from engine.model_audit.sensitivity import run_sensitivity_probe
+from engine.model_audit.sensitivity import run_patch_sensitivity_probe
 
 __all__ = [
     "CalibrationReport",
@@ -45,7 +45,7 @@ __all__ = [
     "PerturbationConditionResult",
     "PerturbationReport",
     "PreprocessSpec",
-    "SensitivityProbeReport",
+    "PatchSensitivityProbe",
     "TensorSpec",
     "apply_preprocess",
     "capture_canary_baseline",
@@ -58,6 +58,6 @@ __all__ = [
     "inspect_onnx_model",
     "run_canary_check",
     "run_perturbation_suite",
-    "run_sensitivity_probe",
+    "run_patch_sensitivity_probe",
     "softmax_logits",
 ]

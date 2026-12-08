@@ -121,11 +121,18 @@ def test_api_full_mission_lifecycle_and_tamper_simulation(tmp_path: Path) -> Non
     # 7. Benchmark endpoints
     res_bench = client.post("/api/benchmark/run")
     assert res_bench.status_code == 200
-    assert len(res_bench.json()["report"]["scenarios"]) == 8
+    report = res_bench.json()["report"]
+    assert len(report["scenarios"]) == 9
+    assert {s["attack_name"] for s in report["deterministic_guarantees"]} == {
+        "post_hoc_report_tamper", "silent_model_swap", "trailing_bytes", "telemetry_hash_tamper"
+    }
+    assert {s["attack_name"] for s in report["statistical_detection"]} == {
+        "splice", "telemetry_spoof", "near_dup_flood", "ood_injection", "label_flip"
+    }
 
     res_latest = client.get("/api/benchmark/latest")
     assert res_latest.status_code == 200
-    assert len(res_latest.json()["report"]["scenarios"]) == 8
+    assert len(res_latest.json()["report"]["scenarios"]) == 9
 
 
 def test_static_snapshot_exporter(tmp_path: Path) -> None:

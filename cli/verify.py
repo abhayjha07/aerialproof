@@ -11,7 +11,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser for `aerialproof-verify`."""
     parser = argparse.ArgumentParser(
         prog="aerialproof-verify",
-        description="Offline zero-trust forensic verifier for AerialProof (.aproof) evidence bundles.",
+        description="Offline tamper-evident evidence integrity forensic verifier for AerialProof (.aproof) evidence bundles.",
     )
     parser.add_argument(
         "bundle",

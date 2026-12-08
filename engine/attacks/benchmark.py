@@ -12,6 +12,8 @@ from engine.attacks.models import (
     StageLatencyMetrics,
 )
 from engine.attacks.pipeline import MissionRunner
+from engine.attacks.injectors import inject_telemetry_hash_tamper_attack
+from engine.crypto.bundle import verify_bundle
 
 _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
     ("splice", "Stage 2: Spatial ELA / SRM", "sample"),
@@ -22,7 +24,9 @@ _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
     ("label_flip", "Stage 3: Confident Learning + Trust", "sample"),
     ("silent_model_swap", "Stage 4: ONNX AST/Weights + Canary", "mission"),
     ("post_hoc_report_tamper", "Stage 5: Bundle Ed25519 + Merkle", "mission"),
+    ("telemetry_hash_tamper", "Stage 1: Signed Telemetry Content Hash + Ed25519", "telemetry"),
 )
+_DETERMINISTIC = {"post_hoc_report_tamper", "silent_model_swap", "trailing_bytes", "telemetry_hash_tamper"}
 
 
 def _prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
@@ -37,7 +41,7 @@ def run_adversarial_benchmark(
     *,
     workspace_dir: Path | None = None,
 ) -> BenchmarkReport:
-    """Run clean calm-water baseline + all 8 adversarial attack scenarios independently."""
+    """Run baseline and nine synthetic attack scenarios independently."""
     if workspace_dir is not None:
         return _execute_benchmark(Path(workspace_dir), seed)
     with tempfile.TemporaryDirectory(prefix="aerialproof_bench_") as tmp:
@@ -75,13 +79,13 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
     scenarios: list[AttackScenarioResult] = []
     total_samples_evaluated = len(clean_run.samples)
 
-    # 2. Run each of the 8 attack vectors independently.
+    # 2. Run each attack vector independently.
     for attack_name, target_layer, scope in _ATTACK_SPECS:
         t0 = time.perf_counter()
         run = runner.run_mission(
             mission_name=f"benchmark-{attack_name}",
             seed=seed,
-            enabled_attacks=(attack_name,),
+            enabled_attacks=() if scope == "telemetry" else (attack_name,),
             mission_id=f"bench-{attack_name}-{seed}",
         )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -120,6 +124,14 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
                 if local_triggers:
                     fp += 1
             injected_count = len(attacked)
+        elif scope == "telemetry":
+            tampered_path = root_dir / f"{attack_name}.aproof"
+            inject_telemetry_hash_tamper_attack(Path(run.bundle_path), tampered_path)
+            verification = verify_bundle(tampered_path)
+            detected = not verification.verified
+            injected_count, tp, fn = 1, int(detected), int(not detected)
+            fp = 1 if not clean_run.bundle_verification.verified else 0
+            flags_seen.update(f"{failure.layer.upper()}_INTEGRITY_FAILED" for failure in verification.failures)
         else:
             injected_count = 1
             if attack_name == "silent_model_swap":
@@ -153,6 +165,7 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
                 true_positives=tp,
                 false_positives=fp,
                 false_negatives=fn,
+                n=injected_count,
                 precision=prec,
                 recall=rec,
                 f1=f1,
@@ -177,16 +190,16 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
             )
         )
 
-    lines = [
-        "| Attack Vector | Target Layer | Injected | TP | FP | FN | Precision | Recall | F1 | Latency (ms) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for sc in scenarios:
-        lines.append(
-            f"| `{sc.attack_name}` | {sc.target_layer} | {sc.injected_count} | "
-            f"{sc.true_positives} | {sc.false_positives} | {sc.false_negatives} | "
-            f"{sc.precision:.3f} | {sc.recall:.3f} | {sc.f1:.3f} | {sc.latency_ms:.1f} |"
-        )
+    deterministic = [s for s in scenarios if s.attack_name in _DETERMINISTIC]
+    statistical = [s for s in scenarios if s.attack_name not in _DETERMINISTIC]
+    note = "Single-seed synthetic baseline checks; Phase 5 multi-seed curves, AUROC, and bootstrap 95% CIs are pending."
+    lines = ["Deterministic (by construction)", "", "| Scenario | n | TP | FP | FN | Precision | Recall | Detection | F1 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for sc in deterministic:
+        lines.append(f"| `{sc.attack_name}` | {sc.n} | {sc.true_positives} | {sc.false_positives} | {sc.false_negatives} | {sc.precision:.3f} | {sc.recall:.3f} | {sc.recall:.3f} | {sc.f1:.3f} |")
+    lines += ["", f"Statistical detection — {note}", "", "| Scenario | n | TP | FP | FN | Precision | Recall | Detection | F1 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for sc in statistical:
+        lines.append(f"| `{sc.attack_name}` | {sc.n} | {sc.true_positives} | {sc.false_positives} | {sc.false_negatives} | {sc.precision:.3f} | {sc.recall:.3f} | {sc.recall:.3f} | {sc.f1:.3f} |")
+    lines += ["", note]
     markdown_table = "\n".join(lines)
 
     return BenchmarkReport(
@@ -194,6 +207,8 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
         total_samples=total_samples_evaluated,
         clean_water_false_positive_rate=clean_water_fpr,
         overall_detection_rate=overall_detection,
+        deterministic_guarantees=deterministic,
+        statistical_detection=statistical,
         scenarios=scenarios,
         stage_latencies=stage_latencies,
         markdown_table=markdown_table,

@@ -192,7 +192,7 @@ def verify_bundle(
     bundle_path: Path,
     trusted_pubkey_path: Path | None = None,
 ) -> BundleVerificationReport:
-    """Offline zero-trust verification of an `.aproof` archive."""
+    """Offline tamper-evident integrity verification of an `.aproof` archive."""
     path = Path(bundle_path)
     failures: list[BundleVerificationFailure] = []
 

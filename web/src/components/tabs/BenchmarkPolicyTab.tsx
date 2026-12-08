@@ -34,6 +34,35 @@ export function BenchmarkPolicyTab({
     p95_ms: Number(s.p95_ms.toFixed(2)),
     mean_ms: Number(s.mean_ms.toFixed(2)),
   }));
+  const renderSuite = (scenarios: BenchmarkReport['scenarios'], caption: string) => (
+    <div className="overflow-x-auto rounded-md border border-[rgba(220,234,242,0.08)]">
+      <table className="min-w-[780px] w-full border-collapse text-left font-mono-tech text-xs">
+        <caption className="visually-hidden">{caption}</caption>
+        <thead className="bg-[#0E1722] text-[10px] uppercase tracking-wider text-[#8194A5]"><tr>
+          <th className="px-3 py-2.5">Scenario</th><th className="px-3 py-2.5">Target Layer</th>
+          <th className="px-3 py-2.5 text-right">n</th><th className="px-3 py-2.5 text-right">TP</th>
+          <th className="px-3 py-2.5 text-right">FP</th><th className="px-3 py-2.5 text-right">FN</th>
+          <th className="px-3 py-2.5 text-right">Precision</th><th className="px-3 py-2.5 text-right">Recall</th>
+          <th className="px-3 py-2.5 text-right">Detection</th><th className="px-3 py-2.5 text-right">F1</th><th className="px-3 py-2.5 text-right">Latency (ms)</th>
+        </tr></thead>
+        <tbody className="divide-y divide-[rgba(220,234,242,0.06)] bg-[#05090E]">
+          {scenarios.map((sc) => <tr key={sc.attack_name} className="hover:bg-[#0E1722]">
+            <th scope="row" className="px-3 py-2 font-semibold text-[#13C8E8]">{sc.attack_name}</th>
+            <td className="px-3 py-2 text-[#8194A5]">{sc.target_layer}</td>
+            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.n}</td>
+            <td className="px-3 py-2 text-right text-[#18C29C]">{sc.true_positives}</td>
+            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_positives}</td>
+            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_negatives}</td>
+            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.precision.toFixed(3)}</td>
+            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.recall.toFixed(3)}</td>
+            <td className="px-3 py-2 text-right text-[#18C29C]">{sc.recall.toFixed(3)}</td>
+            <td className="px-3 py-2 text-right font-bold text-[#DCEAF2]">{sc.f1.toFixed(3)}</td>
+            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.latency_ms.toFixed(1)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -42,10 +71,9 @@ export function BenchmarkPolicyTab({
         <div className="flex items-start gap-2.5">
           <Info className="mt-0.5 h-4 w-4 flex-none text-[#13C8E8]" />
           <p>
-            <strong>Adversarial Benchmark Scope:</strong> All precision, recall, F1, false-positive
-            rate, and latency metrics below are measured on AerialProof&apos;s deterministic{' '}
+            <strong>Adversarial Benchmark Scope:</strong> Per-scenario metrics below are measured on AerialProof&apos;s seeded{' '}
             <code className="font-mono-tech text-[#13C8E8]">seed={benchmark.seed}</code> synthetic
-            FloodNet-style UAV evaluation harness — not external operational combat imagery.
+            FloodNet-style UAV evaluation harness. These are single-seed synthetic baseline checks; Phase 5 multi-seed curves, AUROC, and bootstrap 95% CIs are pending.
           </p>
         </div>
 
@@ -59,7 +87,7 @@ export function BenchmarkPolicyTab({
           }}
           title={
             mode === 'LIVE ENGINE'
-              ? 'Execute fresh 8-attack benchmark on live Python engine'
+              ? 'Execute fresh benchmark on live Python engine'
               : 'Live benchmark re-execution requires a connected FastAPI backend'
           }
           className={`inline-flex h-8 flex-none items-center gap-1.5 rounded border px-3 font-mono-tech text-xs font-medium ${
@@ -80,88 +108,37 @@ export function BenchmarkPolicyTab({
       <section aria-label="Benchmark Summary KPIs">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <MetricTile
-            label="Overall Attack Detection Rate"
-            value={`${(benchmark.overall_detection_rate * 100).toFixed(1)}%`}
-            tone={benchmark.overall_detection_rate >= 0.9 ? 'emerald' : 'amber'}
-          />
-          <MetricTile
             label="Clean Calm-Water FPR"
             value={`${(benchmark.clean_water_false_positive_rate * 100).toFixed(2)}%`}
-            sublabel="Must stay <= 15% on clean Water"
+            sublabel="Seeded synthetic calm-water baseline"
             tone={benchmark.clean_water_false_positive_rate <= 0.15 ? 'emerald' : 'crimson'}
           />
           <MetricTile
             label="Total Samples Evaluated"
             value={benchmark.total_samples}
-            sublabel="Across clean + 8 attack runs"
+            sublabel="Across clean + attack runs"
           />
           <MetricTile
             label="Attack Vectors Covered"
-            value={benchmark.scenarios.length}
+            value={benchmark.deterministic_guarantees.length + benchmark.statistical_detection.length}
             sublabel={`seed=${benchmark.seed}`}
             tone="sky"
           />
         </div>
       </section>
 
-      {/* 8-Attack Detection Matrix */}
-      <section className="ws-panel ws-corner-ticks rounded-lg p-4">
-        <h2 className="mb-3 font-display text-sm font-semibold text-[#DCEAF2]">
-          8-Vector Adversarial Detection Matrix
-        </h2>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="benchmark-table-caption"
-          className="overflow-x-auto rounded-md border border-[rgba(220,234,242,0.08)]"
-        >
-          <table className="min-w-[920px] w-full border-collapse text-left font-mono-tech text-xs">
-            <caption id="benchmark-table-caption" className="visually-hidden">
-              Precision, recall, F1 score, and latency for each of the 8 attack vectors
-            </caption>
-            <thead className="bg-[#0E1722] text-[10px] uppercase tracking-wider text-[#8194A5]">
-              <tr>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5">Attack Vector</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5">Target Layer</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">Injected</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">TP</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">FP</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">FN</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">Precision</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">Recall</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">F1</th>
-                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 text-right">Latency (ms)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[rgba(220,234,242,0.06)] bg-[#05090E]">
-              {benchmark.scenarios.map((sc) => (
-                <tr key={sc.attack_name} className="hover:bg-[#0E1722]">
-                  <th scope="row" className="px-3 py-2 font-semibold text-[#13C8E8]">
-                    {sc.attack_name}
-                  </th>
-                  <td className="px-3 py-2 text-[#8194A5]">{sc.target_layer}</td>
-                  <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.injected_count}</td>
-                  <td className="px-3 py-2 text-right text-[#18C29C]">{sc.true_positives}</td>
-                  <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_positives}</td>
-                  <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_negatives}</td>
-                  <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.precision.toFixed(3)}</td>
-                  <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.recall.toFixed(3)}</td>
-                  <td
-                    className={`px-3 py-2 text-right font-bold ${
-                      sc.f1 >= 0.9 ? 'text-[#18C29C]' : 'text-[#E6A74B]'
-                    }`}
-                  >
-                    {sc.f1.toFixed(3)}
-                  </td>
-                  <td className="px-3 py-2 text-right text-[#8194A5]">
-                    {sc.latency_ms.toFixed(1)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <section className="ws-panel ws-corner-ticks space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">Deterministic Guarantees (By Construction)</h2>
+          <p className="text-xs text-[#8194A5]">Deterministic (by construction): detection rate of 1.000 is expected for these cryptographic and identity integrity checks.</p>
+          {renderSuite(benchmark.deterministic_guarantees, 'Deterministic guarantees (by construction)')}
+        </section>
+        <section className="ws-panel ws-corner-ticks space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">Statistical Detection (Synthetic Baseline — Curves &amp; CIs Pending Phase 5)</h2>
+          {renderSuite(benchmark.statistical_detection, 'Statistical detection synthetic baseline')}
+          <p className="text-xs text-[#8194A5]">Single-seed synthetic baseline checks; Phase 5 multi-seed curves, AUROC, and bootstrap 95% CIs are pending.</p>
+        </section>
+      </div>
 
       {/* Stage Latencies + Active Policy-as-Code */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
