@@ -8,8 +8,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import onnx
-from onnx import AttributeProto, GraphProto, TensorProto, ValueInfoProto, numpy_helper
+try:
+    import onnx as _onnx
+    from onnx import AttributeProto, GraphProto, ModelProto, TensorProto, ValueInfoProto, numpy_helper
+except ImportError:  # The Pyodide asset packager supplies the pure-Python protobuf module.
+    _onnx = None
+    from onnx_ml_pb2 import AttributeProto, GraphProto, ModelProto, TensorProto, ValueInfoProto
+
+    numpy_helper = None
 
 from engine.crypto.hashing import hash_file
 from engine.crypto.jcs import canonicalize
@@ -22,6 +28,51 @@ from engine.model_audit.models import (
 )
 
 _MAX_SAFE_INT = (1 << 53) - 1
+
+
+def _tensor_to_array(tensor: TensorProto, *, portable: bool = False) -> np.ndarray:
+    if numpy_helper is not None and not portable:
+        return np.ascontiguousarray(numpy_helper.to_array(tensor))
+    dtype_by_code: dict[int, str] = {
+        1: "<f4", 2: "u1", 3: "i1", 4: "<u2", 5: "<i2", 6: "<i4", 7: "<i8",
+        9: "?", 10: "<f2", 11: "<f8", 12: "<u4", 13: "<u8", 16: "V2",
+    }
+    dtype = np.dtype(dtype_by_code.get(int(tensor.data_type), "V1"))
+    if tensor.raw_data:
+        values = np.frombuffer(tensor.raw_data, dtype=dtype)
+    else:
+        field_by_code = {1: "float_data", 2: "int32_data", 3: "int32_data", 4: "int32_data", 5: "int32_data", 6: "int32_data", 7: "int64_data", 9: "int32_data", 10: "int32_data", 11: "double_data", 12: "uint64_data", 13: "uint64_data"}
+        field = field_by_code.get(int(tensor.data_type))
+        if field is None:
+            raise ValueError(f"Unsupported ONNX tensor data type {tensor.data_type} in Pyodide identity adapter")
+        values = np.asarray(getattr(tensor, field), dtype=dtype)
+    shape = tuple(int(dim) for dim in tensor.dims)
+    expected = int(np.prod(shape, dtype=np.int64)) if shape else 1
+    if values.size != expected:
+        raise ValueError(f"ONNX tensor {tensor.name!r} has {values.size} values for shape {shape}")
+    return np.ascontiguousarray(values.reshape(shape))
+
+
+def _assert_no_external_data(model: ModelProto) -> None:
+    def inspect_graph(graph: GraphProto) -> None:
+        tensors = list(graph.initializer)
+        for node in graph.node:
+            for attr in node.attribute:
+                tensors.extend(attr.tensors)
+                if attr.type == AttributeProto.TENSOR:
+                    tensors.append(attr.t)
+                if attr.type == AttributeProto.SPARSE_TENSOR:
+                    tensors.extend((attr.sparse_tensor.values, attr.sparse_tensor.indices))
+                if attr.type == AttributeProto.GRAPH:
+                    inspect_graph(attr.g)
+                if attr.type == AttributeProto.GRAPHS:
+                    for nested in attr.graphs:
+                        inspect_graph(nested)
+        for tensor in tensors:
+            if int(tensor.data_location) == 1 or tensor.external_data:
+                raise ValueError(f"ONNX external tensor data is not allowed: {tensor.name!r}")
+
+    inspect_graph(model.graph)
 
 
 def _safe_int(val: int) -> int | dict[str, str]:
@@ -59,8 +110,8 @@ def _extract_tensor_spec(vi: ValueInfoProto) -> TensorSpec:
     return TensorSpec(name=str(vi.name), elem_type=elem_type, shape=shape)
 
 
-def _canonicalize_tensor_proto(t: TensorProto) -> dict[str, Any]:
-    arr = np.ascontiguousarray(numpy_helper.to_array(t))
+def _canonicalize_tensor_proto(t: TensorProto, *, portable: bool = False) -> dict[str, Any]:
+    arr = _tensor_to_array(t, portable=portable)
     return {
         "name": str(t.name),
         "data_type": int(t.data_type),
@@ -78,6 +129,7 @@ def _canonicalize_attribute(
     init_shapes: dict[str, list[int]],
     init_dtypes: dict[str, int],
     param_counter: list[int],
+    portable: bool = False,
 ) -> dict[str, Any]:
     atype = int(attr.type)
     value: Any
@@ -89,7 +141,7 @@ def _canonicalize_attribute(
     elif atype == AttributeProto.STRING:
         value = _safe_bytes_text(attr.s)
     elif atype == AttributeProto.TENSOR:
-        value = _canonicalize_tensor_proto(attr.t)
+        value = _canonicalize_tensor_proto(attr.t, portable=portable)
     elif atype == AttributeProto.GRAPH:
         value = _canonicalize_graph(
             attr.g,
@@ -100,6 +152,7 @@ def _canonicalize_attribute(
             init_shapes=init_shapes,
             init_dtypes=init_dtypes,
             param_counter=param_counter,
+            portable=portable,
         )
     elif atype == AttributeProto.FLOATS:
         value = [_safe_float(v) for v in attr.floats]
@@ -108,7 +161,7 @@ def _canonicalize_attribute(
     elif atype == AttributeProto.STRINGS:
         value = [_safe_bytes_text(v) for v in attr.strings]
     elif atype == AttributeProto.TENSORS:
-        value = [_canonicalize_tensor_proto(t) for t in attr.tensors]
+        value = [_canonicalize_tensor_proto(t, portable=portable) for t in attr.tensors]
     elif atype == AttributeProto.GRAPHS:
         value = [
             _canonicalize_graph(
@@ -120,6 +173,7 @@ def _canonicalize_attribute(
                 init_shapes=init_shapes,
                 init_dtypes=init_dtypes,
                 param_counter=param_counter,
+                portable=portable,
             )
             for idx, g in enumerate(attr.graphs)
         ]
@@ -157,12 +211,13 @@ def _canonicalize_graph(
     init_shapes: dict[str, list[int]],
     init_dtypes: dict[str, int],
     param_counter: list[int],
+    portable: bool = False,
 ) -> dict[str, Any]:
     # Extract initializers: record weights into weight ledger; record only metadata in AST
     # so mutating a float32 weight does NOT falsely trigger `graph_ast_changed`.
     init_meta: list[dict[str, Any]] = []
     for init in sorted(graph.initializer, key=lambda x: str(x.name)):
-        arr = np.ascontiguousarray(numpy_helper.to_array(init))
+        arr = _tensor_to_array(init, portable=portable)
         shape = [int(d) for d in arr.shape]
         dtype_int = int(init.data_type)
         key = str(init.name) if is_root else f"{scope}::{init.name}"
@@ -186,6 +241,7 @@ def _canonicalize_graph(
                 init_shapes=init_shapes,
                 init_dtypes=init_dtypes,
                 param_counter=param_counter,
+                portable=portable,
             )
             for attr in sorted(node.attribute, key=lambda a: str(a.name))
         ]
@@ -221,14 +277,27 @@ def compute_preprocess_digest(preprocess: PreprocessSpec | None) -> str:
 def inspect_onnx_model(
     onnx_path: Path,
     preprocess: PreprocessSpec | None = None,
+    *,
+    blake3_hex: str | None = None,
+    force_portable: bool = False,
 ) -> ModelIdentityReport:
     """Inspect an ONNX file and compute deep AST, subgraph, weight, and composite digests."""
     path = Path(onnx_path)
     if not path.is_file():
         raise FileNotFoundError(f"ONNX model file not found: {path}")
 
-    file_digest = hash_file(path)
-    model = onnx.load(str(path), load_external_data=True)
+    file_digest = hash_file(path, blake3_hex=blake3_hex)
+    portable_model_proto = ModelProto
+    if force_portable:
+        import onnx_ml_pb2
+
+        portable_model_proto = onnx_ml_pb2.ModelProto
+    if _onnx is not None and not force_portable:
+        model = _onnx.load(str(path), load_external_data=False)
+    else:
+        model = portable_model_proto()
+        model.ParseFromString(path.read_bytes())
+    _assert_no_external_data(model)
 
     opset_imports = {
         str(imp.domain or "ai.onnx"): int(imp.version)
@@ -250,6 +319,7 @@ def inspect_onnx_model(
         init_shapes=init_shapes,
         init_dtypes=init_dtypes,
         param_counter=param_counter,
+        portable=force_portable,
     )
 
     ast_envelope = {

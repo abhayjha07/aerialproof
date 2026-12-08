@@ -58,12 +58,12 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
 
     expect(await screen.findByText(/Local-Only Browser Analysis/i)).toBeTruthy();
     expect(screen.getByText(/Your files never leave this device/)).toBeTruthy();
-    expect(screen.getByText('Drop an image or `.aproof` bundle')).toBeTruthy();
+    expect(screen.getByText('Drop an image, `.aproof` bundle, or `.onnx` model')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Choose File' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Load Sample .aproof Bundle' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Load Sample .aproof' })).toBeTruthy();
     const invalidFile = new File(['not an image'], 'invalid.jpg', { type: 'image/jpeg' });
     Object.defineProperty(invalidFile, 'arrayBuffer', { value: async () => new TextEncoder().encode('not an image').buffer });
-    fireEvent.change(screen.getByLabelText('Choose image or aproof bundle'), { target: { files: [invalidFile] } });
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [invalidFile] } });
     expect((await screen.findByRole('alert')).textContent).toContain('Select a JPEG, PNG, or WebP image.');
   });
 

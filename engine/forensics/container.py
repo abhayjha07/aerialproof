@@ -3,7 +3,6 @@ from __future__ import annotations
 import io
 from typing import Any
 
-import cv2
 import numpy as np
 from PIL import ExifTags, Image, ImageFile
 
@@ -15,6 +14,11 @@ from engine.forensics.models import (
     QuantizationTableInfo,
 )
 from engine.forensics.qtables import lookup_nearest_dqt
+
+try:
+    import cv2
+except ImportError:  # Pyodide may omit the optional OpenCV wheel on constrained hosts.
+    cv2 = None  # type: ignore[assignment]
 
 # Ensure Pillow rejects truncated streams rather than silently zero-padding them.
 ImageFile.LOAD_TRUNCATED_IMAGES = False
@@ -502,8 +506,10 @@ def inspect_container(
             )
         )
 
-    cv2_ok = False
+    cv2_ok = bool(pil_ok and cv2 is None)
     try:
+        if cv2 is None:
+            raise RuntimeError("OpenCV unavailable; Pillow decode used as the deterministic fallback")
         buf = np.frombuffer(raw, dtype=np.uint8)
         cv_img = cv2.imdecode(buf, cv2.IMREAD_UNCHANGED)
         if cv_img is not None and cv_img.size > 0:
@@ -544,15 +550,18 @@ def inspect_container(
                 )
             )
     except Exception as exc:
-        flags.append(
-            ForensicFlag(
-                code="IMAGE_DECODE_ERROR",
-                severity=FlagSeverity.CRITICAL,
-                layer="container",
-                message=f"OpenCV decode exception: {exc}",
-                metrics={"byte_size": byte_size},
+        if cv2 is None and pil_ok:
+            cv2_ok = True
+        else:
+            flags.append(
+                ForensicFlag(
+                    code="IMAGE_DECODE_ERROR",
+                    severity=FlagSeverity.CRITICAL,
+                    layer="container",
+                    message=f"OpenCV decode exception: {exc}",
+                    metrics={"byte_size": byte_size},
+                )
             )
-        )
 
     decode_ok = bool(pil_ok and cv2_ok and pil_rgb is not None and width and height)
     invalid_dims = bool(width is None or height is None or width <= 0 or height <= 0)

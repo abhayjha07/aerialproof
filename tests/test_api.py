@@ -9,6 +9,8 @@ from importlib import import_module
 from pathlib import Path
 
 import numpy as np
+import onnx
+from onnx import TensorProto, helper, numpy_helper
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -217,4 +219,40 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
     tampered = client.post("/api/bundles/verify-upload", files={"file": ("tampered.aproof", tampered_path.read_bytes(), "application/zip")})
     assert tampered.status_code == 200
     assert tampered.json()["report"]["status"] == "TAMPERED"
+    assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before
+
+
+def test_model_audit_upload_valid_external_malformed_and_cleans_temp_dir(tmp_path: Path, monkeypatch) -> None:
+    api_module = import_module("api.app")
+    app = create_app(storage_dir=tmp_path / "model_store")
+    client = TestClient(app)
+    input_info = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, 2])
+    output_info = helper.make_tensor_value_info("y", TensorProto.FLOAT, [1, 2])
+    bias = numpy_helper.from_array(np.array([1.0, -1.0], dtype=np.float32), name="bias")
+    graph = helper.make_graph([helper.make_node("Add", ["x", "bias"], ["y"])], "tiny", [input_info], [output_info], [bias])
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
+    valid_bytes = model.SerializeToString()
+    before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
+
+    valid = client.post("/api/model-audit/upload", files={"file": ("tiny.onnx", valid_bytes, "application/octet-stream")})
+    assert valid.status_code == 200
+    assert valid.json()["identity"]["op_histogram"] == {"Add": 1}
+
+    external_model = onnx.ModelProto.FromString(valid_bytes)
+    external_tensor = external_model.graph.initializer[0]
+    external_tensor.ClearField("raw_data")
+    external_tensor.data_location = TensorProto.EXTERNAL
+    external = external_tensor.external_data.add()
+    external.key = "location"
+    external.value = "../outside.bin"
+    rejected = client.post("/api/model-audit/upload", files={"file": ("external.onnx", external_model.SerializeToString(), "application/octet-stream")})
+    assert rejected.status_code == 422
+    assert rejected.json()["detail"]["code"] == "EXTERNAL_DATA_REJECTED"
+
+    malformed = client.post("/api/model-audit/upload", files={"file": ("bad.onnx", b"not protobuf", "application/octet-stream")})
+    assert malformed.status_code == 422 and malformed.json()["detail"]["code"] == "INVALID_ONNX"
+
+    monkeypatch.setattr(api_module, "MAX_ONNX_UPLOAD_BYTES", 16)
+    oversized = client.post("/api/model-audit/upload", files={"file": ("large.onnx", valid_bytes, "application/octet-stream")})
+    assert oversized.status_code == 413 and oversized.json()["detail"]["code"] == "FILE_TOO_LARGE"
     assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before

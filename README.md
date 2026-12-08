@@ -129,6 +129,27 @@ The benchmark report and Tab 6 show distinct suites with per-scenario sample cou
 | `POST` | `/api/benchmark/run` | Execute deterministic and statistical benchmark suites |
 | `GET` | `/api/benchmark/latest` | Retrieve latest benchmark report |
 
+## Static Hosting & Optional Remote Engine
+
+The Vite workbench can be hosted as static files on Netlify. Tier 1 image and bundle checks run in the browser; Tier 2 Pyodide starts only after the analyst chooses **Run Full Engine (Pyodide)**. The pinned Pyodide runtime and its package wheels are fetched from the official Pyodide CDN on first use, while AerialProof's engine zip and ONNX protobuf module are served from `web/public/pyodide/` and SHA-256 checked against the generated manifest. Image and model bytes remain in the browser unless the analyst explicitly enables Remote Engine. ONNX external tensor data and custom operator libraries are rejected or left unloaded.
+
+Regenerate the engine bundle after changing Python sources:
+
+```bash
+.venv/bin/python scripts/build_pyodide_assets.py
+```
+
+The optional Remote Engine toggle can target a FastAPI deployment by entering its base URL, or by building with `VITE_REMOTE_API_URL` configured. Remote mode is off by default and shows an upload warning. The root [Dockerfile](Dockerfile) starts the same local API on port 8000 and can be used for a CPU Hugging Face Space deployment.
+
+The Pyodide parity harness distinguishes native adapter checks from real WASM execution:
+
+```bash
+.venv/bin/pytest -v tests/test_pyodide_parity.py
+.venv/bin/python scripts/check_pyodide_parity.py --runtime-dir /path/to/node_modules/pyodide
+```
+
+It compares image and model SHA-256/BLAKE3 values, JPEG marker offsets, ONNX graph identity, and weight identity exactly. ELA block ratio, SRM inconsistency ratio, and p90 sharpness allow up to 35% relative variance because JPEG re-encoding and image-kernel implementations differ between native OpenCV and the Pyodide WASM build. The current real-runtime run loads Pyodide 0.27.7 and its package wheels from the official CDN; the deterministic pytest adapter tests do not depend on CDN access.
+
 ---
 
 ## Known Analytical Limitations

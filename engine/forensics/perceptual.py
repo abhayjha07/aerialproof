@@ -2,22 +2,35 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-import cv2
 import numpy as np
 from scipy import fft
+from PIL import Image
+
+try:
+    import cv2
+except ImportError:  # Pyodide fallback uses NumPy/Pillow/SciPy only.
+    cv2 = None  # type: ignore[assignment]
 
 from engine.forensics.spatial import _validate_rgb_image
 
 
 def _to_grayscale_u8(image_rgb: np.ndarray) -> np.ndarray:
     rgb = _validate_rgb_image(image_rgb)
-    return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    if cv2 is not None:
+        return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    return np.clip(np.rint(0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]), 0, 255).astype(np.uint8)
+
+
+def _resize(gray: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    if cv2 is not None:
+        return cv2.resize(gray, size, interpolation=cv2.INTER_AREA)
+    return np.asarray(Image.fromarray(gray).resize(size, resample=Image.Resampling.BOX))
 
 
 def compute_dhash(image_rgb: np.ndarray) -> int:
     """Compute a 64-bit horizontal difference hash (dHash) over a 9x8 grayscale thumbnail."""
     gray = _to_grayscale_u8(image_rgb)
-    resized = cv2.resize(gray, (9, 8), interpolation=cv2.INTER_AREA)
+    resized = _resize(gray, (9, 8))
     diff = resized[:, 1:] > resized[:, :-1]
     hash_val = 0
     for bit in diff.ravel():
@@ -28,7 +41,7 @@ def compute_dhash(image_rgb: np.ndarray) -> int:
 def compute_phash(image_rgb: np.ndarray) -> int:
     """Compute a 64-bit DCT perceptual hash (pHash) excluding the (0, 0) DC component."""
     gray = _to_grayscale_u8(image_rgb).astype(np.float64)
-    resized = cv2.resize(gray, (32, 32), interpolation=cv2.INTER_AREA)
+    resized = _resize(gray, (32, 32))
     dct = fft.dctn(resized, type=2, norm="ortho")
     low_freq = dct[:8, :8].ravel()
     ac_coeffs = low_freq[1:]

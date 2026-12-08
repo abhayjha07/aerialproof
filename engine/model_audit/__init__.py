@@ -1,63 +1,23 @@
 from __future__ import annotations
 
-from engine.model_audit.auditor import ModelAuditConfig, ModelAuditor
-from engine.model_audit.calibration import (
-    compute_calibration_metrics,
-    fit_temperature,
-    softmax_logits,
-)
-from engine.model_audit.canary import (
-    apply_preprocess,
-    capture_canary_baseline,
-    generate_canary_batch,
-    run_canary_check,
-)
-from engine.model_audit.identity import (
-    compute_preprocess_digest,
-    diff_model_identities,
-    inspect_onnx_model,
-)
-from engine.model_audit.models import (
-    CalibrationReport,
-    CanaryBaseline,
-    CanaryReport,
-    ModelAuditReport,
-    ModelDiffReport,
-    ModelIdentityReport,
-    PerturbationConditionResult,
-    PerturbationReport,
-    PreprocessSpec,
-    PatchSensitivityProbe,
-    TensorSpec,
-)
-from engine.model_audit.perturbations import compute_jsd, run_perturbation_suite
-from engine.model_audit.sensitivity import run_patch_sensitivity_probe
+from importlib import import_module
+from typing import Any
 
-__all__ = [
-    "CalibrationReport",
-    "CanaryBaseline",
-    "CanaryReport",
-    "ModelAuditConfig",
-    "ModelAuditReport",
-    "ModelAuditor",
-    "ModelDiffReport",
-    "ModelIdentityReport",
-    "PerturbationConditionResult",
-    "PerturbationReport",
-    "PreprocessSpec",
-    "PatchSensitivityProbe",
-    "TensorSpec",
-    "apply_preprocess",
-    "capture_canary_baseline",
-    "compute_calibration_metrics",
-    "compute_jsd",
-    "compute_preprocess_digest",
-    "diff_model_identities",
-    "fit_temperature",
-    "generate_canary_batch",
-    "inspect_onnx_model",
-    "run_canary_check",
-    "run_perturbation_suite",
-    "run_patch_sensitivity_probe",
-    "softmax_logits",
-]
+_EXPORTS = {
+    "ModelAuditConfig": "auditor", "ModelAuditor": "auditor",
+    "compute_calibration_metrics": "calibration", "fit_temperature": "calibration", "softmax_logits": "calibration",
+    "apply_preprocess": "canary", "capture_canary_baseline": "canary", "generate_canary_batch": "canary", "run_canary_check": "canary",
+    "compute_preprocess_digest": "identity", "diff_model_identities": "identity", "inspect_onnx_model": "identity",
+    "CalibrationReport": "models", "CanaryBaseline": "models", "CanaryReport": "models", "ModelAuditReport": "models",
+    "ModelDiffReport": "models", "ModelIdentityReport": "models", "PerturbationConditionResult": "models",
+    "PerturbationReport": "models", "PreprocessSpec": "models", "PatchSensitivityProbe": "models", "TensorSpec": "models",
+    "compute_jsd": "perturbations", "run_perturbation_suite": "perturbations", "run_patch_sensitivity_probe": "sensitivity",
+}
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name: str) -> Any:
+    module_name = _EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(import_module(f"{__name__}.{module_name}"), name)

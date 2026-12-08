@@ -21,6 +21,7 @@ from api.schemas import (
     HealthResponse,
     MissionDetailResponse,
     MissionSummary,
+    ModelAuditUploadResponse,
     PolicyResponse,
     RunDemoMissionRequest,
     SampleDetailResponse,
@@ -32,8 +33,10 @@ from engine.attacks.pipeline import _build_visual_maps
 from engine.crypto.bundle import verify_bundle
 from engine.forensics.analyzer import ForensicsEngine
 from engine.model_audit.models import ModelAuditReport
+from engine.model_audit.identity import inspect_onnx_model
 
 MAX_UPLOAD_BYTES = 52_428_800
+MAX_ONNX_UPLOAD_BYTES = 104_857_600
 MAX_IMAGE_PIXELS = 100_000_000
 
 
@@ -60,13 +63,14 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
     store = MissionStore(storage_dir=storage_dir)
     app.state.store = store
 
-    async def read_upload_limited(upload: UploadFile) -> bytes:
+    async def read_upload_limited(upload: UploadFile, max_bytes: int | None = None) -> bytes:
+        byte_limit = MAX_UPLOAD_BYTES if max_bytes is None else max_bytes
         parts: list[bytes] = []
         total = 0
         while chunk := await upload.read(1024 * 1024):
             total += len(chunk)
-            if total > MAX_UPLOAD_BYTES:
-                raise HTTPException(status_code=413, detail={"code": "FILE_TOO_LARGE", "reason": f"Upload exceeds {MAX_UPLOAD_BYTES} bytes"})
+            if total > byte_limit:
+                raise HTTPException(status_code=413, detail={"code": "FILE_TOO_LARGE", "reason": f"Upload exceeds {byte_limit} bytes"})
             parts.append(chunk)
         return b"".join(parts)
 
@@ -229,6 +233,28 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
                     except Exception:
                         nodes = []
                 return BundleUploadResponse(report=report, nodes=nodes)
+        finally:
+            await file.close()
+
+    @app.post("/api/model-audit/upload", response_model=ModelAuditUploadResponse)
+    async def upload_model_audit(file: UploadFile = File(...)) -> ModelAuditUploadResponse:
+        try:
+            raw = await read_upload_limited(file, MAX_ONNX_UPLOAD_BYTES)
+            with tempfile.TemporaryDirectory(prefix="aerialproof-upload-") as temp_dir:
+                model_path = Path(temp_dir) / "upload.onnx"
+                model_path.write_bytes(raw)
+                try:
+                    identity = inspect_onnx_model(model_path)
+                except ValueError as exc:
+                    if "external tensor data" in str(exc).lower():
+                        raise HTTPException(status_code=422, detail={"code": "EXTERNAL_DATA_REJECTED", "reason": str(exc)}) from exc
+                    raise HTTPException(status_code=422, detail={"code": "INVALID_ONNX", "reason": str(exc)}) from exc
+                except Exception as exc:
+                    raise HTTPException(status_code=422, detail={"code": "INVALID_ONNX", "reason": f"ONNX parsing failed: {exc}"}) from exc
+                return ModelAuditUploadResponse(
+                    identity=identity,
+                    limitations=["Structural identity is not a proof that model behavior is benign or free of backdoors.", "Custom ONNX operators are not loaded or executed by this endpoint."],
+                )
         finally:
             await file.close()
 

@@ -1,7 +1,12 @@
 from __future__ import annotations
 
-import cv2
 import numpy as np
+from scipy import ndimage
+
+try:
+    import cv2
+except ImportError:  # Pyodide fallback uses SciPy's CPU kernels.
+    cv2 = None  # type: ignore[assignment]
 
 from engine.forensics.models import (
     FlagSeverity,
@@ -58,9 +63,15 @@ def analyze_patch_quality(
 
     for r_idx, row_band in enumerate(np.array_split(lum, eff_rows, axis=0)):
         for c_idx, patch in enumerate(np.array_split(row_band, eff_cols, axis=1)):
-            lap_var = float(cv2.Laplacian(patch, cv2.CV_64F).var())
-            gx = cv2.Sobel(patch, cv2.CV_64F, 1, 0, ksize=3)
-            gy = cv2.Sobel(patch, cv2.CV_64F, 0, 1, ksize=3)
+            if cv2 is not None:
+                lap = cv2.Laplacian(patch, cv2.CV_64F)
+                gx = cv2.Sobel(patch, cv2.CV_64F, 1, 0, ksize=3)
+                gy = cv2.Sobel(patch, cv2.CV_64F, 0, 1, ksize=3)
+            else:
+                lap = ndimage.laplace(patch, mode="reflect")
+                gx = ndimage.sobel(patch, axis=1, mode="reflect")
+                gy = ndimage.sobel(patch, axis=0, mode="reflect")
+            lap_var = float(lap.var())
             tenengrad = float(np.mean(gx * gx + gy * gy))
             fft_ratio = _patch_fft_high_freq_ratio(patch)
 

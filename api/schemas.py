@@ -12,7 +12,7 @@ from engine.attacks.models import (
 from engine.crypto.bundle import BundleVerificationReport
 from engine.dataset.models import DatasetAuditReport, LabelAuditItem, SampleOODScore
 from engine.forensics.models import DroneTelemetryFrame, ImageForensicsReport
-from engine.model_audit.models import ModelAuditReport
+from engine.model_audit.models import ModelAuditReport, ModelIdentityReport
 from engine.policy.models import EvidenceConfidenceMap, MissionPolicyReport, PolicyConfig
 
 TamperType = Literal[
@@ -205,3 +205,10 @@ class BundleUploadResponse(BaseModel):
 
     report: BundleVerificationReport
     nodes: list[dict[str, Any]]
+
+
+class ModelAuditUploadResponse(BaseModel):
+    """Structural identity of a safely parsed, self-contained ONNX model."""
+
+    identity: ModelIdentityReport
+    limitations: list[str]
