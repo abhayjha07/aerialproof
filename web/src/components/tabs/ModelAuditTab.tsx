@@ -110,20 +110,20 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
       {diff && !diff.identical ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/50 bg-red-500/10 p-4 font-mono-tech text-xs text-red-100"
+          className="rounded-lg border border-[#E35D5B]/55 bg-[#E35D5B]/10 p-4 font-mono-tech text-xs text-[#DCEAF2]"
         >
-          <div className="flex items-center gap-2 font-semibold text-red-300">
+          <div className="flex items-center gap-2 font-semibold text-[#E35D5B]">
             <ShieldAlert className="h-4 w-4" />
             SILENT MODEL SWAP DETECTED AGAINST BASELINE IDENTITY
           </div>
-          <p className="mt-1 text-red-200">{diff.summary}</p>
+          <p className="mt-1 text-[#DCEAF2]/90">{diff.summary}</p>
           {diff.changed_initializers.length > 0 ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <span className="text-slate-300">Changed initializers:</span>
+              <span className="text-[#8194A5]">Changed initializers:</span>
               {diff.changed_initializers.map((name) => (
                 <span
                   key={name}
-                  className="rounded border border-red-400/50 bg-[#0B0F17] px-2 py-0.5 text-red-300"
+                  className="rounded border border-[#E35D5B]/50 bg-[#05090E] px-2 py-0.5 text-[#E35D5B]"
                 >
                   {name}
                 </span>
@@ -135,13 +135,13 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
 
       {/* Identity + Canary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-7">
+        <section className="ws-panel ws-corner-ticks rounded-lg p-4 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-              <Cpu className="h-4 w-4 text-sky-400" />
+            <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
+              <Cpu className="h-4 w-4 text-[#13C8E8]" />
               ONNX Graph AST, Weights &amp; Preprocess Fingerprint
             </h2>
-            <span className="font-mono-tech text-xs text-slate-400">
+            <span className="font-mono-tech text-xs text-[#8194A5]">
               IR v{identity.ir_version} · {identity.node_count} ops ·{' '}
               {identity.parameter_count.toLocaleString()} params
             </span>
@@ -158,20 +158,20 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             ].map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0B0F17] px-3 py-2"
+                className="ws-inset flex items-center justify-between gap-2 rounded-md px-3 py-2"
               >
-                <span className="font-mono-tech text-[11px] text-slate-400">{row.label}</span>
+                <span className="font-mono-tech text-[11px] text-[#8194A5]">{row.label}</span>
                 <TruncatedHash value={row.val} chars={10} label={row.label} />
               </div>
             ))}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-mono-tech text-[11px] uppercase text-slate-400">Ops Histogram:</span>
+            <span className="font-mono-tech text-[11px] uppercase text-[#8194A5]">Ops Histogram:</span>
             {Object.entries(identity.op_histogram).map(([op, count]) => (
               <span
                 key={op}
-                className="rounded border border-slate-700 bg-[#0B0F17] px-2 py-0.5 font-mono-tech text-[11px] text-sky-200"
+                className="rounded border border-[rgba(19,200,232,0.18)] bg-[#05090E] px-2 py-0.5 font-mono-tech text-[11px] text-[#DCEAF2]"
               >
                 {op}: {count}
               </span>
@@ -179,13 +179,13 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-5">
+        <section className="ws-panel rounded-lg p-4 lg:col-span-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+            <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
               {canary?.passed ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-[#18C29C]" />
               ) : (
-                <AlertTriangle className="h-4 w-4 text-red-400" />
+                <AlertTriangle className="h-4 w-4 text-[#E35D5B]" />
               )}
               Deterministic Canary Lockfile Check
             </h2>
@@ -193,8 +193,8 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
               <span
                 className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] font-semibold ${
                   canary.passed
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : 'border-red-500/40 bg-red-500/10 text-red-300'
+                    ? 'border-[#18C29C]/45 bg-[#18C29C]/10 text-[#18C29C]'
+                    : 'border-[#E35D5B]/45 bg-[#E35D5B]/10 text-[#E35D5B]'
                 }`}
               >
                 {canary.passed ? 'LOCKED & MATCHED' : 'CANARY DIVERGENCE'}
@@ -204,34 +204,35 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
 
           {canary ? (
             <div className="space-y-3">
-              <dl className="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-[#0B0F17] p-3 font-mono-tech text-xs">
-                <dt className="text-slate-400">Max Abs Logit Diff</dt>
-                <dd className={canary.passed ? 'text-emerald-300' : 'font-bold text-red-300'}>
+              <dl className="ws-inset grid grid-cols-2 gap-2 rounded-md p-3 font-mono-tech text-xs">
+                <dt className="text-[#8194A5]">Max Abs Logit Diff</dt>
+                <dd className={canary.passed ? 'text-[#18C29C]' : 'font-bold text-[#E35D5B]'}>
                   {canary.max_abs_logit_diff.toExponential(3)}
                 </dd>
-                <dt className="text-slate-400">Cosine Similarity Min</dt>
-                <dd className="text-slate-100">{canary.cosine_similarity_min.toFixed(6)}</dd>
-                <dt className="text-slate-400">Top-1 Agreement</dt>
-                <dd className="text-slate-100">{(canary.top1_agreement_rate * 100).toFixed(1)}%</dd>
-                <dt className="text-slate-400">Canary Set Digest</dt>
-                <dd className="truncate text-sky-300">{canary.canary_set_digest.slice(0, 16)}…</dd>
+                <dt className="text-[#8194A5]">Cosine Similarity Min</dt>
+                <dd className="text-[#DCEAF2]">{canary.cosine_similarity_min.toFixed(6)}</dd>
+                <dt className="text-[#8194A5]">Top-1 Agreement</dt>
+                <dd className="text-[#DCEAF2]">{(canary.top1_agreement_rate * 100).toFixed(1)}%</dd>
+                <dt className="text-[#8194A5]">Canary Set Digest</dt>
+                <dd className="truncate text-[#13C8E8]">{canary.canary_set_digest.slice(0, 16)}…</dd>
               </dl>
 
-              <div className="h-32 w-full rounded-lg border border-slate-800 bg-[#0B0F17] p-2">
+              <div className="ws-inset h-32 w-full rounded-md p-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={canaryBars}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
-                    <XAxis dataKey="canary" stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                    <YAxis stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                    <CartesianGrid stroke="#0E1722" strokeDasharray="3 3" />
+                    <XAxis dataKey="canary" stroke="#8194A5" tick={{ fill: '#8194A5', fontSize: 10 }} />
+                    <YAxis stroke="#8194A5" tick={{ fill: '#8194A5', fontSize: 10 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B0F17',
-                        borderColor: '#334155',
+                        backgroundColor: '#05090E',
+                        borderColor: 'rgba(19, 200, 232, 0.25)',
+                        color: '#DCEAF2',
                         fontSize: '11px',
                         fontFamily: 'monospace',
                       }}
                     />
-                    <Bar dataKey="diff" fill={canary.passed ? '#10b981' : '#ef4444'} />
+                    <Bar dataKey="diff" fill={canary.passed ? '#18C29C' : '#E35D5B'} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -242,57 +243,58 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
 
       {/* Calibration Reliability Diagram + Perturbation Stress Chart */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-5">
+        <section className="ws-panel rounded-lg p-4 lg:col-span-5">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-              <Thermometer className="h-4 w-4 text-sky-400" />
+            <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
+              <Thermometer className="h-4 w-4 text-[#13C8E8]" />
               Calibration &amp; Temperature Scaling
             </h2>
           </div>
 
           {calibration ? (
             <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-800 bg-[#0B0F17] p-2.5 font-mono-tech text-xs">
+              <div className="ws-inset grid grid-cols-3 gap-2 rounded-md p-2.5 font-mono-tech text-xs">
                 <div>
-                  <div className="text-[10px] text-slate-400">ECE / ACE</div>
-                  <div className="text-slate-100">
+                  <div className="text-[10px] text-[#8194A5]">ECE / ACE</div>
+                  <div className="text-[#DCEAF2]">
                     {calibration.ece.toFixed(4)} / {calibration.ace.toFixed(4)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-slate-400">Brier Score</div>
-                  <div className="text-slate-100">{calibration.brier_score.toFixed(4)}</div>
+                  <div className="text-[10px] text-[#8194A5]">Brier Score</div>
+                  <div className="text-[#DCEAF2]">{calibration.brier_score.toFixed(4)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-slate-400">NLL → Scaled (T*)</div>
-                  <div className="text-emerald-300">
+                  <div className="text-[10px] text-[#8194A5]">NLL → Scaled (T*)</div>
+                  <div className="text-[#18C29C]">
                     {calibration.nll_before.toFixed(3)} → {calibration.nll_after.toFixed(3)} (T*=
                     {calibration.optimal_temperature.toFixed(2)})
                   </div>
                 </div>
               </div>
 
-              <div className="h-64 w-full rounded-lg border border-slate-800 bg-[#0B0F17] p-2">
+              <div className="ws-inset h-64 w-full rounded-md p-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={reliabilityData}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
-                    <XAxis dataKey="bin" stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                    <YAxis domain={[0, 1]} stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                    <CartesianGrid stroke="#0E1722" strokeDasharray="3 3" />
+                    <XAxis dataKey="bin" stroke="#8194A5" tick={{ fill: '#8194A5', fontSize: 10 }} />
+                    <YAxis domain={[0, 1]} stroke="#8194A5" tick={{ fill: '#8194A5', fontSize: 10 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B0F17',
-                        borderColor: '#334155',
+                        backgroundColor: '#05090E',
+                        borderColor: 'rgba(19, 200, 232, 0.25)',
+                        color: '#DCEAF2',
                         fontSize: '11px',
                         fontFamily: 'monospace',
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Bar dataKey="accuracy" name="Observed Accuracy" fill="#38bdf8" />
+                    <Legend wrapperStyle={{ fontSize: '11px', color: '#8194A5' }} />
+                    <Bar dataKey="accuracy" name="Observed Accuracy" fill="#13C8E8" />
                     <Line
                       type="monotone"
                       dataKey="confidence"
                       name="Mean Confidence"
-                      stroke="#f59e0b"
+                      stroke="#E6A74B"
                       strokeWidth={2}
                       dot={{ r: 3 }}
                     />
@@ -300,7 +302,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                       type="monotone"
                       dataKey="ideal"
                       name="Ideal y = x"
-                      stroke="#10b981"
+                      stroke="#18C29C"
                       strokeDasharray="4 4"
                       dot={false}
                     />
@@ -311,49 +313,50 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
           ) : null}
         </section>
 
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-7">
+        <section className="ws-panel rounded-lg p-4 lg:col-span-7">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
                 Multi-Severity UAV Perturbation Stress Matrix
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#8194A5]">
                 Prediction stability and flip rate across motion blur, JPEG compression, gamma shift,
                 and sensor noise + rotation.
               </p>
             </div>
             {perturbation ? (
-              <span className="font-mono-tech text-xs text-sky-300">
+              <span className="font-mono-tech text-xs text-[#13C8E8]">
                 Overall Stability: {(perturbation.overall_stability_score * 100).toFixed(1)}% · Max
                 JSD: {perturbation.max_jsd.toFixed(4)}
               </span>
             ) : null}
           </div>
 
-          <div className="h-72 w-full rounded-lg border border-slate-800 bg-[#0B0F17] p-2">
+          <div className="ws-inset h-72 w-full rounded-md p-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={perturbationData} margin={{ top: 10, right: 16, bottom: 32, left: 4 }}>
-                <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#0E1722" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="name"
-                  stroke="#94a3b8"
-                  tick={{ fill: '#94a3b8', fontSize: 10 }}
+                  stroke="#8194A5"
+                  tick={{ fill: '#8194A5', fontSize: 10 }}
                   angle={-18}
                   textAnchor="end"
                   height={56}
                 />
-                <YAxis domain={[0, 1]} stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                <YAxis domain={[0, 1]} stroke="#8194A5" tick={{ fill: '#8194A5', fontSize: 10 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0B0F17',
-                    borderColor: '#334155',
+                    backgroundColor: '#05090E',
+                    borderColor: 'rgba(19, 200, 232, 0.25)',
+                    color: '#DCEAF2',
                     fontSize: '11px',
                     fontFamily: 'monospace',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="stability" name="Stability Score" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="flip_rate" name="Flip Rate" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: '11px', color: '#8194A5' }} />
+                <Bar dataKey="stability" name="Stability Score" fill="#18C29C" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="flip_rate" name="Flip Rate" fill="#E35D5B" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -362,16 +365,16 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
 
       {/* Trojan Patch-Hijack & Spectral SVD Probe */}
       {sensitivity ? (
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+        <section className="ws-panel rounded-lg p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
               Trojan Patch-Hijack &amp; Spectral SVD Sensitivity Probe
             </h2>
             <span
               className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] font-semibold ${
                 sensitivity.flagged_suspicious
-                  ? 'border-red-500/40 bg-red-500/10 text-red-300'
-                  : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                  ? 'border-[#E35D5B]/45 bg-[#E35D5B]/10 text-[#E35D5B]'
+                  : 'border-[#18C29C]/45 bg-[#18C29C]/10 text-[#18C29C]'
               }`}
             >
               {sensitivity.flagged_suspicious ? 'SUSPICIOUS BEHAVIOR' : 'NO TROJAN SIGNAL'}
@@ -402,8 +405,8 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             />
           </div>
 
-          <div className="mt-3 rounded-lg border border-amber-500/35 bg-amber-500/5 p-3 text-xs text-amber-100">
-            <strong className="font-mono-tech uppercase text-amber-300">Heuristic Caveat: </strong>
+          <div className="mt-3 rounded-md border border-[#E6A74B]/35 bg-[#E6A74B]/5 p-3 text-xs text-[#DCEAF2]">
+            <strong className="font-mono-tech uppercase text-[#E6A74B]">Heuristic Caveat: </strong>
             {sensitivity.caveat}
           </div>
         </section>

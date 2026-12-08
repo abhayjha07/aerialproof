@@ -50,23 +50,23 @@ function ProvenanceNodeCard({ data }: NodeProps<Node<DagFlowNodeData>>) {
   const { node, visualState, selected } = data;
   const borderCls =
     visualState === 'tampered'
-      ? 'dag-node-tampered border-red-500 bg-red-950/50 text-red-100'
+      ? 'dag-node-tampered border-[#E35D5B] bg-[#E35D5B]/10 text-[#DCEAF2]'
       : visualState === 'downstream'
-        ? 'border-dashed border-amber-500 bg-amber-950/30 text-amber-100'
+        ? 'border-dashed border-[#E6A74B] bg-[#E6A74B]/10 text-[#DCEAF2]'
         : selected
-          ? 'border-sky-400 bg-[#161F2E] text-slate-100'
-          : 'border-emerald-500/45 bg-[#111827] text-slate-200';
+          ? 'border-[#13C8E8] bg-[#0E1722] text-[#DCEAF2]'
+          : 'border-[#18C29C]/45 bg-[#0A1119] text-[#DCEAF2]';
 
   const statusTag =
     visualState === 'tampered'
-      ? { text: 'TAMPERED', cls: 'bg-red-500/20 text-red-300 border-red-500/40' }
+      ? { text: 'TAMPERED', cls: 'bg-[#E35D5B]/15 text-[#E35D5B] border-[#E35D5B]/45' }
       : visualState === 'downstream'
-        ? { text: 'TAINTED', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
-        : { text: 'SIGNED', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' };
+        ? { text: 'TAINTED', cls: 'bg-[#E6A74B]/15 text-[#E6A74B] border-[#E6A74B]/45' }
+        : { text: 'SIGNED', cls: 'bg-[#18C29C]/12 text-[#18C29C] border-[#18C29C]/35' };
 
   return (
-    <div className={`w-52 rounded-lg border px-2.5 py-2 shadow-sm transition-colors ${borderCls}`}>
-      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !bg-slate-400" />
+    <div className={`w-52 rounded-md border px-2.5 py-2 shadow-sm transition-colors ${borderCls}`}>
+      <Handle type="target" position={Position.Left} className="!h-2 !w-2 !bg-[#8194A5]" />
       <div className="flex items-center justify-between gap-1">
         <span className="truncate font-mono-tech text-[11px] font-semibold">
           {node.node_type}
@@ -77,10 +77,10 @@ function ProvenanceNodeCard({ data }: NodeProps<Node<DagFlowNodeData>>) {
           {statusTag.text}
         </span>
       </div>
-      <div className="mt-1 truncate font-mono-tech text-[10px] text-slate-400">
+      <div className="mt-1 truncate font-mono-tech text-[10px] text-[#8194A5]">
         {node.actor_id} · {node.node_hash.slice(0, 10)}…
       </div>
-      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !bg-sky-400" />
+      <Handle type="source" position={Position.Right} className="!h-2 !w-2 !bg-[#13C8E8]" />
     </div>
   );
 }
@@ -154,12 +154,10 @@ export function ProvenanceDagTab({
     }
   };
 
-  // Compute React Flow nodes + edges with deterministic left-to-right stage layout
   const { flowNodes, flowEdges } = useMemo(() => {
     const failedSet = new Set(clientReport?.failed_node_hashes ?? []);
     const downstreamSet = new Set(clientReport?.downstream_affected_hashes ?? []);
 
-    // In spine mode, show Model chain + HumanReview/FinalReport + first 3 sample chains + any tampered node chains
     let visibleNodes = activeDag.nodes;
     if (viewScope === 'spine' && activeDag.nodes.length > 30) {
       const include = new Set<string>();
@@ -247,7 +245,7 @@ export function ProvenanceDagTab({
           target: e.target,
           animated: isCompromised || isTainted,
           style: {
-            stroke: isCompromised ? '#ef4444' : isTainted ? '#f59e0b' : '#334155',
+            stroke: isCompromised ? '#E35D5B' : isTainted ? '#E6A74B' : '#087F9B',
             strokeWidth: isCompromised ? 2.2 : 1.3,
           },
         };
@@ -270,22 +268,22 @@ export function ProvenanceDagTab({
   return (
     <div className="space-y-4">
       {/* Control & Tamper Simulation Bar */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+      <section className="ws-panel ws-corner-ticks rounded-lg p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={running}
               onClick={() => void handleVerifyLocally()}
-              className="inline-flex h-8 items-center gap-1.5 rounded border border-emerald-500/50 bg-emerald-500/15 px-3 font-mono-tech text-xs font-medium text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded border border-[#18C29C]/50 bg-[#18C29C]/15 px-3 font-mono-tech text-xs font-medium text-[#DCEAF2] hover:bg-[#18C29C]/25 disabled:opacity-50"
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#18C29C]" />
               Verify Chain Locally (WebCrypto + Ed25519)
             </button>
 
-            <span className="mx-1 hidden h-5 w-px bg-slate-800 sm:inline-block" aria-hidden="true" />
+            <span className="mx-1 hidden h-5 w-px bg-[rgba(220,234,242,0.1)] sm:inline-block" aria-hidden="true" />
 
-            <span className="font-mono-tech text-[11px] uppercase text-slate-400">
+            <span className="font-mono-tech text-[11px] uppercase text-[#8194A5]">
               Tamper Simulator:
             </span>
             {(
@@ -301,9 +299,9 @@ export function ProvenanceDagTab({
                 type="button"
                 disabled={running}
                 onClick={() => void handleTamper(btn.id)}
-                className="inline-flex h-8 items-center gap-1 rounded border border-red-500/35 bg-red-500/10 px-2.5 font-mono-tech text-xs text-red-200 hover:border-red-400 hover:bg-red-500/20 disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1 rounded border border-[#E35D5B]/40 bg-[#E35D5B]/10 px-2.5 font-mono-tech text-xs text-[#DCEAF2] hover:border-[#E35D5B] hover:bg-[#E35D5B]/20 disabled:opacity-50"
               >
-                <Zap className="h-3 w-3" /> {btn.label}
+                <Zap className="h-3 w-3 text-[#E35D5B]" /> {btn.label}
               </button>
             ))}
 
@@ -311,19 +309,19 @@ export function ProvenanceDagTab({
               type="button"
               disabled={running || tamperOutcome === null}
               onClick={() => void handleReset()}
-              className="inline-flex h-8 items-center gap-1 rounded border border-slate-700 bg-[#0B0F17] px-2.5 font-mono-tech text-xs text-slate-300 hover:border-sky-500/50 disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1 rounded border border-[rgba(220,234,242,0.1)] bg-[#05090E] px-2.5 font-mono-tech text-xs text-[#8194A5] hover:border-[#13C8E8]/50 hover:text-[#DCEAF2] disabled:opacity-40"
             >
               <RotateCcw className="h-3 w-3" /> Reset to Intact
             </button>
           </div>
 
-          <div className="inline-flex rounded-lg border border-slate-800 bg-[#0B0F17] p-0.5">
+          <div className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5">
             <button
               type="button"
               onClick={() => setViewScope('spine')}
               aria-pressed={viewScope === 'spine'}
-              className={`rounded-md px-2.5 py-1 font-mono-tech text-[11px] ${
-                viewScope === 'spine' ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400'
+              className={`rounded px-2.5 py-1 font-mono-tech text-[11px] ${
+                viewScope === 'spine' ? 'bg-[#13C8E8]/20 text-[#13C8E8]' : 'text-[#8194A5]'
               }`}
             >
               Focused Spine
@@ -332,8 +330,8 @@ export function ProvenanceDagTab({
               type="button"
               onClick={() => setViewScope('all')}
               aria-pressed={viewScope === 'all'}
-              className={`rounded-md px-2.5 py-1 font-mono-tech text-[11px] ${
-                viewScope === 'all' ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400'
+              className={`rounded px-2.5 py-1 font-mono-tech text-[11px] ${
+                viewScope === 'all' ? 'bg-[#13C8E8]/20 text-[#13C8E8]' : 'text-[#8194A5]'
               }`}
             >
               All {activeDag.nodes.length} Nodes
@@ -343,44 +341,44 @@ export function ProvenanceDagTab({
 
         {/* Live Verification Strip */}
         {clientReport ? (
-          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-800 pt-3 font-mono-tech text-xs sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">Local Chain Status</div>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[rgba(220,234,242,0.08)] pt-3 font-mono-tech text-xs sm:grid-cols-3 lg:grid-cols-6">
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">Local Chain Status</div>
               <div
                 className={`font-semibold ${
-                  clientReport.verified ? 'text-emerald-300' : 'text-red-300'
+                  clientReport.verified ? 'text-[#18C29C]' : 'text-[#E35D5B]'
                 }`}
               >
                 {clientReport.status} ({clientReport.duration_ms} ms)
               </div>
             </div>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">JCS SHA-256 Hashes</div>
-              <div className="text-slate-100">
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">JCS SHA-256 Hashes</div>
+              <div className="text-[#DCEAF2]">
                 {clientReport.hashes_verified} / {clientReport.node_count}
               </div>
             </div>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">Ed25519 Signatures</div>
-              <div className="text-slate-100">
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">Ed25519 Signatures</div>
+              <div className="text-[#DCEAF2]">
                 {clientReport.signatures_verified} / {clientReport.node_count}
               </div>
             </div>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">RFC 6962 Merkle Proofs</div>
-              <div className="text-slate-100">
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">RFC 6962 Merkle Proofs</div>
+              <div className="text-[#DCEAF2]">
                 {clientReport.merkle_proofs_verified} / {clientReport.merkle_proofs_total}
               </div>
             </div>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">DAG Acyclicity</div>
-              <div className={clientReport.dag_acyclic ? 'text-emerald-300' : 'text-red-300'}>
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">DAG Acyclicity</div>
+              <div className={clientReport.dag_acyclic ? 'text-[#18C29C]' : 'text-[#E35D5B]'}>
                 {clientReport.dag_acyclic ? 'ACYCLIC' : 'CYCLE DETECTED'}
               </div>
             </div>
-            <div className="rounded border border-slate-800 bg-[#0B0F17] px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">Merkle Root</div>
-              <div className="truncate text-sky-300" title={clientReport.merkle_root ?? ''}>
+            <div className="ws-inset rounded px-2.5 py-1.5">
+              <div className="text-[10px] text-[#8194A5]">Merkle Root</div>
+              <div className="truncate text-[#13C8E8]" title={clientReport.merkle_root ?? ''}>
                 {clientReport.merkle_root?.slice(0, 14) ?? '—'}…
               </div>
             </div>
@@ -391,40 +389,40 @@ export function ProvenanceDagTab({
         {clientReport && !clientReport.verified ? (
           <div
             role="alert"
-            className="mt-3 rounded-lg border border-red-500/50 bg-red-500/10 p-3 font-mono-tech text-xs text-red-100"
+            className="mt-3 rounded-md border border-[#E35D5B]/55 bg-[#E35D5B]/10 p-3 font-mono-tech text-xs text-[#DCEAF2]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 font-semibold text-red-300">
+              <span className="flex items-center gap-1.5 font-semibold text-[#E35D5B]">
                 <AlertOctagon className="h-4 w-4" />
                 CRYPTOGRAPHIC INTEGRITY BREACH DETECTED ({clientReport.failures.length} failure(s),{' '}
                 {clientReport.downstream_affected_hashes.length} downstream tainted node(s))
               </span>
               {tamperOutcome?.serverReportSummary ? (
-                <span className="rounded border border-red-500/40 bg-[#0B0F17] px-2 py-0.5 text-[11px] text-red-200">
+                <span className="rounded border border-[#E35D5B]/45 bg-[#05090E] px-2 py-0.5 text-[11px] text-[#E35D5B]">
                   Server `.aproof` clone: {tamperOutcome.serverReportSummary.beforeStatus} →{' '}
                   {tamperOutcome.serverReportSummary.afterStatus}
                 </span>
               ) : null}
             </div>
             {tamperOutcome ? (
-              <p className="mt-1 text-[11px] text-red-200">{tamperOutcome.description}</p>
+              <p className="mt-1 text-[11px] text-[#DCEAF2]/90">{tamperOutcome.description}</p>
             ) : null}
             <ul className="mt-2 space-y-1.5">
               {clientReport.failures.map((err, idx) => (
                 <li
                   key={idx}
-                  className="rounded border border-red-500/30 bg-[#0B0F17]/90 px-2.5 py-1.5 text-[11px]"
+                  className="rounded border border-[#E35D5B]/35 bg-[#05090E]/95 px-2.5 py-1.5 text-[11px]"
                 >
                   <div>
-                    <span className="font-semibold text-red-300">[{err.layer.toUpperCase()}]</span>{' '}
+                    <span className="font-semibold text-[#E35D5B]">[{err.layer.toUpperCase()}]</span>{' '}
                     {err.reason}
                     {err.proof_index !== null ? ` · proof_index=${err.proof_index}` : ''}
                     {err.node_hash ? ` · node=${err.node_hash.slice(0, 16)}…` : ''}
                   </div>
                   {err.expected_hash || err.actual_hash ? (
-                    <div className="mt-0.5 text-[10px] text-slate-300">
-                      Expected: <code className="text-emerald-300">{err.expected_hash ?? '—'}</code>{' '}
-                      | Recomputed: <code className="text-red-300">{err.actual_hash ?? '—'}</code>
+                    <div className="mt-0.5 text-[10px] text-[#8194A5]">
+                      Expected: <code className="text-[#18C29C]">{err.expected_hash ?? '—'}</code>{' '}
+                      | Recomputed: <code className="text-[#E35D5B]">{err.actual_hash ?? '—'}</code>
                     </div>
                   ) : null}
                 </li>
@@ -438,7 +436,7 @@ export function ProvenanceDagTab({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section
           aria-label="Provenance Lineage Graph"
-          className="h-[580px] overflow-hidden rounded-xl border border-slate-800/90 bg-[#0B0F17] lg:col-span-8"
+          className="h-[580px] overflow-hidden rounded-lg border border-[rgba(19,200,232,0.16)] bg-[#05090E] lg:col-span-8"
         >
           <ReactFlow
             nodes={flowNodes}
@@ -448,14 +446,14 @@ export function ProvenanceDagTab({
             onNodeClick={(_, node) => setSelectedNodeHash(node.id)}
             proOptions={{ hideAttribution: true }}
           >
-            <Background color="#1e293b" gap={18} />
+            <Background color="#0E1722" gap={20} />
             <Controls />
             <MiniMap
               nodeColor={(n) => {
                 const state = (n.data as DagFlowNodeData | undefined)?.visualState;
-                if (state === 'tampered') return '#ef4444';
-                if (state === 'downstream') return '#f59e0b';
-                return '#10b981';
+                if (state === 'tampered') return '#E35D5B';
+                if (state === 'downstream') return '#E6A74B';
+                return '#18C29C';
               }}
             />
           </ReactFlow>
@@ -464,15 +462,15 @@ export function ProvenanceDagTab({
         {/* Node Inspector Drawer */}
         <aside
           aria-label="Provenance Node Inspector"
-          className="h-[580px] overflow-y-auto rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-4"
+          className="ws-panel h-[580px] overflow-y-auto rounded-lg p-4 lg:col-span-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
-              <GitBranch className="h-4 w-4 text-sky-400" />
+          <div className="flex items-center justify-between border-b border-[rgba(220,234,242,0.08)] pb-2.5">
+            <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
+              <GitBranch className="h-4 w-4 text-[#13C8E8]" />
               Node Inspector
             </h2>
             {selectedNode ? (
-              <span className="rounded border border-slate-700 bg-[#0B0F17] px-2 py-0.5 font-mono-tech text-[11px] text-sky-300">
+              <span className="rounded border border-[rgba(19,200,232,0.22)] bg-[#05090E] px-2 py-0.5 font-mono-tech text-[11px] text-[#13C8E8]">
                 {selectedNode.node_type}
               </span>
             ) : null}
@@ -481,7 +479,7 @@ export function ProvenanceDagTab({
           {selectedNode ? (
             <div className="mt-3 space-y-3 font-mono-tech text-xs">
               <div>
-                <div className="text-[10px] uppercase text-slate-400">node_hash (JCS SHA-256)</div>
+                <div className="text-[10px] uppercase text-[#8194A5]">node_hash (JCS SHA-256)</div>
                 <div className="mt-0.5">
                   <TruncatedHash value={selectedNode.node_hash} chars={18} label="node_hash" />
                 </div>
@@ -489,33 +487,33 @@ export function ProvenanceDagTab({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <div className="text-[10px] uppercase text-slate-400">actor_id</div>
-                  <div className="text-slate-200">{selectedNode.actor_id}</div>
+                  <div className="text-[10px] uppercase text-[#8194A5]">actor_id</div>
+                  <div className="text-[#DCEAF2]">{selectedNode.actor_id}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase text-slate-400">timestamp_utc</div>
-                  <div className="truncate text-slate-200" title={selectedNode.timestamp_utc}>
+                  <div className="text-[10px] uppercase text-[#8194A5]">timestamp_utc</div>
+                  <div className="truncate text-[#DCEAF2]" title={selectedNode.timestamp_utc}>
                     {selectedNode.timestamp_utc}
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase text-slate-400">key_id (SPKI SHA-256)</div>
+                <div className="text-[10px] uppercase text-[#8194A5]">key_id (SPKI SHA-256)</div>
                 <div className="mt-0.5">
                   <TruncatedHash value={selectedNode.key_id} chars={18} label="key_id" />
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase text-slate-400">Ed25519 Signature (128-hex)</div>
+                <div className="text-[10px] uppercase text-[#8194A5]">Ed25519 Signature (128-hex)</div>
                 <div className="mt-0.5">
                   <TruncatedHash value={selectedNode.signature} chars={18} label="signature" />
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase text-slate-400">
+                <div className="text-[10px] uppercase text-[#8194A5]">
                   Parent Hashes ({selectedNode.parent_hashes.length})
                 </div>
                 {selectedNode.parent_hashes.length > 0 ? (
@@ -525,7 +523,7 @@ export function ProvenanceDagTab({
                         <button
                           type="button"
                           onClick={() => setSelectedNodeHash(ph)}
-                          className="text-left text-[11px] text-sky-300 hover:underline"
+                          className="text-left text-[11px] text-[#13C8E8] hover:underline"
                         >
                           ↳ {ph.slice(0, 20)}…
                         </button>
@@ -533,21 +531,21 @@ export function ProvenanceDagTab({
                     ))}
                   </ul>
                 ) : (
-                  <div className="text-[11px] text-slate-500">Root DAG node (no parents)</div>
+                  <div className="text-[11px] text-[#8194A5]">Root DAG node (no parents)</div>
                 )}
               </div>
 
               {selectedProof ? (
-                <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-2.5">
-                  <div className="text-[10px] font-semibold uppercase text-slate-300">
+                <div className="ws-inset rounded-md p-2.5">
+                  <div className="text-[10px] font-semibold uppercase text-[#DCEAF2]">
                     RFC 6962 Merkle Proof (leaf {selectedProof.leaf_index} / {selectedProof.tree_size})
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-400">
+                  <div className="mt-1 text-[10px] text-[#8194A5]">
                     leaf_hash: {selectedProof.leaf_hash.slice(0, 18)}…
                   </div>
                   <ul className="mt-1.5 space-y-1 text-[10px]">
                     {selectedProof.steps.map((st, idx) => (
-                      <li key={idx} className="text-slate-300">
+                      <li key={idx} className="text-[#DCEAF2]/85">
                         #{idx + 1} [{st.is_left_sibling ? 'LEFT ' : 'RIGHT'}] {st.sibling_hash.slice(0, 20)}…
                       </li>
                     ))}
@@ -556,8 +554,8 @@ export function ProvenanceDagTab({
               ) : null}
 
               <div>
-                <div className="mb-1 text-[10px] uppercase text-slate-400">Canonical Payload</div>
-                <pre className="max-h-56 overflow-auto rounded-lg border border-slate-800 bg-[#0B0F17] p-2.5 text-[11px] text-slate-200">
+                <div className="mb-1 text-[10px] uppercase text-[#8194A5]">Canonical Payload</div>
+                <pre className="ws-inset max-h-56 overflow-auto rounded-md p-2.5 text-[11px] text-[#DCEAF2]">
                   {JSON.stringify(selectedNode.payload, null, 2)}
                 </pre>
               </div>

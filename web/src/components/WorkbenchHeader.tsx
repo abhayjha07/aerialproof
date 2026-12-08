@@ -4,6 +4,7 @@ import {
   Download,
   FileSearch,
   GitBranch,
+  Home,
   Play,
   ShieldAlert,
   ShieldCheck,
@@ -48,6 +49,7 @@ export function WorkbenchHeader({
   onSelectTab,
   onSelectMission,
   onRunPresetMission,
+  onOpenHero,
   busyAction,
 }: {
   mode: WorkbenchMode;
@@ -61,6 +63,7 @@ export function WorkbenchHeader({
   onSelectTab: (tab: WorkbenchTabId) => void;
   onSelectMission: (missionId: string) => void;
   onRunPresetMission: (preset: 'clean' | 'multi' | 'model_swap') => void;
+  onOpenHero: () => void;
   busyAction: string | null;
 }) {
   const [presetChoice, setPresetChoice] = useState<'clean' | 'multi' | 'model_swap'>('multi');
@@ -87,48 +90,63 @@ export function WorkbenchHeader({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur">
+    <header className="ws-telemetry-grid sticky top-0 z-30 border-b border-[rgba(19,200,232,0.16)] bg-[#05090E]/96 backdrop-blur">
       <div className="mx-auto max-w-[1600px] px-4 pt-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-300">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
+            <button
+              type="button"
+              onClick={onOpenHero}
+              title="Return to AerialProof Mission Briefing Hero"
+              aria-label="Return to Mission Briefing Hero"
+              className="flex h-9 w-9 items-center justify-center rounded border border-[rgba(19,200,232,0.28)] bg-[#0A1119] text-[#13C8E8] transition-colors hover:border-[#13C8E8] hover:bg-[#0E1722]"
+            >
+              <ShieldAlert className="h-4.5 w-4.5" />
+            </button>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-base font-semibold tracking-tight text-slate-100">
+                <h1 className="font-display text-base font-bold tracking-tight text-[#DCEAF2]">
                   AerialProof
                 </h1>
                 {mode === 'LIVE ENGINE' ? (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-emerald-300"
+                    className="inline-flex items-center gap-1.5 rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#18C29C]"
                     title="Connected to live local FastAPI + Python engine backend"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#18C29C]" aria-hidden="true" />
                     LIVE ENGINE
                   </span>
                 ) : (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-sky-300"
+                    className="inline-flex items-center gap-1.5 rounded border border-[#13C8E8]/40 bg-[#13C8E8]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#13C8E8]"
                     title="Local FastAPI backend unreachable; running from signed static demo snapshot + WebCrypto verification"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#13C8E8]" aria-hidden="true" />
                     STATIC DEMO
                   </span>
                 )}
-                <span className="rounded border border-slate-800 bg-[#111827] px-2 py-0.5 font-mono-tech text-[11px] text-slate-300">
+                <span className="rounded border border-[rgba(220,234,242,0.08)] bg-[#0A1119] px-2 py-0.5 font-mono-tech text-[11px] text-[#8194A5]">
                   policy v{policyVersion} · {policyDigest.slice(0, 10)}…
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-[#8194A5]">
                 Software Audit Workbench — Audit statuses are analytical evidence checks, not
                 operational intelligence certifications.
-                <span className="hidden xl:inline text-slate-500"> ({auditNotice})</span>
+                <span className="hidden xl:inline text-[#8194A5]/75"> ({auditNotice})</span>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenHero}
+              className="inline-flex h-8 items-center gap-1.5 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2.5 font-mono-tech text-xs text-[#8194A5] transition-colors hover:border-[#13C8E8]/45 hover:text-[#DCEAF2]"
+            >
+              <Home className="h-3.5 w-3.5 text-[#087F9B]" aria-hidden="true" />
+              Overview
+            </button>
+
             <label htmlFor="mission-select" className="visually-hidden">
               Select Mission
             </label>
@@ -136,7 +154,7 @@ export function WorkbenchHeader({
               id="mission-select"
               value={currentMissionId}
               onChange={(e) => onSelectMission(e.target.value)}
-              className="h-8 rounded border border-slate-700/80 bg-[#111827] px-2.5 font-mono-tech text-xs text-slate-100"
+              className="h-8 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2.5 font-mono-tech text-xs text-[#DCEAF2]"
             >
               {missions.map((m) => (
                 <option key={m.mission_id} value={m.mission_id}>
@@ -156,7 +174,7 @@ export function WorkbenchHeader({
                   onChange={(e) =>
                     setPresetChoice(e.target.value as 'clean' | 'multi' | 'model_swap')
                   }
-                  className="h-8 rounded border border-slate-700/80 bg-[#111827] px-2 font-mono-tech text-xs text-slate-200"
+                  className="h-8 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2 font-mono-tech text-xs text-[#DCEAF2]"
                 >
                   <option value="multi">6 Evidence Attacks</option>
                   <option value="clean">Clean Baseline</option>
@@ -166,9 +184,9 @@ export function WorkbenchHeader({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => onRunPresetMission(presetChoice)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded border border-sky-500/50 bg-sky-500/15 px-2.5 font-mono-tech text-xs font-medium text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded border border-[#13C8E8]/50 bg-[#13C8E8]/15 px-2.5 font-mono-tech text-xs font-medium text-[#DCEAF2] hover:bg-[#13C8E8]/25 disabled:opacity-50"
                 >
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5 text-[#13C8E8]" />
                   {busyAction === 'run-mission' ? 'Running…' : 'Run Live'}
                 </button>
               </div>
@@ -177,9 +195,9 @@ export function WorkbenchHeader({
             <a
               href={bundleDownloadUrl}
               download={`${currentMissionId}.aproof`}
-              className="inline-flex h-8 items-center gap-1.5 rounded border border-slate-700 bg-[#161F2E] px-3 font-mono-tech text-xs font-medium text-slate-100 hover:border-sky-500/50 hover:text-sky-200"
+              className="inline-flex h-8 items-center gap-1.5 rounded border border-[rgba(19,200,232,0.22)] bg-[#0E1722] px-3 font-mono-tech text-xs font-medium text-[#DCEAF2] hover:border-[#13C8E8]"
             >
-              <Download className="h-3.5 w-3.5 text-sky-400" />
+              <Download className="h-3.5 w-3.5 text-[#13C8E8]" />
               Download .aproof
             </a>
           </div>
@@ -189,7 +207,7 @@ export function WorkbenchHeader({
           <div
             role="tablist"
             aria-label="Workbench Sections"
-            className="flex gap-1 overflow-x-auto border-t border-slate-800/80 pt-1"
+            className="flex gap-1 overflow-x-auto border-t border-[rgba(220,234,242,0.08)] pt-1"
           >
             {WORKBENCH_TABS.map((tab, idx) => {
               const Icon = tab.icon;
@@ -207,10 +225,10 @@ export function WorkbenchHeader({
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onSelectTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(idx, e.key)}
-                  className={`flex flex-none items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex flex-none items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                     selected
-                      ? 'text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'text-[#13C8E8]'
+                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />

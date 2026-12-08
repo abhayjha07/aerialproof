@@ -3,20 +3,29 @@
 
 :root {
   color-scheme: dark;
-  --surface-0: #0b0f17;
-  --surface-1: #111827;
-  --surface-2: #161f2e;
-  --border-hairline: rgba(148, 163, 184, 0.16);
-  --accent-sky: #38bdf8;
-  --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
-  --accent-crimson: #ef4444;
+  --bg-main: #05090E;
+  --bg-surface: #0A1119;
+  --bg-elevated: #0E1722;
+  --accent-cyan: #13C8E8;
+  --accent-teal: #087F9B;
+  --status-verified: #18C29C;
+  --status-amber: #E6A74B;
+  --status-error: #E35D5B;
+  --text-primary: #DCEAF2;
+  --text-secondary: #8194A5;
+  --border-subtle: rgba(19, 200, 232, 0.14);
+  --border-hairline: rgba(220, 234, 242, 0.08);
 }
 
 body {
-  background-color: var(--surface-0);
-  color: #f1f5f9;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-display {
+  font-family: "Space Grotesk", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-tech {
@@ -28,9 +37,62 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Workstation surface primitives */
+.ws-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.ws-panel-accent {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.ws-inset {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Faint telemetry coordinate texture reserved strictly for workstation header / structural framing */
+.ws-telemetry-grid {
+  background-image:
+    linear-gradient(to right, rgba(19, 200, 232, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(19, 200, 232, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Subtle 1px technical corner ticks for primary workstation panels */
+.ws-corner-ticks {
+  position: relative;
+}
+
+.ws-corner-ticks::before,
+.ws-corner-ticks::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-color: rgba(19, 200, 232, 0.42);
+}
+
+.ws-corner-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.ws-corner-ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
 /* Accessible focus ring across controls */
 :where(button, a, input, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-sky);
+  outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
 }
 
@@ -42,9 +104,9 @@ body {
 [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset-inline: 0.25rem;
+  inset-inline: 0.35rem;
   inset-block-end: -1px;
-  border-block-end: 2px solid var(--accent-sky);
+  border-block-end: 2px solid var(--accent-cyan);
 }
 
 /* Brand-consistent accessible native range slider */
@@ -52,9 +114,9 @@ input[type="range"].forensic-slider {
   --slider-track-size: 0.375rem;
   --slider-thumb-size: 1rem;
   --slider-track-radius: 999px;
-  --slider-track-color: #1f2937;
-  --slider-fill-color: #38bdf8;
-  --slider-thumb-color: #e0f2fe;
+  --slider-track-color: #0E1722;
+  --slider-fill-color: #13C8E8;
+  --slider-thumb-color: #DCEAF2;
   --control-value: 55;
   --slider-progress: calc(var(--control-value) * 1%);
 
@@ -70,7 +132,7 @@ input[type="range"].forensic-slider {
 input[type="range"].forensic-slider::-webkit-slider-runnable-track {
   height: var(--slider-track-size);
   border-radius: var(--slider-track-radius);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  border: 1px solid rgba(19, 200, 232, 0.22);
   background: linear-gradient(
     to right,
     var(--slider-fill-color) var(--slider-progress),
@@ -85,15 +147,15 @@ input[type="range"].forensic-slider::-webkit-slider-thumb {
   height: var(--slider-thumb-size);
   margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2 - 1px);
   border-radius: 999px;
-  border: 2px solid #0b0f17;
+  border: 2px solid var(--bg-main);
   background: var(--slider-thumb-color);
-  box-shadow: 0 0 0 1px var(--accent-sky);
+  box-shadow: 0 0 0 1px var(--accent-cyan);
 }
 
 input[type="range"].forensic-slider::-moz-range-track {
   height: var(--slider-track-size);
   border-radius: var(--slider-track-radius);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  border: 1px solid rgba(19, 200, 232, 0.22);
   background: var(--slider-track-color);
 }
 
@@ -107,17 +169,17 @@ input[type="range"].forensic-slider::-moz-range-thumb {
   width: var(--slider-thumb-size);
   height: var(--slider-thumb-size);
   border-radius: 999px;
-  border: 2px solid #0b0f17;
+  border: 2px solid var(--bg-main);
   background: var(--slider-thumb-color);
 }
 
 /* Tamper Lab pulsing crimson highlight for directly compromised DAG node */
 @keyframes pulse-crimson-ring {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 0 18px rgba(239, 68, 68, 0.35);
+    box-shadow: 0 0 0 0 rgba(227, 93, 91, 0.65), 0 0 16px rgba(227, 93, 91, 0.3);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 0 24px rgba(239, 68, 68, 0.55);
+    box-shadow: 0 0 0 5px rgba(227, 93, 91, 0), 0 0 22px rgba(227, 93, 91, 0.5);
   }
 }
 
@@ -128,32 +190,32 @@ input[type="range"].forensic-slider::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .dag-node-tampered {
     animation: none;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.75);
+    box-shadow: 0 0 0 3px rgba(227, 93, 91, 0.75);
   }
 }
 
-/* React Flow dark obsidian overrides */
+/* React Flow workstation surface overrides */
 .react-flow__controls {
-  background: #111827 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-radius: 0.5rem !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 0.375rem !important;
 }
 
 .react-flow__controls-button {
-  background: #111827 !important;
-  color: #cbd5e1 !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #161f2e !important;
-  color: #38bdf8 !important;
+  background: var(--bg-elevated) !important;
+  color: var(--accent-cyan) !important;
 }
 
 .react-flow__minimap {
-  background-color: #0b0f17 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-radius: 0.5rem !important;
+  background-color: var(--bg-main) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 0.375rem !important;
 }
 
 .visually-hidden {

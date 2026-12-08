@@ -1,5 +1,6 @@
 import { AlertOctagon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { HeroLanding } from './components/HeroLanding';
 import {
   WorkbenchHeader,
   type WorkbenchTabId,
@@ -21,6 +22,7 @@ import {
 export function App() {
   const [workspace, setWorkspace] = useState<ActiveWorkspaceData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'hero' | 'workspace'>('hero');
   const [activeTab, setActiveTab] = useState<WorkbenchTabId>('triage');
   const [selectedSampleId, setSelectedSampleId] = useState<string>('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -47,7 +49,13 @@ export function App() {
 
   const handleInspectSample = (sampleId: string) => {
     setSelectedSampleId(sampleId);
+    setViewMode('workspace');
     setActiveTab('forensics');
+  };
+
+  const handleEnterWorkspace = (initialTab: WorkbenchTabId = 'triage') => {
+    setActiveTab(initialTab);
+    setViewMode('workspace');
   };
 
   const handleSelectMission = async (missionId: string) => {
@@ -131,16 +139,16 @@ export function App() {
 
   if (error && !workspace) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B0F17] p-6">
+      <div className="flex min-h-screen items-center justify-center bg-[#05090E] p-6">
         <div
           role="alert"
-          className="max-w-lg rounded-xl border border-red-500/40 bg-[#111827] p-6 text-sm text-slate-200"
+          className="max-w-lg rounded-lg border border-[#E35D5B]/45 bg-[#0A1119] p-6 text-sm text-[#DCEAF2]"
         >
-          <div className="flex items-center gap-2 font-semibold text-red-300">
+          <div className="flex items-center gap-2 font-semibold text-[#E35D5B]">
             <AlertOctagon className="h-5 w-5" />
-            Unable to Initialize AerialProof Workbench
+            Unable to Initialize AerialProof Workstation
           </div>
-          <p className="mt-2 font-mono-tech text-xs text-slate-400">{error}</p>
+          <p className="mt-2 font-mono-tech text-xs text-[#8194A5]">{error}</p>
         </div>
       </div>
     );
@@ -148,8 +156,8 @@ export function App() {
 
   if (!workspace) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0B0F17] p-6 text-slate-300">
-        <Loader2 className="h-7 w-7 animate-spin text-sky-400" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#05090E] p-6 text-[#8194A5]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#13C8E8]" />
         <p className="font-mono-tech text-xs">
           Probing Assurance Engine &amp; verifying cryptographic chain…
         </p>
@@ -157,8 +165,18 @@ export function App() {
     );
   }
 
+  if (viewMode === 'hero') {
+    return (
+      <HeroLanding
+        workspace={workspace}
+        onEnterWorkspace={handleEnterWorkspace}
+        onSelectMission={(id) => void handleSelectMission(id)}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100">
+    <div className="min-h-screen bg-[#05090E] text-[#DCEAF2]">
       <WorkbenchHeader
         mode={workspace.mode}
         policyVersion={workspace.policy.policy_version}
@@ -171,6 +189,7 @@ export function App() {
         onSelectTab={setActiveTab}
         onSelectMission={(id) => void handleSelectMission(id)}
         onRunPresetMission={(preset) => void handleRunPresetMission(preset)}
+        onOpenHero={() => setViewMode('hero')}
         busyAction={busyAction}
       />
 
@@ -178,7 +197,7 @@ export function App() {
         {error ? (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 font-mono-tech text-xs text-red-200"
+            className="mb-4 rounded-lg border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-4 py-2.5 font-mono-tech text-xs text-[#DCEAF2]"
           >
             {error}
           </div>

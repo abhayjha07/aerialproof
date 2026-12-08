@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import Lightfall from './components/backgrounds/Lightfall';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,9 +25,28 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('AerialProof Forensic Workbench UI (Static Demo Mode)', () => {
-  it('boots cleanly into STATIC DEMO mode, verifies cryptography, simulates tampering, and renders benchmark table', async () => {
+describe('Lightfall WebGL 2 Resilience & Static Fallback', () => {
+  it('renders intentional static LightfallFallback cleanly when WebGL 2 context is unavailable', async () => {
+    render(
+      <Lightfall
+        colors={['#13C8E8', '#087F9B', '#DCEAF2', '#E6A74B']}
+        backgroundColor="#05090E"
+        opacity={0.45}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('lightfall-fallback')).toBeTruthy();
+    });
+    expect(document.querySelector('.lightfall-canvas')).toBeNull();
+  });
+});
+
+describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
+  it('boots into Hero with real telemetry and Lightfall fallback, unmounts Lightfall in Workspace, verifies crypto, simulates tampering, and renders benchmark table', async () => {
     const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
+    const parsedSnapshot = JSON.parse(snapshotText) as {
+      mission_detail: { mission_id: string; policy_report: { total_samples: number } };
+    };
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -46,14 +66,23 @@ describe('AerialProof Forensic Workbench UI (Static Demo Mode)', () => {
 
     render(<App />);
 
-    // Wait for STATIC DEMO workspace initialization on Tab 1
+    // 1. Verify Hero view boots with real snapshot metrics & Lightfall container
     await waitFor(() => {
       expect(screen.getByText('STATIC DEMO')).toBeTruthy();
     });
-    expect(screen.getByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(screen.getByText(parsedSnapshot.mission_detail.mission_id)).toBeTruthy();
+    expect(screen.getByTestId('lightfall-fallback')).toBeTruthy();
+
+    // 2. Enter Analysis Workspace -> Hero & Lightfall MUST unmount completely
+    fireEvent.click(screen.getByRole('button', { name: /Enter Analysis Workspace/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('lightfall-fallback')).toBeNull();
+    expect(document.querySelector('.lightfall-container')).toBeNull();
     expect(screen.getByText('Contributor Beta-Binomial Trust Matrix')).toBeTruthy();
 
-    // Jump to Tab 3: Provenance DAG & Tamper Lab and verify intact -> tampered
+    // 3. Switch to Tab 3: Provenance DAG & Tamper Lab and verify intact -> tampered
     fireEvent.click(screen.getByRole('tab', { name: /Provenance DAG & Tamper Lab/i }));
     await waitFor(() => {
       expect(screen.getByText(/VERIFIED \(/)).toBeTruthy();
@@ -64,7 +93,7 @@ describe('AerialProof Forensic Workbench UI (Static Demo Mode)', () => {
       expect(screen.getByText(/CRYPTOGRAPHIC INTEGRITY BREACH DETECTED/i)).toBeTruthy();
     });
 
-    // Jump to Tab 6: 8-Attack Benchmark & Policy
+    // 4. Switch to Tab 6: 8-Attack Benchmark & Policy
     fireEvent.click(screen.getByRole('tab', { name: /8-Attack Benchmark & Policy/i }));
     await waitFor(() => {
       expect(screen.getByText('8-Vector Adversarial Detection Matrix')).toBeTruthy();

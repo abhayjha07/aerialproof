@@ -148,18 +148,18 @@ export function MissionTriageTab({
       </section>
 
       {/* Independent 5-Axis Mission Breakdown */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+      <section className="ws-panel ws-corner-ticks rounded-lg p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
               5-Axis Evidence Confidence Breakdown (Uncoupled Axes)
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#8194A5]">
               Each assurance axis evaluates independent failure modes and is never collapsed into a
               single blended scalar score.
             </p>
           </div>
-          <span className="font-mono-tech text-[11px] text-slate-400">
+          <span className="font-mono-tech text-[11px] text-[#8194A5]">
             Policy v{policyReport.policy_version}
           </span>
         </div>
@@ -176,20 +176,20 @@ export function MissionTriageTab({
             return (
               <div
                 key={axis}
-                className="flex flex-col justify-between rounded-lg border border-slate-800 bg-[#0B0F17] p-3"
+                className="ws-inset flex flex-col justify-between rounded-md p-3"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-200">{meta.label}</span>
-                    <span className="rounded border border-slate-700 bg-[#161F2E] px-1.5 py-0.5 font-mono-tech text-[10px] text-sky-300">
+                    <span className="text-xs font-semibold text-[#DCEAF2]">{meta.label}</span>
+                    <span className="rounded border border-[rgba(19,200,232,0.2)] bg-[#0E1722] px-1.5 py-0.5 font-mono-tech text-[10px] text-[#13C8E8]">
                       {meta.short}
                     </span>
                   </div>
                   <div className="mt-2 flex items-baseline justify-between">
-                    <span className="font-mono-tech text-lg font-semibold text-slate-100">
+                    <span className="font-mono-tech text-lg font-semibold text-[#DCEAF2]">
                       {(stats.mean_diagnostic_score * 100).toFixed(1)}%
                     </span>
-                    <span className="font-mono-tech text-[11px] text-slate-400">
+                    <span className="font-mono-tech text-[11px] text-[#8194A5]">
                       mean axis health
                     </span>
                   </div>
@@ -197,27 +197,18 @@ export function MissionTriageTab({
 
                 <div className="mt-3">
                   <div
-                    className="flex h-2 w-full overflow-hidden rounded-full bg-slate-800"
+                    className="flex h-2 w-full overflow-hidden rounded-full bg-[#0E1722]"
                     role="img"
                     aria-label={`${meta.label}: ${stats.pass_count} PASS, ${stats.review_count} REVIEW, ${stats.fail_count} FAIL`}
                   >
-                    <div
-                      className="bg-emerald-500"
-                      style={{ width: `${passPct}%` }}
-                    />
-                    <div
-                      className="bg-amber-500"
-                      style={{ width: `${revPct}%` }}
-                    />
-                    <div
-                      className="bg-red-500"
-                      style={{ width: `${failPct}%` }}
-                    />
+                    <div className="bg-[#18C29C]" style={{ width: `${passPct}%` }} />
+                    <div className="bg-[#E6A74B]" style={{ width: `${revPct}%` }} />
+                    <div className="bg-[#E35D5B]" style={{ width: `${failPct}%` }} />
                   </div>
                   <div className="mt-2 flex justify-between font-mono-tech text-[11px]">
-                    <span className="text-emerald-300">P:{stats.pass_count}</span>
-                    <span className="text-amber-300">R:{stats.review_count}</span>
-                    <span className="text-red-300">F:{stats.fail_count}</span>
+                    <span className="text-[#18C29C]">P:{stats.pass_count}</span>
+                    <span className="text-[#E6A74B]">R:{stats.review_count}</span>
+                    <span className="text-[#E35D5B]">F:{stats.fail_count}</span>
                   </div>
                 </div>
               </div>
@@ -227,13 +218,13 @@ export function MissionTriageTab({
       </section>
 
       {/* Risk-Prioritized Human Triage Queue */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+      <section className="ws-panel rounded-lg p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
               Risk-Prioritized Human Triage Queue
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#8194A5]">
               Ranked by entropy, OOD score, forensic anomalies, and contributor posterior risk.
               Click any sample row to inspect RGB / ELA / SRM heatmaps.
             </p>
@@ -248,8 +239,8 @@ export function MissionTriageTab({
                   aria-pressed={decisionFilter === opt}
                   className={`rounded border px-2.5 py-1 font-mono-tech text-[11px] font-medium transition-colors ${
                     decisionFilter === opt
-                      ? 'border-sky-500/60 bg-sky-500/15 text-sky-200'
-                      : 'border-slate-800 bg-[#0B0F17] text-slate-400 hover:text-slate-200'
+                      ? 'border-[#13C8E8]/60 bg-[#13C8E8]/15 text-[#DCEAF2]'
+                      : 'border-[rgba(220,234,242,0.08)] bg-[#05090E] text-[#8194A5] hover:text-[#DCEAF2]'
                   }`}
                 >
                   {opt}
@@ -263,24 +254,24 @@ export function MissionTriageTab({
           tabIndex={0}
           role="region"
           aria-labelledby="triage-table-caption"
-          className="max-h-[460px] overflow-auto rounded-lg border border-slate-800"
+          className="max-h-[460px] overflow-auto rounded-md border border-[rgba(220,234,242,0.08)]"
         >
           <table className="min-w-[980px] w-full border-separate border-spacing-0 text-left text-xs">
             <caption id="triage-table-caption" className="visually-hidden">
               Risk-prioritized analyst triage queue across mission samples
             </caption>
-            <thead className="sticky top-0 z-10 bg-[#161F2E] text-[11px] uppercase tracking-wider text-slate-300">
+            <thead className="sticky top-0 z-10 bg-[#0E1722] text-[11px] uppercase tracking-wider text-[#8194A5]">
               <tr>
                 <th
                   scope="col"
                   aria-sort={sortField === 'rank' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('rank')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     Rank <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
@@ -288,36 +279,36 @@ export function MissionTriageTab({
                 <th
                   scope="col"
                   aria-sort={sortField === 'sample_id' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('sample_id')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     Sample <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 font-semibold">
+                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 font-semibold">
                   Contributor
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 font-semibold">
+                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 font-semibold">
                   Decision
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 font-semibold">
+                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 font-semibold">
                   5 Axes
                 </th>
                 <th
                   scope="col"
                   aria-sort={sortField === 'priority' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('priority')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     Priority <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
@@ -325,13 +316,13 @@ export function MissionTriageTab({
                 <th
                   scope="col"
                   aria-sort={sortField === 'entropy' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('entropy')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     Entropy <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
@@ -339,13 +330,13 @@ export function MissionTriageTab({
                 <th
                   scope="col"
                   aria-sort={sortField === 'ood' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('ood')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     OOD <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
@@ -353,49 +344,49 @@ export function MissionTriageTab({
                 <th
                   scope="col"
                   aria-sort={sortField === 'risk' ? sortDir : undefined}
-                  className="border-b border-slate-800"
+                  className="border-b border-[rgba(220,234,242,0.08)]"
                 >
                   <button
                     type="button"
                     aria-description="Sortable"
                     onClick={() => handleSort('risk')}
-                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-sky-300"
+                    className="flex w-full items-center gap-1 px-3 py-2.5 text-left font-semibold hover:text-[#13C8E8]"
                   >
                     Contrib Risk <ArrowUpDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 font-semibold">
+                <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2.5 font-semibold">
                   Threshold Explanations
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 bg-[#0B0F17]">
+            <tbody className="divide-y divide-[rgba(220,234,242,0.06)] bg-[#05090E]">
               {filteredAndSortedQueue.map((row) => {
                 const smap = mapsBySampleId.get(row.sample_id);
                 const overview = overviewBySampleId.get(row.sample_id);
                 return (
                   <tr
                     key={row.sample_id}
-                    className="transition-colors hover:bg-[#161F2E]/70"
+                    className="transition-colors hover:bg-[#0E1722]"
                   >
-                    <td className="px-3 py-2.5 font-mono-tech text-slate-300">#{row.rank}</td>
+                    <td className="px-3 py-2.5 font-mono-tech text-[#8194A5]">#{row.rank}</td>
                     <th scope="row" className="px-3 py-2.5 font-normal">
                       <button
                         type="button"
                         onClick={() => onInspectSample(row.sample_id)}
                         className="group flex items-center gap-2 text-left"
                       >
-                        <span className="font-mono-tech font-semibold text-sky-300 group-hover:underline">
+                        <span className="font-mono-tech font-semibold text-[#13C8E8] group-hover:underline">
                           {row.sample_id}
                         </span>
                         {overview?.attack_tag ? (
-                          <span className="rounded border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-red-300">
+                          <span className="rounded border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-[#E35D5B]">
                             {overview.attack_tag}
                           </span>
                         ) : null}
                       </button>
                     </th>
-                    <td className="px-3 py-2.5 font-mono-tech text-slate-300">
+                    <td className="px-3 py-2.5 font-mono-tech text-[#8194A5]">
                       {row.contributor_id}
                     </td>
                     <td className="px-3 py-2.5">
@@ -414,29 +405,29 @@ export function MissionTriageTab({
                         </div>
                       ) : null}
                     </td>
-                    <td className="px-3 py-2.5 font-mono-tech font-medium text-slate-100">
+                    <td className="px-3 py-2.5 font-mono-tech font-medium text-[#DCEAF2]">
                       {row.triage_priority_score.toFixed(3)}
                     </td>
-                    <td className="px-3 py-2.5 font-mono-tech text-slate-300">
+                    <td className="px-3 py-2.5 font-mono-tech text-[#8194A5]">
                       {row.predictive_entropy.toFixed(3)}
                     </td>
-                    <td className="px-3 py-2.5 font-mono-tech text-slate-300">
+                    <td className="px-3 py-2.5 font-mono-tech text-[#8194A5]">
                       {row.ood_score.toFixed(2)}
                     </td>
-                    <td className="px-3 py-2.5 font-mono-tech text-slate-300">
+                    <td className="px-3 py-2.5 font-mono-tech text-[#8194A5]">
                       {(row.contributor_risk_posterior * 100).toFixed(1)}%
                     </td>
-                    <td className="max-w-md px-3 py-2.5 text-[11px] text-slate-300">
+                    <td className="max-w-md px-3 py-2.5 text-[11px] text-[#DCEAF2]">
                       {row.explanations.length > 0 ? (
                         <ul className="space-y-0.5">
                           {row.explanations.map((ex, i) => (
-                            <li key={i} className="truncate font-mono-tech text-slate-300" title={ex}>
+                            <li key={i} className="truncate font-mono-tech text-[#DCEAF2]" title={ex}>
                               • {ex}
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <span className="font-mono-tech text-slate-500">All gates clear</span>
+                        <span className="font-mono-tech text-[#8194A5]">All gates clear</span>
                       )}
                     </td>
                   </tr>
@@ -449,58 +440,58 @@ export function MissionTriageTab({
 
       {/* Bottom 2-column split: Contributor Trust Matrix & Scope Ledger */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-6">
-          <h2 className="text-sm font-semibold text-slate-100">
+        <section className="ws-panel rounded-lg p-4 lg:col-span-6">
+          <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
             Contributor Beta-Binomial Trust Matrix
           </h2>
-          <p className="mb-3 text-xs text-slate-400">
+          <p className="mb-3 text-xs text-[#8194A5]">
             Conjugate Beta(α, β) posterior updated per OOD / label-flip finding against quarantine
             threshold {(policyReport.scope_ledger.active_thresholds_summary.contributor_quarantine_threshold as number | undefined)?.toFixed(2) ?? '0.35'}.
           </p>
-          <div className="overflow-x-auto rounded-lg border border-slate-800">
+          <div className="overflow-x-auto rounded-md border border-[rgba(220,234,242,0.08)]">
             <table className="w-full border-collapse text-left text-xs">
               <caption className="visually-hidden">Contributor Bayesian risk trust profiles</caption>
-              <thead className="bg-[#161F2E] text-[11px] uppercase tracking-wider text-slate-300">
+              <thead className="bg-[#0E1722] text-[11px] uppercase tracking-wider text-[#8194A5]">
                 <tr>
-                  <th scope="col" className="border-b border-slate-800 px-3 py-2">Contributor</th>
-                  <th scope="col" className="border-b border-slate-800 px-3 py-2">Beta(α, β)</th>
-                  <th scope="col" className="border-b border-slate-800 px-3 py-2">Posterior Risk</th>
-                  <th scope="col" className="border-b border-slate-800 px-3 py-2">Flagged</th>
-                  <th scope="col" className="border-b border-slate-800 px-3 py-2">Status</th>
+                  <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2">Contributor</th>
+                  <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2">Beta(α, β)</th>
+                  <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2">Posterior Risk</th>
+                  <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2">Flagged</th>
+                  <th scope="col" className="border-b border-[rgba(220,234,242,0.08)] px-3 py-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 bg-[#0B0F17]">
+              <tbody className="divide-y divide-[rgba(220,234,242,0.06)] bg-[#05090E]">
                 {sortedContributors.map((c) => (
                   <tr key={c.contributor_id}>
-                    <th scope="row" className="px-3 py-2 font-mono-tech font-medium text-slate-200">
+                    <th scope="row" className="px-3 py-2 font-mono-tech font-medium text-[#DCEAF2]">
                       {c.contributor_id}
                     </th>
-                    <td className="px-3 py-2 font-mono-tech text-slate-400">
+                    <td className="px-3 py-2 font-mono-tech text-[#8194A5]">
                       ({c.alpha.toFixed(1)}, {c.beta.toFixed(1)})
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-800">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#0E1722]">
                           <div
-                            className={c.quarantined ? 'h-full bg-red-500' : 'h-full bg-emerald-500'}
+                            className={c.quarantined ? 'h-full bg-[#E35D5B]' : 'h-full bg-[#18C29C]'}
                             style={{ width: `${Math.min(100, c.posterior_risk_mean * 100)}%` }}
                           />
                         </div>
-                        <span className="font-mono-tech text-slate-200">
+                        <span className="font-mono-tech text-[#DCEAF2]">
                           {c.posterior_risk_mean.toFixed(3)}
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 font-mono-tech text-slate-300">
+                    <td className="px-3 py-2 font-mono-tech text-[#8194A5]">
                       {c.flagged_samples}/{c.total_samples}
                     </td>
                     <td className="px-3 py-2">
                       {c.quarantined ? (
-                        <span className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-red-300">
+                        <span className="inline-flex items-center gap-1 rounded border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#E35D5B]">
                           <ShieldAlert className="h-3 w-3" /> QUARANTINED
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#18C29C]">
                           <ShieldCheck className="h-3 w-3" /> ACTIVE
                         </span>
                       )}
@@ -512,13 +503,13 @@ export function MissionTriageTab({
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800/90 bg-[#111827] p-4 lg:col-span-6">
+        <section className="ws-panel rounded-lg p-4 lg:col-span-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
                 Assurance Scope Ledger &amp; Known Limitations
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#8194A5]">
                 Cryptographic policy digest:{' '}
                 <TruncatedHash value={policyReport.scope_ledger.policy_digest} chars={12} label="policy digest" />
               </p>
@@ -527,7 +518,7 @@ export function MissionTriageTab({
               type="button"
               onClick={() => setScopeOpen((prev) => !prev)}
               aria-expanded={scopeOpen}
-              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-[#0B0F17] px-2.5 py-1 font-mono-tech text-xs text-slate-300 hover:border-sky-500/40"
+              className="inline-flex items-center gap-1 rounded border border-[rgba(220,234,242,0.1)] bg-[#05090E] px-2.5 py-1 font-mono-tech text-xs text-[#8194A5] hover:border-[#13C8E8]/50 hover:text-[#DCEAF2]"
             >
               {scopeOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
               {scopeOpen ? 'Collapse' : 'Expand'}
@@ -537,14 +528,14 @@ export function MissionTriageTab({
           {scopeOpen ? (
             <div className="mt-3 space-y-3">
               <div>
-                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8194A5]">
                   Checks Executed ({policyReport.scope_ledger.checks_executed.length})
                 </h3>
                 <ul className="flex flex-wrap gap-1.5">
                   {policyReport.scope_ledger.checks_executed.map((chk) => (
                     <li
                       key={chk}
-                      className="rounded border border-slate-800 bg-[#0B0F17] px-2 py-1 font-mono-tech text-[11px] text-sky-200"
+                      className="rounded border border-[rgba(19,200,232,0.16)] bg-[#05090E] px-2 py-1 font-mono-tech text-[11px] text-[#DCEAF2]"
                     >
                       {chk}
                     </li>
@@ -553,10 +544,10 @@ export function MissionTriageTab({
               </div>
 
               <div>
-                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E6A74B]">
                   <Info className="h-3.5 w-3.5" /> Explicit Analytical Limitations
                 </h3>
-                <ul className="space-y-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs text-slate-300">
+                <ul className="space-y-1.5 rounded-md border border-[#E6A74B]/25 bg-[#E6A74B]/5 p-3 text-xs text-[#DCEAF2]/90">
                   {policyReport.scope_ledger.known_limitations.map((lim, idx) => (
                     <li key={idx} className="leading-relaxed">
                       {idx + 1}. {lim}

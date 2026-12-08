@@ -21,23 +21,23 @@ export const AXIS_ORDER: AxisName[] = [
 export function DecisionBadge({ decision }: { decision: AuditDecision | string }) {
   if (decision === 'VERIFIED_FOR_REVIEW') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-emerald-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#18C29C]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#18C29C]" aria-hidden="true" />
         VERIFIED_FOR_REVIEW
       </span>
     );
   }
   if (decision === 'MANUAL_REVIEW_REQUIRED') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-amber-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded border border-[#E6A74B]/45 bg-[#E6A74B]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#E6A74B]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#E6A74B]" aria-hidden="true" />
         MANUAL_REVIEW_REQUIRED
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-red-300">
-      <span className="h-1.5 w-1.5 rounded-full bg-red-400" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 rounded border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#E35D5B]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#E35D5B]" aria-hidden="true" />
       INSUFFICIENT_EVIDENCE
     </span>
   );
@@ -46,20 +46,20 @@ export function DecisionBadge({ decision }: { decision: AuditDecision | string }
 export function AxisStatusBadge({ status }: { status: AxisStatus }) {
   if (status === 'PASS') {
     return (
-      <span className="inline-flex items-center rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-emerald-300">
+      <span className="inline-flex items-center rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#18C29C]">
         PASS
       </span>
     );
   }
   if (status === 'REVIEW') {
     return (
-      <span className="inline-flex items-center rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-amber-300">
+      <span className="inline-flex items-center rounded border border-[#E6A74B]/45 bg-[#E6A74B]/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#E6A74B]">
         REVIEW
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded border border-red-500/40 bg-red-500/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-red-300">
+    <span className="inline-flex items-center rounded border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#E35D5B]">
       FAIL
     </span>
   );
@@ -74,10 +74,10 @@ export function AxisStatusDot({
 }) {
   const color =
     status === 'PASS'
-      ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
+      ? 'border-[#18C29C]/50 bg-[#18C29C]/15 text-[#18C29C]'
       : status === 'REVIEW'
-        ? 'border-amber-500/50 bg-amber-500/20 text-amber-300'
-        : 'border-red-500/50 bg-red-500/25 text-red-300';
+        ? 'border-[#E6A74B]/50 bg-[#E6A74B]/15 text-[#E6A74B]'
+        : 'border-[#E35D5B]/55 bg-[#E35D5B]/20 text-[#E35D5B]';
   const meta = AXIS_LABELS[axis];
   return (
     <span
@@ -101,7 +101,7 @@ export function TruncatedHash({
 }) {
   const [copied, setCopied] = useState(false);
   if (!value) {
-    return <span className="font-mono-tech text-xs text-slate-500">—</span>;
+    return <span className="font-mono-tech text-xs text-[#8194A5]">—</span>;
   }
   const shown = value.length > chars ? `${value.slice(0, chars)}…${value.slice(-6)}` : value;
 
@@ -117,16 +117,20 @@ export function TruncatedHash({
 
   return (
     <span className="inline-flex items-center gap-1.5">
-      <code className="rounded bg-[#0B0F17] px-1.5 py-0.5 font-mono-tech text-xs text-slate-200 border border-slate-800">
+      <code className="rounded border border-[rgba(220,234,242,0.08)] bg-[#05090E] px-1.5 py-0.5 font-mono-tech text-xs text-[#DCEAF2]">
         {shown}
       </code>
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-800 bg-[#111827] text-slate-400 hover:border-sky-500/40 hover:text-sky-300"
+        className="inline-flex h-6 w-6 items-center justify-center rounded border border-[rgba(220,234,242,0.08)] bg-[#0E1722] text-[#8194A5] hover:border-[#13C8E8]/50 hover:text-[#13C8E8]"
         aria-label={label ? `Copy ${label}` : 'Copy digest'}
       >
-        {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+        {copied ? (
+          <Check className="h-3 w-3 text-[#18C29C]" />
+        ) : (
+          <Copy className="h-3 w-3" />
+        )}
       </button>
     </span>
   );
@@ -145,23 +149,25 @@ export function MetricTile({
 }) {
   const valueTone =
     tone === 'emerald'
-      ? 'text-emerald-300'
+      ? 'text-[#18C29C]'
       : tone === 'amber'
-        ? 'text-amber-300'
+        ? 'text-[#E6A74B]'
         : tone === 'crimson'
-          ? 'text-red-300'
+          ? 'text-[#E35D5B]'
           : tone === 'sky'
-            ? 'text-sky-300'
-            : 'text-slate-100';
+            ? 'text-[#13C8E8]'
+            : 'text-[#DCEAF2]';
 
   return (
-    <div className="rounded-lg border border-slate-800/80 bg-[#111827] px-3.5 py-2.5">
-      <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+    <div className="ws-panel rounded-lg px-3.5 py-2.5">
+      <div className="text-[11px] font-medium uppercase tracking-wider text-[#8194A5]">
         {label}
       </div>
       <div className={`mt-1 font-mono-tech text-xl font-semibold ${valueTone}`}>{value}</div>
       {sublabel ? (
-        <div className="mt-0.5 font-mono-tech text-[11px] text-slate-400">{sublabel}</div>
+        <div className="mt-0.5 truncate font-mono-tech text-[11px] text-[#8194A5]" title={sublabel}>
+          {sublabel}
+        </div>
       ) : null}
     </div>
   );

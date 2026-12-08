@@ -1,0 +1,54 @@
+.lightfall-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #05090E;
+}
+
+.lightfall-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lightfall-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-color: #05090E;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 6%, rgba(19, 200, 232, 0.14), rgba(8, 127, 155, 0.06) 45%, transparent 78%),
+    radial-gradient(ellipse 45% 35% at 78% 18%, rgba(230, 167, 75, 0.05), transparent 70%),
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent 59px,
+      rgba(19, 200, 232, 0.065) 59px,
+      rgba(19, 200, 232, 0.065) 60px,
+      transparent 60px,
+      transparent 132px,
+      rgba(8, 127, 155, 0.05) 132px,
+      rgba(8, 127, 155, 0.05) 133px
+    ),
+    linear-gradient(to right, rgba(220, 234, 242, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 234, 242, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.lightfall-fallback-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 9, 14, 0.15) 0%,
+    rgba(5, 9, 14, 0.55) 65%,
+    #05090E 100%
+  );
+}
