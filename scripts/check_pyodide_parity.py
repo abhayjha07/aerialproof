@@ -49,6 +49,36 @@ def main() -> None:
         image_bytes = image_path.read_bytes()
         image_report = ForensicsEngine().analyze_image(image_bytes, frame_id="native-parity", register_hash=False)
         model_report = inspect_onnx_model(model_path)
+
+        attributed_names = (
+            "flood_01_nc_107.jpg",
+            "urban_01_ontario_interchange.jpg",
+            "water_01_ocean_drone.jpg",
+        )
+        attributed_jpegs = []
+        for fname in attributed_names:
+            fpath = ROOT / "assets/demo_uav" / fname
+            if fpath.is_file():
+                fbytes = fpath.read_bytes()
+                fdig = hash_bytes(fbytes)
+                frep = ForensicsEngine().analyze_image(fbytes, frame_id=fname, register_hash=False)
+                attributed_jpegs.append(
+                    {
+                        "name": fname,
+                        "path": str(fpath),
+                        "sha256": fdig.sha256,
+                        "blake3": fdig.blake3,
+                        "eoi_offset": frep.container.eoi_offset,
+                        "trailing_bytes_count": frep.container.trailing_bytes_count,
+                        "markers": frep.container.jpeg_markers_found,
+                        "dqt_table_ids": [t.table_id for t in frep.container.dqt_tables],
+                        "c2pa_status": frep.c2pa.status,
+                        "ela_ratio": frep.spatial_tampering.ela.ela_block_max_to_median_ratio if frep.spatial_tampering else 1.0,
+                        "srm_ratio": frep.spatial_tampering.srm.noise_inconsistency_ratio if frep.spatial_tampering else 1.0,
+                        "sharpness_p90": frep.patch_quality.p90_laplacian_var if frep.patch_quality else 0.0,
+                    }
+                )
+
         expected = {
             "image": {
                 "sha256": hash_bytes(image_bytes).sha256,
@@ -59,6 +89,7 @@ def main() -> None:
                 "srm_ratio": image_report.spatial_tampering.srm.noise_inconsistency_ratio if image_report.spatial_tampering else 1.0,
                 "sharpness_p90": image_report.patch_quality.p90_laplacian_var if image_report.patch_quality else 0.0,
             },
+            "attributed_jpegs": attributed_jpegs,
             "model": {
                 "sha256": model_report.file_sha256,
                 "blake3": model_report.file_blake3,

@@ -567,6 +567,12 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
   </div>;
 }
 
+const ENGINE_LABELS: Record<LiveImageInspectionResult['engine_source'], string> = {
+  browser_local: 'Browser (native)',
+  local_python_fastapi: 'Python server',
+  browser_pyodide_worker: 'Python in browser (Pyodide)',
+};
+
 function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedback }: {
   image: LiveImageInspectionResult;
   busy: boolean;
@@ -585,27 +591,50 @@ function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedbac
   ];
   if (image.exif_status === 'unreadable') review.push('EXIF metadata could not be read.');
   const credential = jpeg ? forensics?.c2pa : null;
+  const engineLabel = ENGINE_LABELS[image.engine_source] ?? image.engine_source;
   const checked = [
     jpeg ? 'Image decoding and JPEG structure' : 'Image decoding and file format',
+    image.blake3 ? 'SHA-256 and BLAKE3 file digests' : 'SHA-256 file digest',
     ...(image.exif_status === 'unreadable' ? [] : [
       image.exif_status === 'absent' ? 'EXIF metadata · none found' : 'EXIF metadata',
     ]),
-    ...(overlaysAvailable ? ['ELA and SRM overlays'] : []),
-    ...(!forensics || forensics.patch_quality ? ['Patch sharpness'] : []),
+    ...(overlaysAvailable
+      ? [forensics ? 'Full Python ELA and SRM overlays' : 'Approximate ELA and gradient overlays']
+      : []),
+    ...(forensics
+      ? [
+          ...(forensics.patch_quality ? ['Patch sharpness and exposure quality'] : []),
+          ...(forensics.perceptual_hashes ? ['Perceptual hashes (dHash / pHash)'] : []),
+          ...(forensics.kinematics ? ['Telemetry kinematics'] : []),
+        ]
+      : ['Approximate Laplacian patch sharpness']),
   ];
   const unavailable = [
     ...(!jpeg ? ['JPEG marker and quantization checks for this format'] : []),
+    ...(!image.blake3 ? ['BLAKE3 digest'] : []),
     ...(image.exif_status === 'unreadable' ? ['EXIF metadata'] : []),
     ...(!overlaysAvailable ? ['ELA or SRM overlays'] : []),
-    ...(forensics && !forensics.patch_quality ? ['Patch sharpness'] : []),
-    ...(!image.blake3 ? ['BLAKE3 digest'] : []),
+    ...(forensics
+      ? [
+          ...(!forensics.patch_quality ? ['Patch sharpness and exposure quality'] : []),
+          ...(!forensics.perceptual_hashes ? ['Perceptual hashes (dHash / pHash)'] : []),
+          ...(!forensics.kinematics ? ['Flight telemetry kinematics'] : []),
+        ]
+      : [
+          'Thresholded spatial tampering and blur flags',
+          'Exposure clipping, entropy, Tenengrad, and FFT sharpness',
+          'Perceptual hashes (dHash / pHash)',
+          'Flight telemetry kinematics',
+        ]),
   ];
 
   return (
     <section aria-label="Uploaded image inspection" className="min-w-0 space-y-5">
       <div>
         <h2 className="font-display [overflow-wrap:anywhere] text-xl font-semibold">{image.filename}</h2>
-        <p className="mt-1 text-sm text-[#A9B8C5]">{image.format} · {image.width} × {image.height}</p>
+        <p className="mt-1 text-sm text-[#A9B8C5]">
+          {image.format} · {image.width} × {image.height} · Engine: {engineLabel}
+        </p>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <SplitCurtainViewer liveImage={image} />
@@ -625,11 +654,7 @@ function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedbac
         <div className="grid gap-3 sm:grid-cols-2">
           <Info label="SHA-256" value={image.sha256} mono />
           <Info label="BLAKE3" value={image.blake3 ?? 'Unavailable from this engine'} mono />
-          <Info label="Engine" value={{
-            browser_local: 'Browser',
-            local_python_fastapi: 'Python server',
-            browser_pyodide_worker: 'Python in browser',
-          }[image.engine_source]} />
+          <Info label="Engine" value={engineLabel} />
           <Info label="EXIF / GPS" value={image.exif_status === 'present' ? JSON.stringify(image.exif) : image.exif_status === 'unreadable' ? 'Unreadable' : 'Absent'} />
           {overlaysAvailable && <>
             <Info label="Error level (ELA)" value={`${image.ela_label} · Max / median block error ${image.ela_block_max_to_median_ratio}`} />

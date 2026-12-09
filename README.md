@@ -26,6 +26,23 @@ Open [http://127.0.0.1:5187/](http://127.0.0.1:5187/). If the port is busy, choo
 
 Select **AerialProof** at the top left to return home between tasks. These steps use the default browser engine and need no Python server. [Browser verifier](web/src/lib/bundleUpload.ts) · [Sample verification tests](web/src/lib/bundleUpload.test.ts)
 
+### Image inspection engines
+
+Single-file image uploads run in one of three engines (`engine_source` in [LiveInspectTab](web/src/components/tabs/LiveInspectTab.tsx)):
+
+| Capability | Browser-native (`browser_local`) | Pyodide in browser (`browser_pyodide_worker`) | Native Python / FastAPI (`local_python_fastapi`) |
+|---|---|---|---|
+| **File digests (raw bytes)** | `SHA-256` (Web Crypto) & `BLAKE3` (`hash-wasm`) | `SHA-256` (`hashlib` in WASM) & `BLAKE3` (`hash-wasm` on upload bytes) | `SHA-256` only (`BLAKE3` omitted; UI shows `Unavailable`) |
+| **Container, EOI, trailing bytes & DQT** | JS parser ([jpegContainer.ts](web/src/lib/jpegContainer.ts)); DQT table-0 nearest match | Full Python `inspect_container` (all DQT tables, anomaly flags) | Full Python `inspect_container` (identical) |
+| **EXIF / GPS** | `exifr` (normalized metadata keys such as `ISO`, `GPSLatitude`) | Pillow `Image.getexif()` (allowlisted IFD0 tags as strings) | Pillow `Image.getexif()` (identical allowlisted IFD0 strings) |
+| **ELA (manual review aid)** | Resized `<= 1024px`, browser Canvas JPEG `Q=90` | Full-res Python Pillow WASM JPEG `Q=90`; PIL grayscale overlay | Full-res Python Pillow native JPEG `Q=90`; OpenCV `INFERNO` overlay |
+| **SRM / Noise residual (manual review aid)** | Resized `<= 1024px`, 2-axis H+V gradient residual (`Turbo` map) | Full-res 5x5 KV + H/V derivative (`SciPy`/`cv2`); PIL RGB overlay | Full-res 5x5 KV + H/V derivative (`cv2`/`SciPy`); OpenCV `TURBO` overlay |
+| **Patch sharpness, exposure & hashes** | Approximate `8x8` Laplacian sharpness only; Tenengrad/FFT/clipping/entropy & pHash/dHash unavailable | Full `analyze_patch_quality` (OpenCV or SciPy fallback) + `dHash`/`pHash` + forensic flags | Full `analyze_patch_quality` + `dHash`/`pHash` + forensic flags |
+| **C2PA / Content Credentials** | Unavailable (`C2PA · Credential check unavailable`) | JPEG APP11 JUMBF marker scan only (`absent`/`present_unvalidated`/`invalid`) | JPEG APP11 scan + optional `c2pa-python` trust validation (`AERIALPROOF_C2PA_CA`) |
+| **Flight telemetry kinematics** | Unavailable on single-file uploads | Unavailable on single-file uploads | Unavailable on single-file uploads (mission pipeline only) |
+
+ELA and SRM outputs are manual review aids that highlight compression differences and noise patterns; neither establishes how or when an image was edited. Expected differences across engines arise from JPEG encoder implementations (browser Canvas vs. WASM `libjpeg` vs. native `libjpeg-turbo`), browser `<= 1024px` preprocessing downscaling vs. full-resolution Python analysis, `exifr` vs. Pillow EXIF tag formatting, and OpenCV vs. SciPy boundary kernels. In addition, the upload summary `patch_sharpness.p90` picks the discrete rank `floor(0.9 * (N - 1))` across patches, whereas `forensics.patch_quality.p90_laplacian_var` uses linear interpolation (`np.percentile(..., 90)`).
+
 ### B. Python CLI
 
 Use CPython 3.11 or newer with `venv` and pip. CI covers Python 3.11 and 3.14. Use the tracked dependency constraints for the sample workflow. The included sample verifies offline after installation. Bundles with an RFC 3161 timestamp additionally require an `openssl` executable on `PATH` with the `ts` and `cms` commands. [Package and CLI declarations](pyproject.toml)

@@ -109,3 +109,93 @@ def test_external_data_is_rejected_by_native_and_portable_identity(tmp_path: Pat
     model_path.write_bytes(model.SerializeToString())
     with pytest.raises(ValueError, match="external tensor data"):
         inspect_onnx_model(model_path)
+
+
+def test_attributed_uav_jpegs_native_api_and_cv_fallback_parity(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from fastapi.testclient import TestClient
+
+    from api.app import create_app
+    from engine.forensics import container, perceptual, quality
+
+    root = Path(__file__).resolve().parents[1]
+    fixtures = [
+        root / "assets/demo_uav/flood_01_nc_107.jpg",
+        root / "assets/demo_uav/urban_01_ontario_interchange.jpg",
+        root / "assets/demo_uav/water_01_ocean_drone.jpg",
+    ]
+    client = TestClient(create_app(storage_dir=tmp_path / "parity_api_store"))
+
+    for fixture in fixtures:
+        raw = fixture.read_bytes()
+        expected_digests = hash_bytes(raw)
+        native_report = ForensicsEngine().analyze_image(
+            raw, frame_id=f"native-{fixture.name}", register_hash=False
+        )
+
+        # Native FastAPI inspection over identical raw bytes.
+        response = client.post(
+            "/api/forensics/upload",
+            files={"file": (fixture.name, raw, "image/jpeg")},
+        )
+        assert response.status_code == 200
+        api_body = response.json()
+        assert api_body["engine_source"] == "local_python_fastapi"
+        assert api_body["sha256"] == expected_digests.sha256
+        # FastAPI response omits BLAKE3; compare BLAKE3 only between paths that report it.
+        assert "blake3" not in api_body or api_body["blake3"] is None
+        assert api_body["format"] == "JPEG"
+        assert api_body["width"] == native_report.container.width
+        assert api_body["height"] == native_report.container.height
+        assert api_body["container"]["eoi_offset"] == native_report.container.eoi_offset
+        assert (
+            api_body["container"]["jpeg_markers_found"]
+            == native_report.container.jpeg_markers_found
+        )
+        assert api_body["ela_block_max_to_median_ratio"] == pytest.approx(
+            native_report.spatial_tampering.ela.ela_block_max_to_median_ratio
+        )
+        assert api_body["srm_noise_inconsistency_ratio"] == pytest.approx(
+            native_report.spatial_tampering.srm.noise_inconsistency_ratio
+        )
+        assert api_body["forensics"]["patch_quality"]["p90_laplacian_var"] == pytest.approx(
+            native_report.patch_quality.p90_laplacian_var
+        )
+        sorted_laps = sorted(p.laplacian_var for p in native_report.patch_quality.patches)
+        expected_discrete_p90 = sorted_laps[int((len(sorted_laps) - 1) * 0.9)]
+        assert api_body["patch_sharpness"]["p90"] == pytest.approx(expected_discrete_p90)
+        assert api_body["forensics"]["c2pa"]["status"] == native_report.c2pa.status
+        assert any("does not authenticate" in line.lower() for line in api_body["limitations"])
+
+        # Pure-Python SciPy/Pillow path (Pyodide without optional opencv-python wheel).
+        with monkeypatch.context() as mp:
+            mp.setattr(container, "cv2", None)
+            mp.setattr(quality, "cv2", None)
+            mp.setattr(perceptual, "cv2", None)
+            fallback_report = ForensicsEngine().analyze_image(
+                raw, frame_id=f"fallback-{fixture.name}", register_hash=False
+            )
+            fallback_digests = hash_bytes(raw, blake3_hex=expected_digests.blake3)
+
+        assert fallback_digests.sha256 == expected_digests.sha256
+        assert fallback_digests.blake3 == expected_digests.blake3
+        assert fallback_report.container.eoi_offset == native_report.container.eoi_offset
+        assert (
+            fallback_report.container.jpeg_markers_found
+            == native_report.container.jpeg_markers_found
+        )
+        assert fallback_report.c2pa.status == native_report.c2pa.status
+        assert fallback_report.spatial_tampering is not None
+        assert native_report.spatial_tampering is not None
+        assert fallback_report.spatial_tampering.ela.ela_block_max_to_median_ratio == pytest.approx(
+            native_report.spatial_tampering.ela.ela_block_max_to_median_ratio
+        )
+        assert fallback_report.spatial_tampering.srm.noise_inconsistency_ratio == pytest.approx(
+            native_report.spatial_tampering.srm.noise_inconsistency_ratio
+        )
+        assert fallback_report.patch_quality is not None
+        assert native_report.patch_quality is not None
+        assert fallback_report.patch_quality.p90_laplacian_var == pytest.approx(
+            native_report.patch_quality.p90_laplacian_var, rel=0.08, abs=1.0
+        )

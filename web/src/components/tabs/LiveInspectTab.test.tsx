@@ -502,4 +502,66 @@ describe('inspection request ownership', () => {
     expect(mocks.runPyodide.mock.calls[0]![1]).toBe(mocks.runPyodide.mock.calls[1]![1]);
     expect(document.activeElement).toBe(retry);
   });
+
+  it('identifies engine source and completed vs unavailable checks across browser, FastAPI, and Pyodide results', async () => {
+    const snapshot = JSON.parse(
+      readFileSync(path.resolve(__dirname, '../../../public/demo/demo_snapshot.json'), 'utf8'),
+    );
+    const fullForensics = snapshot.samples['smp-000'].forensics;
+
+    // 1. Browser-native result
+    mocks.inspectImage.mockResolvedValueOnce(fakeImage);
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('browser_sample.jpg');
+    expect(await screen.findByText(/Engine: Browser \(native\)/)).toBeTruthy();
+    let findings = within(screen.getByRole('complementary', { name: 'Image findings' }));
+    expect(findings.getByText('SHA-256 and BLAKE3 file digests')).toBeTruthy();
+    expect(findings.getByText('Approximate ELA and gradient overlays')).toBeTruthy();
+    expect(findings.getByText('Approximate Laplacian patch sharpness')).toBeTruthy();
+    expect(findings.getByText('C2PA · Credential check unavailable')).toBeTruthy();
+    expect(findings.getByText('Perceptual hashes (dHash / pHash)')).toBeTruthy();
+    expect(findings.getByText(/ELA and SRM to locate areas for review/)).toBeTruthy();
+
+    // 2. Pyodide WASM worker result
+    mocks.runPyodide.mockResolvedValueOnce({
+      ...fakeImage,
+      engine_source: 'browser_pyodide_worker',
+      ela_label: 'Full AerialProof Python ELA (Pyodide)',
+      forensics: { ...fullForensics, kinematics: null },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Run Full Engine (Pyodide)' }));
+    expect(await screen.findByText(/Engine: Python in browser \(Pyodide\)/)).toBeTruthy();
+    findings = within(screen.getByRole('complementary', { name: 'Image findings' }));
+    expect(findings.getByText('SHA-256 and BLAKE3 file digests')).toBeTruthy();
+    expect(findings.getByText('Full Python ELA and SRM overlays')).toBeTruthy();
+    expect(findings.getByText('Patch sharpness and exposure quality')).toBeTruthy();
+    expect(findings.getByText('Perceptual hashes (dHash / pHash)')).toBeTruthy();
+    expect(findings.getByText('Flight telemetry kinematics')).toBeTruthy();
+
+    // 3. Local Python FastAPI result (omits BLAKE3)
+    cleanup();
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          ...fakeImage,
+          engine_source: 'local_python_fastapi',
+          blake3: undefined,
+          ela_label: 'Python engine ELA (Pillow JPEG encoder)',
+          forensics: { ...fullForensics, kinematics: null },
+        }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<LiveInspectTab mode="LIVE ENGINE" apiBaseUrl="http://127.0.0.1:8000" />);
+    fireEvent.click(screen.getByText('Analysis engine'));
+    fireEvent.click(screen.getByRole('button', { name: 'Local Python' }));
+    upload('api_sample.jpg');
+    expect(await screen.findByText(/Engine: Python server/)).toBeTruthy();
+    findings = within(screen.getByRole('complementary', { name: 'Image findings' }));
+    expect(findings.getByText('SHA-256 file digest')).toBeTruthy();
+    expect(findings.getByText('Full Python ELA and SRM overlays')).toBeTruthy();
+    expect(findings.getByText('BLAKE3 digest')).toBeTruthy();
+    expect(findings.getByText('Flight telemetry kinematics')).toBeTruthy();
+  });
 });
