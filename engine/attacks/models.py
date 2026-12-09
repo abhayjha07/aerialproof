@@ -112,6 +112,7 @@ class MissionSampleArtifact(BaseModel):
     is_clean_water: bool = False
     is_attacked: bool = False
     attack_tag: str | None = None
+    source_file_sha256: str | None = None
     telemetry: DroneTelemetryFrame
     forensics: ImageForensicsReport
     visuals: SampleVisualMaps

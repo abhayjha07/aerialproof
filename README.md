@@ -182,17 +182,17 @@ Benchmark JSON uses `scoring_version: 2`. It replaces the legacy aggregate detec
 
 ### Offline evaluation protocol (`ap19.v1`)
 
-Run the versioned multi-seed offline evaluation protocol across predefined seeds `[42, 43, 44]` against local curated or synthetic fixtures:
+Run the versioned multi-seed offline evaluation protocol across predefined seeds `[42, 43, 44]` against local curated or synthetic fixtures (emitting the checked-in precomputed workbench report in [web/public/demo/evaluation_report.json](web/public/demo/evaluation_report.json)):
 
 ```sh
-.venv/bin/aerialproof evaluate --json
+.venv/bin/aerialproof evaluate --json --out web/public/demo/evaluation_report.json
 # Or run explicitly against the built-in synthetic RNG fixture:
 .venv/bin/aerialproof evaluate --fixture synthetic --json
 ```
 
-- **Protocol & labeling:** Reports emit `protocol_version: "ap19.v1"`, `benchmark_label: "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY"`, per-seed raw outputs, and micro-pooled counts across `[42, 43, 44]`.
+- **Protocol & labeling:** Reports emit `protocol_version: "ap19.v1"`, `benchmark_label: "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY"`, `descriptive_counts_label: "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY"`, per-seed raw outputs, and micro-pooled counts across `[42, 43, 44]`. When the **Benchmark & Policy** tab opens, the workbench lazily fetches `./demo/evaluation_report.json` (never on startup) and falls back to the single-seed report when unavailable.
 - **Independent source vs. derived accounting:** Curated runs (`assets/demo_uav` via `--fixture auto`/`--fixture curated`, or `--corpus <dir>`) deduplicate unique original files by SHA-256 (`11` aerial + `3` OOD = `14` independent sources in `assets/demo_uav/`), while synthetic RNG runs report `0` independent sources. Repeated seeds, burst views, and cropped views increment derived sample counts only.
-- **Denominators, undefined metrics & uncertainty:** Every scenario keeps `positive_denominator`, `negative_denominator`, `precision_denominator`, and `recall_denominator` explicit, preserves `null` for `0/0` undefined rates instead of `0.0`, and suppresses 95% Wilson confidence intervals (`available: false`) whenever fewer than `10` independent source units support a metric (including all repeated-seed scenario pools). Held-out predictive metrics remain `null` unless the AP-06 source split reaches `>= 5` distinct originals per class. [Evaluation module](engine/attacks/evaluation.py) · [CLI entrypoint](cli/evaluate.py) · [Evaluation tests](tests/test_evaluation.py)
+- **Denominators, undefined metrics & uncertainty:** Every scenario keeps `positive_denominator`, `negative_denominator`, `precision_denominator`, and `recall_denominator` explicit, preserves `null` for `0/0` undefined rates instead of `0.0`, and computes 95% Wilson confidence intervals (`available: true`) strictly from eligible independent original-image outcomes for that specific metric (`deduplicated_by_source_sha256_conservative`; `>= 10` consistent unique contributing originals required). Repeated seeds, crops, and burst views collapse to at most 1 unit, conflicting replicates disallow a binary CI, and corpus-wide totals never qualify unrelated scenarios. Held-out predictive metrics remain `null` unless the AP-06 source split reaches `>= 5` distinct originals per class and one observation per held-out original. [Evaluation module](engine/attacks/evaluation.py) · [CLI entrypoint](cli/evaluate.py) · [Evaluation tests](tests/test_evaluation.py)
 
 ## CI and release assets
 

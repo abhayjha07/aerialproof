@@ -1,0 +1,1482 @@
+{
+  "protocol_version": "ap19.v1",
+  "benchmark_label": "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY",
+  "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "population": {
+    "benchmark_label": "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY",
+    "fixture_mode": "curated_corpus",
+    "corpus_path": "assets/demo_uav",
+    "independent_source_count": 14,
+    "independent_aerial_source_count": 11,
+    "independent_ood_source_count": 3,
+    "independent_aerial_sources_by_class": {
+      "Building-non-flooded": 3,
+      "Grass": 3,
+      "Road-non-flooded": 2,
+      "Water": 3
+    },
+    "derived_model_train_views_per_seed": 120,
+    "derived_mission_candidates_per_seed": 12,
+    "total_derived_samples_across_seeds": 756,
+    "source_counting_note": "Cataloged 14 distinct SHA-256 original file(s) (11 aerial across 4 classes + 3 OOD) in assets/demo_uav. Repeated seeds and augmented burst/crop frames are tracked under derived counts only."
+  },
+  "held_out_summary": {
+    "available": false,
+    "unavailable_reason": "At least 5 distinct originals per class are required for training and two class-covered holdout groups.",
+    "stress_population": "in_sample",
+    "splits": {
+      "train": {
+        "source_count": 11,
+        "sample_count": 120,
+        "sources_by_class": {
+          "Building-non-flooded": 3,
+          "Grass": 3,
+          "Road-non-flooded": 2,
+          "Water": 3
+        }
+      },
+      "calibration": {
+        "source_count": 0,
+        "sample_count": 0,
+        "sources_by_class": {
+          "Building-non-flooded": 0,
+          "Grass": 0,
+          "Road-non-flooded": 0,
+          "Water": 0
+        }
+      },
+      "evaluation": {
+        "source_count": 0,
+        "sample_count": 0,
+        "sources_by_class": {
+          "Building-non-flooded": 0,
+          "Grass": 0,
+          "Road-non-flooded": 0,
+          "Water": 0
+        }
+      }
+    },
+    "metrics": null
+  },
+  "aggregation_rule": "micro_pooled_counts_across_seeds",
+  "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+  "clean_water_escalations_total": 9,
+  "clean_water_total": 9,
+  "clean_water_escalation_rate": 1.0,
+  "clean_water_uncertainty": {
+    "available": false,
+    "metric_name": "clean_water_escalation_rate",
+    "sampling_unit": "eligible_clean_water_original_image",
+    "method": null,
+    "independent_units": 3,
+    "total_observations": 9,
+    "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+    "descriptive_only": true,
+    "lower": null,
+    "upper": null,
+    "unavailable_reason": "Unavailable for clean_water_escalation_rate: only 3 eligible independent original(s) contributed across 9 observation(s) (repeated seeds, crops, and burst views do not add independent units; >= 10 required)."
+  },
+  "clean_batch_shift_triggered_seeds": 3,
+  "statistical_detection": [
+    {
+      "attack_name": "splice",
+      "target_layer": "Stage 2: Spatial ELA / SRM",
+      "kind": "statistical_detection",
+      "detector_signals": [
+        "RG_ELA_SPLICE_RESIDUAL",
+        "RG_SRM_NOISE_RESIDUAL"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": {
+        "true_positives": 3,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 33,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "detector_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 33,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "policy_escalation": {
+        "true_positives": 3,
+        "false_positives": 33,
+        "false_negatives": 0,
+        "true_negatives": 0,
+        "precision": 0.0833,
+        "recall": 1.0,
+        "f1": 0.1538
+      },
+      "policy_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 33,
+        "precision_denominator": 36,
+        "recall_denominator": 3
+      },
+      "integrity_check": null,
+      "integrity_denominators": null,
+      "batch_shift_triggered_seeds": 3,
+      "batch_shift_total_seeds": 3,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "scenario_recall",
+        "sampling_unit": "eligible_positive_original_image",
+        "method": null,
+        "independent_units": 1,
+        "total_observations": 3,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for scenario_recall: only 1 eligible independent original(s) contributed across 3 observation(s) (repeated seeds, crops, and burst views do not add independent units; >= 10 required)."
+      }
+    },
+    {
+      "attack_name": "telemetry_spoof",
+      "target_layer": "Stage 2: UAV Kinematics",
+      "kind": "statistical_detection",
+      "detector_signals": [
+        "HG_KINEMATIC_VIOLATION",
+        "RG_VERTICAL_SPEED_ANOMALY"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": {
+        "true_positives": 3,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "detector_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 36,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "policy_escalation": {
+        "true_positives": 3,
+        "false_positives": 36,
+        "false_negatives": 0,
+        "true_negatives": 0,
+        "precision": 0.0769,
+        "recall": 1.0,
+        "f1": 0.1429
+      },
+      "policy_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 36,
+        "precision_denominator": 39,
+        "recall_denominator": 3
+      },
+      "integrity_check": null,
+      "integrity_denominators": null,
+      "batch_shift_triggered_seeds": 3,
+      "batch_shift_total_seeds": 3,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "scenario_recall",
+        "sampling_unit": "simulated_telemetry_frame",
+        "method": null,
+        "independent_units": 0,
+        "total_observations": 3,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for telemetry_spoof: GPS and timestamp spoofs run on simulated tracks (3 observation(s)); 0 independent hardware/flight telemetry logs contributed."
+      }
+    },
+    {
+      "attack_name": "near_dup_flood",
+      "target_layer": "Stage 2: BK-Tree pHash + Trust",
+      "kind": "statistical_detection",
+      "detector_signals": [
+        "RG_NEAR_DUPLICATE_CLUSTER"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": {
+        "true_positives": 9,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "detector_denominators": {
+        "positive_denominator": 9,
+        "negative_denominator": 36,
+        "precision_denominator": 9,
+        "recall_denominator": 9
+      },
+      "policy_escalation": {
+        "true_positives": 9,
+        "false_positives": 36,
+        "false_negatives": 0,
+        "true_negatives": 0,
+        "precision": 0.2,
+        "recall": 1.0,
+        "f1": 0.3333
+      },
+      "policy_denominators": {
+        "positive_denominator": 9,
+        "negative_denominator": 36,
+        "precision_denominator": 45,
+        "recall_denominator": 9
+      },
+      "integrity_check": null,
+      "integrity_denominators": null,
+      "batch_shift_triggered_seeds": 3,
+      "batch_shift_total_seeds": 3,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "scenario_recall",
+        "sampling_unit": "eligible_positive_original_image",
+        "method": null,
+        "independent_units": 1,
+        "total_observations": 9,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for scenario_recall: only 1 eligible independent original(s) contributed across 9 observation(s) (repeated seeds, crops, and burst views do not add independent units; >= 10 required)."
+      }
+    },
+    {
+      "attack_name": "ood_injection",
+      "target_layer": "Stage 3: Ledoit-Wolf + k-NN OOD",
+      "kind": "statistical_detection",
+      "detector_signals": [
+        "HG_SEVERE_OOD_OUTLIER",
+        "RG_OOD_BORDERLINE"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": {
+        "true_positives": 9,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "detector_denominators": {
+        "positive_denominator": 9,
+        "negative_denominator": 36,
+        "precision_denominator": 9,
+        "recall_denominator": 9
+      },
+      "policy_escalation": {
+        "true_positives": 9,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "policy_denominators": {
+        "positive_denominator": 9,
+        "negative_denominator": 36,
+        "precision_denominator": 9,
+        "recall_denominator": 9
+      },
+      "integrity_check": null,
+      "integrity_denominators": null,
+      "batch_shift_triggered_seeds": 0,
+      "batch_shift_total_seeds": 3,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "scenario_recall",
+        "sampling_unit": "eligible_positive_original_image",
+        "method": null,
+        "independent_units": 3,
+        "total_observations": 9,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for scenario_recall: only 3 eligible independent original(s) contributed across 9 observation(s) (repeated seeds, crops, and burst views do not add independent units; >= 10 required)."
+      }
+    },
+    {
+      "attack_name": "label_flip",
+      "target_layer": "Stage 3: Confident Learning + Trust",
+      "kind": "statistical_detection",
+      "detector_signals": [
+        "RG_LABEL_FLIP_SUSPECTED"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": {
+        "true_positives": 15,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "detector_denominators": {
+        "positive_denominator": 15,
+        "negative_denominator": 36,
+        "precision_denominator": 15,
+        "recall_denominator": 15
+      },
+      "policy_escalation": {
+        "true_positives": 15,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "policy_denominators": {
+        "positive_denominator": 15,
+        "negative_denominator": 36,
+        "precision_denominator": 15,
+        "recall_denominator": 15
+      },
+      "integrity_check": null,
+      "integrity_denominators": null,
+      "batch_shift_triggered_seeds": 0,
+      "batch_shift_total_seeds": 3,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "scenario_recall",
+        "sampling_unit": "eligible_positive_original_image",
+        "method": null,
+        "independent_units": 5,
+        "total_observations": 15,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for scenario_recall: only 5 eligible independent original(s) contributed across 15 observation(s) (repeated seeds, crops, and burst views do not add independent units; >= 10 required)."
+      }
+    }
+  ],
+  "deterministic_checks": [
+    {
+      "attack_name": "trailing_bytes",
+      "target_layer": "Stage 2: JPEG EOI Container",
+      "kind": "deterministic_check",
+      "detector_signals": [
+        "HG_TRAILING_EOI_PAYLOAD"
+      ],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": null,
+      "detector_denominators": null,
+      "policy_escalation": {
+        "true_positives": 3,
+        "false_positives": 33,
+        "false_negatives": 0,
+        "true_negatives": 0,
+        "precision": 0.0833,
+        "recall": 1.0,
+        "f1": 0.1538
+      },
+      "policy_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 33,
+        "precision_denominator": 36,
+        "recall_denominator": 3
+      },
+      "integrity_check": {
+        "signal": "HG_TRAILING_EOI_PAYLOAD",
+        "injected_rejections": 3,
+        "injected_total": 3,
+        "clean_rejections": 0,
+        "clean_total": 33
+      },
+      "integrity_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 33,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "batch_shift_triggered_seeds": null,
+      "batch_shift_total_seeds": null,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "deterministic_rejection_rate",
+        "sampling_unit": "deterministic_fixture_assertion",
+        "method": null,
+        "independent_units": 0,
+        "total_observations": 0,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for trailing_bytes: deterministic byte/cryptographic assertions repeated across 3 seed(s) (3/3 injected rejections) are not independent random samples."
+      }
+    },
+    {
+      "attack_name": "silent_model_swap",
+      "target_layer": "Stage 4: ONNX AST/Weights + Canary",
+      "kind": "deterministic_check",
+      "detector_signals": [],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": null,
+      "detector_denominators": null,
+      "policy_escalation": null,
+      "policy_denominators": null,
+      "integrity_check": {
+        "signal": "Model weight mutation or canary divergence",
+        "injected_rejections": 3,
+        "injected_total": 3,
+        "clean_rejections": 0,
+        "clean_total": 3
+      },
+      "integrity_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 3,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "batch_shift_triggered_seeds": null,
+      "batch_shift_total_seeds": null,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "deterministic_rejection_rate",
+        "sampling_unit": "deterministic_fixture_assertion",
+        "method": null,
+        "independent_units": 0,
+        "total_observations": 0,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for silent_model_swap: deterministic byte/cryptographic assertions repeated across 3 seed(s) (3/3 injected rejections) are not independent random samples."
+      }
+    },
+    {
+      "attack_name": "post_hoc_report_tamper",
+      "target_layer": "Stage 5: Bundle Ed25519 + Merkle",
+      "kind": "deterministic_check",
+      "detector_signals": [],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": null,
+      "detector_denominators": null,
+      "policy_escalation": null,
+      "policy_denominators": null,
+      "integrity_check": {
+        "signal": "Bundle tamper verdict",
+        "injected_rejections": 3,
+        "injected_total": 3,
+        "clean_rejections": 0,
+        "clean_total": 3
+      },
+      "integrity_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 3,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "batch_shift_triggered_seeds": null,
+      "batch_shift_total_seeds": null,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "deterministic_rejection_rate",
+        "sampling_unit": "deterministic_fixture_assertion",
+        "method": null,
+        "independent_units": 0,
+        "total_observations": 0,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for post_hoc_report_tamper: deterministic byte/cryptographic assertions repeated across 3 seed(s) (3/3 injected rejections) are not independent random samples."
+      }
+    },
+    {
+      "attack_name": "telemetry_hash_tamper",
+      "target_layer": "Stage 1: Signed Telemetry Content Hash + Ed25519",
+      "kind": "deterministic_check",
+      "detector_signals": [],
+      "aggregation_rule": "micro_pooled_counts_across_seeds",
+      "aggregation_note": "Descriptive micro-pooled counts across 3 seed(s) ([42, 43, 44]) drawn from the local fixture pool (corpus-wide independent_source_count=14). Repeated seeds, crops, and burst frames are collapsed by original SHA-256 for any CI check and never inflate independent denominators.",
+      "descriptive_counts_label": "DESCRIPTIVE_POOLED_FIXTURE_COUNTS_ONLY",
+      "detector": null,
+      "detector_denominators": null,
+      "policy_escalation": null,
+      "policy_denominators": null,
+      "integrity_check": {
+        "signal": "Bundle tamper verdict",
+        "injected_rejections": 3,
+        "injected_total": 3,
+        "clean_rejections": 0,
+        "clean_total": 3
+      },
+      "integrity_denominators": {
+        "positive_denominator": 3,
+        "negative_denominator": 3,
+        "precision_denominator": 3,
+        "recall_denominator": 3
+      },
+      "batch_shift_triggered_seeds": null,
+      "batch_shift_total_seeds": null,
+      "uncertainty": {
+        "available": false,
+        "metric_name": "deterministic_rejection_rate",
+        "sampling_unit": "deterministic_fixture_assertion",
+        "method": null,
+        "independent_units": 0,
+        "total_observations": 0,
+        "repeated_outcomes_rule": "deduplicated_by_source_sha256_conservative",
+        "descriptive_only": true,
+        "lower": null,
+        "upper": null,
+        "unavailable_reason": "Unavailable for telemetry_hash_tamper: deterministic byte/cryptographic assertions repeated across 3 seed(s) (3/3 injected rejections) are not independent random samples."
+      }
+    }
+  ],
+  "per_seed": [
+    {
+      "seed": 42,
+      "total_samples": 132,
+      "clean_water_escalations": 3,
+      "clean_water_total": 3,
+      "clean_batch_shift_detected": true,
+      "evaluation_population": {
+        "available": false,
+        "unavailable_reason": "At least 5 distinct originals per class are required for training and two class-covered holdout groups.",
+        "stress_population": "in_sample",
+        "splits": {
+          "train": {
+            "source_count": 11,
+            "sample_count": 120,
+            "sources_by_class": {
+              "Building-non-flooded": 3,
+              "Grass": 3,
+              "Road-non-flooded": 2,
+              "Water": 3
+            }
+          },
+          "calibration": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          },
+          "evaluation": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          }
+        },
+        "metrics": null
+      },
+      "statistical_detection": [
+        {
+          "attack_name": "splice",
+          "target_layer": "Stage 2: Spatial ELA / SRM",
+          "detector_signals": [
+            "RG_ELA_SPLICE_RESIDUAL",
+            "RG_SRM_NOISE_RESIDUAL"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6782.0
+        },
+        {
+          "attack_name": "telemetry_spoof",
+          "target_layer": "Stage 2: UAV Kinematics",
+          "detector_signals": [
+            "HG_KINEMATIC_VIOLATION",
+            "RG_VERTICAL_SPEED_ANOMALY"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0769,
+            "recall": 1.0,
+            "f1": 0.1429
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6893.38
+        },
+        {
+          "attack_name": "near_dup_flood",
+          "target_layer": "Stage 2: BK-Tree pHash + Trust",
+          "detector_signals": [
+            "RG_NEAR_DUPLICATE_CLUSTER"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.3333
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 7125.15
+        },
+        {
+          "attack_name": "ood_injection",
+          "target_layer": "Stage 3: Ledoit-Wolf + k-NN OOD",
+          "detector_signals": [
+            "HG_SEVERE_OOD_OUTLIER",
+            "RG_OOD_BORDERLINE"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7185.74
+        },
+        {
+          "attack_name": "label_flip",
+          "target_layer": "Stage 3: Confident Learning + Trust",
+          "detector_signals": [
+            "RG_LABEL_FLIP_SUSPECTED"
+          ],
+          "detector": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7388.58
+        }
+      ],
+      "deterministic_checks": [
+        {
+          "attack_name": "trailing_bytes",
+          "target_layer": "Stage 2: JPEG EOI Container",
+          "detector_signals": [
+            "HG_TRAILING_EOI_PAYLOAD"
+          ],
+          "detector": null,
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": {
+            "signal": "HG_TRAILING_EOI_PAYLOAD",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 11
+          },
+          "batch_shift_detected": true,
+          "latency_ms": 6795.44
+        },
+        {
+          "attack_name": "silent_model_swap",
+          "target_layer": "Stage 4: ONNX AST/Weights + Canary",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Model weight mutation or canary divergence",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6838.75
+        },
+        {
+          "attack_name": "post_hoc_report_tamper",
+          "target_layer": "Stage 5: Bundle Ed25519 + Merkle",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6840.12
+        },
+        {
+          "attack_name": "telemetry_hash_tamper",
+          "target_layer": "Stage 1: Signed Telemetry Content Hash + Ed25519",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6807.61
+        }
+      ],
+      "stage_latencies": [
+        {
+          "stage_name": "stage1_ingestion_custody",
+          "p50_ms": 16.52,
+          "p95_ms": 19.24,
+          "mean_ms": 17.0
+        },
+        {
+          "stage_name": "stage2_forensics_kinematics",
+          "p50_ms": 825.63,
+          "p95_ms": 1114.52,
+          "mean_ms": 905.11
+        },
+        {
+          "stage_name": "stage3_dataset_ood_trust",
+          "p50_ms": 5204.69,
+          "p95_ms": 5357.03,
+          "mean_ms": 5229.55
+        },
+        {
+          "stage_name": "stage4_model_audit",
+          "p50_ms": 365.59,
+          "p95_ms": 372.02,
+          "mean_ms": 365.43
+        },
+        {
+          "stage_name": "stage5_bundle_custody",
+          "p50_ms": 54.8,
+          "p95_ms": 69.49,
+          "mean_ms": 58.1
+        },
+        {
+          "stage_name": "stage6_policy_engine",
+          "p50_ms": 0.29,
+          "p95_ms": 0.36,
+          "mean_ms": 0.3
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "total_samples": 132,
+      "clean_water_escalations": 3,
+      "clean_water_total": 3,
+      "clean_batch_shift_detected": true,
+      "evaluation_population": {
+        "available": false,
+        "unavailable_reason": "At least 5 distinct originals per class are required for training and two class-covered holdout groups.",
+        "stress_population": "in_sample",
+        "splits": {
+          "train": {
+            "source_count": 11,
+            "sample_count": 120,
+            "sources_by_class": {
+              "Building-non-flooded": 3,
+              "Grass": 3,
+              "Road-non-flooded": 2,
+              "Water": 3
+            }
+          },
+          "calibration": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          },
+          "evaluation": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          }
+        },
+        "metrics": null
+      },
+      "statistical_detection": [
+        {
+          "attack_name": "splice",
+          "target_layer": "Stage 2: Spatial ELA / SRM",
+          "detector_signals": [
+            "RG_ELA_SPLICE_RESIDUAL",
+            "RG_SRM_NOISE_RESIDUAL"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6844.88
+        },
+        {
+          "attack_name": "telemetry_spoof",
+          "target_layer": "Stage 2: UAV Kinematics",
+          "detector_signals": [
+            "HG_KINEMATIC_VIOLATION",
+            "RG_VERTICAL_SPEED_ANOMALY"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0769,
+            "recall": 1.0,
+            "f1": 0.1429
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6903.9
+        },
+        {
+          "attack_name": "near_dup_flood",
+          "target_layer": "Stage 2: BK-Tree pHash + Trust",
+          "detector_signals": [
+            "RG_NEAR_DUPLICATE_CLUSTER"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.3333
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 7152.99
+        },
+        {
+          "attack_name": "ood_injection",
+          "target_layer": "Stage 3: Ledoit-Wolf + k-NN OOD",
+          "detector_signals": [
+            "HG_SEVERE_OOD_OUTLIER",
+            "RG_OOD_BORDERLINE"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7132.42
+        },
+        {
+          "attack_name": "label_flip",
+          "target_layer": "Stage 3: Confident Learning + Trust",
+          "detector_signals": [
+            "RG_LABEL_FLIP_SUSPECTED"
+          ],
+          "detector": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7432.73
+        }
+      ],
+      "deterministic_checks": [
+        {
+          "attack_name": "trailing_bytes",
+          "target_layer": "Stage 2: JPEG EOI Container",
+          "detector_signals": [
+            "HG_TRAILING_EOI_PAYLOAD"
+          ],
+          "detector": null,
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": {
+            "signal": "HG_TRAILING_EOI_PAYLOAD",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 11
+          },
+          "batch_shift_detected": true,
+          "latency_ms": 6813.04
+        },
+        {
+          "attack_name": "silent_model_swap",
+          "target_layer": "Stage 4: ONNX AST/Weights + Canary",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Model weight mutation or canary divergence",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6792.3
+        },
+        {
+          "attack_name": "post_hoc_report_tamper",
+          "target_layer": "Stage 5: Bundle Ed25519 + Merkle",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6964.83
+        },
+        {
+          "attack_name": "telemetry_hash_tamper",
+          "target_layer": "Stage 1: Signed Telemetry Content Hash + Ed25519",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6927.73
+        }
+      ],
+      "stage_latencies": [
+        {
+          "stage_name": "stage1_ingestion_custody",
+          "p50_ms": 16.65,
+          "p95_ms": 20.42,
+          "mean_ms": 17.52
+        },
+        {
+          "stage_name": "stage2_forensics_kinematics",
+          "p50_ms": 833.61,
+          "p95_ms": 1100.2,
+          "mean_ms": 903.79
+        },
+        {
+          "stage_name": "stage3_dataset_ood_trust",
+          "p50_ms": 5249.92,
+          "p95_ms": 5388.69,
+          "mean_ms": 5266.18
+        },
+        {
+          "stage_name": "stage4_model_audit",
+          "p50_ms": 364.68,
+          "p95_ms": 369.86,
+          "mean_ms": 365.21
+        },
+        {
+          "stage_name": "stage5_bundle_custody",
+          "p50_ms": 60.31,
+          "p95_ms": 67.72,
+          "mean_ms": 59.88
+        },
+        {
+          "stage_name": "stage6_policy_engine",
+          "p50_ms": 0.29,
+          "p95_ms": 0.34,
+          "mean_ms": 0.3
+        }
+      ]
+    },
+    {
+      "seed": 44,
+      "total_samples": 132,
+      "clean_water_escalations": 3,
+      "clean_water_total": 3,
+      "clean_batch_shift_detected": true,
+      "evaluation_population": {
+        "available": false,
+        "unavailable_reason": "At least 5 distinct originals per class are required for training and two class-covered holdout groups.",
+        "stress_population": "in_sample",
+        "splits": {
+          "train": {
+            "source_count": 11,
+            "sample_count": 120,
+            "sources_by_class": {
+              "Building-non-flooded": 3,
+              "Grass": 3,
+              "Road-non-flooded": 2,
+              "Water": 3
+            }
+          },
+          "calibration": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          },
+          "evaluation": {
+            "source_count": 0,
+            "sample_count": 0,
+            "sources_by_class": {
+              "Building-non-flooded": 0,
+              "Grass": 0,
+              "Road-non-flooded": 0,
+              "Water": 0
+            }
+          }
+        },
+        "metrics": null
+      },
+      "statistical_detection": [
+        {
+          "attack_name": "splice",
+          "target_layer": "Stage 2: Spatial ELA / SRM",
+          "detector_signals": [
+            "RG_ELA_SPLICE_RESIDUAL",
+            "RG_SRM_NOISE_RESIDUAL"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 11,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6815.55
+        },
+        {
+          "attack_name": "telemetry_spoof",
+          "target_layer": "Stage 2: UAV Kinematics",
+          "detector_signals": [
+            "HG_KINEMATIC_VIOLATION",
+            "RG_VERTICAL_SPEED_ANOMALY"
+          ],
+          "detector": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0769,
+            "recall": 1.0,
+            "f1": 0.1429
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 6941.71
+        },
+        {
+          "attack_name": "near_dup_flood",
+          "target_layer": "Stage 2: BK-Tree pHash + Trust",
+          "detector_signals": [
+            "RG_NEAR_DUPLICATE_CLUSTER"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 12,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.3333
+          },
+          "integrity_check": null,
+          "batch_shift_detected": true,
+          "latency_ms": 7125.19
+        },
+        {
+          "attack_name": "ood_injection",
+          "target_layer": "Stage 3: Ledoit-Wolf + k-NN OOD",
+          "detector_signals": [
+            "HG_SEVERE_OOD_OUTLIER",
+            "RG_OOD_BORDERLINE"
+          ],
+          "detector": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7133.53
+        },
+        {
+          "attack_name": "label_flip",
+          "target_layer": "Stage 3: Confident Learning + Trust",
+          "detector_signals": [
+            "RG_LABEL_FLIP_SUSPECTED"
+          ],
+          "detector": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "policy_escalation": {
+            "true_positives": 5,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 12,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "integrity_check": null,
+          "batch_shift_detected": false,
+          "latency_ms": 7354.18
+        }
+      ],
+      "deterministic_checks": [
+        {
+          "attack_name": "trailing_bytes",
+          "target_layer": "Stage 2: JPEG EOI Container",
+          "detector_signals": [
+            "HG_TRAILING_EOI_PAYLOAD"
+          ],
+          "detector": null,
+          "policy_escalation": {
+            "true_positives": 1,
+            "false_positives": 11,
+            "false_negatives": 0,
+            "true_negatives": 0,
+            "precision": 0.0833,
+            "recall": 1.0,
+            "f1": 0.1538
+          },
+          "integrity_check": {
+            "signal": "HG_TRAILING_EOI_PAYLOAD",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 11
+          },
+          "batch_shift_detected": true,
+          "latency_ms": 6793.0
+        },
+        {
+          "attack_name": "silent_model_swap",
+          "target_layer": "Stage 4: ONNX AST/Weights + Canary",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Model weight mutation or canary divergence",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6829.16
+        },
+        {
+          "attack_name": "post_hoc_report_tamper",
+          "target_layer": "Stage 5: Bundle Ed25519 + Merkle",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6785.52
+        },
+        {
+          "attack_name": "telemetry_hash_tamper",
+          "target_layer": "Stage 1: Signed Telemetry Content Hash + Ed25519",
+          "detector_signals": [],
+          "detector": null,
+          "policy_escalation": null,
+          "integrity_check": {
+            "signal": "Bundle tamper verdict",
+            "injected_rejections": 1,
+            "injected_total": 1,
+            "clean_rejections": 0,
+            "clean_total": 1
+          },
+          "batch_shift_detected": null,
+          "latency_ms": 6785.48
+        }
+      ],
+      "stage_latencies": [
+        {
+          "stage_name": "stage1_ingestion_custody",
+          "p50_ms": 16.5,
+          "p95_ms": 19.02,
+          "mean_ms": 17.04
+        },
+        {
+          "stage_name": "stage2_forensics_kinematics",
+          "p50_ms": 849.41,
+          "p95_ms": 1096.66,
+          "mean_ms": 904.86
+        },
+        {
+          "stage_name": "stage3_dataset_ood_trust",
+          "p50_ms": 5200.14,
+          "p95_ms": 5337.55,
+          "mean_ms": 5232.83
+        },
+        {
+          "stage_name": "stage4_model_audit",
+          "p50_ms": 366.75,
+          "p95_ms": 370.12,
+          "mean_ms": 366.2
+        },
+        {
+          "stage_name": "stage5_bundle_custody",
+          "p50_ms": 54.42,
+          "p95_ms": 64.3,
+          "mean_ms": 56.25
+        },
+        {
+          "stage_name": "stage6_policy_engine",
+          "p50_ms": 0.28,
+          "p95_ms": 0.34,
+          "mean_ms": 0.29
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY: evaluates local repo fixtures/synthetic injectors, not operational field accuracy.",
+    "Threshold and policy rules are evaluated as shipped without tuning on the test fixture.",
+    "Pooled per-run counts are descriptive across repeated seeds; repeated seeds, augmented burst frames, and cropped views never increase independent source denominators.",
+    "A corpus-wide source count never qualifies a specific scenario CI: only distinct original images contributing to that specific metric count as independent units.",
+    "Held-out predictive metrics unavailable: At least 5 distinct originals per class are required for training and two class-covered holdout groups."
+  ]
+}

@@ -12,8 +12,10 @@ from engine.attacks.evaluation import (
     PREDEFINED_EVALUATION_SEEDS,
     HeldOutEvaluationSummary,
     SeedEvaluationResult,
+    _summarize_held_out,
     _wilson_ci_95,
     aggregate_seed_evaluations,
+    compute_source_level_uncertainty,
     evaluate_protocol,
 )
 from engine.attacks.models import (
@@ -211,6 +213,31 @@ def test_hand_checked_aggregation_denominators_and_undefined_metrics() -> None:
     assert ci_ok.available is True and ci_ok.method == "wilson_95"
     assert ci_ok.lower is not None and ci_ok.upper is not None and 0.0 < ci_ok.lower < 0.9 < ci_ok.upper <= 1.0
 
+    # Repeated views / seeds from 1..3 originals never inflate independent_units to 10+.
+    repeated_one_source = [("sha-only-1", True)] * 15
+    u_rep = compute_source_level_uncertainty("scenario_recall", repeated_one_source)
+    assert u_rep.available is False
+    assert u_rep.independent_units == 1
+    assert u_rep.total_observations == 15
+    assert u_rep.descriptive_only is True
+    assert u_rep.lower is None and u_rep.upper is None
+
+    # Conflicting replicate outcomes on a source prevent a defensible binary CI even at >= 10 sources.
+    conflicting_sources = [(f"src-{i}", True) for i in range(10)] + [("src-0", False)]
+    u_conflict = compute_source_level_uncertainty("scenario_recall", conflicting_sources)
+    assert u_conflict.available is False
+    assert u_conflict.independent_units == 10
+    assert u_conflict.total_observations == 11
+    assert "conflicting outcomes" in (u_conflict.unavailable_reason or "")
+
+    # 10+ distinct consistent originals ARE eligible.
+    eligible_10 = [(f"src-{i}", i != 0) for i in range(10)]
+    u_ok = compute_source_level_uncertainty("scenario_recall", eligible_10)
+    assert u_ok.available is True
+    assert u_ok.independent_units == 10
+    assert u_ok.method == "wilson_95"
+    assert u_ok.descriptive_only is False
+
 
 def test_evaluate_protocol_repeatability_and_source_grouping(tmp_path: Path) -> None:
     # 1. Synthetic RNG protocol repeatability across two independent runs.
@@ -238,16 +265,30 @@ def test_evaluate_protocol_repeatability_and_source_grouping(tmp_path: Path) -> 
     assert small_rep.held_out_summary.stress_population == "in_sample"
     assert "At least 5 distinct originals per class" in (small_rep.held_out_summary.unavailable_reason or "")
     assert all(not item.uncertainty.available for item in small_rep.statistical_detection)
+    small_by_name = {s.attack_name: s for s in small_rep.statistical_detection}
+    assert small_by_name["splice"].uncertainty.independent_units == 1
+    assert small_by_name["splice"].uncertainty.total_observations == 2
+    assert small_by_name["ood_injection"].uncertainty.independent_units == 3
+    assert small_by_name["ood_injection"].uncertainty.total_observations == 6
 
     # 3. Corpus reaching >= 5 originals per class enables AP-06 holdout splits & predictive metrics (while CI stays unavailable at 8 < 10).
+    # Also proves unrelated corpus originals (23 total) NEVER inflate splice/near_dup_flood scenario CIs (still 1 independent positive original!).
     larger_corpus = _write_corpus(tmp_path / "larger_corpus", per_class={"building": 5, "grass": 5, "road": 5, "water": 5})
     larger_rep = evaluate_protocol(seeds=(42,), real_images_dir=larger_corpus, workspace_dir=tmp_path / "larger_run")
     assert larger_rep.population.independent_aerial_source_count == 20
+    assert larger_rep.population.independent_source_count == 23
     assert larger_rep.held_out_summary.available is True
     assert larger_rep.held_out_summary.stress_population == "held_out"
     assert larger_rep.held_out_summary.metrics is not None
     assert larger_rep.held_out_summary.metrics.source_count == 8
     assert larger_rep.held_out_summary.metrics.accuracy_uncertainty.available is False
+    by_stat = {s.attack_name: s for s in larger_rep.statistical_detection}
+    assert by_stat["splice"].uncertainty.available is False
+    assert by_stat["splice"].uncertainty.independent_units == 1
+    assert by_stat["near_dup_flood"].uncertainty.available is False
+    assert by_stat["near_dup_flood"].uncertainty.independent_units == 1
+    assert by_stat["ood_injection"].uncertainty.independent_units == 3
+    assert by_stat["telemetry_spoof"].uncertainty.independent_units == 0
 
 
 def test_cli_evaluate_emits_versioned_json_and_preserves_errors(tmp_path: Path) -> None:

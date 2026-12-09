@@ -455,6 +455,12 @@ export interface PatchSensitivityProbe {
   caveat: string;
 }
 
+export interface ModelSplitCounts {
+  source_count: number;
+  sample_count: number;
+  sources_by_class: Record<string, number>;
+}
+
 export interface ModelAuditReport {
   identity: ModelIdentityReport;
   diff_vs_baseline: ModelDiffReport | null;
@@ -721,6 +727,114 @@ export interface BenchmarkReport {
 
 export interface BenchmarkResponse {
   report: BenchmarkReport;
+}
+
+export interface UncertaintyEstimate {
+  available: boolean;
+  metric_name: string;
+  sampling_unit: string;
+  method: string | null;
+  independent_units: number;
+  total_observations: number;
+  repeated_outcomes_rule: string;
+  descriptive_only: boolean;
+  lower: number | null;
+  upper: number | null;
+  unavailable_reason: string | null;
+}
+
+export interface HeldOutPredictiveMetrics {
+  source_count: number;
+  sample_count: number;
+  accuracy: number | null;
+  ece: number | null;
+  ace: number | null;
+  brier_score: number | null;
+  nll_before: number | null;
+  nll_after: number | null;
+  optimal_temperature: number | null;
+  ece_after_scaling: number | null;
+  accuracy_uncertainty: UncertaintyEstimate;
+}
+
+export interface HeldOutEvaluationSummary {
+  available: boolean;
+  unavailable_reason: string | null;
+  stress_population: 'held_out' | 'in_sample' | 'synthetic';
+  splits: Record<string, ModelSplitCounts>;
+  metrics: HeldOutPredictiveMetrics | null;
+}
+
+export interface ScenarioDenominators {
+  positive_denominator: number | null;
+  negative_denominator: number | null;
+  precision_denominator: number | null;
+  recall_denominator: number | null;
+}
+
+export interface AggregatedScenarioResult {
+  attack_name: string;
+  target_layer: string;
+  kind: 'statistical_detection' | 'deterministic_check';
+  detector_signals: string[];
+  aggregation_rule: string;
+  aggregation_note: string;
+  descriptive_counts_label: string;
+  detector: ConfusionMatrix | null;
+  detector_denominators: ScenarioDenominators | null;
+  policy_escalation: ConfusionMatrix | null;
+  policy_denominators: ScenarioDenominators | null;
+  integrity_check: AttackScenarioResult['integrity_check'];
+  integrity_denominators: ScenarioDenominators | null;
+  batch_shift_triggered_seeds: number | null;
+  batch_shift_total_seeds: number | null;
+  uncertainty: UncertaintyEstimate;
+}
+
+export interface SeedEvaluationResult {
+  seed: number;
+  total_samples: number;
+  clean_water_escalations: number;
+  clean_water_total: number;
+  clean_batch_shift_detected: boolean;
+  evaluation_population: HeldOutEvaluationSummary;
+  statistical_detection: AttackScenarioResult[];
+  deterministic_checks: AttackScenarioResult[];
+  stage_latencies: StageLatencyMetrics[];
+}
+
+export interface FixturePopulationSummary {
+  benchmark_label: string;
+  fixture_mode: 'curated_corpus' | 'synthetic_rng';
+  corpus_path: string | null;
+  independent_source_count: number;
+  independent_aerial_source_count: number;
+  independent_ood_source_count: number;
+  independent_aerial_sources_by_class: Record<string, number>;
+  derived_model_train_views_per_seed: number;
+  derived_mission_candidates_per_seed: number;
+  total_derived_samples_across_seeds: number;
+  source_counting_note: string;
+}
+
+export interface EvaluationProtocolReport {
+  protocol_version: 'ap19.v1';
+  benchmark_label: string;
+  descriptive_counts_label: string;
+  seeds: number[];
+  population: FixturePopulationSummary;
+  held_out_summary: HeldOutEvaluationSummary;
+  aggregation_rule: string;
+  aggregation_note: string;
+  clean_water_escalations_total: number;
+  clean_water_total: number;
+  clean_water_escalation_rate: number | null;
+  clean_water_uncertainty: UncertaintyEstimate;
+  clean_batch_shift_triggered_seeds: number;
+  statistical_detection: AggregatedScenarioResult[];
+  deterministic_checks: AggregatedScenarioResult[];
+  per_seed: SeedEvaluationResult[];
+  limitations: string[];
 }
 
 export interface StaticDemoSnapshot {

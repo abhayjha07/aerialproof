@@ -101,7 +101,7 @@ def _execute_benchmark(
     *,
     real_images_dir: Path | None = None,
 ) -> BenchmarkReport:
-    report, _ = _execute_benchmark_with_context(
+    report, _, _, _ = _execute_benchmark_with_context(
         root_dir, seed, real_images_dir=real_images_dir
     )
     return report
@@ -112,7 +112,12 @@ def _execute_benchmark_with_context(
     seed: int,
     *,
     real_images_dir: Path | None = None,
-) -> tuple[BenchmarkReport, MissionRunArtifact]:
+) -> tuple[
+    BenchmarkReport,
+    MissionRunArtifact,
+    dict[str, list[tuple[str | None, bool, bool]]],
+    list[tuple[str | None, bool]],
+]:
     runner = MissionRunner(root_dir)
     stage_samples: dict[str, list[float]] = {}
 
@@ -132,11 +137,12 @@ def _execute_benchmark_with_context(
 
     clean_map_by_id = {m.sample_id: m for m in clean_run.policy_report.sample_maps}
     water_samples = [s for s in clean_run.samples if s.is_clean_water]
-    water_fps = sum(
-        1
+    water_outcomes: list[tuple[str | None, bool]] = [
+        (s.source_file_sha256, clean_map_by_id[s.sample_id].decision != "VERIFIED_FOR_REVIEW")
         for s in water_samples
-        if clean_map_by_id[s.sample_id].decision != "VERIFIED_FOR_REVIEW"
-    )
+    ]
+    water_fps = sum(1 for _, escalated in water_outcomes if escalated)
+    scenario_outcomes: dict[str, list[tuple[str | None, bool, bool]]] = {}
     scenarios: list[AttackScenarioResult] = []
     total_samples_evaluated = len(clean_run.samples)
 
@@ -164,6 +170,17 @@ def _execute_benchmark_with_context(
                 ((s.attack_tag == attack_name, maps_by_id[s.sample_id]) for s in run.samples),
                 signals,
             )
+            scenario_outcomes[attack_name] = [
+                (
+                    s.source_file_sha256,
+                    s.attack_tag == attack_name,
+                    any(
+                        sig in (*maps_by_id[s.sample_id].hard_gate_failures, *maps_by_id[s.sample_id].review_triggers)
+                        for sig in signals
+                    ),
+                )
+                for s in run.samples
+            ]
             scenario = scenario.model_copy(update={
                 "detector_signals": list(signals),
                 "detector": detector,
@@ -233,7 +250,7 @@ def _execute_benchmark_with_context(
         stage_latencies=stage_latencies,
         markdown_table=_format_summary(scenarios, clean_shift),
     )
-    return report, clean_run
+    return report, clean_run, scenario_outcomes, water_outcomes
 
 
 def _format_summary(scenarios: list[AttackScenarioResult], clean_shift: bool) -> str:

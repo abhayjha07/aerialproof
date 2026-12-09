@@ -767,6 +767,7 @@ class MissionRunner:
                             "is_clean_water": (cls_name == "Water"),
                             "is_attacked": False,
                             "attack_tag": None,
+                            "source_file_sha256": source_ids[path],
                         }
                     )
                     seq_idx += 1
@@ -840,6 +841,7 @@ class MissionRunner:
                             "is_clean_water": (cls_name == "Water"),
                             "is_attacked": False,
                             "attack_tag": None,
+                            "source_file_sha256": None,
                         }
                     )
                     seq_idx += 1
@@ -926,6 +928,7 @@ class MissionRunner:
                     "is_clean_water": False,
                     "is_attacked": True,
                     "attack_tag": "telemetry_spoof",
+                    "source_file_sha256": None,
                 }
             )
 
@@ -960,6 +963,7 @@ class MissionRunner:
                         "is_clean_water": False,
                         "is_attacked": True,
                         "attack_tag": "near_dup_flood",
+                        "source_file_sha256": source.get("source_file_sha256"),
                     }
                 )
 
@@ -967,8 +971,10 @@ class MissionRunner:
             if use_real:
                 ood_paths = sorted(Path(real_images_dir).glob("ood_*.jpg"))[:3]
                 ood_bytes_list = [p.read_bytes() for p in ood_paths]
+                ood_hashes = [hash_file(p).sha256 for p in ood_paths]
             else:
                 ood_bytes_list = inject_ood_samples(count=3, size=128, seed=seed + 55)
+                ood_hashes = [None for _ in ood_bytes_list]
             for idx_o, b_o in enumerate(ood_bytes_list):
                 s_id = f"smp-ood-{idx_o:02d}"
                 with Image.open(io.BytesIO(b_o)) as dec_o:
@@ -999,6 +1005,7 @@ class MissionRunner:
                         "is_clean_water": False,
                         "is_attacked": True,
                         "attack_tag": "ood_injection",
+                        "source_file_sha256": ood_hashes[idx_o],
                     }
                 )
 
@@ -1018,9 +1025,11 @@ class MissionRunner:
                 class_names=flip_classes,
             )
             for idx_c, (true_cls, wrong_cls) in enumerate(zip(raw_labels, flipped_labels, strict=True)):
+                flip_source_sha256: str | None = None
                 if use_real:
                     base_pool = candidate_views[true_cls]
                     src_path, _ = base_pool[idx_c % len(base_pool)]
+                    flip_source_sha256 = source_ids[src_path]
                     src_tile = original_rgb[src_path]
                     flipped_view = np.fliplr(src_tile) if idx_c % 2 == 0 else np.flipud(np.fliplr(src_tile))
                     crop_pad = 36 + idx_c * 6
@@ -1059,6 +1068,7 @@ class MissionRunner:
                         "is_clean_water": False,
                         "is_attacked": True,
                         "attack_tag": "label_flip",
+                        "source_file_sha256": flip_source_sha256,
                     }
                 )
 
@@ -1512,6 +1522,7 @@ class MissionRunner:
                     is_clean_water=bool(rec["is_clean_water"]),
                     is_attacked=bool(rec["is_attacked"]),
                     attack_tag=rec["attack_tag"],
+                    source_file_sha256=rec.get("source_file_sha256"),
                     telemetry=rec["telemetry"],
                     forensics=forensic_reports[s_id],
                     visuals=visuals_by_id[s_id],

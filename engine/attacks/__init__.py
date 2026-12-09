@@ -15,6 +15,7 @@ from engine.attacks.evaluation import (
     SeedEvaluationResult,
     UncertaintyEstimate,
     aggregate_seed_evaluations,
+    compute_source_level_uncertainty,
     evaluate_protocol,
 )
 from engine.attacks.injectors import (
@@ -68,6 +69,7 @@ __all__ = [
     "StageLatencyMetrics",
     "UncertaintyEstimate",
     "aggregate_seed_evaluations",
+    "compute_source_level_uncertainty",
     "evaluate_protocol",
     "build_calibrated_floodnet_onnx",
     "build_real_aerial_floodnet_onnx",

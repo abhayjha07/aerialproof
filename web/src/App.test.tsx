@@ -536,4 +536,34 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     expect(within(provSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
     expect(screen.queryByText('VERIFIED THIS SESSION · MATCHED')).toBeNull();
   });
+
+  it('keeps multi-seed evaluation out of startup and loads evaluation_report.json only when Benchmark & Policy opens', async () => {
+    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf8');
+    const evalText = readFileSync(path.resolve(__dirname, '../public/demo/evaluation_report.json'), 'utf8');
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/health')) {
+        return Promise.reject(new Error('Simulated offline backend'));
+      }
+      if (url.endsWith('demo_snapshot.json')) {
+        return Promise.resolve(new Response(snapshotText, { status: 200 }));
+      }
+      if (url.endsWith('evaluation_report.json')) {
+        return Promise.resolve(new Response(evalText, { status: 200 }));
+      }
+      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+    });
+
+    render(<App />);
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('evaluation_report.json'))).toBe(false);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('evaluation_report.json'))).toBe(false);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Benchmark & Policy/i }));
+    expect(await screen.findByText(/Precomputed multi-seed evaluation \(ap19\.v1/)).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('evaluation_report.json'))).toBe(true);
+    expect(screen.getByText('Local fixture benchmark')).toBeTruthy();
+  });
 });
