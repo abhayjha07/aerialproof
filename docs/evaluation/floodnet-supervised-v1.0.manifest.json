@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "dataset": "FloodNet-Supervised",
+  "version": "v1.0",
+  "source": "https://github.com/BinaLab/FloodNet-Supervised_v1.0",
+  "license": "https://cdla.dev/permissive-1-0/",
+  "attribution": "Rahnemoonfar, Chowdhury, Sarkar, Varshney, Yari, and Murphy (2021), IEEE Access, doi:10.1109/ACCESS.2021.3090981",
+  "samples": []
+}
