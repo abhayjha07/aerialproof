@@ -437,6 +437,7 @@ export async function verifyBundleViaApi(
   apiBaseUrl: string,
   file: File,
   fetchFn: typeof fetch = fetch,
+  signal?: AbortSignal,
 ): Promise<BundleUploadVerificationResult> {
   const form = new FormData();
   form.append('file', file);
@@ -444,6 +445,7 @@ export async function verifyBundleViaApi(
   const response = await fetchFn(`${base}/api/bundles/verify-upload`, {
     method: 'POST',
     body: form,
+    signal,
   });
   const text = await response.text();
   let body: unknown = null;

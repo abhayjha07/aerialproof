@@ -3,17 +3,50 @@ type Operation='run_image_forensics'|'inspect_onnx_model';
 interface RequestMessage{id:number;operation:Operation;bytes:ArrayBuffer;blake3:string;assetBaseUrl:string}
 interface Progress{id:number;type:'progress';stage:'loading_runtime'|'loading_packages'|'installing_engine'|'running_analysis'|'ready'|'error';percent:number;message:string}
 const VERSION='0.27.7';const BASE=`https://cdn.jsdelivr.net/pyodide/v${VERSION}/full/`;
-type Runtime={loadPackage:(names:string[])=>Promise<void>;unpackArchive:(archive:Uint8Array,format:string,options?:{extractDir?:string})=>Promise<unknown>;FS:{writeFile:(path:string,data:Uint8Array)=>void};runPythonAsync:(code:string)=>Promise<unknown>;globals:{set:(name:string,value:unknown)=>void}};
-let pyodide:Runtime|null=null;let initialized:Promise<void>|null=null;let engineInstalled=false;
-const progress=(id:number,stage:Progress['stage'],percent:number,message:string)=>self.postMessage({id,type:'progress',stage,percent,message} satisfies Progress);
+type Runtime = {
+  loadPackage(names: string[]): Promise<void>;
+  unpackArchive(archive: Uint8Array, format: string, options: { extractDir: string }): Promise<unknown>;
+  FS: { writeFile(path: string, data: Uint8Array): void; unlink(path: string): void };
+  runPythonAsync(code: string): Promise<unknown>;
+  globals: { set(name: string, value: unknown): void };
+};
+let runtime: Runtime | undefined;
 
-async function ensureRuntime(req:RequestMessage):Promise<void>{
-  if(!initialized){initialized=(async()=>{progress(req.id,'loading_runtime',5,`Loading Pyodide ${VERSION} from the official CDN…`);const mod=await import(/* @vite-ignore */ `${BASE}pyodide.mjs`) as {loadPyodide:(options:{indexURL:string})=>Promise<Runtime>};pyodide=await mod.loadPyodide({indexURL:BASE});progress(req.id,'loading_packages',22,'Loading NumPy, SciPy, Pillow, Pydantic, protobuf, and cryptography…');await pyodide.loadPackage(['numpy','scipy','Pillow','pydantic','protobuf','cryptography']);progress(req.id,'loading_packages',44,'Checking optional OpenCV support; the Python fallback remains available…');try{await pyodide.loadPackage(['opencv-python']);}catch{/* cv2-free path is covered by tests */}})();}
-  await initialized;if(engineInstalled)return;progress(req.id,'installing_engine',63,'Verifying and installing the local AerialProof engine bundle…');
-  const manifestRes=await fetch(new URL('pyodide/manifest.json',req.assetBaseUrl));if(!manifestRes.ok)throw new Error(`Pyodide manifest fetch failed (${manifestRes.status}).`);
-  const manifest=await manifestRes.json() as {pyodide_version:string;bundle_filename:string;bundle_sha256:string};if(manifest.pyodide_version!==VERSION)throw new Error(`Engine assets target Pyodide ${manifest.pyodide_version}; worker is ${VERSION}.`);
-  const bundleRes=await fetch(new URL(`pyodide/${manifest.bundle_filename}`,req.assetBaseUrl));if(!bundleRes.ok)throw new Error(`Engine bundle fetch failed (${bundleRes.status}).`);const bundle=new Uint8Array(await bundleRes.arrayBuffer());const hash=await crypto.subtle.digest('SHA-256',bundle);const actual=[...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==manifest.bundle_sha256)throw new Error('Engine bundle SHA-256 did not match its manifest.');
-  await pyodide!.unpackArchive(bundle,'zip',{extractDir:'/tmp/aerialproof_engine'});await pyodide!.runPythonAsync("import sys; sys.path.insert(0, '/tmp/aerialproof_engine')");engineInstalled=true;
+function progress(id: number, stage: Progress['stage'], percent: number, message: string) {
+  self.postMessage({ id, type: 'progress', stage, percent, message } satisfies Progress);
+}
+
+async function ensureRuntime(req: RequestMessage): Promise<Runtime> {
+  if (runtime) return runtime;
+  progress(req.id, 'loading_runtime', 5, `Loading Pyodide ${VERSION} from the official CDN…`);
+  const mod = await import(/* @vite-ignore */ `${BASE}pyodide.mjs`) as {
+    loadPyodide(options: { indexURL: string }): Promise<Runtime>;
+  };
+  const pyodide = await mod.loadPyodide({ indexURL: BASE });
+  progress(req.id, 'loading_packages', 22, 'Loading NumPy, SciPy, Pillow, Pydantic, protobuf, and cryptography…');
+  await pyodide.loadPackage(['numpy', 'scipy', 'Pillow', 'pydantic', 'protobuf', 'cryptography']);
+  progress(req.id, 'loading_packages', 44, 'Checking optional OpenCV support; the Python fallback remains available…');
+  try { await pyodide.loadPackage(['opencv-python']); } catch { /* Optional native acceleration */ }
+
+  progress(req.id, 'installing_engine', 63, 'Verifying and installing the local AerialProof engine bundle…');
+  const manifestRes = await fetch(new URL('pyodide/manifest.json', req.assetBaseUrl));
+  if (!manifestRes.ok) throw new Error(`Pyodide manifest fetch failed (${manifestRes.status}).`);
+  const manifest = await manifestRes.json() as {
+    pyodide_version: string; bundle_filename: string; bundle_sha256: string;
+  };
+  if (manifest.pyodide_version !== VERSION) {
+    throw new Error(`Engine assets target Pyodide ${manifest.pyodide_version}; worker is ${VERSION}.`);
+  }
+  const bundleRes = await fetch(new URL(`pyodide/${manifest.bundle_filename}`, req.assetBaseUrl));
+  if (!bundleRes.ok) throw new Error(`Engine bundle fetch failed (${bundleRes.status}).`);
+  const bundle = new Uint8Array(await bundleRes.arrayBuffer());
+  const digest = await crypto.subtle.digest('SHA-256', bundle);
+  const actual = [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
+  if (actual !== manifest.bundle_sha256) throw new Error('Engine bundle SHA-256 did not match its manifest.');
+  await pyodide.unpackArchive(bundle, 'zip', { extractDir: '/tmp/aerialproof_engine' });
+  await pyodide.runPythonAsync("import sys; sys.path.insert(0, '/tmp/aerialproof_engine')");
+  runtime = pyodide;
+  return runtime;
 }
 
 const IMAGE_PY=`
@@ -43,5 +76,36 @@ from engine.model_audit.identity import inspect_onnx_model
 json.dumps(inspect_onnx_model(Path(input_path),blake3_hex=precomputed_b3).model_dump(mode='json'),separators=(',',':'))
 `;
 
-self.addEventListener('message',async(event:MessageEvent<RequestMessage>)=>{const req=event.data;try{await ensureRuntime(req);progress(req.id,'running_analysis',78,req.operation==='run_image_forensics'?'Running full Python forensics in WASM…':'Computing ONNX AST and weights identity in Python/WASM…');const path=req.operation==='run_image_forensics'?'/tmp/aerialproof_upload.bin':'/tmp/aerialproof_model.onnx';pyodide!.FS.writeFile(path,new Uint8Array(req.bytes));pyodide!.globals.set('input_path',path);pyodide!.globals.set('precomputed_b3',req.blake3);pyodide!.globals.set('file_name',req.operation==='run_image_forensics'?'browser-upload':'uploaded.onnx');const value=await pyodide!.runPythonAsync(req.operation==='run_image_forensics'?IMAGE_PY:MODEL_PY);progress(req.id,'ready',100,'Pyodide analysis complete. Runtime and packages are cached.');self.postMessage({id:req.id,type:'result',result:JSON.parse(String(value))});}catch(error){const message=error instanceof Error?error.message:'Unknown Pyodide worker error';progress(req.id,'error',0,message);self.postMessage({id:req.id,type:'error',error:message});}});
+async function run(req: RequestMessage) {
+  try {
+    const pyodide = await ensureRuntime(req);
+    const isImage = req.operation === 'run_image_forensics';
+    progress(req.id, 'running_analysis', 78, isImage
+      ? 'Running full Python forensics in WASM…'
+      : 'Computing ONNX AST and weights identity in Python/WASM…');
+    const path = isImage ? '/tmp/aerialproof_upload.bin' : '/tmp/aerialproof_model.onnx';
+    pyodide.FS.writeFile(path, new Uint8Array(req.bytes));
+    let result: unknown;
+    try {
+      pyodide.globals.set('input_path', path);
+      pyodide.globals.set('precomputed_b3', req.blake3);
+      pyodide.globals.set('file_name', isImage ? 'browser-upload' : 'uploaded.onnx');
+      result = JSON.parse(String(await pyodide.runPythonAsync(isImage ? IMAGE_PY : MODEL_PY)));
+    } finally {
+      pyodide.FS.unlink(path);
+    }
+    progress(req.id, 'ready', 100, 'Pyodide analysis complete. Runtime and packages are cached.');
+    self.postMessage({ id: req.id, type: 'result', result });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown Pyodide worker error';
+    progress(req.id, 'error', 0, message);
+    self.postMessage({ id: req.id, type: 'error', error: message });
+  }
+}
+
+// Python globals and the virtual filesystem are shared by requests.
+let queue = Promise.resolve();
+self.addEventListener('message', (event: MessageEvent<RequestMessage>) => {
+  queue = queue.then(() => run(event.data));
+});
 export {};

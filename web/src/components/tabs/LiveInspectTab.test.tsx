@@ -4,7 +4,7 @@ import JSZip from 'jszip';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveImageInspectionResult } from '../../lib/browserForensics';
 import {
@@ -331,5 +331,152 @@ describe('Live Inspect Tier 2 controls',()=>{
     expect(await screen.findByText('Unsupported signing profile')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Unsupported signing profile in browser' })).toBeTruthy();
     expect(screen.getByText(/\.venv\/bin\/aerialproof-verify/)).toBeTruthy();
+  });
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((ok, fail) => { resolve = ok; reject = fail; });
+  return { promise, resolve, reject };
+}
+
+function upload(filename: string, bytes = new TextEncoder().encode(filename)) {
+  const file = new File([bytes.slice()], filename);
+  Object.defineProperty(file, 'arrayBuffer', { value: async () => bytes.slice().buffer });
+  fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), {
+    target: { files: [file] },
+  });
+}
+
+describe('inspection request ownership', () => {
+  it.each(['result', 'error'])('keeps file B when file A delivers a late %s', async terminal => {
+    const first = deferred<LiveImageInspectionResult>();
+    const second = deferred<LiveImageInspectionResult>();
+    mocks.inspectImage.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('a.jpg');
+    upload('b.jpg');
+
+    await act(async () => second.resolve({ ...fakeImage, sha256: '2'.repeat(64) }));
+    expect(screen.getByRole('heading', { name: 'b.jpg' })).toBeTruthy();
+    await act(async () => {
+      if (terminal === 'result') first.resolve({ ...fakeImage, sha256: '1'.repeat(64) });
+      else first.reject(new Error('obsolete failure'));
+    });
+    expect(screen.getByRole('heading', { name: 'b.jpg' })).toBeTruthy();
+    expect(screen.getByText('2'.repeat(64))).toBeTruthy();
+    expect(screen.queryByText('1'.repeat(64))).toBeNull();
+    expect(screen.queryByText('obsolete failure')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('aborts a switched engine request and does not upload the previous file on remote opt-in', async () => {
+    const local = deferred<Response>();
+    const fetchMock = vi.fn().mockReturnValue(local.promise);
+    vi.stubGlobal('fetch', fetchMock);
+    mocks.inspectImage.mockResolvedValue({ ...fakeImage, sha256: '3'.repeat(64) });
+    const { unmount } = render(<LiveInspectTab mode="LIVE ENGINE" apiBaseUrl="http://localhost:8000" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Local Python' }));
+    upload('local.jpg');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const signal = fetchMock.mock.calls[0]![1].signal as AbortSignal;
+    fireEvent.click(screen.getByRole('button', { name: 'Browser' }));
+    expect(signal.aborted).toBe(true);
+    upload('browser.jpg');
+    await screen.findByRole('heading', { name: 'browser.jpg' });
+
+    await act(async () => local.resolve(new Response(JSON.stringify(fakeImage))));
+    expect(screen.getByRole('heading', { name: 'browser.jpg' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'local.jpg' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Use Remote Engine' }));
+    fireEvent.change(screen.getByLabelText('Remote engine URL'), {
+      target: { value: 'https://remote.example.test' },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const pending = deferred<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    upload('remote.jpg');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const remoteSignal = fetchMock.mock.calls[1]![1].signal as AbortSignal;
+    unmount();
+    expect(remoteSignal.aborted).toBe(true);
+    await act(async () => pending.reject(new Error('aborted upload')));
+  });
+
+  it.each(['result', 'error'])('ignores Pyodide progress and a late %s after switching to a bundle', async terminal => {
+    const pyodide = deferred<LiveImageInspectionResult>();
+    mocks.inspectImage.mockResolvedValue(fakeImage);
+    mocks.runPyodide.mockReturnValue(pyodide.promise);
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('a.jpg');
+    await screen.findByRole('heading', { name: 'a.jpg' });
+    fireEvent.click(screen.getByRole('button', { name: 'Run Full Engine (Pyodide)' }));
+    await waitFor(() => expect(mocks.runPyodide).toHaveBeenCalledTimes(1));
+
+    const [, , lateProgress, signal] = mocks.runPyodide.mock.calls[0]!;
+    upload('b.aproof', demoBundleBytes);
+    expect(signal.aborted).toBe(true);
+    await screen.findByText('Bundle integrity verified');
+
+    await act(async () => {
+      lateProgress({ stage: 'ready', percent: 100, message: 'obsolete progress' });
+      if (terminal === 'result') pyodide.resolve({ ...fakeImage, engine_source: 'browser_pyodide_worker' });
+      else pyodide.reject(new Error('obsolete Pyodide failure'));
+    });
+    expect(screen.getByText('Bundle integrity verified')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'a.jpg' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Run Full Engine|Retry Pyodide/ })).toBeNull();
+    expect(screen.queryByText(/obsolete|runtime cached/)).toBeNull();
+  });
+
+  it('cancels the sample download when the user chooses a file', async () => {
+    const sample = deferred<Response>();
+    const fetchMock = vi.fn().mockReturnValue(sample.promise);
+    vi.stubGlobal('fetch', fetchMock);
+    mocks.inspectImage.mockResolvedValue(fakeImage);
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample bundle' }));
+    const signal = fetchMock.mock.calls[0]![1].signal as AbortSignal;
+    upload('current.jpg');
+    expect(signal.aborted).toBe(true);
+    await screen.findByRole('heading', { name: 'current.jpg' });
+    await act(async () => sample.resolve(new Response(demoBundleBytes.slice())));
+    expect(screen.getByRole('heading', { name: 'current.jpg' })).toBeTruthy();
+    expect(screen.queryByText('Bundle integrity verified')).toBeNull();
+  });
+
+  it('keeps the current request busy when a superseded request finishes', async () => {
+    const first = deferred<LiveImageInspectionResult>();
+    const second = deferred<LiveImageInspectionResult>();
+    mocks.inspectImage.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('a.jpg');
+    upload('b.jpg');
+    await act(async () => first.reject(new Error('obsolete failure')));
+    expect(screen.getByRole('status').textContent).toBe('Inspecting file…');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await act(async () => second.resolve(fakeImage));
+    expect(screen.getByRole('heading', { name: 'b.jpg' })).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps the browser result on Pyodide failure and retries the same file', async () => {
+    mocks.inspectImage.mockResolvedValue(fakeImage);
+    mocks.runPyodide.mockRejectedValueOnce(new Error('CDN unavailable'))
+      .mockResolvedValueOnce({ ...fakeImage, filename: 'worker-placeholder', sha256: '4'.repeat(64) });
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('selected.jpg');
+    await screen.findByRole('heading', { name: 'selected.jpg' });
+    fireEvent.click(screen.getByRole('button', { name: 'Run Full Engine (Pyodide)' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('CDN unavailable');
+    expect(screen.getByText(fakeImage.sha256)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry Pyodide for selected.jpg' }));
+    expect(await screen.findByText('4'.repeat(64))).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'selected.jpg' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(mocks.runPyodide.mock.calls[0]![1]).toBe(mocks.runPyodide.mock.calls[1]![1]);
   });
 });
