@@ -126,7 +126,7 @@ describe('Sample image inspection', () => {
     expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
     expect(screen.queryByRole('slider')).toBeNull();
     expect(screen.getByRole('button', { name: new RegExp(spliceSample.sample_id), pressed: true }).textContent).toContain('Selected');
-    expect(screen.getByText('C2PA · No credential detected')).toBeTruthy();
+    expect(screen.getByText('C2PA · No credential found')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
     const slider = screen.getByTestId('split-curtain-handle');
@@ -183,7 +183,7 @@ describe('Sample image inspection', () => {
       onSelectSample={vi.fn()}
     />);
     expect(screen.getByText('C2PA · Credential check failed')).toBeTruthy();
-    expect(screen.queryByText('C2PA · No credential detected')).toBeNull();
+    expect(screen.queryByText('C2PA · No credential found')).toBeNull();
     expect(screen.getByRole('button', { name: 'Error level (ELA)' }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByRole('button', { name: 'Noise residual (SRM)' }).hasAttribute('disabled')).toBe(true);
   });

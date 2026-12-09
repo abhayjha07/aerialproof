@@ -217,8 +217,18 @@ export function MissionTriageTab({
       {/* AP-02 & AP-03: Provenance of Verdicts & Session Bundle Check */}
       <section
         aria-label="Evidence Provenance and Session Verification"
-        className="ws-panel ws-corner-ticks rounded-lg p-4"
+        className="ws-panel ws-corner-ticks min-w-0 rounded-lg p-4 [overflow-wrap:anywhere]"
       >
+        <p role="status" aria-atomic="true" className="sr-only">
+          {verifyingBundle
+            ? 'Verifying the sample bundle.'
+            : bundleCheck?.status === 'unavailable'
+              ? `Sample bundle verification unavailable. ${bundleCheck.errorMessage ?? ''} Try Verify sample bundle again.`
+              : bundleCheck?.result
+                ? `Sample bundle check complete. ${bundleCheck.result.status}. ${bundleCheck.association === 'matched'
+                  ? 'Matches this mission.' : 'Review the standalone verification result.'}`
+                : ''}
+        </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
@@ -232,11 +242,11 @@ export function MissionTriageTab({
           {onVerifySampleBundle ? (
             <button
               type="button"
-              onClick={onVerifySampleBundle}
-              disabled={verifyingBundle}
-              className="rounded border border-[#13C8E8]/50 bg-[#13C8E8]/10 px-3 py-1.5 font-mono-tech text-xs font-semibold text-[#13C8E8] transition hover:bg-[#13C8E8]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => { if (!verifyingBundle) onVerifySampleBundle(); }}
+              aria-disabled={verifyingBundle}
+              className="rounded border border-[#13C8E8]/50 bg-[#13C8E8]/10 px-3 py-1.5 font-mono-tech text-xs font-semibold text-[#13C8E8] transition hover:bg-[#13C8E8]/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
-              {verifyingBundle ? 'Verifying sample bundle…' : 'Verify sample bundle'}
+              Verify sample bundle
             </button>
           ) : null}
         </div>

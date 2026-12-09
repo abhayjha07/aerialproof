@@ -296,22 +296,21 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
 
   const inspectionFeedback = (
     <>
-      {busy && <p role="status" className="mt-2 text-xs text-[#13C8E8]">{progress?.message || 'Inspecting file…'}</p>}
+      {busy && <p className="mt-2 text-xs text-[#13C8E8]">{progress?.message || 'Inspecting file…'}</p>}
       {busy && progress && (
         <progress aria-label="Analysis progress" value={progress.percent} max={100} className="mt-1 h-2 w-full max-w-sm accent-[#13C8E8]" />
       )}
       {pyodideReady && <p className="mt-2 text-xs text-[#A9B8C5]">Pyodide runtime cached for this tab.</p>}
-      {error && <p role="alert" className="mt-2 text-xs text-[#E35D5B]">{error}</p>}
-      {retryPyodide && selectedFile && (
-        <button type="button" className="mt-2 rounded border border-[#13C8E8]/45 px-3 py-2 text-xs"
-          onClick={() => void (retryPyodide === 'image' ? runFullPython() : runDeepModel())}>
-          Retry Pyodide for {selectedFile.name}
-        </button>
-      )}
+      {error && <p role="alert" className="mt-2 text-xs text-[#E35D5B] [overflow-wrap:anywhere]">{error}</p>}
     </>
   );
 
-  return <div className="space-y-5">
+  return <div className="min-w-0 space-y-5 [overflow-wrap:anywhere]">
+    <p className="sr-only" role="status" aria-atomic="true">
+      {busy ? 'Inspecting file…' : error ? '' : image ? `Inspection complete for ${image.filename}.`
+        : bundle ? `Bundle check complete. ${bundle.verified ? 'Bundle integrity verified.' : bundle.status}`
+        : onnx || deepIdentity ? `Model inspection complete for ${selectedFile?.name}.` : ''}
+    </p>
     {remoteActive ? (
       <section role="alert" className="rounded-md border border-[#E6A74B]/50 bg-[#E6A74B]/10 px-4 py-3 text-sm text-[#E6A74B]">
         Remote engine active. Your file will be uploaded to <span className="break-all">{remoteUrl.trim() || 'the configured remote URL'}</span> for analysis. Switch to Browser to keep files on this device.
@@ -323,7 +322,9 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
       </p>
     )}
     {image && (
-      <UploadedImageReview key={selectedFile?.name} image={image} busy={busy} onRunPython={() => void runFullPython()} feedback={inspectionFeedback} />
+      <UploadedImageReview key={selectedFile?.name} image={image} busy={busy} onRunPython={() => void runFullPython()}
+        runPythonLabel={retryPyodide === 'image' && selectedFile ? `Retry Pyodide for ${selectedFile.name}` : 'Run Full Engine (Pyodide)'}
+        feedback={inspectionFeedback} />
     )}
     <section onDragOver={e=>e.preventDefault()} onDrop={onDrop} className={image
       ? 'flex flex-wrap items-center gap-3 rounded-lg border border-white/10 px-4 py-3'
@@ -346,7 +347,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
           {image ? 'Choose another file' : intent === 'image' ? 'Choose image' : intent === 'bundle' ? 'Choose bundle' : 'Choose file'}
         </button>
         {intent !== 'image' && (
-          <button type="button" disabled={busy} onClick={() => void loadSampleBundle()} className="min-h-10 rounded-md px-3 text-sm text-[#A9B8C5] underline underline-offset-4 hover:text-[#13C8E8] disabled:opacity-50">
+          <button type="button" aria-disabled={busy} onClick={() => { if (!busy) void loadSampleBundle(); }} className="min-h-10 rounded-md px-3 text-sm text-[#A9B8C5] underline underline-offset-4 hover:text-[#13C8E8] aria-disabled:opacity-50">
             Load sample bundle
           </button>
         )}
@@ -375,7 +376,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
                 ref={trustedPemRef}
                 type="file"
                 accept=".pem,application/x-pem-file,text/plain"
-                className="visually-hidden"
+                className="visually-hidden" tabIndex={-1}
                 aria-label="Choose trusted public key PEM"
                 onChange={(e) => {
                   onTrustedPem(e.currentTarget.files?.[0]);
@@ -395,7 +396,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
           )}
         </div>
       )}
-      <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{onFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
+      <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{onFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
       {!image && inspectionFeedback}
     </section>
     <details className="space-y-3 border-b border-white/10 pb-4">
@@ -408,7 +409,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
       {localPythonAvailable&&engine==='python'&&!remoteActive?<p className="text-xs text-[#8194A5]">Selected files are sent only to the local FastAPI server. Uploads are processed in memory or a temporary directory and are not stored as mission records.</p>:null}
       {remoteActive?<label className="block text-xs text-[#E6A74B]">Remote FastAPI / Hugging Face Space URL<input aria-label="Remote engine URL" type="url" value={remoteUrl} onChange={e=>setRemoteUrl(e.target.value)} placeholder="https://your-space.hf.space" className="mt-1 w-full rounded border border-[#E6A74B]/40 bg-[#0A1119] px-3 py-2 text-sm text-[#DCEAF2]"/></label>:null}
     </details>
-    {onnx?<section className="ws-panel space-y-4 rounded-lg p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold text-[#DCEAF2]">ONNX Structural Audit</h2><span className="rounded border border-[#18C29C]/40 bg-[#18C29C]/10 px-2 py-1 text-xs text-[#18C29C]">EXTERNAL DATA {onnx.external_data_status}</span></div><div className="grid gap-3 md:grid-cols-2"><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={onnx.sha256} mono/><Info label="BLAKE3" value={onnx.blake3} mono/><Info label="IR Version" value={String(onnx.ir_version??'unknown')}/><Info label="Opset Imports" value={JSON.stringify(onnx.opset_imports)}/></div><div><h3 className="mb-2 text-xs font-semibold text-[#8194A5]">Operator Histogram</h3><div className="flex flex-wrap gap-2">{Object.entries(onnx.op_histogram).map(([op,n])=><span key={op} className="rounded border border-[#13C8E8]/25 bg-[#13C8E8]/5 px-2 py-1 font-mono-tech text-xs text-[#DCEAF2]">{op} × {n}</span>)}</div></div><div className="grid gap-3 md:grid-cols-2"><TensorList title="Inputs" values={onnx.inputs}/><TensorList title="Outputs" values={onnx.outputs}/><TensorList title="Initializers" values={onnx.initializers}/></div><p className="text-xs text-[#8194A5]">WASM canary: {onnx.inference.status==='RAN'?`ran in ${onnx.inference.latency_ms} ms; repeat max Δ ${onnx.inference.self_consistency_max_abs_diff}; ${onnx.inference.perturbations.map(p=>`${p.name} Δ ${p.max_abs_diff}`).join(' · ')}`:onnx.inference.reason}</p><div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={()=>void runDeepModel()} className="rounded border border-[#18C29C]/50 bg-[#18C29C]/10 px-3 py-2 text-xs font-semibold text-[#18C29C] disabled:opacity-50">Deep AST + Weight Merkle (Pyodide)</button><button type="button" onClick={()=>baselineRef.current?.click()} className="rounded border border-white/10 px-3 py-2 text-xs text-[#DCEAF2]">{baselineFile?`Baseline: ${baselineFile.name}`:'Choose Baseline .onnx'}</button><input ref={baselineRef} type="file" accept=".onnx,application/octet-stream" className="visually-hidden" aria-label="Choose baseline ONNX model" onChange={e=>setBaseline(e.currentTarget.files?.[0])}/></div>{deepIdentity?<div className="space-y-2 rounded border border-[#13C8E8]/20 bg-[#0A1119] p-3"><p className="text-xs font-semibold text-[#13C8E8]">Deep Pyodide identity</p><Info label="Graph AST digest" value={deepIdentity.graph_ast_digest} mono/><Info label="Weight Merkle root" value={deepIdentity.weights_merkle_or_digest} mono/>{diff?<p className="text-xs text-[#DCEAF2]">Baseline diff · graph {diff.ast?'MATCH':'CHANGED'} · weights {diff.weights?'MATCH':'CHANGED'}</p>:baselineFile?<p className="text-xs text-[#8194A5]">Run deep analysis to compare the selected baseline.</p>:null}</div>:null}<Limitations items={['Model identity matches structure and weights only; it does NOT prove absence of backdoors or harmful behavior.','WASM inference is a limited canary diagnostic and does not establish operational safety.','External tensor data and custom operator libraries are not loaded.']}/></section>:null}
+    {onnx?<section className="ws-panel space-y-4 rounded-lg p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold text-[#DCEAF2]">ONNX Structural Audit</h2><span className="rounded border border-[#18C29C]/40 bg-[#18C29C]/10 px-2 py-1 text-xs text-[#18C29C]">EXTERNAL DATA {onnx.external_data_status}</span></div><div className="grid gap-3 md:grid-cols-2"><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={onnx.sha256} mono/><Info label="BLAKE3" value={onnx.blake3} mono/><Info label="IR Version" value={String(onnx.ir_version??'unknown')}/><Info label="Opset Imports" value={JSON.stringify(onnx.opset_imports)}/></div><div><h3 className="mb-2 text-xs font-semibold text-[#8194A5]">Operator Histogram</h3><div className="flex flex-wrap gap-2">{Object.entries(onnx.op_histogram).map(([op,n])=><span key={op} className="rounded border border-[#13C8E8]/25 bg-[#13C8E8]/5 px-2 py-1 font-mono-tech text-xs text-[#DCEAF2]">{op} × {n}</span>)}</div></div><div className="grid gap-3 md:grid-cols-2"><TensorList title="Inputs" values={onnx.inputs}/><TensorList title="Outputs" values={onnx.outputs}/><TensorList title="Initializers" values={onnx.initializers}/></div><p className="text-xs text-[#8194A5]">WASM canary: {onnx.inference.status==='RAN'?`ran in ${onnx.inference.latency_ms} ms; repeat max Δ ${onnx.inference.self_consistency_max_abs_diff}; ${onnx.inference.perturbations.map(p=>`${p.name} Δ ${p.max_abs_diff}`).join(' · ')}`:onnx.inference.reason}</p><div className="flex flex-wrap items-center gap-2"><button type="button" aria-disabled={busy} onClick={() => { if (!busy) void runDeepModel(); }} className="rounded border border-[#18C29C]/50 bg-[#18C29C]/10 px-3 py-2 text-xs font-semibold text-[#18C29C] aria-disabled:opacity-50">{retryPyodide === 'model' && selectedFile ? `Retry Pyodide for ${selectedFile.name}` : 'Deep AST + Weight Merkle (Pyodide)'}</button><button type="button" onClick={()=>baselineRef.current?.click()} className="rounded border border-white/10 px-3 py-2 text-xs text-[#DCEAF2]">{baselineFile?`Baseline: ${baselineFile.name}`:'Choose Baseline .onnx'}</button><input ref={baselineRef} type="file" accept=".onnx,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose baseline ONNX model" onChange={e=>setBaseline(e.currentTarget.files?.[0])}/></div>{deepIdentity?<div className="space-y-2 rounded border border-[#13C8E8]/20 bg-[#0A1119] p-3"><p className="text-xs font-semibold text-[#13C8E8]">Deep Pyodide identity</p><Info label="Graph AST digest" value={deepIdentity.graph_ast_digest} mono/><Info label="Weight Merkle root" value={deepIdentity.weights_merkle_or_digest} mono/>{diff?<p className="text-xs text-[#DCEAF2]">Baseline diff · graph {diff.ast?'MATCH':'CHANGED'} · weights {diff.weights?'MATCH':'CHANGED'}</p>:baselineFile?<p className="text-xs text-[#8194A5]">Run deep analysis to compare the selected baseline.</p>:null}</div>:null}<Limitations items={['Model identity matches structure and weights only; it does NOT prove absence of backdoors or harmful behavior.','WASM inference is a limited canary diagnostic and does not establish operational safety.','External tensor data and custom operator libraries are not loaded.']}/></section>:null}
     {deepIdentity&&!onnx?<section className="ws-panel space-y-3 rounded-lg p-4"><h2 className="text-sm font-semibold text-[#DCEAF2]">Model Identity</h2><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={deepIdentity.file_sha256} mono/><Info label="Graph AST" value={deepIdentity.graph_ast_digest} mono/><Info label="Weights Merkle" value={deepIdentity.weights_merkle_or_digest} mono/></section>:null}
     {bundle ? (
       <section className="space-y-4">
@@ -445,7 +446,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
               {bundle.signer_trust_label}
             </span>
           </div>
-          <span className="text-xs text-[#8194A5]">
+          <span className="min-w-0 text-xs text-[#8194A5] [overflow-wrap:anywhere]">
             {selectedFile?.name ?? 'Uploaded bundle'} · {bundle.bundle_id && `${bundle.bundle_id} · `}ZIP safety{' '}
             {formatZipSafetyBadge(bundle.checks.archive_safety)}
           </span>
@@ -566,10 +567,11 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
   </div>;
 }
 
-function UploadedImageReview({ image, busy, onRunPython, feedback }: {
+function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedback }: {
   image: LiveImageInspectionResult;
   busy: boolean;
   onRunPython: () => void;
+  runPythonLabel: string;
   feedback: ReactNode;
 }) {
   const { container, forensics } = image;
@@ -602,17 +604,17 @@ function UploadedImageReview({ image, busy, onRunPython, feedback }: {
   return (
     <section aria-label="Uploaded image inspection" className="min-w-0 space-y-5">
       <div>
-        <h2 className="font-display break-words text-xl font-semibold">{image.filename}</h2>
+        <h2 className="font-display [overflow-wrap:anywhere] text-xl font-semibold">{image.filename}</h2>
         <p className="mt-1 text-sm text-[#A9B8C5]">{image.format} · {image.width} × {image.height}</p>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <SplitCurtainViewer liveImage={image} />
-        <ImageFindings review={[...new Set(review)]} checked={checked} unavailable={unavailable} credential={credential} />
+        <ImageFindings review={review} checked={checked} unavailable={unavailable} credential={credential} />
       </div>
       <div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" disabled={busy} onClick={onRunPython} className="min-h-10 rounded-md border border-[#13C8E8]/45 px-3 text-sm text-[#DCEAF2] hover:bg-[#13C8E8]/10 disabled:opacity-50">
-            Run Full Engine (Pyodide)
+          <button type="button" aria-disabled={busy} onClick={() => { if (!busy) onRunPython(); }} className="min-h-10 rounded-md border border-[#13C8E8]/45 px-3 text-sm text-[#DCEAF2] hover:bg-[#13C8E8]/10 aria-disabled:opacity-50">
+            {runPythonLabel}
           </button>
           <p className="text-xs text-[#A9B8C5]">Loads the Python runtime on demand and analyzes the file in this browser.</p>
         </div>

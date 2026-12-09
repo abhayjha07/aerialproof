@@ -124,6 +124,20 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     expect(screen.getByRole('tab', { name: 'Mission triage', selected: true })).toBeTruthy();
     expect(screen.getByText('Contributor Beta-Binomial Trust Matrix')).toBeTruthy();
 
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Mission triage', level: 1 }));
+    fireEvent.click(screen.getByRole('button', { name: /Inspect smp-spoof-00 in CSI Lab/ }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Image forensics', level: 1 }));
+    const findings = within(screen.getByRole('complementary', { name: 'Image findings' }));
+    const showMore = findings.getByRole('button', { name: 'Show 2 more findings', expanded: false });
+    showMore.focus();
+    const extra = document.getElementById(showMore.getAttribute('aria-controls')!)!;
+    expect(extra.hidden).toBe(true);
+    fireEvent.click(showMore);
+    expect(extra.hidden).toBe(false);
+    expect(document.activeElement).toBe(showMore);
+    expect(findings.getByRole('button', { name: 'Show fewer findings', expanded: true })).toBe(showMore);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mission triage' }));
+
     // 3. Switch to Tab 3: Provenance DAG & Tamper Lab and verify intact -> tampered
     const activeTab = screen.getByRole('tab', { name: 'Mission triage', selected: true });
     fireEvent.keyDown(activeTab, { key: 'ArrowRight' });
@@ -317,10 +331,14 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     const provSection = await screen.findByRole('region', {
       name: 'Evidence Provenance and Session Verification',
     });
-    fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
+    const verify = within(provSection).getByRole('button', { name: 'Verify sample bundle' });
+    verify.focus();
+    fireEvent.click(verify);
 
     expect(await within(provSection).findByText('UNAVAILABLE')).toBeTruthy();
-    expect(within(provSection).getByText(/remains usable/i)).toBeTruthy();
+    expect(within(provSection).getByText(/^Sample bundle could not be loaded.*remains usable/i)).toBeTruthy();
+    expect(within(provSection).getByRole('status').textContent).toContain('Try Verify sample bundle again.');
+    expect(document.activeElement).toBe(verify);
     // Sample triage and tab navigation remain usable.
     expect(screen.getByRole('heading', { name: /Risk-Prioritized Human Triage Queue/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /Image Forensics/i }));

@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HeroLanding } from './components/HeroLanding';
 import {
   WorkbenchHeader,
@@ -32,6 +32,7 @@ function isAbortError(err: unknown): boolean {
 export function App() {
   const [workspace, setWorkspace] = useState<ActiveWorkspaceData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [headingNavigation, setHeadingNavigation] = useState(0);
   const [viewMode, setViewMode] = useState<'hero' | 'workspace'>('hero');
   const [uploadIntent, setUploadIntent] = useState<UploadIntent>();
   const [activeTab, setActiveTab] = useState<WorkbenchTabId>('triage');
@@ -78,19 +79,21 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (viewMode === 'workspace') document.getElementById('workspace-title')?.focus();
-  }, [viewMode]);
-
-  const handleInspectSample = (sampleId: string) => {
-    setSelectedSampleId(sampleId);
-    setViewMode('workspace');
-    setActiveTab('forensics');
-  };
+  useLayoutEffect(() => {
+    if (headingNavigation > 0) {
+      document.getElementById(viewMode === 'workspace' ? 'workspace-title' : 'landing-title')?.focus();
+    }
+  }, [viewMode, headingNavigation]);
 
   const handleEnterWorkspace = (initialTab: WorkbenchTabId = 'triage') => {
     setActiveTab(initialTab);
     setViewMode('workspace');
+    setHeadingNavigation(value => value + 1);
+  };
+
+  const handleInspectSample = (sampleId: string) => {
+    setSelectedSampleId(sampleId);
+    handleEnterWorkspace('forensics');
   };
 
   const handleSelectMission = async (missionId: string) => {
@@ -259,15 +262,21 @@ export function App() {
         }}
         onSelectMission={(id) => void handleSelectMission(id)}
         onRunPresetMission={(preset) => void handleRunPresetMission(preset)}
-        onOpenHero={() => setViewMode('hero')}
+        onOpenHero={() => {
+          setViewMode('hero');
+          setHeadingNavigation(value => value + 1);
+        }}
         busyAction={busyAction}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6">
+      <main className="mx-auto min-w-0 max-w-[1600px] px-4 py-5 sm:px-6">
+        <p role="status" aria-atomic="true" className="sr-only">
+          {activeTab !== 'live-inspect' && !error && (workspace ? 'Mission data ready.' : 'Loading sample mission.')}
+        </p>
         {error && (workspace || activeTab !== 'live-inspect') ? (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-4 py-2.5 font-mono-tech text-xs text-[#DCEAF2]"
+            className="mb-4 rounded-lg border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-4 py-2.5 font-mono-tech text-xs text-[#DCEAF2] [overflow-wrap:anywhere]"
           >
             {error}
           </div>
@@ -281,7 +290,7 @@ export function App() {
           className="min-w-0"
         >
           {!workspace && !error && activeTab !== 'live-inspect' && (
-            <p role="status" className="flex items-center gap-2 text-sm text-[#A9B8C5]">
+            <p className="flex items-center gap-2 text-sm text-[#A9B8C5]">
               <Loader2 className="h-4 w-4 animate-spin text-[#13C8E8]" aria-hidden="true" />
               Loading sample mission…
             </p>

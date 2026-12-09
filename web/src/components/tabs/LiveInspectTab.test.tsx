@@ -39,7 +39,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     const file=new File(['jpeg'], 'scene.jpg', {type:'image/jpeg'});Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('jpeg').buffer});fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'),{target:{files:[file]}});
     expect(await screen.findByRole('heading', { name: 'scene.jpg' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
-    expect(screen.queryByText(/C2PA ·/)).toBeNull();
+    expect(screen.getByText('C2PA · Credential check unavailable')).toBeTruthy();
     expect(screen.queryByText('Bundle integrity verified')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
     const comparison = screen.getByRole('slider', { name: 'Comparison split' });
@@ -52,6 +52,26 @@ describe('Live Inspect Tier 2 controls',()=>{
     fireEvent.click(screen.getByRole('button',{name:'Use Remote Engine'}));
     expect(screen.getByRole('alert').textContent).toContain('Your file will be uploaded');expect(screen.getByLabelText('Remote engine URL')).toBeTruthy();
   });
+  it('puts a failed credential in the uploaded image review summary', async () => {
+    const snapshot = JSON.parse(readFileSync(path.resolve(__dirname, '../../../public/demo/demo_snapshot.json'), 'utf8'));
+    const forensics = snapshot.samples['smp-000'].forensics;
+    mocks.inspectImage.mockResolvedValue({
+      ...fakeImage,
+      forensics: {
+        ...forensics,
+        flags: [],
+        c2pa: { status: 'invalid', detail: 'C2PA reader reported invalid manifest' },
+      },
+    });
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
+    upload('credential.jpg');
+    const findings = within(await screen.findByRole('complementary', { name: 'Image findings' }));
+    expect(findings.getByText('C2PA · Credential check failed')).toBeTruthy();
+    expect(findings.getByText('C2PA reader reported invalid manifest')).toBeTruthy();
+    expect(findings.getByText(/request the original image/)).toBeTruthy();
+    expect(findings.queryByText(/No review flags/)).toBeNull();
+  });
+
   it('accepts ONNX models in the unified dropzone and shows the Tier 1 structural report',async()=>{
     mocks.inspectOnnx.mockResolvedValue({ok:true,result:fakeOnnx});render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null}/>);
     const file=new File(['model'], 'tiny.onnx',{type:'application/octet-stream'});fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'),{target:{files:[file]}});
@@ -368,7 +388,7 @@ describe('inspection request ownership', () => {
     expect(screen.getByText('2'.repeat(64))).toBeTruthy();
     expect(screen.queryByText('1'.repeat(64))).toBeNull();
     expect(screen.queryByText('obsolete failure')).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Inspection complete for b.jpg.');
   });
 
   it('aborts a switched engine request and does not upload the previous file on remote opt-in', async () => {
@@ -459,7 +479,7 @@ describe('inspection request ownership', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     await act(async () => second.resolve(fakeImage));
     expect(screen.getByRole('heading', { name: 'b.jpg' })).toBeTruthy();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Inspection complete for b.jpg.');
   });
 
   it('keeps the browser result on Pyodide failure and retries the same file', async () => {
@@ -473,10 +493,13 @@ describe('inspection request ownership', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('CDN unavailable');
     expect(screen.getByText(fakeImage.sha256)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Retry Pyodide for selected.jpg' }));
+    const retry = screen.getByRole('button', { name: 'Retry Pyodide for selected.jpg' });
+    retry.focus();
+    fireEvent.click(retry);
     expect(await screen.findByText('4'.repeat(64))).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'selected.jpg' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(mocks.runPyodide.mock.calls[0]![1]).toBe(mocks.runPyodide.mock.calls[1]![1]);
+    expect(document.activeElement).toBe(retry);
   });
 });

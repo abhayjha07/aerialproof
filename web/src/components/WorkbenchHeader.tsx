@@ -73,7 +73,10 @@ export function WorkbenchHeader({
                     aria-selected={selected}
                     aria-controls={selected ? `panel-${id}` : undefined}
                     tabIndex={selected ? 0 : -1}
-                    onClick={() => onSelectTab(id)}
+                    onClick={(event) => {
+                      event.currentTarget.focus();
+                      onSelectTab(id);
+                    }}
                     onKeyDown={(event) => {
                       const last = WORKBENCH_TABS.length - 1;
                       const next = {
@@ -108,7 +111,7 @@ export function WorkbenchHeader({
             {missionView && workspace && (
               <p className="mb-1 text-sm text-[#A9B8C5]">Sample mission <span aria-hidden="true">·</span> Simulated telemetry</p>
             )}
-            <h1 id="workspace-title" tabIndex={-1} className="font-display text-2xl font-bold outline-none sm:text-3xl">{title}</h1>
+            <h1 id="workspace-title" tabIndex={-1} className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
           </div>
           {missionView && workspace && (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -179,7 +182,7 @@ function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | 
         <span className="h-2 w-2 rounded-full bg-[#18C29C]" aria-hidden="true" />
         <span className="font-medium text-[#DCEAF2]">API connected</span>
         {workspace.apiBaseUrl ? (
-          <span className="hidden font-mono-tech text-[#8194A5] sm:inline">
+          <span className="hidden min-w-0 break-all font-mono-tech text-[#8194A5] sm:inline">
             {workspace.apiBaseUrl}
           </span>
         ) : null}
@@ -198,7 +201,7 @@ function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | 
           <span className="h-2 w-2 rounded-full bg-[#E6A74B]" aria-hidden="true" />
           Static mode
         </span>
-        <span className="text-[#A9B8C5]">
+        <span className="min-w-0 text-[#A9B8C5] [overflow-wrap:anywhere]">
           {workspace.apiFallbackNotice ?? 'Configured API is unreachable — showing the sample.'}
         </span>
       </div>

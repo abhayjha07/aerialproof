@@ -78,7 +78,7 @@ export function ForensicsInspectorTab({
   return (
     <div className="min-w-0 space-y-6">
       <div>
-        <h2 className="font-display break-words text-xl font-semibold">{activeSample.sample_id}</h2>
+        <h2 className="font-display [overflow-wrap:anywhere] text-xl font-semibold">{activeSample.sample_id}</h2>
         <p className="mt-1 text-sm text-[#A9B8C5]">
           {f.container.format_detected ?? 'Image'} · {f.container.width ?? '—'} × {f.container.height ?? '—'}
           {' · '}{activeSample.predicted_label}
@@ -86,7 +86,7 @@ export function ForensicsInspectorTab({
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <SplitCurtainViewer sample={activeSample} />
-        <ImageFindings review={review.slice(0, 4)} checked={checked} unavailable={unavailable} credential={credential} />
+        <ImageFindings key={activeSample.sample_id} review={review} checked={checked} unavailable={unavailable} credential={credential} />
       </div>
 
       <section aria-label="Sample mission filmstrip" className="min-w-0 border-y border-white/10 py-4">

@@ -19,7 +19,7 @@ export function HeroLanding({
 
       <main className="mx-auto grid max-w-[1320px] items-center gap-9 px-5 py-9 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:gap-12 lg:px-12 lg:py-14">
         <div>
-          <h1 className="font-display max-w-[12ch] text-[clamp(2.65rem,4.6vw,4.5rem)] leading-[1.04] font-bold tracking-[-0.04em]">
+          <h1 id="landing-title" tabIndex={-1} className="font-display max-w-[12ch] text-[clamp(2.65rem,4.6vw,4.5rem)] leading-[1.04] font-bold tracking-[-0.04em]">
             Inspect and verify aerial imagery
           </h1>
           <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-[#A9B8C5] sm:text-lg">
