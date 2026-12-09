@@ -665,18 +665,30 @@ export interface TamperSimulationResponse {
   diff_summary: Record<string, unknown>;
 }
 
-export interface AttackScenarioResult {
-  attack_name: string;
-  target_layer: string;
-  injected_count: number;
+export interface ConfusionMatrix {
   true_positives: number;
   false_positives: number;
   false_negatives: number;
-  n: number;
-  precision: number;
-  recall: number;
-  f1: number;
-  detected_flags: string[];
+  true_negatives: number;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+}
+
+export interface AttackScenarioResult {
+  attack_name: string;
+  target_layer: string;
+  detector_signals: string[];
+  detector: ConfusionMatrix | null;
+  policy_escalation: ConfusionMatrix | null;
+  integrity_check: {
+    signal: string;
+    injected_rejections: number;
+    injected_total: number;
+    clean_rejections: number;
+    clean_total: number;
+  } | null;
+  batch_shift_detected: boolean | null;
   latency_ms: number;
 }
 
@@ -688,11 +700,13 @@ export interface StageLatencyMetrics {
 }
 
 export interface BenchmarkReport {
+  scoring_version: 2;
   seed: number;
   total_samples: number;
-  clean_water_false_positive_rate: number;
-  overall_detection_rate: number;
-  deterministic_guarantees: AttackScenarioResult[];
+  clean_water_escalations: number;
+  clean_water_total: number;
+  clean_batch_shift_detected: boolean;
+  deterministic_checks: AttackScenarioResult[];
   statistical_detection: AttackScenarioResult[];
   scenarios: AttackScenarioResult[];
   stage_latencies: StageLatencyMetrics[];

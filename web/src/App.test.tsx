@@ -141,8 +141,15 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     // 4. Switch to Tab 6: Benchmark & Policy
     fireEvent.click(screen.getByRole('tab', { name: /Benchmark & Policy/i }));
     await waitFor(() => {
-      expect(screen.getByText('Deterministic Guarantees (By Construction)')).toBeTruthy();
-      expect(screen.getByText('Statistical Detection (Synthetic Baseline — Curves & CIs Pending Phase 5)')).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Deterministic integrity checks' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Batch shift' })).toBeTruthy();
+      const detector = screen.getByRole('table', { name: 'Synthetic per-image detector performance' });
+      const escalation = screen.getByRole('table', { name: 'Synthetic per-image policy escalation' });
+      expect(within(detector).getByText('label_flip')).toBeTruthy();
+      expect(within(detector).getByText('RG_LABEL_FLIP_SUSPECTED')).toBeTruthy();
+      expect(within(escalation).getByText('label_flip')).toBeTruthy();
+      expect(within(detector).queryByText('trailing_bytes')).toBeNull();
+      expect(within(escalation).getByText('trailing_bytes')).toBeTruthy();
     });
     expect(screen.getByText('silent_model_swap')).toBeTruthy();
     expect(screen.getByText('post_hoc_report_tamper')).toBeTruthy();

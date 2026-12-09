@@ -80,7 +80,14 @@ Run `.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000` to use the loca
 
 ### Benchmark scope
 
-The [benchmark suite](engine/attacks/benchmark.py) separates deterministic integrity checks from statistical image, dataset and telemetry diagnostics. The statistical results use seeded synthetic scenarios. They provide no field accuracy estimate. [Benchmark tests](tests/test_attacks_benchmark.py)
+The [benchmark suite](engine/attacks/benchmark.py) reports single-seed synthetic outcomes. The inputs and thresholds are fixed for this run. These results provide no field accuracy estimate.
+
+- **Per-image detector performance** counts only the scenario's named signals. The same signals are required on positives (images labeled with that injection) and negatives (other images in the run). Precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is 2TP / (2TP + FP + FN). A metric is unavailable when its denominator is zero or no attributable signal is defined. A detector with a defined signal that misses every labeled positive has zero recall.
+- **Per-image policy escalation** uses the same image populations. A decision other than `VERIFIED_FOR_REVIEW` counts on either class, including when batch or contributor flags contribute to the decision. This describes review workload. The clean calm-water summary gives escalated images over all calm-water images in the clean run.
+- **Batch shift** shows one outcome per run, including the clean baseline. It never earns per-image detector credit.
+- **Deterministic integrity checks** report injected and clean flag counts separately. The JPEG trailing-byte check uses images in its injection run. Bundle and model checks each compare one injected case with the clean baseline.
+
+Benchmark JSON uses `scoring_version: 2`. It replaces the legacy aggregate detection rate and mixed scenario scores. [Benchmark tests](tests/test_attacks_benchmark.py)
 
 ## API Endpoints (`api/app.py`)
 

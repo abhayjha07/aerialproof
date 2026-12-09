@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import time
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
@@ -9,11 +10,14 @@ import numpy as np
 from engine.attacks.models import (
     AttackScenarioResult,
     BenchmarkReport,
+    ConfusionMatrix,
+    IntegrityCheckResult,
     StageLatencyMetrics,
 )
 from engine.attacks.pipeline import MissionRunner
 from engine.attacks.injectors import inject_telemetry_hash_tamper_attack
 from engine.crypto.bundle import verify_bundle
+from engine.policy.models import EvidenceConfidenceMap
 
 _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
     ("splice", "Stage 2: Spatial ELA / SRM", "sample"),
@@ -26,14 +30,55 @@ _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
     ("post_hoc_report_tamper", "Stage 5: Bundle Ed25519 + Merkle", "mission"),
     ("telemetry_hash_tamper", "Stage 1: Signed Telemetry Content Hash + Ed25519", "telemetry"),
 )
-_DETERMINISTIC = {"post_hoc_report_tamper", "silent_model_swap", "trailing_bytes", "telemetry_hash_tamper"}
+# Only the policy gates tied to the labeled condition earn detector credit.
+# Dataset shift is batch-wide and contributor quarantine is contributor-wide.
+_SAMPLE_SIGNALS = {
+    "splice": ("RG_ELA_SPLICE_RESIDUAL", "RG_SRM_NOISE_RESIDUAL"),
+    "trailing_bytes": ("HG_TRAILING_EOI_PAYLOAD",),
+    "telemetry_spoof": ("HG_KINEMATIC_VIOLATION", "RG_VERTICAL_SPEED_ANOMALY"),
+    "near_dup_flood": ("RG_NEAR_DUPLICATE_CLUSTER",),
+    "ood_injection": ("HG_SEVERE_OOD_OUTLIER", "RG_OOD_BORDERLINE"),
+    "label_flip": ("RG_LABEL_FLIP_SUSPECTED",),
+}
 
 
-def _prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
-    prec = float(tp) / float(tp + fp) if (tp + fp) > 0 else 1.0
-    rec = float(tp) / float(tp + fn) if (tp + fn) > 0 else 1.0
-    f1 = (2.0 * prec * rec / (prec + rec)) if (prec + rec) > 0.0 else 0.0
-    return round(prec, 4), round(rec, 4), round(f1, 4)
+def _ratio(numerator: int, denominator: int) -> float | None:
+    return round(numerator / denominator, 4) if denominator else None
+
+
+def _confusion(outcomes: Iterable[tuple[bool, bool]]) -> ConfusionMatrix:
+    tp = fp = fn = tn = 0
+    for labeled, predicted in outcomes:
+        if predicted:
+            if labeled:
+                tp += 1
+            else:
+                fp += 1
+        elif labeled:
+            fn += 1
+        else:
+            tn += 1
+
+    return ConfusionMatrix(
+        true_positives=tp, false_positives=fp, false_negatives=fn, true_negatives=tn,
+        precision=_ratio(tp, tp + fp),
+        recall=_ratio(tp, tp + fn),
+        f1=_ratio(2 * tp, 2 * tp + fp + fn),
+    )
+
+
+def _score_images(
+    samples: Iterable[tuple[bool, EvidenceConfidenceMap]], signals: tuple[str, ...]
+) -> tuple[ConfusionMatrix | None, ConfusionMatrix]:
+    rows = list(samples)
+    detector = _confusion(
+        (labeled, any(signal in (*row.hard_gate_failures, *row.review_triggers) for signal in signals))
+        for labeled, row in rows
+    ) if signals else None
+    escalation = _confusion(
+        (labeled, row.decision != "VERIFIED_FOR_REVIEW") for labeled, row in rows
+    )
+    return detector, escalation
 
 
 def run_adversarial_benchmark(
@@ -72,10 +117,6 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
         for s in water_samples
         if clean_map_by_id[s.sample_id].decision != "VERIFIED_FOR_REVIEW"
     )
-    clean_water_fpr = (
-        round(float(water_fps) / float(len(water_samples)), 4) if water_samples else 0.0
-    )
-
     scenarios: list[AttackScenarioResult] = []
     total_samples_evaluated = len(clean_run.samples)
 
@@ -93,90 +134,55 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
         total_samples_evaluated += len(run.samples)
 
         maps_by_id = {m.sample_id: m for m in run.policy_report.sample_maps}
-        flags_seen: set[str] = set()
-
-        if scope == "sample":
-            attacked = [s for s in run.samples if s.is_attacked]
-            clean = [s for s in run.samples if not s.is_attacked]
-
-            # Note: batch-wide shift/quarantine gates may fire on non-attacked samples from same contributor
-            # or batch shift; attribute sample-level detection directly by specific sample triggers/decisions.
-            tp = 0
-            fn = 0
-            for s in attacked:
-                m = maps_by_id[s.sample_id]
-                flags_seen.update(m.hard_gate_failures + m.review_triggers)
-                if m.decision != "VERIFIED_FOR_REVIEW":
-                    tp += 1
-                else:
-                    fn += 1
-
-            # For FP, count clean samples flagged specifically for sample-local or contributor-local errors
-            # excluding global batch shift (RG_DATASET_SHIFT) triggered intentionally by injected OOD attacks.
-            fp = 0
-            for s in clean:
-                m = maps_by_id[s.sample_id]
-                local_triggers = [
-                    g
-                    for g in (m.hard_gate_failures + m.review_triggers)
-                    if g != "RG_DATASET_SHIFT"
-                ]
-                if local_triggers:
-                    fp += 1
-            injected_count = len(attacked)
-        elif scope == "telemetry":
-            tampered_path = root_dir / f"{attack_name}.aproof"
-            inject_telemetry_hash_tamper_attack(Path(run.bundle_path), tampered_path)
-            verification = verify_bundle(tampered_path)
-            detected = not verification.verified
-            injected_count, tp, fn = 1, int(detected), int(not detected)
-            fp = 1 if not clean_run.bundle_verification.verified else 0
-            flags_seen.update(f"{failure.layer.upper()}_INTEGRITY_FAILED" for failure in verification.failures)
-        else:
-            injected_count = 1
-            if attack_name == "silent_model_swap":
-                detected = (
-                    "MODEL_WEIGHTS_MUTATED" in run.model_audit.flags
-                    or "CANARY_DIVERGENCE" in run.model_audit.flags
-                )
-                flags_seen.update(run.model_audit.flags)
-                fp = (
-                    1
-                    if (
-                        "MODEL_WEIGHTS_MUTATED" in clean_run.model_audit.flags
-                        or "CANARY_DIVERGENCE" in clean_run.model_audit.flags
-                    )
-                    else 0
-                )
-            else:  # post_hoc_report_tamper
-                detected = not run.bundle_verification.verified
-                flags_seen.add(f"BUNDLE_{run.bundle_verification.status}")
-                fp = 1 if not clean_run.bundle_verification.verified else 0
-
-            tp = 1 if detected else 0
-            fn = 0 if detected else 1
-
-        prec, rec, f1 = _prf(tp, fp, fn)
-        scenarios.append(
-            AttackScenarioResult(
-                attack_name=attack_name,
-                target_layer=target_layer,
-                injected_count=injected_count,
-                true_positives=tp,
-                false_positives=fp,
-                false_negatives=fn,
-                n=injected_count,
-                precision=prec,
-                recall=rec,
-                f1=f1,
-                detected_flags=sorted(flags_seen),
-                latency_ms=elapsed_ms,
-            )
+        scenario = AttackScenarioResult(
+            attack_name=attack_name, target_layer=target_layer, latency_ms=elapsed_ms
         )
-
-    total_tp = sum(s.true_positives for s in scenarios)
-    total_inj = sum(s.injected_count for s in scenarios)
-    overall_detection = round(float(total_tp) / float(max(total_inj, 1)), 4)
+        if scope == "sample":
+            signals = _SAMPLE_SIGNALS.get(attack_name, ())
+            detector, escalation = _score_images(
+                ((s.attack_tag == attack_name, maps_by_id[s.sample_id]) for s in run.samples),
+                signals,
+            )
+            scenario = scenario.model_copy(update={
+                "detector_signals": list(signals),
+                "detector": detector,
+                "policy_escalation": escalation,
+                "batch_shift_detected": run.dataset_audit.shift_report.shift_detected,
+            })
+            if attack_name == "trailing_bytes" and detector is not None:
+                scenario = scenario.model_copy(update={
+                    "detector": None,
+                    "integrity_check": IntegrityCheckResult(
+                        signal=signals[0],
+                        injected_rejections=detector.true_positives,
+                        injected_total=detector.true_positives + detector.false_negatives,
+                        clean_rejections=detector.false_positives,
+                        clean_total=detector.false_positives + detector.true_negatives,
+                    ),
+                })
+        else:
+            if attack_name == "silent_model_swap":
+                identity_flags = {"MODEL_WEIGHTS_MUTATED", "CANARY_DIVERGENCE"}
+                signal = "Model weight mutation or canary divergence"
+                detected = bool(identity_flags.intersection(run.model_audit.flags))
+                clean_rejected = bool(identity_flags.intersection(clean_run.model_audit.flags))
+            else:
+                verification = run.bundle_verification
+                if scope == "telemetry":
+                    tampered_path = root_dir / f"{attack_name}.aproof"
+                    inject_telemetry_hash_tamper_attack(Path(run.bundle_path), tampered_path)
+                    verification = verify_bundle(tampered_path)
+                signal = "Bundle tamper verdict"
+                detected = verification.status == "TAMPERED"
+                clean_rejected = clean_run.bundle_verification.status == "TAMPERED"
+            scenario = scenario.model_copy(update={
+                "integrity_check": IntegrityCheckResult(
+                    signal=signal,
+                    injected_rejections=int(detected), injected_total=1,
+                    clean_rejections=int(clean_rejected), clean_total=1,
+                ),
+            })
+        scenarios.append(scenario)
 
     stage_latencies: list[StageLatencyMetrics] = []
     for st_name in sorted(stage_samples):
@@ -190,26 +196,65 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
             )
         )
 
-    deterministic = [s for s in scenarios if s.attack_name in _DETERMINISTIC]
-    statistical = [s for s in scenarios if s.attack_name not in _DETERMINISTIC]
-    note = "Single-seed synthetic baseline checks; Phase 5 multi-seed curves, AUROC, and bootstrap 95% CIs are pending."
-    lines = ["Deterministic (by construction)", "", "| Scenario | n | TP | FP | FN | Precision | Recall | Detection | F1 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for sc in deterministic:
-        lines.append(f"| `{sc.attack_name}` | {sc.n} | {sc.true_positives} | {sc.false_positives} | {sc.false_negatives} | {sc.precision:.3f} | {sc.recall:.3f} | {sc.recall:.3f} | {sc.f1:.3f} |")
-    lines += ["", f"Statistical detection — {note}", "", "| Scenario | n | TP | FP | FN | Precision | Recall | Detection | F1 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for sc in statistical:
-        lines.append(f"| `{sc.attack_name}` | {sc.n} | {sc.true_positives} | {sc.false_positives} | {sc.false_negatives} | {sc.precision:.3f} | {sc.recall:.3f} | {sc.recall:.3f} | {sc.f1:.3f} |")
-    lines += ["", note]
-    markdown_table = "\n".join(lines)
+    deterministic = [s for s in scenarios if s.integrity_check is not None]
+    statistical = [s for s in scenarios if s.integrity_check is None]
+    clean_shift = clean_run.dataset_audit.shift_report.shift_detected
 
     return BenchmarkReport(
         seed=seed,
         total_samples=total_samples_evaluated,
-        clean_water_false_positive_rate=clean_water_fpr,
-        overall_detection_rate=overall_detection,
-        deterministic_guarantees=deterministic,
+        clean_water_escalations=water_fps,
+        clean_water_total=len(water_samples),
+        clean_batch_shift_detected=clean_shift,
+        deterministic_checks=deterministic,
         statistical_detection=statistical,
         scenarios=scenarios,
         stage_latencies=stage_latencies,
-        markdown_table=markdown_table,
+        markdown_table=_format_summary(scenarios, clean_shift),
     )
+
+
+def _format_summary(scenarios: list[AttackScenarioResult], clean_shift: bool) -> str:
+    lines = ["Synthetic benchmark outcomes (single seed)"]
+    for title, field in (
+        ("Image detector signals", "detector"),
+        ("Image policy escalation (any reason)", "policy_escalation"),
+    ):
+        lines += [
+            "", title, "",
+            "| Scenario | TP | FP | FN | TN | Precision | Recall | F1 |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for scenario in scenarios:
+            if scenario.batch_shift_detected is None or (field == "detector" and scenario.integrity_check):
+                continue
+            matrix = getattr(scenario, field)
+            cells = (
+                [
+                    matrix.true_positives, matrix.false_positives, matrix.false_negatives,
+                    matrix.true_negatives, matrix.precision, matrix.recall, matrix.f1,
+                ] if matrix else [None] * 7
+            )
+            lines.append("| " + " | ".join(
+                [scenario.attack_name, *("Unavailable" if value is None else str(value) for value in cells)]
+            ) + " |")
+    lines += [
+        "",
+        "Precision = TP/(TP+FP). Recall = TP/(TP+FN). F1 = 2TP/(2TP+FP+FN).",
+        "",
+        "Deterministic integrity checks",
+        "",
+        "| Scenario | Signal | Injected flagged / total | Clean flagged / total |",
+        "|---|---|---:|---:|",
+    ]
+    for scenario in scenarios:
+        if (check := scenario.integrity_check) is not None:
+            lines.append(
+                f"| {scenario.attack_name} | {check.signal} | {check.injected_rejections}/{check.injected_total} "
+                f"| {check.clean_rejections}/{check.clean_total} |"
+            )
+    lines += ["", "Batch shift (one result per run)", "", f"- Clean baseline: {clean_shift}"]
+    for scenario in scenarios:
+        if scenario.batch_shift_detected is not None:
+            lines.append(f"- {scenario.attack_name}: {scenario.batch_shift_detected}")
+    return "\n".join(lines)

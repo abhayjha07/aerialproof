@@ -34,31 +34,45 @@ export function BenchmarkPolicyTab({
     p95_ms: Number(s.p95_ms.toFixed(2)),
     mean_ms: Number(s.mean_ms.toFixed(2)),
   }));
-  const renderSuite = (scenarios: BenchmarkReport['scenarios'], caption: string) => (
-    <div className="overflow-x-auto rounded-md border border-[rgba(220,234,242,0.08)]">
-      <table className="min-w-[780px] w-full border-collapse text-left font-mono-tech text-xs">
+  const renderScores = (
+    scenarios: BenchmarkReport['scenarios'],
+    field: 'detector' | 'policy_escalation',
+    caption: string,
+  ) => (
+    <div className="overflow-x-auto rounded-md border border-white/10">
+      <table className="w-full min-w-[630px] border-collapse text-left font-mono-tech text-xs">
         <caption className="visually-hidden">{caption}</caption>
-        <thead className="bg-[#0E1722] text-[10px] uppercase tracking-wider text-[#8194A5]"><tr>
-          <th className="px-3 py-2.5">Scenario</th><th className="px-3 py-2.5">Target Layer</th>
-          <th className="px-3 py-2.5 text-right">n</th><th className="px-3 py-2.5 text-right">TP</th>
-          <th className="px-3 py-2.5 text-right">FP</th><th className="px-3 py-2.5 text-right">FN</th>
-          <th className="px-3 py-2.5 text-right">Precision</th><th className="px-3 py-2.5 text-right">Recall</th>
-          <th className="px-3 py-2.5 text-right">Detection</th><th className="px-3 py-2.5 text-right">F1</th><th className="px-3 py-2.5 text-right">Latency (ms)</th>
-        </tr></thead>
-        <tbody className="divide-y divide-[rgba(220,234,242,0.06)] bg-[#05090E]">
-          {scenarios.map((sc) => <tr key={sc.attack_name} className="hover:bg-[#0E1722]">
-            <th scope="row" className="px-3 py-2 font-semibold text-[#13C8E8]">{sc.attack_name}</th>
-            <td className="px-3 py-2 text-[#8194A5]">{sc.target_layer}</td>
-            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.n}</td>
-            <td className="px-3 py-2 text-right text-[#18C29C]">{sc.true_positives}</td>
-            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_positives}</td>
-            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.false_negatives}</td>
-            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.precision.toFixed(3)}</td>
-            <td className="px-3 py-2 text-right text-[#DCEAF2]">{sc.recall.toFixed(3)}</td>
-            <td className="px-3 py-2 text-right text-[#18C29C]">{sc.recall.toFixed(3)}</td>
-            <td className="px-3 py-2 text-right font-bold text-[#DCEAF2]">{sc.f1.toFixed(3)}</td>
-            <td className="px-3 py-2 text-right text-[#8194A5]">{sc.latency_ms.toFixed(1)}</td>
-          </tr>)}
+        <thead className="bg-[#0E1722] text-[#A9B8C5]">
+          <tr>{['Scenario', 'TP', 'FP', 'FN', 'TN', 'Precision', 'Recall', 'F1'].map(label => (
+            <th key={label} scope="col" className="px-3 py-2">{label}</th>
+          ))}</tr>
+        </thead>
+        <tbody className="divide-y divide-white/10">
+          {scenarios.map(scenario => {
+            const score = scenario[field];
+            return (
+              <tr key={scenario.attack_name}>
+                <th scope="row" className="px-3 py-2 text-[#DCEAF2]">
+                  {scenario.attack_name}
+                  {field === 'detector' && (
+                    <span className="block font-normal text-[#A9B8C5]">
+                      {scenario.detector_signals.join(', ') || 'No attributable signal defined'}
+                    </span>
+                  )}
+                </th>
+                {score ? (
+                  <>
+                    {[score.true_positives, score.false_positives, score.false_negatives, score.true_negatives].map((n, i) => (
+                      <td key={i} className="px-3 py-2">{n}</td>
+                    ))}
+                    {[score.precision, score.recall, score.f1].map((value, i) => (
+                      <td key={i} className="px-3 py-2">{value?.toFixed(3) ?? 'Unavailable'}</td>
+                    ))}
+                  </>
+                ) : <td colSpan={7} className="px-3 py-2">Unavailable</td>}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -105,40 +119,60 @@ export function BenchmarkPolicyTab({
         </button>
       </div>
 
-      <section aria-label="Benchmark Summary KPIs">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {benchmark.scoring_version !== 2 ? (
+        <p role="status">This benchmark uses legacy scoring. Run a fresh benchmark with the updated engine.</p>
+      ) : <>
+        <section aria-label="Benchmark summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <MetricTile
-            label="Clean Calm-Water FPR"
-            value={`${(benchmark.clean_water_false_positive_rate * 100).toFixed(2)}%`}
-            sublabel="Seeded synthetic calm-water baseline"
-            tone={benchmark.clean_water_false_positive_rate <= 0.15 ? 'emerald' : 'crimson'}
+            label="Clean calm-water policy escalations"
+            value={benchmark.clean_water_total ? `${benchmark.clean_water_escalations}/${benchmark.clean_water_total}` : 'Unavailable'}
+            sublabel="Escalated images out of all calm-water images in the clean run"
           />
-          <MetricTile
-            label="Total Samples Evaluated"
-            value={benchmark.total_samples}
-            sublabel="Across clean + attack runs"
-          />
-          <MetricTile
-            label="Attack Vectors Covered"
-            value={benchmark.deterministic_guarantees.length + benchmark.statistical_detection.length}
-            sublabel={`seed=${benchmark.seed}`}
-            tone="sky"
-          />
-        </div>
-      </section>
+          <MetricTile label="Image evaluations" value={benchmark.total_samples} sublabel="Across all synthetic runs" />
+          <MetricTile label="Scenarios" value={benchmark.scenarios.length} sublabel={`seed=${benchmark.seed}`} />
+        </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section className="ws-panel ws-corner-ticks space-y-3 rounded-lg p-4">
-          <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">Deterministic Guarantees (By Construction)</h2>
-          <p className="text-xs text-[#8194A5]">Deterministic (by construction): detection rate of 1.000 is expected for these cryptographic and identity integrity checks.</p>
-          {renderSuite(benchmark.deterministic_guarantees, 'Deterministic guarantees (by construction)')}
+        <section className="ws-panel min-w-0 space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold">Per-image detector performance</h2>
+          <p className="text-xs text-[#A9B8C5]">
+            Only the listed signals count. Positives carry the scenario label. Negatives are the other images in that run.
+            Precision uses flagged images, recall uses labeled positives, and F1 uses 2TP / (2TP + FP + FN).
+            Rates with a zero denominator are unavailable.
+          </p>
+          {renderScores(benchmark.statistical_detection, 'detector', 'Synthetic per-image detector performance')}
         </section>
-        <section className="ws-panel ws-corner-ticks space-y-3 rounded-lg p-4">
-          <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">Statistical Detection (Synthetic Baseline — Curves &amp; CIs Pending Phase 5)</h2>
-          {renderSuite(benchmark.statistical_detection, 'Statistical detection synthetic baseline')}
-          <p className="text-xs text-[#8194A5]">Single-seed synthetic baseline checks; Phase 5 multi-seed curves, AUROC, and bootstrap 95% CIs are pending.</p>
+        <section className="ws-panel min-w-0 space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold">Per-image policy escalation</h2>
+          <p className="text-xs text-[#A9B8C5]">
+            Any decision other than Verified for Review counts on either class, including decisions affected by batch-wide flags.
+            These counts describe review workload.
+          </p>
+          {renderScores(benchmark.scenarios.filter(s => s.batch_shift_detected !== null), 'policy_escalation', 'Synthetic per-image policy escalation')}
         </section>
-      </div>
+        <section className="ws-panel min-w-0 space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold">Deterministic integrity checks</h2>
+          <p className="text-xs text-[#A9B8C5]">How often each named check flagged the injected and clean cases in this run.</p>
+          <ul className="space-y-2 text-xs">
+            {benchmark.deterministic_checks.map(({attack_name, integrity_check: check}) => check && (
+              <li key={attack_name}>
+                <strong>{attack_name}</strong> ({check.signal}) ·
+                Injected {check.injected_rejections}/{check.injected_total} flagged ·
+                Clean {check.clean_rejections}/{check.clean_total} flagged
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="ws-panel min-w-0 space-y-3 rounded-lg p-4">
+          <h2 className="font-display text-sm font-semibold">Batch shift</h2>
+          <p className="text-xs text-[#A9B8C5]">One shift outcome per synthetic run.</p>
+          <ul className="space-y-1 text-xs">
+            <li>Clean baseline · {benchmark.clean_batch_shift_detected ? 'Shift flagged' : 'No shift flagged'}</li>
+            {benchmark.scenarios.filter(s => s.batch_shift_detected !== null).map(s => (
+              <li key={s.attack_name}>{s.attack_name} · {s.batch_shift_detected ? 'Shift flagged' : 'No shift flagged'}</li>
+            ))}
+          </ul>
+        </section>
+      </>}
 
       {/* Stage Latencies + Active Policy-as-Code */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

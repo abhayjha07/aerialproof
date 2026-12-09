@@ -134,8 +134,9 @@ def test_api_full_mission_lifecycle_and_tamper_simulation(tmp_path: Path) -> Non
     res_bench = client.post("/api/benchmark/run")
     assert res_bench.status_code == 200
     report = res_bench.json()["report"]
+    assert report["scoring_version"] == 2
     assert len(report["scenarios"]) == 9
-    assert {s["attack_name"] for s in report["deterministic_guarantees"]} == {
+    assert {s["attack_name"] for s in report["deterministic_checks"]} == {
         "post_hoc_report_tamper", "silent_model_swap", "trailing_bytes", "telemetry_hash_tamper"
     }
     assert {s["attack_name"] for s in report["statistical_detection"]} == {

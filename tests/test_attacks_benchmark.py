@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from engine.attacks.benchmark import run_adversarial_benchmark
+from engine.attacks.benchmark import _score_images, run_adversarial_benchmark
 from engine.attacks.pipeline import MissionRunner
+from engine.policy.models import EvidenceConfidenceMap
 
 
 def test_mission_runner_clean_baseline_and_all_attacks(tmp_path: Path) -> None:
@@ -35,38 +36,80 @@ def test_mission_runner_clean_baseline_and_all_attacks(tmp_path: Path) -> None:
 def test_adversarial_benchmark_split_suites_and_markdown_table(tmp_path: Path) -> None:
     report = run_adversarial_benchmark(seed=42, workspace_dir=tmp_path)
     assert len(report.scenarios) == 9
-    assert report.clean_water_false_positive_rate <= 0.15
-    assert report.overall_detection_rate >= 0.90
+    assert report.scoring_version == 2
+    assert report.clean_water_total > 0
+    assert report.clean_water_escalations == 0
 
-    by_name = {sc.attack_name: sc for sc in report.scenarios}
-    for name, sc in by_name.items():
-        assert sc.f1 >= 0.85, f"Scenario {name} F1={sc.f1} below 0.85"
-
-    assert {s.attack_name for s in report.deterministic_guarantees} == {
+    assert {s.attack_name for s in report.deterministic_checks} == {
         "post_hoc_report_tamper", "silent_model_swap", "trailing_bytes", "telemetry_hash_tamper"
     }
     assert {s.attack_name for s in report.statistical_detection} == {
         "splice", "telemetry_spoof", "near_dup_flood", "ood_injection", "label_flip"
     }
-    assert not ({s.attack_name for s in report.deterministic_guarantees} & {s.attack_name for s in report.statistical_detection})
-    assert len(report.deterministic_guarantees) + len(report.statistical_detection) == len(report.scenarios)
-    assert all(s.f1 == 1.0 for s in report.deterministic_guarantees)
-    assert all(s.n == s.injected_count and s.recall == 1.0 for s in report.deterministic_guarantees)
-    # Statistical metrics are synthetic baseline checks, not generalization guarantees.
-    for hard_name in (
-        "trailing_bytes",
-        "telemetry_spoof",
-    ):
-        assert by_name[hard_name].f1 == 1.0, f"{hard_name} F1={by_name[hard_name].f1}"
+    for scenario in report.deterministic_checks:
+        check = scenario.integrity_check
+        assert check is not None
+        assert check.injected_rejections == check.injected_total == 1
+        assert check.clean_rejections == 0
+        assert check.clean_total > 0
+        assert scenario.detector is None
 
+    for scenario in report.statistical_detection:
+        detector, policy = scenario.detector, scenario.policy_escalation
+        assert detector is not None and policy is not None
+        assert scenario.batch_shift_detected is not None
+        assert detector.true_positives + detector.false_negatives == policy.true_positives + policy.false_negatives
+        assert detector.false_positives + detector.true_negatives == policy.false_positives + policy.true_negatives
+    by_name = {s.attack_name: s for s in report.scenarios}
+    assert by_name["telemetry_spoof"].detector.recall == 1.0
     assert len(report.stage_latencies) == 6
-    assert "Deterministic (by construction)" in report.markdown_table
-    assert "| Detection |" in report.markdown_table
-    assert "| 1.000 | 1.000 |" in report.markdown_table
-    assert "Single-seed synthetic baseline" in report.markdown_table
-    assert "bootstrap 95% CIs" in report.markdown_table
-    for name in by_name:
-        assert f"`{name}`" in report.markdown_table
+    assert "Image detector signals" in report.markdown_table
+    assert "Image policy escalation" in report.markdown_table
+    assert "Deterministic integrity checks" in report.markdown_table
+    assert "Batch shift (one result per run)" in report.markdown_table
+
+
+def _policy_map(*review: str) -> EvidenceConfidenceMap:
+    return EvidenceConfidenceMap(
+        sample_id="fixture", contributor_id="fixture",
+        decision="MANUAL_REVIEW_REQUIRED" if review else "VERIFIED_FOR_REVIEW",
+        audit_status_notice="", policy_version="fixture", policy_digest="fixture",
+        axes={}, review_triggers=list(review),
+    )
+
+
+def test_attribution_and_policy_use_symmetric_image_rules() -> None:
+    signal = "RG_ELA_SPLICE_RESIDUAL"
+    unrelated = "RG_GLOBAL_BLUR"
+    batch = "RG_DATASET_SHIFT"
+    detector, policy = _score_images([
+        (True, _policy_map(unrelated)),
+        (True, _policy_map(batch)),
+        (True, _policy_map(signal, unrelated)),
+        (False, _policy_map(batch)),
+        (False, _policy_map(signal, unrelated)),
+        (False, _policy_map()),
+    ], (signal,))
+    assert detector.model_dump() == dict(
+        true_positives=1, false_positives=1, false_negatives=2, true_negatives=2,
+        precision=0.5, recall=0.3333, f1=0.4,
+    )
+    assert policy.model_dump() == dict(
+        true_positives=3, false_positives=2, false_negatives=0, true_negatives=1,
+        precision=0.6, recall=1.0, f1=0.75,
+    )
+
+
+def test_unavailable_attribution_and_zero_denominators() -> None:
+    rows = [(True, _policy_map("RG_DATASET_SHIFT"))]
+    detector, policy = _score_images(rows, ())
+    assert detector is None and policy.recall == 1.0
+    detector, _ = _score_images(rows, ("RG_OOD_BORDERLINE",))
+    assert detector.precision is None
+    assert detector.recall == detector.f1 == 0.0
+    detector, policy = _score_images([], ("RG_OOD_BORDERLINE",))
+    for matrix in (detector, policy):
+        assert matrix.precision is matrix.recall is matrix.f1 is None
 
 
 def _write_offline_real_corpus_fixture(root: Path) -> Path:

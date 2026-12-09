@@ -23,22 +23,38 @@ AttackName = Literal[
 ]
 
 
+class ConfusionMatrix(BaseModel):
+    """Counts and derived rates for one decision rule and one population."""
+
+    true_positives: int
+    false_positives: int
+    false_negatives: int
+    true_negatives: int
+    precision: float | None
+    recall: float | None
+    f1: float | None
+
+
+class IntegrityCheckResult(BaseModel):
+    signal: str
+    injected_rejections: int
+    injected_total: int
+    clean_rejections: int
+    clean_total: int
+
+
 class AttackScenarioResult(BaseModel):
-    """Detection precision/recall/F1 metrics for a single adversarial attack vector."""
+    """Attributable detections and policy decisions for one synthetic scenario."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     attack_name: str
     target_layer: str
-    injected_count: int
-    true_positives: int
-    false_positives: int
-    false_negatives: int
-    n: int = Field(ge=0, description="Injected positive samples evaluated in this scenario")
-    precision: float = Field(ge=0.0, le=1.0)
-    recall: float = Field(ge=0.0, le=1.0)
-    f1: float = Field(ge=0.0, le=1.0)
-    detected_flags: list[str] = Field(default_factory=list)
+    detector_signals: list[str] = Field(default_factory=list)
+    detector: ConfusionMatrix | None = None
+    policy_escalation: ConfusionMatrix | None = None
+    integrity_check: IntegrityCheckResult | None = None
+    batch_shift_detected: bool | None = None
     latency_ms: float = Field(ge=0.0)
 
 
@@ -54,17 +70,18 @@ class StageLatencyMetrics(BaseModel):
 
 
 class BenchmarkReport(BaseModel):
-    """Separated deterministic guarantees and statistical detector baseline results."""
+    """Synthetic benchmark results with separate scoring populations."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    scoring_version: Literal[2] = 2
     seed: int
     total_samples: int
-    clean_water_false_positive_rate: float = Field(ge=0.0, le=1.0)
-    overall_detection_rate: float = Field(ge=0.0, le=1.0)
-    deterministic_guarantees: list[AttackScenarioResult]
+    clean_water_escalations: int
+    clean_water_total: int
+    clean_batch_shift_detected: bool
+    deterministic_checks: list[AttackScenarioResult]
     statistical_detection: list[AttackScenarioResult]
-    # Compatibility accessor retained in JSON for existing consumers.
     scenarios: list[AttackScenarioResult]
     stage_latencies: list[StageLatencyMetrics]
     markdown_table: str
