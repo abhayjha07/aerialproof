@@ -22,10 +22,16 @@ import {
 import { parseStrictJson } from './jcs';
 
 export type WorkbenchMode = 'LIVE ENGINE' | 'STATIC DEMO';
+export type ApiConnectionStatus = 'connected' | 'static' | 'fallback';
+export type ApiFallbackReason = 'configured_unreachable' | 'session_lost' | null;
 
 export interface ActiveWorkspaceData {
   mode: WorkbenchMode;
   apiBaseUrl: string | null;
+  apiStatus: ApiConnectionStatus;
+  attemptedApiUrl: string | null;
+  apiFallbackReason: ApiFallbackReason;
+  apiFallbackNotice: string | null;
   policy: PolicyConfig;
   policyDigest: string;
   missions: MissionSummary[];
@@ -39,13 +45,34 @@ export interface ActiveWorkspaceData {
 }
 
 const DEFAULT_API_URL = 'http://127.0.0.1:8000';
+const LIVE_API_SESSION_STORAGE_KEY = 'aerialproof.lastConnectedApiUrl';
 
-export function resolveApiBaseUrl(): string {
+export function resolveConfiguredApiBaseUrl(): string | null {
   const configured = import.meta.env.VITE_API_URL;
   if (typeof configured === 'string' && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, '');
   }
-  return DEFAULT_API_URL;
+  return null;
+}
+
+export function resolveApiBaseUrl(): string {
+  return resolveConfiguredApiBaseUrl() ?? DEFAULT_API_URL;
+}
+
+function readPreviousLiveApiUrl(): string | null {
+  try {
+    return window.sessionStorage?.getItem(LIVE_API_SESSION_STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function recordConnectedApiUrl(url: string): void {
+  try {
+    window.sessionStorage?.setItem(LIVE_API_SESSION_STORAGE_KEY, url);
+  } catch {
+    // Ignore storage unavailability in restricted browser contexts.
+  }
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 8000): Promise<T> {
@@ -107,6 +134,10 @@ export async function loadMissionBundleFromLiveApi(
   return {
     mode: 'LIVE ENGINE',
     apiBaseUrl,
+    apiStatus: 'connected',
+    attemptedApiUrl: apiBaseUrl,
+    apiFallbackReason: null,
+    apiFallbackNotice: null,
     policy,
     policyDigest,
     missions,
@@ -121,60 +152,91 @@ export async function loadMissionBundleFromLiveApi(
 }
 
 export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
-  const apiBaseUrl = resolveApiBaseUrl();
+  const configuredApiUrl = resolveConfiguredApiBaseUrl();
+  const apiBaseUrl = configuredApiUrl ?? DEFAULT_API_URL;
+  const previousLiveUrl = readPreviousLiveApiUrl();
   const health = await probeLiveBackend(apiBaseUrl, 800);
+  let liveLoadFailed = false;
 
   if (health !== null) {
-    const [policyResp, existingMissions] = await Promise.all([
-      fetchJson<PolicyResponse>(`${apiBaseUrl}/api/policy`),
-      fetchJson<MissionSummary[]>(`${apiBaseUrl}/api/missions`),
-    ]);
+    try {
+      const [policyResp, existingMissions] = await Promise.all([
+        fetchJson<PolicyResponse>(`${apiBaseUrl}/api/policy`),
+        fetchJson<MissionSummary[]>(`${apiBaseUrl}/api/missions`),
+      ]);
 
-    let missions = existingMissions;
-    if (missions.length === 0) {
-      const created = await fetchJson<MissionSummary>(
-        `${apiBaseUrl}/api/missions/run-demo`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            seed: 42,
-            enabled_attacks: [
-              'splice',
-              'trailing_bytes',
-              'telemetry_spoof',
-              'near_dup_flood',
-              'ood_injection',
-              'label_flip',
-            ],
-            mission_name: 'floodnet-uav-demo',
-          }),
-        },
-        30000,
+      let missions = existingMissions;
+      if (missions.length === 0) {
+        const created = await fetchJson<MissionSummary>(
+          `${apiBaseUrl}/api/missions/run-demo`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              seed: 42,
+              enabled_attacks: [
+                'splice',
+                'trailing_bytes',
+                'telemetry_spoof',
+                'near_dup_flood',
+                'ood_injection',
+                'label_flip',
+              ],
+              mission_name: 'floodnet-uav-demo',
+            }),
+          },
+          30000,
+        );
+        missions = [created];
+      }
+
+      const activeMission = missions[0];
+      if (!activeMission) {
+        throw new Error('Live backend returned no missions');
+      }
+
+      const loaded = await loadMissionBundleFromLiveApi(
+        apiBaseUrl,
+        activeMission.mission_id,
+        policyResp.policy,
+        policyResp.policy_digest,
+        missions,
       );
-      missions = [created];
+      recordConnectedApiUrl(apiBaseUrl);
+      return loaded;
+    } catch {
+      liveLoadFailed = true;
     }
-
-    const activeMission = missions[0];
-    if (!activeMission) {
-      throw new Error('Live backend returned no missions');
-    }
-
-    return loadMissionBundleFromLiveApi(
-      apiBaseUrl,
-      activeMission.mission_id,
-      policyResp.policy,
-      policyResp.policy_digest,
-      missions,
-    );
   }
 
   // Static Demo Mode fallback (Netlify / Vercel / GitHub Pages / offline static host)
   const snapshot = await fetchJson<StaticDemoSnapshot>('./demo/demo_snapshot.json', undefined, 15000);
   await validateLoadedNodes(snapshot.dag.nodes);
+
+  let apiStatus: ApiConnectionStatus = 'static';
+  let attemptedApiUrl: string | null = null;
+  let apiFallbackReason: ApiFallbackReason = null;
+  let apiFallbackNotice: string | null = null;
+
+  if (configuredApiUrl !== null) {
+    apiStatus = 'fallback';
+    attemptedApiUrl = configuredApiUrl;
+    apiFallbackReason = 'configured_unreachable';
+    apiFallbackNotice = `Configured API (${configuredApiUrl}) is unreachable — showing the sample.`;
+  } else if (previousLiveUrl === apiBaseUrl || liveLoadFailed) {
+    apiStatus = 'fallback';
+    attemptedApiUrl = apiBaseUrl;
+    apiFallbackReason = 'session_lost';
+    apiFallbackNotice = `Local API (${apiBaseUrl}) is unreachable — showing the sample.`;
+  }
+
   return {
     mode: 'STATIC DEMO',
     apiBaseUrl: null,
+    apiStatus,
+    attemptedApiUrl,
+    apiFallbackReason,
+    apiFallbackNotice,
     policy: snapshot.policy,
     policyDigest: snapshot.policy_digest,
     missions: [snapshot.mission_summary],

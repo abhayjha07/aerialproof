@@ -10,11 +10,17 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+import pytest
 from onnx import TensorProto, helper, numpy_helper
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from api.app import create_app
+from api.app import (
+    CORS_ORIGINS_ENV_VAR,
+    DEFAULT_DEV_CORS_ORIGINS,
+    create_app,
+    resolve_cors_origins,
+)
 from api.export_static_snapshot import export_demo_snapshot
 from engine.crypto.bundle import verify_bundle
 
@@ -256,3 +262,98 @@ def test_model_audit_upload_valid_external_malformed_and_cleans_temp_dir(tmp_pat
     oversized = client.post("/api/model-audit/upload", files={"file": ("large.onnx", valid_bytes, "application/octet-stream")})
     assert oversized.status_code == 413 and oversized.json()["detail"]["code"] == "FILE_TOO_LARGE"
     assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before
+
+
+def test_cors_default_dev_origins_include_documented_5187_and_reject_unlisted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv(CORS_ORIGINS_ENV_VAR, raising=False)
+    app = create_app(storage_dir=tmp_path / "cors_default_store")
+    client = TestClient(app)
+
+    expected_dev = {
+        "http://127.0.0.1:5187",
+        "http://localhost:5187",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+    }
+    assert set(DEFAULT_DEV_CORS_ORIGINS) == expected_dev
+    assert resolve_cors_origins() == list(DEFAULT_DEV_CORS_ORIGINS)
+
+    for origin in DEFAULT_DEV_CORS_ORIGINS:
+        res_get = client.get("/api/health", headers={"Origin": origin})
+        assert res_get.status_code == 200
+        assert res_get.headers.get("access-control-allow-origin") == origin
+
+        res_opt = client.options(
+            "/api/missions/run-demo",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert res_opt.status_code == 200
+        assert res_opt.headers.get("access-control-allow-origin") == origin
+
+    for unlisted in ("http://127.0.0.1:5999", "https://unlisted.example"):
+        res_get = client.get("/api/health", headers={"Origin": unlisted})
+        assert res_get.status_code == 200
+        assert "access-control-allow-origin" not in res_get.headers
+
+        res_opt = client.options(
+            "/api/missions/run-demo",
+            headers={
+                "Origin": unlisted,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert res_opt.status_code == 400
+        assert "access-control-allow-origin" not in res_opt.headers
+
+
+def test_cors_explicit_deployment_allowlist_and_invalid_origin_rejection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(
+        CORS_ORIGINS_ENV_VAR,
+        "https://aerialproof.netlify.app/, https://staging.aerialproof.example",
+    )
+    app = create_app(storage_dir=tmp_path / "cors_deploy_store")
+    client = TestClient(app)
+
+    for allowed in (
+        "https://aerialproof.netlify.app",
+        "https://staging.aerialproof.example",
+    ):
+        res_get = client.get("/api/health", headers={"Origin": allowed})
+        assert res_get.status_code == 200
+        assert res_get.headers.get("access-control-allow-origin") == allowed
+
+        res_opt = client.options(
+            "/api/missions/run-demo",
+            headers={
+                "Origin": allowed,
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        assert res_opt.status_code == 200
+        assert res_opt.headers.get("access-control-allow-origin") == allowed
+
+    for blocked in ("https://evil.example", "http://127.0.0.1:5187"):
+        res_get = client.get("/api/health", headers={"Origin": blocked})
+        assert res_get.status_code == 200
+        assert "access-control-allow-origin" not in res_get.headers
+
+    for bad_value in (
+        "*",
+        "https://*.netlify.app",
+        "https://app.example.com/subpath",
+        "ftp://app.example.com",
+    ):
+        monkeypatch.setenv(CORS_ORIGINS_ENV_VAR, bad_value)
+        with pytest.raises(ValueError):
+            create_app(storage_dir=tmp_path / "cors_bad_store")

@@ -31,6 +31,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -113,6 +115,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
     expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(screen.getByTestId('workspace-status').textContent).toBe('Static mode');
     expect(screen.getByText(/^Sample mission/)).toBeTruthy();
     expect(screen.getByText(/Simulated telemetry · select a waypoint/)).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Mission triage', selected: true })).toBeTruthy();
@@ -140,5 +143,89 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     });
     expect(screen.getByText('silent_model_swap')).toBeTruthy();
     expect(screen.getByText('post_hoc_report_tamper')).toBeTruthy();
+  });
+
+  it('distinguishes API connected from unreachable configured API fallback in header status', async () => {
+    const snapText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
+    const snap = JSON.parse(snapText);
+
+    // 1. Configured API unreachable -> Static mode + clear fallback notice, sample opens cleanly
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8999');
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/health')) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      if (url.endsWith('demo_snapshot.json')) {
+        return Promise.resolve(
+          new Response(snapText, { status: 200, headers: { 'Content-Type': 'application/json' } }),
+        );
+      }
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    });
+
+    const view = render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    const fallbackStatus = screen.getByTestId('workspace-status').textContent ?? '';
+    expect(fallbackStatus).toContain('Static mode');
+    expect(fallbackStatus).toContain('http://127.0.0.1:8999');
+    expect(fallbackStatus).toContain('showing the sample');
+
+    // 2. Live API reachable -> API connected status indicator
+    view.unmount();
+    cleanup();
+    window.sessionStorage.clear();
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8000');
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === 'http://127.0.0.1:8000/api/health') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: 'ok',
+              engine_pure_python: true,
+              policy_version: snap.policy.policy_version,
+              policy_digest: snap.policy_digest,
+              mission_count: 1,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      if (url === 'http://127.0.0.1:8000/api/policy') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ policy: snap.policy, policy_digest: snap.policy_digest }), { status: 200 }),
+        );
+      }
+      if (url === 'http://127.0.0.1:8000/api/missions') {
+        return Promise.resolve(new Response(JSON.stringify([snap.mission_summary]), { status: 200 }));
+      }
+      const mId = snap.mission_summary.mission_id;
+      if (url === `http://127.0.0.1:8000/api/missions/${mId}`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.mission_detail), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${mId}/dag`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.dag), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${mId}/model-audit`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.model_audit), { status: 200 }));
+      }
+      if (url === 'http://127.0.0.1:8000/api/benchmark/latest') {
+        return Promise.resolve(new Response(JSON.stringify({ report: snap.benchmark }), { status: 200 }));
+      }
+      const prefix = `http://127.0.0.1:8000/api/missions/${mId}/samples/`;
+      if (url.startsWith(prefix)) {
+        const sid = url.slice(prefix.length);
+        return Promise.resolve(new Response(JSON.stringify(snap.samples[sid]), { status: 200 }));
+      }
+      return Promise.reject(new Error(`Unexpected live fetch URL: ${url}`));
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('workspace-status').textContent).toContain('API connected');
+    });
   });
 });

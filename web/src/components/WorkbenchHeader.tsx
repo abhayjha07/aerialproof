@@ -46,7 +46,7 @@ export function WorkbenchHeader({
     <>
       <header className="border-b border-white/10 bg-[#0B1016]">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <button
               type="button"
               onClick={onOpenHero}
@@ -56,7 +56,7 @@ export function WorkbenchHeader({
               <ShieldCheck className="h-5 w-5 text-[#13C8E8]" aria-hidden="true" />
               AerialProof
             </button>
-            {live && <span className="text-xs text-[#A9B8C5]">Local engine connected</span>}
+            <WorkspaceStatusBadge workspace={workspace} />
           </div>
 
           <nav aria-label="Evidence workspace">
@@ -160,5 +160,59 @@ export function WorkbenchHeader({
         </div>
       </div>
     </>
+  );
+}
+
+function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | null }) {
+  if (!workspace) {
+    return null;
+  }
+
+  const isConnected = workspace.apiStatus === 'connected' || workspace.mode === 'LIVE ENGINE';
+  if (isConnected) {
+    return (
+      <div
+        role="status"
+        data-testid="workspace-status"
+        className="inline-flex items-center gap-2 text-xs text-[#A9B8C5]"
+      >
+        <span className="h-2 w-2 rounded-full bg-[#18C29C]" aria-hidden="true" />
+        <span className="font-medium text-[#DCEAF2]">API connected</span>
+        {workspace.apiBaseUrl ? (
+          <span className="hidden font-mono-tech text-[#8194A5] sm:inline">
+            {workspace.apiBaseUrl}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (workspace.apiStatus === 'fallback') {
+    return (
+      <div
+        role="status"
+        data-testid="workspace-status"
+        className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 text-right text-xs"
+      >
+        <span className="inline-flex items-center gap-1.5 font-medium text-[#E6A74B]">
+          <span className="h-2 w-2 rounded-full bg-[#E6A74B]" aria-hidden="true" />
+          Static mode
+        </span>
+        <span className="text-[#A9B8C5]">
+          {workspace.apiFallbackNotice ?? 'Configured API is unreachable — showing the sample.'}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="status"
+      data-testid="workspace-status"
+      className="inline-flex items-center gap-2 text-xs text-[#A9B8C5]"
+    >
+      <span className="h-2 w-2 rounded-full bg-[#8194A5]/70" aria-hidden="true" />
+      <span>Static mode</span>
+    </div>
   );
 }

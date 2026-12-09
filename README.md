@@ -10,7 +10,7 @@ Choose either path. Start in the repository root on macOS or Linux. Installation
 
 ### A. Browser workspace
 
-Use Node.js 22 or newer with npm and a current browser. The walkthrough was tested in Chrome with Node.js 26.6.0 and npm 11.18.0. Leave the local API stopped so the workspace opens the checked-in snapshot. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace prefers its missions. [Startup behavior](web/src/lib/dataClient.ts)
+Use Node.js 22 or newer with npm and a current browser. The walkthrough was tested in Chrome with Node.js 26.6.0 and npm 11.18.0. Leave the local API stopped so the workspace opens the checked-in snapshot in `Static mode`. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace shows `API connected` and prefers its missions. If a configured `VITE_API_URL` (or a previously connected local API on reload) is unreachable, the header indicates `Static mode` and notes that it is showing the checked-in sample. [Startup behavior](web/src/lib/dataClient.ts)
 
 ```bash
 cd web
@@ -69,7 +69,7 @@ npm --prefix web run test
 npm --prefix web run build
 ```
 
-Run `.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000` to use the local API. Run `.venv/bin/python -m api.export_static_snapshot` from the repository root to generate a fresh snapshot, bundle and demo-only public key in `dist/demo_snapshot/`. Each export generates a new signing key. [Snapshot exporter](api/export_static_snapshot.py)
+Run `.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000` to use the local API from the Vite dev server (`127.0.0.1:5187`). By default `create_app()` allows local development origins (`http://127.0.0.1:5187`, `http://localhost:5187`, `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:4173`, `http://127.0.0.1:4173`); set `AERIALPROOF_CORS_ORIGINS` to a comma-separated list of explicit origins (`http://` or `https://`, without `*` wildcards) for hosted deployments. Run `.venv/bin/python -m api.export_static_snapshot` from the repository root to generate a fresh snapshot, bundle and demo-only public key in `dist/demo_snapshot/`. Each export generates a new signing key. [API configuration](api/app.py) · [Snapshot exporter](api/export_static_snapshot.py)
 
 ### Benchmark scope
 
@@ -102,7 +102,7 @@ Regenerate the engine bundle after changing Python sources:
 .venv/bin/python scripts/build_pyodide_assets.py
 ```
 
-The optional Remote Engine toggle can target a FastAPI deployment by entering its base URL, or by building with `VITE_REMOTE_API_URL` configured. Remote mode is off by default and shows an upload warning. The root [Dockerfile](Dockerfile) starts the same local API on port 8000 and can be used for a CPU Hugging Face Space deployment.
+The optional Remote Engine toggle can target a FastAPI deployment by entering its base URL, or by building with `VITE_REMOTE_API_URL` configured. Set `AERIALPROOF_CORS_ORIGINS` on that API deployment to an explicit comma-separated allowlist containing your hosted frontend origin (for example `https://your-site.netlify.app`). Remote mode is off by default and shows an upload warning. The root [Dockerfile](Dockerfile) starts the same local API on port 8000 and can be used for a CPU Hugging Face Space deployment.
 
 The Pyodide parity harness distinguishes native adapter checks from real WASM execution:
 

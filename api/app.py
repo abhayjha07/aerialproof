@@ -3,11 +3,14 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import tempfile
 import uuid
 import warnings
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,8 +42,67 @@ MAX_UPLOAD_BYTES = 52_428_800
 MAX_ONNX_UPLOAD_BYTES = 104_857_600
 MAX_IMAGE_PIXELS = 100_000_000
 
+CORS_ORIGINS_ENV_VAR = "AERIALPROOF_CORS_ORIGINS"
+DEFAULT_DEV_CORS_ORIGINS: tuple[str, ...] = (
+    "http://127.0.0.1:5187",
+    "http://localhost:5187",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+)
 
-def create_app(storage_dir: Path | None = None) -> FastAPI:
+
+def _normalize_cors_origin(raw: str) -> str:
+    candidate = raw.strip()
+    if not candidate:
+        raise ValueError("CORS origin entries cannot be empty.")
+    if "*" in candidate:
+        raise ValueError(
+            "Wildcard CORS origins ('*') are not allowed; specify an explicit origin allowlist."
+        )
+    stripped = candidate.rstrip("/")
+    parsed = urlsplit(stripped)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(f"Invalid CORS origin {raw!r}: expected http(s)://host[:port].")
+    if parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        raise ValueError(
+            f"Invalid CORS origin {raw!r}: origin must not include credentials, paths, queries, or fragments."
+        )
+    host = (parsed.hostname or "").lower()
+    if not host:
+        raise ValueError(f"Invalid CORS origin {raw!r}: missing hostname.")
+    port = parsed.port
+    formatted_host = f"[{host}]" if ":" in host else host
+    netloc = f"{formatted_host}:{port}" if port is not None else formatted_host
+    return f"{parsed.scheme.lower()}://{netloc}"
+
+
+def resolve_cors_origins(configured_origins: Sequence[str] | None = None) -> list[str]:
+    """Resolve explicit CORS origins from argument, `AERIALPROOF_CORS_ORIGINS`, or local dev defaults."""
+    if configured_origins is not None:
+        raw_items = list(configured_origins)
+    else:
+        raw_env = os.environ.get(CORS_ORIGINS_ENV_VAR)
+        if raw_env is None or not raw_env.strip():
+            return list(DEFAULT_DEV_CORS_ORIGINS)
+        raw_items = [item for item in raw_env.split(",") if item.strip()]
+
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        normalized = _normalize_cors_origin(item)
+        if normalized not in seen:
+            seen.add(normalized)
+            deduped.append(normalized)
+    return deduped
+
+
+def create_app(
+    storage_dir: Path | None = None,
+    *,
+    cors_origins: Sequence[str] | None = None,
+) -> FastAPI:
     """Create and configure the AerialProof FastAPI application delegating to `engine/`."""
     app = FastAPI(
         title="AerialProof Assurance API",
@@ -49,12 +111,7 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:4173",
-            "http://127.0.0.1:4173",
-        ],
+        allow_origins=resolve_cors_origins(cors_origins),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
