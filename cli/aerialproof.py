@@ -16,6 +16,13 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--reload", action="store_true")
+    from cli.ledger import configure_ledger_parser
+
+    ledger = commands.add_parser(
+        "ledger",
+        help="Export and verify offline SQLite custody ledger checkpoints",
+    )
+    configure_ledger_parser(ledger)
     return parser
 
 
@@ -33,6 +40,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.json_output:
             forwarded.append("--json")
         return verify_main(forwarded)
+    if args.command == "ledger":
+        from cli.ledger import run_ledger_args
+
+        return run_ledger_args(args)
     import uvicorn
 
     uvicorn.run("api.app:create_app", host=args.host, port=args.port, reload=args.reload, factory=True)

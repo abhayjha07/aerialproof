@@ -236,3 +236,190 @@ def test_cli_reports_signer_fingerprint_key_source_and_trust_outcomes(tmp_path: 
     assert "Key Source:       Supplied trusted key (--pubkey)" in proc_mismatch.stdout
     assert "Trust Outcome:    Trusted key mismatch" in proc_mismatch.stdout
     assert "Supplied Key:     sha256:" in proc_mismatch.stdout
+
+
+def test_cli_ledger_checkpoint_and_verify_workflows(tmp_path: Path) -> None:
+    from engine.crypto.signing import private_key_to_pem
+    from engine.provenance.ledger import CustodyLedger
+
+    aerialproof_cli = str(Path(sys.executable).parent / "aerialproof")
+    priv, pub = generate_keypair()
+    _, wrong_pub = generate_keypair()
+
+    priv_pem = tmp_path / "signer.priv.pem"
+    pub_pem = tmp_path / "signer.pub.pem"
+    wrong_pem = tmp_path / "wrong.pub.pem"
+    priv_pem.write_bytes(private_key_to_pem(priv))
+    pub_pem.write_bytes(public_key_to_pem(pub))
+    wrong_pem.write_bytes(public_key_to_pem(wrong_pub))
+
+    n1 = create_signed_node(
+        NodeType.RAW_ARTIFACT,
+        RawArtifact(
+            artifact_id="art-ledger-1",
+            filename="frame1.jpg",
+            byte_size=6,
+            digest=hash_bytes(b"FRAME1"),
+        ),
+        priv,
+        actor_id="uav-01",
+    )
+    n2 = create_signed_node(
+        NodeType.FORENSIC_AUDIT,
+        ForensicAudit(
+            artifact_hash=n1.node_hash,
+            exif_valid=True,
+            ela_score=0.04,
+            prnu_consistent=True,
+            kinematics_plausible=True,
+            verdict="PASS",
+        ),
+        priv,
+        actor_id="forensics-01",
+        parent_hashes=[n1.node_hash],
+    )
+    n3 = create_signed_node(
+        NodeType.RAW_ARTIFACT,
+        RawArtifact(
+            artifact_id="art-ledger-2",
+            filename="frame2.jpg",
+            byte_size=6,
+            digest=hash_bytes(b"FRAME2"),
+        ),
+        priv,
+        actor_id="uav-01",
+    )
+
+    ledger_db = tmp_path / "mission_custody.db"
+    ledger = CustodyLedger(ledger_db, sth_interval=10)
+    ledger.append_node(n1, priv)
+
+    # Save an older copy at seq=1 before appending seq=2.
+    older_db = tmp_path / "older_custody.db"
+    older_db.write_bytes(ledger_db.read_bytes())
+
+    ledger.append_node(n2, priv)
+
+    # Plain `aerialproof ledger verify` without `--checkpoint` preserves plain verification.
+    plain_proc = subprocess.run(
+        [aerialproof_cli, "ledger", "verify", str(ledger_db), "--pubkey", str(pub_pem), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert plain_proc.returncode == 0
+    plain_json = json.loads(plain_proc.stdout)
+    assert plain_json["verified"] is True
+    assert plain_json["event_count"] == 2
+
+    # Export checkpoint at seq=2 via normal CLI entrypoint.
+    checkpoint_json = tmp_path / "retained_checkpoint.json"
+    export_proc = subprocess.run(
+        [
+            aerialproof_cli,
+            "ledger",
+            "checkpoint",
+            str(ledger_db),
+            "--out",
+            str(checkpoint_json),
+            "--signing-key",
+            str(priv_pem),
+            "--pubkey",
+            str(pub_pem),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert export_proc.returncode == 0
+    assert json.loads(export_proc.stdout)["checkpoint_seq"] == 2
+
+    # Append post-checkpoint event and verify valid extension -> exit 0, MATCH.
+    ledger.append_node(n3, priv)
+    match_proc = subprocess.run(
+        [
+            aerialproof_cli,
+            "ledger",
+            "verify",
+            str(ledger_db),
+            "--pubkey",
+            str(pub_pem),
+            "--checkpoint",
+            str(checkpoint_json),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert match_proc.returncode == 0
+    match_json = json.loads(match_proc.stdout)
+    assert match_json["status"] == "MATCH"
+    assert match_json["verified"] is True
+    assert match_json["checkpoint_seq"] == 2
+    assert match_json["ledger_event_count"] == 3
+
+    # Older copy ends before retained checkpoint -> exit 1, LEDGER_SHORTER_THAN_CHECKPOINT.
+    short_proc = subprocess.run(
+        [
+            aerialproof_cli,
+            "ledger",
+            "verify",
+            str(older_db),
+            "--pubkey",
+            str(pub_pem),
+            "--checkpoint",
+            str(checkpoint_json),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert short_proc.returncode == 1
+    assert json.loads(short_proc.stdout)["status"] == "LEDGER_SHORTER_THAN_CHECKPOINT"
+
+    # Divergent history signed with same key -> exit 1, HISTORY_MISMATCH.
+    div_db = tmp_path / "divergent_custody.db"
+    div_ledger = CustodyLedger(div_db, sth_interval=10)
+    div_ledger.append_node(n3, priv)
+    div_ledger.append_node(n2, priv)
+    div_proc = subprocess.run(
+        [
+            aerialproof_cli,
+            "ledger",
+            "verify",
+            str(div_db),
+            "--pubkey",
+            str(pub_pem),
+            "--checkpoint",
+            str(checkpoint_json),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert div_proc.returncode == 1
+    assert json.loads(div_proc.stdout)["status"] == "HISTORY_MISMATCH"
+
+    # Wrong trusted key -> exit 1, UNAUTHENTICATED_CHECKPOINT.
+    wrong_key_proc = subprocess.run(
+        [
+            aerialproof_cli,
+            "ledger",
+            "verify",
+            str(ledger_db),
+            "--pubkey",
+            str(wrong_pem),
+            "--checkpoint",
+            str(checkpoint_json),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert wrong_key_proc.returncode == 1
+    assert json.loads(wrong_key_proc.stdout)["status"] == "UNAUTHENTICATED_CHECKPOINT"

@@ -822,3 +822,155 @@ def test_training_corpus_hash_interpretation_and_legacy_bundle_compatibility(
     export_bundle(dag, priv, bundle_path)
     report = verify_bundle(bundle_path, trusted_pubkey_path=trusted_pem)
     assert report.verified is True
+
+
+def test_custody_checkpoint_export_and_offline_verification_outcomes(tmp_path: Path) -> None:
+    from engine.crypto.signing import private_key_to_pem
+    from engine.provenance import (
+        CustodyLedger,
+        FinalReport,
+        export_custody_checkpoint,
+        verify_ledger_against_checkpoint,
+    )
+
+    dag, nodes, (priv, pub) = _build_full_mission_dag()
+    _, wrong_pub = generate_keypair()
+    priv_pem = tmp_path / "custody.priv.pem"
+    pub_pem = tmp_path / "custody.pub.pem"
+    wrong_pub_pem = tmp_path / "wrong.pub.pem"
+    priv_pem.write_bytes(private_key_to_pem(priv))
+    pub_pem.write_bytes(public_key_to_pem(pub))
+    wrong_pub_pem.write_bytes(public_key_to_pem(wrong_pub))
+
+    ordered = dag.topological_order()
+
+    # Build disposable ledger with 2 initial events (no FinalReport yet).
+    ledger_db = tmp_path / "custody.db"
+    ledger = CustodyLedger(ledger_db, sth_interval=10)
+    for node in ordered[:2]:
+        ledger.append_node(node, priv)
+
+    # Save an older copy at seq=2 before appending more records.
+    older_copy = tmp_path / "older_copy.db"
+    with sqlite3.connect(ledger_db) as src_conn, sqlite3.connect(older_copy) as dst_conn:
+        src_conn.backup(dst_conn)
+
+    cp_early_path = tmp_path / "checkpoint_early.json"
+    cp_early = export_custody_checkpoint(
+        ledger_db,
+        cp_early_path,
+        signing_key_path=priv_pem,
+        trusted_pubkey_path=pub_pem,
+    )
+    assert cp_early.checkpoint_seq == 2
+    assert cp_early.mission_id is None
+
+    # Append a signed FinalReport node + export second checkpoint binding mission_id.
+    final_report = create_signed_node(
+        NodeType.FINAL_REPORT,
+        FinalReport(
+            report_id="rep-cp-1",
+            mission_id="msn-checkpoint-bind",
+            overall_verdict="VERIFIED",
+            summary="Signed checkpoint binding report",
+        ),
+        priv,
+        actor_id="pipeline",
+        parent_hashes=[nodes["review"].node_hash],
+    )
+    ledger.append_node(final_report, priv)
+    cp_bound_path = tmp_path / "checkpoint_bound.json"
+    cp_bound = export_custody_checkpoint(
+        ledger_db,
+        cp_bound_path,
+        signing_key_path=priv_pem,
+        trusted_pubkey_path=pub_pem,
+    )
+    assert cp_bound.checkpoint_seq == 3
+    assert cp_bound.mission_id == "msn-checkpoint-bind"
+
+    # Append one more event after the retained checkpoint (valid extension).
+    ledger.append_node(ordered[2], priv)
+    assert ledger.verify_chain(pub).verified is True
+
+    # 1a. Early checkpoint (no FinalReport in seq 1..2): MATCH, honest prefix_root limitation.
+    res_early = verify_ledger_against_checkpoint(ledger_db, cp_early_path, pub_pem)
+    assert res_early.status == "MATCH"
+    assert res_early.verified is True
+    assert res_early.identity_binding == "prefix_root_and_genesis_only"
+    assert "ledger_id" in res_early.identity_binding_detail
+    assert "after seq=2" in res_early.post_checkpoint_scope_note
+
+    # Bare SignedTreeHead JSON also verifies cleanly via existing helpers.
+    bare_sth_path = tmp_path / "bare_sth.json"
+    bare_sth_path.write_text(cp_early.sth.model_dump_json(indent=2), encoding="utf-8")
+    res_bare = verify_ledger_against_checkpoint(ledger_db, bare_sth_path, pub_pem)
+    assert res_bare.status == "MATCH"
+    assert res_bare.verified is True
+    assert res_bare.identity_binding == "prefix_root_and_genesis_only"
+
+    # 1b. Bound checkpoint (with signed FinalReport): MATCH with signed_mission_id binding.
+    res_bound = verify_ledger_against_checkpoint(
+        ledger_db,
+        cp_bound_path,
+        pub_pem,
+        expected_mission_id="msn-checkpoint-bind",
+    )
+    assert res_bound.status == "MATCH"
+    assert res_bound.verified is True
+    assert res_bound.identity_binding == "signed_mission_id"
+    assert res_bound.mission_id == "msn-checkpoint-bind"
+    assert res_bound.checkpoint_seq == 3
+    assert res_bound.ledger_event_count == 4
+    assert "cannot detect omission or truncation of events appended after seq=3" in res_bound.post_checkpoint_scope_note
+
+    # Wrong expected_mission_id fails cleanly as HISTORY_MISMATCH.
+    res_wrong_mission = verify_ledger_against_checkpoint(
+        ledger_db, cp_bound_path, pub_pem, expected_mission_id="msn-other"
+    )
+    assert res_wrong_mission.status == "HISTORY_MISMATCH"
+    assert res_wrong_mission.verified is False
+
+    # 2. Ledger shorter than retained checkpoint (older copy).
+    res_shorter = verify_ledger_against_checkpoint(older_copy, cp_bound_path, pub_pem)
+    assert res_shorter.status == "LEDGER_SHORTER_THAN_CHECKPOINT"
+    assert res_shorter.verified is False
+    assert res_shorter.ledger_event_count == 2
+    assert res_shorter.checkpoint_tree_size == 3
+
+    # 3. Divergent ledger signed by the same private key.
+    div_db = tmp_path / "divergent.db"
+    div_ledger = CustodyLedger(div_db, sth_interval=10)
+    alt_raw = create_signed_node(
+        NodeType.RAW_ARTIFACT,
+        RawArtifact(
+            artifact_id="art-alt",
+            filename="alt.jpg",
+            byte_size=5,
+            digest=hash_bytes(b"ALT-BYTES"),
+        ),
+        priv,
+        actor_id="uav-alt",
+    )
+    div_ledger.append_node(alt_raw, priv)
+    div_ledger.append_node(ordered[1], priv)
+    div_ledger.append_node(final_report, priv)
+    res_div = verify_ledger_against_checkpoint(div_db, cp_bound_path, pub_pem)
+    assert res_div.status == "HISTORY_MISMATCH"
+    assert res_div.verified is False
+    assert res_div.ledger_verified is True
+
+    # 4a. Wrong trusted public key -> UNAUTHENTICATED_CHECKPOINT.
+    res_wrong_key = verify_ledger_against_checkpoint(ledger_db, cp_bound_path, wrong_pub_pem)
+    assert res_wrong_key.status == "UNAUTHENTICATED_CHECKPOINT"
+    assert res_wrong_key.verified is False
+
+    # 4b. Invalid/forged checkpoint signature -> UNAUTHENTICATED_CHECKPOINT.
+    tampered_cp = json.loads(cp_bound_path.read_text(encoding="utf-8"))
+    sig = tampered_cp["sth"]["signature"]
+    tampered_cp["sth"]["signature"] = ("f" if sig[0] != "f" else "0") + sig[1:]
+    tampered_cp_path = tmp_path / "tampered_cp.json"
+    tampered_cp_path.write_text(json.dumps(tampered_cp), encoding="utf-8")
+    res_bad_sig = verify_ledger_against_checkpoint(ledger_db, tampered_cp_path, pub_pem)
+    assert res_bad_sig.status == "UNAUTHENTICATED_CHECKPOINT"
+    assert res_bad_sig.verified is False

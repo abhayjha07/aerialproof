@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+from engine.provenance.checkpoint import (
+    CheckpointStatus,
+    CheckpointVerificationReport,
+    CustodyCheckpoint,
+    IdentityBindingStatus,
+    export_custody_checkpoint,
+    verify_ledger_against_checkpoint,
+)
 from engine.provenance.dag import (
     CycleError,
     DAGVerificationResult,
@@ -50,7 +58,13 @@ from engine.provenance.training_provenance import (
 )
 
 __all__ = [
+    "CheckpointStatus",
+    "CheckpointVerificationReport",
+    "CustodyCheckpoint",
     "CustodyLedger",
+    "IdentityBindingStatus",
+    "export_custody_checkpoint",
+    "verify_ledger_against_checkpoint",
     "CycleError",
     "DAGVerificationResult",
     "DuplicateNodeError",

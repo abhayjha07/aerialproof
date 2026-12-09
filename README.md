@@ -55,6 +55,72 @@ python3 -m venv .venv
 
 Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anchor_status` of `absent`. The bundle signature, DAG integrity and Merkle proof fields should all be true, with an empty `failures` list. A rejected bundle returns exit code **1**, with unexecuted stages reported as `Not run` and an uninspected timestamp anchor reported as `Not checked`. The accompanying demo PEM checks that the archive matches the key shipped in this checkout. [CLI entry point](cli/verify.py) · [Python verifier](engine/crypto/bundle.py)
 
+#### Retained custody checkpoint walkthrough (disposable ledger)
+
+Create a disposable SQLite custody ledger, retain a signed checkpoint separately via `aerialproof ledger checkpoint`, append another signed record, verify the extended ledger (`MATCH`, exit `0`), and then verify an older snapshot saved before the checkpoint (`LEDGER_SHORTER_THAN_CHECKPOINT`, exit `1`):
+
+```sh
+CHECKPOINT_DEMO_DIR="$(mktemp -d)"
+.venv/bin/python - <<PY
+import sqlite3
+from pathlib import Path
+from engine.crypto.hashing import hash_bytes
+from engine.crypto.signing import generate_keypair, private_key_to_pem, public_key_to_pem
+from engine.provenance import CustodyLedger, NodeType, RawArtifact, create_signed_node
+
+root = Path("$CHECKPOINT_DEMO_DIR")
+priv, pub = generate_keypair()
+(root / "priv.pem").write_bytes(private_key_to_pem(priv))
+(root / "pub.pem").write_bytes(public_key_to_pem(pub))
+
+ledger = CustodyLedger(root / "ledger.db", sth_interval=10)
+n1 = create_signed_node(
+    NodeType.RAW_ARTIFACT,
+    RawArtifact(artifact_id="demo-1", filename="frame1.jpg", byte_size=6, digest=hash_bytes(b"FRAME1")),
+    priv,
+    actor_id="uav-01",
+)
+n2 = create_signed_node(
+    NodeType.RAW_ARTIFACT,
+    RawArtifact(artifact_id="demo-2", filename="frame2.jpg", byte_size=6, digest=hash_bytes(b"FRAME2")),
+    priv,
+    actor_id="uav-01",
+)
+ledger.append_node(n1, priv)
+with sqlite3.connect(root / "ledger.db") as src, sqlite3.connect(root / "older.db") as dst:
+    src.backup(dst)
+ledger.append_node(n2, priv)
+PY
+.venv/bin/aerialproof ledger checkpoint "$CHECKPOINT_DEMO_DIR/ledger.db" \
+  --out "$CHECKPOINT_DEMO_DIR/checkpoint.json" \
+  --signing-key "$CHECKPOINT_DEMO_DIR/priv.pem" \
+  --pubkey "$CHECKPOINT_DEMO_DIR/pub.pem"
+.venv/bin/python - <<PY
+from pathlib import Path
+from engine.crypto.hashing import hash_bytes
+from engine.crypto.signing import load_private_key_pem
+from engine.provenance import CustodyLedger, NodeType, RawArtifact, create_signed_node
+
+root = Path("$CHECKPOINT_DEMO_DIR")
+priv = load_private_key_pem((root / "priv.pem").read_bytes())
+n3 = create_signed_node(
+    NodeType.RAW_ARTIFACT,
+    RawArtifact(artifact_id="demo-3", filename="frame3.jpg", byte_size=6, digest=hash_bytes(b"FRAME3")),
+    priv,
+    actor_id="uav-01",
+)
+CustodyLedger(root / "ledger.db", sth_interval=10).append_node(n3, priv)
+PY
+.venv/bin/aerialproof ledger verify "$CHECKPOINT_DEMO_DIR/ledger.db" \
+  --pubkey "$CHECKPOINT_DEMO_DIR/pub.pem" \
+  --checkpoint "$CHECKPOINT_DEMO_DIR/checkpoint.json"
+.venv/bin/aerialproof ledger verify "$CHECKPOINT_DEMO_DIR/older.db" \
+  --pubkey "$CHECKPOINT_DEMO_DIR/pub.pem" \
+  --checkpoint "$CHECKPOINT_DEMO_DIR/checkpoint.json"
+```
+
+The extended-ledger verification exits `0` with `Status: MATCH` (confirming verified history through `seq=2`, noting that events appended after `seq=2` require a newer checkpoint to detect tail truncation, and reporting `Identity Binding: prefix_root_and_genesis_only` when no signed `FinalReport` `mission_id` appears in `seq 1..2`). The second verification against `older.db` exits `1` with `Status: LEDGER_SHORTER_THAN_CHECKPOINT`. [Checkpoint module](engine/provenance/checkpoint.py) · [Ledger CLI](cli/ledger.py)
+
 ## 90-second walkthrough
 
 1. **0–30 seconds.** Open the sample mission and select **Image forensics**. Choose a thumbnail, switch from **Original** to **Error level (ELA)**, and drag the divider. Switch to **Noise residual (SRM)**. Use compression differences and noise patterns to guide manual review. Neither overlay establishes manipulation or authenticity.
