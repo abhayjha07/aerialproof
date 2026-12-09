@@ -5,11 +5,13 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import Lightfall from './components/backgrounds/Lightfall';
+import { parseEd25519SpkiPem } from './lib/cryptoVerify';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEMO_SNAPSHOT_PATH = path.resolve(__dirname, '../public/demo/demo_snapshot.json');
 const DEMO_BUNDLE_PATH = path.resolve(__dirname, '../public/demo/demo_mission.aproof');
+const DEMO_PUBKEY_PATH = path.resolve(__dirname, '../public/demo/public_key.pem');
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -235,6 +237,8 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
   it('distinguishes recorded export verdict and on-load DAG check before running Verify sample bundle', async () => {
     const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
     const bundleBytes = readFileSync(DEMO_BUNDLE_PATH);
+    const demoPem = readFileSync(DEMO_PUBKEY_PATH, 'utf-8');
+    const expectedDemoFp = (await parseEd25519SpkiPem(demoPem)).fingerprint;
     vi.stubEnv('VITE_API_URL', '');
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
@@ -272,9 +276,7 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     expect(within(provSection).getByText(/Embedded in bundle/)).toBeTruthy();
     expect(within(provSection).getByText('Signer identity unconfirmed')).toBeTruthy();
     expect(
-      within(provSection).getAllByText(
-        /sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf/,
-      ).length,
+      within(provSection).getAllByText(new RegExp(expectedDemoFp)).length,
     ).toBeGreaterThanOrEqual(1);
   });
 

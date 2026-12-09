@@ -21,7 +21,13 @@ from engine.attacks.models import (
     SampleVisualMaps,
     StageLatencyMetrics,
 )
-from engine.attacks.pipeline import MISSION_CLASSES, MissionRunner, build_calibrated_floodnet_onnx
+from engine.attacks.pipeline import (
+    MISSION_CLASSES,
+    MissionRunner,
+    build_calibrated_floodnet_onnx,
+    build_real_aerial_floodnet_onnx,
+    train_real_aerial_floodnet_onnx,
+)
 
 __all__ = [
     "AttackName",
@@ -34,6 +40,7 @@ __all__ = [
     "SampleVisualMaps",
     "StageLatencyMetrics",
     "build_calibrated_floodnet_onnx",
+    "build_real_aerial_floodnet_onnx",
     "encode_jpeg_bytes",
     "inject_label_flip_attack",
     "inject_near_dup_flood_attack",
@@ -43,5 +50,6 @@ __all__ = [
     "inject_splice_attack",
     "inject_telemetry_spoof_attack",
     "inject_trailing_bytes_attack",
+    "train_real_aerial_floodnet_onnx",
     "run_adversarial_benchmark",
 ]

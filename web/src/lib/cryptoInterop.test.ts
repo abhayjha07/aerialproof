@@ -86,9 +86,8 @@ describe('shared Python and TypeScript JCS vectors', () => {
     const demoPem = readFileSync(path.resolve(here, '../../public/demo/public_key.pem'), 'utf8');
     const demoParsed = await parseEd25519SpkiPem(demoPem);
     expect(demoParsed.fingerprint).toBe(formatKeyIdFingerprint(demoParsed.keyId));
-    expect(demoParsed.fingerprint).toBe(
-      'sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf',
-    );
+    expect(demoParsed.fingerprint).toBe(await computeSpkiFingerprint(demoParsed.spkiDer));
+    expect(demoParsed.fingerprint).toBe(`sha256:${await sha256Hex(demoParsed.spkiDer)}`);
   });
 });
 

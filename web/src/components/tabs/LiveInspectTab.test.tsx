@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveImageInspectionResult } from '../../lib/browserForensics';
-import { bytesToHex, canonicalizeJcsBytes, sha256Hex } from '../../lib/cryptoVerify';
+import {
+  bytesToHex,
+  canonicalizeJcsBytes,
+  parseEd25519SpkiPem,
+  sha256Hex,
+} from '../../lib/cryptoVerify';
 import { generateMerkleProof, merkleRootHex } from '../../lib/merkle';
 import type { OnnxBrowserInspection } from '../../lib/onnxBrowser';
 import { LiveInspectTab } from './LiveInspectTab';
@@ -197,6 +202,7 @@ describe('Live Inspect Tier 2 controls',()=>{
 
   it('displays embedded signer warning, trusted key match and mismatch in browser upload', async () => {
     const demoPem = readFileSync(path.resolve(__dirname, '../../../public/demo/public_key.pem'), 'utf8');
+    const expectedDemoFp = (await parseEd25519SpkiPem(demoPem)).fingerprint;
     render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="bundle" />);
 
     const validFile = new File([demoBundleBytes], 'demo_mission.aproof', { type: 'application/zip' });
@@ -212,9 +218,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     expect(within(trustCard).getByText('Signer identity unconfirmed')).toBeTruthy();
     expect(within(trustCard).getByText('Embedded in bundle')).toBeTruthy();
     expect(
-      within(trustCard).getByText(
-        'sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf',
-      ),
+      within(trustCard).getByText(expectedDemoFp),
     ).toBeTruthy();
 
     // Supply matching PEM

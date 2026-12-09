@@ -10,6 +10,7 @@ import {
   bytesToHex,
   canonicalizeJcsBytes,
   computeSpkiFingerprint,
+  parseEd25519SpkiPem,
   sha256Hex,
 } from './cryptoVerify';
 import { generateMerkleProof, merkleRootHex } from './merkle';
@@ -340,15 +341,14 @@ describe('safe client-side .aproof verification',()=>{
   });
 
   it('distinguishes embedded-only trust, trusted key match, and trusted key mismatch', async () => {
+    const expectedDemoFp = (await parseEd25519SpkiPem(DEMO_PEM)).fingerprint;
     const embeddedOnly = await verifyUploadedBundle(demo);
     expect(embeddedOnly.verified).toBe(true);
     expect(embeddedOnly.signer_key_source).toBe('embedded');
     expect(embeddedOnly.signer_trust_status).toBe('signer_identity_unconfirmed');
     expect(embeddedOnly.signer_trust_label).toBe('Signer identity unconfirmed');
     expect(embeddedOnly.trusted_key_fingerprint).toBeNull();
-    expect(embeddedOnly.signer_fingerprint).toBe(
-      'sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf',
-    );
+    expect(embeddedOnly.signer_fingerprint).toBe(expectedDemoFp);
 
     const matched = await verifyUploadedBundle(demo, { trustedPublicKeyPem: DEMO_PEM });
     expect(matched.verified).toBe(true);

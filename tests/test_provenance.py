@@ -759,3 +759,66 @@ def test_signer_key_fingerprint_and_trust_outcomes(tmp_path: Path) -> None:
     assert corrupt_report.signer_trust_status == "not_checked"
     assert corrupt_report.signer_trust_label == "Not checked"
     assert corrupt_report.trusted_key_fingerprint is None
+
+
+def test_training_corpus_hash_interpretation_and_legacy_bundle_compatibility(
+    tmp_path: Path,
+) -> None:
+    from engine.provenance.training_provenance import (
+        LEGACY_PLACEHOLDER_CORPUS_HASH,
+        UNKNOWN_TRAINING_PROVENANCE,
+        interpret_training_corpus_hash,
+        sanitize_source_metadata,
+    )
+
+    assert LEGACY_PLACEHOLDER_CORPUS_HASH == hash_bytes(b"synthetic-floodnet-ref").sha256
+
+    legacy_info = interpret_training_corpus_hash(LEGACY_PLACEHOLDER_CORPUS_HASH, {})
+    assert legacy_info["provenance_status"] == "legacy_placeholder"
+    assert legacy_info["known_inputs"] is False
+
+    unknown_info = interpret_training_corpus_hash(
+        UNKNOWN_TRAINING_PROVENANCE,
+        {"training_provenance": {"status": "unknown", "reason": "Analytical model"}},
+    )
+    assert unknown_info["provenance_status"] == "unknown"
+    assert unknown_info["known_inputs"] is False
+    assert unknown_info["reason"] == "Analytical model"
+
+    sanitized = sanitize_source_metadata(
+        {
+            "source_asset": "tile_01.jpg",
+            "source_file_sha256": "b" * 64,
+            "host_path": "/Users/secret/tmp/dir/tile_01.jpg",
+            "seed": 42,
+        },
+        image_path=Path("/private/var/folders/xx/tile_01.jpg"),
+    )
+    assert "host_path" not in sanitized
+    assert sanitized["source_asset"] == "tile_01.jpg"
+    assert sanitized["seed"] == 42
+
+    # Historical bundles signed with the old placeholder hash remain cryptographically verifiable.
+    priv, pub = generate_keypair()
+    dag = ProvenanceDAG()
+    legacy_node = create_signed_node(
+        NodeType.MODEL_REGISTRATION,
+        ModelRegistration(
+            model_id="legacy-model",
+            model_version="0.9.0",
+            weights_digest=hash_bytes(b"weights"),
+            architecture="conv-gap-gemm",
+            training_corpus_hash=LEGACY_PLACEHOLDER_CORPUS_HASH,
+            hyperparameters={"input_name": "images"},
+        ),
+        priv,
+        actor_id="model-registry",
+        timestamp_utc="2026-12-01T09:00:00+00:00",
+    )
+    dag.add_node(legacy_node)
+    bundle_path = tmp_path / "legacy_placeholder.aproof"
+    trusted_pem = tmp_path / "pub.pem"
+    trusted_pem.write_bytes(public_key_to_pem(pub))
+    export_bundle(dag, priv, bundle_path)
+    report = verify_bundle(bundle_path, trusted_pubkey_path=trusted_pem)
+    assert report.verified is True

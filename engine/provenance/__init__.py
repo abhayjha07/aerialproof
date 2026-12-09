@@ -33,6 +33,21 @@ from engine.provenance.models import (
     RawArtifact,
     create_signed_node,
 )
+from engine.provenance.training_provenance import (
+    LEGACY_PLACEHOLDER_CORPUS_HASH,
+    LEGACY_PLACEHOLDER_INPUT,
+    TRAINING_CORPUS_INVENTORY_SCHEMA,
+    UNKNOWN_TRAINING_PROVENANCE,
+    TrainingCorpusInventory,
+    TrainingCorpusItem,
+    TrainingInputSampleRecord,
+    TrainingOrderRecord,
+    TrainingProvenanceRecord,
+    build_training_corpus_inventory,
+    interpret_training_corpus_hash,
+    sanitize_source_metadata,
+    unknown_training_provenance,
+)
 
 __all__ = [
     "CustodyLedger",
@@ -61,5 +76,18 @@ __all__ = [
     "ROOT_NODE_TYPES",
     "RawArtifact",
     "create_signed_node",
+    "interpret_training_corpus_hash",
+    "sanitize_source_metadata",
     "tamper_node_payload",
+    "unknown_training_provenance",
+    "LEGACY_PLACEHOLDER_CORPUS_HASH",
+    "LEGACY_PLACEHOLDER_INPUT",
+    "TRAINING_CORPUS_INVENTORY_SCHEMA",
+    "TrainingCorpusInventory",
+    "TrainingCorpusItem",
+    "TrainingInputSampleRecord",
+    "TrainingOrderRecord",
+    "TrainingProvenanceRecord",
+    "UNKNOWN_TRAINING_PROVENANCE",
+    "build_training_corpus_inventory",
 ]

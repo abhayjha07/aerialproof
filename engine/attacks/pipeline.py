@@ -67,6 +67,12 @@ from engine.provenance.models import (
     RawArtifact,
     create_signed_node,
 )
+from engine.provenance.training_provenance import (
+    TrainingInputSampleRecord,
+    TrainingProvenanceRecord,
+    build_training_corpus_inventory,
+    unknown_training_provenance,
+)
 from scipy import signal
 from sklearn.linear_model import LogisticRegression
 
@@ -347,15 +353,68 @@ def _encode_clean_jpeg_bytes(rgb: np.ndarray, *, quality: int = 90) -> bytes:
     return buf.getvalue()
 
 
-def build_real_aerial_floodnet_onnx(
+_TRAINING_INTERPOLATIONS: dict[str, int] = {
+    "inter_area": cv2.INTER_AREA,
+    "bilinear": cv2.INTER_LINEAR,
+    "bicubic": cv2.INTER_CUBIC,
+    "nearest": cv2.INTER_NEAREST,
+}
+
+
+def train_real_aerial_floodnet_onnx(
     onnx_path: Path,
     ref_samples: Sequence[DatasetSample],
     *,
     seed: int = 42,
-) -> tuple[Path, PreprocessSpec]:
-    """Build a real 4-class spectral+spatial CNN (`Conv -> ReLU -> AveragePool -> Gemm`) on real aerial data."""
+    preprocess: PreprocessSpec | None = None,
+    resize_interpolation: str = "inter_area",
+    dataset_generation: dict[str, Any] | None = None,
+) -> tuple[Path, PreprocessSpec, TrainingProvenanceRecord]:
+    """Train a 4-class spectral+spatial CNN and bind its exact filtered training inventory."""
+    if resize_interpolation not in _TRAINING_INTERPOLATIONS:
+        raise ValueError(
+            f"Unsupported resize_interpolation {resize_interpolation!r}; "
+            f"expected one of {sorted(_TRAINING_INTERPOLATIONS)}"
+        )
+    interp_flag = _TRAINING_INTERPOLATIONS[resize_interpolation]
+
     path = Path(onnx_path)
     path.parent.mkdir(parents=True, exist_ok=True)
+
+    prep = preprocess or PreprocessSpec(
+        input_name="images",
+        target_width=64,
+        target_height=64,
+        channel_order="RGB",
+        mean=[0.0, 0.0, 0.0],
+        std=[1.0, 1.0, 1.0],
+        scale_factor=1.0 / 255.0,
+        layout="NCHW",
+    )
+    if prep.target_height < 2 or prep.target_width < 2 or prep.target_height % 2 != 0 or prep.target_width % 2 != 0:
+        raise ValueError(
+            f"Preprocess target dimensions must be even and >= 2, got {prep.target_width}x{prep.target_height}"
+        )
+
+    # Filter on the actual training path so evaluation splits and invalid/unlabeled samples are excluded.
+    trained_samples: list[DatasetSample] = []
+    raw_images: list[np.ndarray] = []
+    skipped_count = 0
+    for sample in ref_samples:
+        if sample.split != "train" or sample.label is None or str(sample.label) not in MISSION_CLASSES:
+            skipped_count += 1
+            continue
+        rgb = np.ascontiguousarray(sample.load_rgb(), dtype=np.uint8)
+        trained_samples.append(sample)
+        raw_images.append(rgb)
+
+    if not trained_samples:
+        raise ValueError("No valid training samples remained after split=='train' and label filtering")
+    distinct_labels = {str(s.label) for s in trained_samples}
+    if len(distinct_labels) < 2:
+        raise ValueError(
+            f"At least 2 distinct training classes are required to fit classifier, got {sorted(distinct_labels)}"
+        )
 
     w_conv = np.zeros((12, 3, 3, 3), dtype=np.float32)
     w_conv[0, 0, 1, 1] = 1.0
@@ -375,51 +434,90 @@ def build_real_aerial_floodnet_onnx(
         w_conv[10, c_idx] = lap / 3.0
         w_conv[11, c_idx] = -lap / 3.0
 
-    prep = PreprocessSpec(
-        input_name="images",
-        target_width=64,
-        target_height=64,
-        channel_order="RGB",
-        mean=[0.0, 0.0, 0.0],
-        std=[1.0, 1.0, 1.0],
-        scale_factor=1.0 / 255.0,
-        layout="NCHW",
-    )
-
     batch = np.stack(
-        [cv2.resize(s.load_rgb(), (64, 64), interpolation=cv2.INTER_AREA) for s in ref_samples],
+        [
+            cv2.resize(rgb, (prep.target_width, prep.target_height), interpolation=interp_flag)
+            for rgb in raw_images
+        ],
         axis=0,
     )
     x_in = apply_preprocess(batch, prep)
-    feats = np.zeros((len(ref_samples), 48), dtype=np.float32)
-    for n in range(len(ref_samples)):
-        img_hwc = x_in[n].transpose(1, 2, 0)
+    mid_h = prep.target_height // 2
+    mid_w = prep.target_width // 2
+
+    feats = np.zeros((len(trained_samples), 48), dtype=np.float32)
+    training_records: list[TrainingInputSampleRecord] = []
+    for n, (sample, raw_rgb) in enumerate(zip(trained_samples, raw_images, strict=True)):
+        tensor_n = np.ascontiguousarray(x_in[n], dtype=np.float32)
+        img_hwc = tensor_n if prep.layout == "NHWC" else tensor_n.transpose(1, 2, 0)
         for f_idx in range(12):
-            conv_map = np.zeros((64, 64), dtype=np.float32)
+            conv_map = np.zeros((prep.target_height, prep.target_width), dtype=np.float32)
             for ch in range(3):
                 conv_map += cv2.filter2D(
-                    img_hwc[:, :, ch], cv2.CV_32F, w_conv[f_idx, ch], borderType=cv2.BORDER_CONSTANT
+                    img_hwc[:, :, ch],
+                    cv2.CV_32F,
+                    w_conv[f_idx, ch],
+                    borderType=cv2.BORDER_CONSTANT,
                 )
             act = np.maximum(conv_map, 0.0)
-            feats[n, f_idx * 4 + 0] = float(np.mean(act[:32, :32]))
-            feats[n, f_idx * 4 + 1] = float(np.mean(act[:32, 32:]))
-            feats[n, f_idx * 4 + 2] = float(np.mean(act[32:, :32]))
-            feats[n, f_idx * 4 + 3] = float(np.mean(act[32:, 32:]))
+            feats[n, f_idx * 4 + 0] = float(np.mean(act[:mid_h, :mid_w]))
+            feats[n, f_idx * 4 + 1] = float(np.mean(act[:mid_h, mid_w:]))
+            feats[n, f_idx * 4 + 2] = float(np.mean(act[mid_h:, :mid_w]))
+            feats[n, f_idx * 4 + 3] = float(np.mean(act[mid_h:, mid_w:]))
 
-    y = np.array([MISSION_CLASSES.index(str(s.label)) for s in ref_samples], dtype=np.int64)
+        training_records.append(
+            TrainingInputSampleRecord(
+                sample_id=sample.sample_id,
+                contributor_id=sample.contributor_id,
+                uav_id=sample.uav_id,
+                split=sample.split,
+                label=str(sample.label),
+                class_index=MISSION_CLASSES.index(str(sample.label)),
+                raw_shape=list(raw_rgb.shape),
+                raw_rgb_bytes=raw_rgb.tobytes(),
+                preprocessed_shape=list(tensor_n.shape),
+                preprocessed_tensor_bytes=tensor_n.tobytes(),
+                image_path=sample.image_path,
+                metadata=dict(sample.metadata),
+            )
+        )
+
+    y = np.array([MISSION_CLASSES.index(str(s.label)) for s in trained_samples], dtype=np.int64)
     clf = LogisticRegression(C=180.0, max_iter=1500, random_state=seed)
     clf.fit(feats, y)
     # Apply fixed calibration temperature scaling to keep ECE < 0.05 cleanly across real aerial scenes
     temp_scale = np.float32(0.22)
-    w_fc = clf.coef_.astype(np.float32).T / temp_scale
-    b_fc = clf.intercept_.astype(np.float32) / temp_scale
+    coef_full = np.zeros((len(MISSION_CLASSES), feats.shape[1]), dtype=np.float32)
+    intercept_full = np.full((len(MISSION_CLASSES),), -1e4, dtype=np.float32)
+    for class_pos, cls_idx in enumerate(clf.classes_):
+        coef_full[int(cls_idx)] = clf.coef_[class_pos].astype(np.float32)
+        intercept_full[int(cls_idx)] = np.float32(clf.intercept_[class_pos])
+    w_fc = coef_full.T / temp_scale
+    b_fc = intercept_full / temp_scale
 
-    inp = helper.make_tensor_value_info("images", TensorProto.FLOAT, ["N", 3, 64, 64])
-    out = helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["N", 4])
+    if prep.layout == "NCHW":
+        inp_shape: list[str | int] = ["N", 3, prep.target_height, prep.target_width]
+        conv_input_name = prep.input_name
+        prefix_nodes: list[onnx.NodeProto] = []
+    else:
+        inp_shape = ["N", prep.target_height, prep.target_width, 3]
+        conv_input_name = "images_nchw"
+        prefix_nodes = [
+            helper.make_node(
+                "Transpose",
+                inputs=[prep.input_name],
+                outputs=[conv_input_name],
+                perm=[0, 3, 1, 2],
+            )
+        ]
+
+    inp = helper.make_tensor_value_info(prep.input_name, TensorProto.FLOAT, inp_shape)
+    out = helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["N", len(MISSION_CLASSES)])
     nodes = [
+        *prefix_nodes,
         helper.make_node(
             "Conv",
-            inputs=["images", "conv1_W"],
+            inputs=[conv_input_name, "conv1_W"],
             outputs=["c1"],
             kernel_shape=[3, 3],
             pads=[1, 1, 1, 1],
@@ -429,8 +527,8 @@ def build_real_aerial_floodnet_onnx(
             "AveragePool",
             inputs=["r1"],
             outputs=["pool"],
-            kernel_shape=[32, 32],
-            strides=[32, 32],
+            kernel_shape=[mid_h, mid_w],
+            strides=[mid_h, mid_w],
         ),
         helper.make_node("Flatten", inputs=["pool"], outputs=["flat"], axis=1),
         helper.make_node("Gemm", inputs=["flat", "fc_W", "fc_B"], outputs=["logits"]),
@@ -450,6 +548,43 @@ def build_real_aerial_floodnet_onnx(
     model.ir_version = 9
     onnx.checker.check_model(model)
     onnx.save(model, str(path))
+
+    provenance = build_training_corpus_inventory(
+        model_id="aerialproof-floodnet-cnn",
+        model_architecture="conv-avgpool-gemm",
+        class_names=MISSION_CLASSES,
+        records=training_records,
+        preprocessing={
+            "resize_interpolation": resize_interpolation,
+            "input_spec": prep.model_dump(mode="json"),
+        },
+        training_settings={
+            "classifier": "sklearn.linear_model.LogisticRegression",
+            "C": 180.0,
+            "max_iter": 1500,
+            "solver": "lbfgs",
+            "random_seed": int(seed),
+            "logit_temperature_scale": 0.22,
+            "feature_filters": {
+                "count": 12,
+                "kernel": [3, 3],
+                "quadrant_avg_pool": [mid_h, mid_w],
+            },
+            "dataset_generation": dataset_generation or {"source_kind": "caller_dataset_samples"},
+        },
+        skipped_count=skipped_count,
+    )
+    return path, prep, provenance
+
+
+def build_real_aerial_floodnet_onnx(
+    onnx_path: Path,
+    ref_samples: Sequence[DatasetSample],
+    *,
+    seed: int = 42,
+) -> tuple[Path, PreprocessSpec]:
+    """Backwards-compatible wrapper returning `(onnx_path, preprocess_spec)`."""
+    path, prep, _ = train_real_aerial_floodnet_onnx(onnx_path, ref_samples, seed=seed)
     return path, prep
 
 
@@ -501,30 +636,84 @@ class MissionRunner:
                     f"water={len(water_files)}, ood={len(ood_files)}"
                 )
 
+            urban0_bytes = urban_files[0].read_bytes()
             urban0_rgb = _load_rgb_640x480(urban_files[0])
             road_zoom_rgb = cv2.resize(
                 urban0_rgb[90:390, 120:520], (640, 480), interpolation=cv2.INTER_LANCZOS4
             )
-            real_class_pool: dict[str, list[tuple[np.ndarray, bytes | None]]] = {
+            real_class_pool: dict[str, list[tuple[np.ndarray, bytes | None, dict[str, Any]]]] = {
                 "Building-non-flooded": [
-                    (_load_rgb_640x480(urban_files[2]), urban_files[2].read_bytes()),
-                    (_load_rgb_640x480(urban_files[3]), urban_files[3].read_bytes()),
-                    (_load_rgb_640x480(flood_files[3]), flood_files[3].read_bytes()),
+                    (
+                        _load_rgb_640x480(urban_files[2]),
+                        b_u2 := urban_files[2].read_bytes(),
+                        {"source_asset": urban_files[2].name, "source_file_sha256": hash_bytes(b_u2).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(urban_files[3]),
+                        b_u3 := urban_files[3].read_bytes(),
+                        {"source_asset": urban_files[3].name, "source_file_sha256": hash_bytes(b_u3).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(flood_files[3]),
+                        b_f3 := flood_files[3].read_bytes(),
+                        {"source_asset": flood_files[3].name, "source_file_sha256": hash_bytes(b_f3).sha256},
+                    ),
                 ],
                 "Grass": [
-                    (_load_rgb_640x480(flood_files[0]), flood_files[0].read_bytes()),
-                    (_load_rgb_640x480(flood_files[1]), flood_files[1].read_bytes()),
-                    (_load_rgb_640x480(flood_files[2]), flood_files[2].read_bytes()),
+                    (
+                        _load_rgb_640x480(flood_files[0]),
+                        b_f0 := flood_files[0].read_bytes(),
+                        {"source_asset": flood_files[0].name, "source_file_sha256": hash_bytes(b_f0).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(flood_files[1]),
+                        b_f1 := flood_files[1].read_bytes(),
+                        {"source_asset": flood_files[1].name, "source_file_sha256": hash_bytes(b_f1).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(flood_files[2]),
+                        b_f2 := flood_files[2].read_bytes(),
+                        {"source_asset": flood_files[2].name, "source_file_sha256": hash_bytes(b_f2).sha256},
+                    ),
                 ],
                 "Road-non-flooded": [
-                    (urban0_rgb, urban_files[0].read_bytes()),
-                    (_load_rgb_640x480(urban_files[1]), urban_files[1].read_bytes()),
-                    (road_zoom_rgb, None),
+                    (
+                        urban0_rgb,
+                        urban0_bytes,
+                        {"source_asset": urban_files[0].name, "source_file_sha256": hash_bytes(urban0_bytes).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(urban_files[1]),
+                        b_u1 := urban_files[1].read_bytes(),
+                        {"source_asset": urban_files[1].name, "source_file_sha256": hash_bytes(b_u1).sha256},
+                    ),
+                    (
+                        road_zoom_rgb,
+                        None,
+                        {
+                            "source_asset": f"{urban_files[0].name}#crop_90_390_120_520",
+                            "source_file_sha256": hash_bytes(urban0_bytes).sha256,
+                            "derivation_crop": [90, 390, 120, 520],
+                            "interpolation": "lanczos4",
+                        },
+                    ),
                 ],
                 "Water": [
-                    (_load_rgb_640x480(water_files[0]), water_files[0].read_bytes()),
-                    (_load_rgb_640x480(water_files[1]), water_files[1].read_bytes()),
-                    (_load_rgb_640x480(water_files[2]), water_files[2].read_bytes()),
+                    (
+                        _load_rgb_640x480(water_files[0]),
+                        b_w0 := water_files[0].read_bytes(),
+                        {"source_asset": water_files[0].name, "source_file_sha256": hash_bytes(b_w0).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(water_files[1]),
+                        b_w1 := water_files[1].read_bytes(),
+                        {"source_asset": water_files[1].name, "source_file_sha256": hash_bytes(b_w1).sha256},
+                    ),
+                    (
+                        _load_rgb_640x480(water_files[2]),
+                        b_w2 := water_files[2].read_bytes(),
+                        {"source_asset": water_files[2].name, "source_file_sha256": hash_bytes(b_w2).sha256},
+                    ),
                 ],
             }
             donor_tile = _load_rgb_640x480(urban_files[2])
@@ -539,7 +728,7 @@ class MissionRunner:
             for c_idx, cls_name in enumerate(MISSION_CLASSES):
                 pool = real_class_pool[cls_name]
                 for k in range(samples_per_class):
-                    tile, orig_bytes = pool[k % len(pool)]
+                    tile, orig_bytes, source_meta = pool[k % len(pool)]
                     jpg_bytes = (
                         orig_bytes
                         if orig_bytes is not None and k < len(pool)
@@ -554,6 +743,13 @@ class MissionRunner:
                                 split="train",
                                 image_rgb=burst_rgb,
                                 label=cls_name,
+                                metadata={
+                                    **source_meta,
+                                    "derivation": {
+                                        "burst_view_index": b_idx,
+                                        "burst_policy": "_make_aerial_burst_views/10pct_crops_flips",
+                                    },
+                                },
                             )
                         )
 
@@ -593,13 +789,28 @@ class MissionRunner:
                     )
                     seq_idx += 1
 
-            onnx_path, preprocess = build_real_aerial_floodnet_onnx(
+            onnx_path, preprocess, training_provenance = train_real_aerial_floodnet_onnx(
                 mission_dir / "model_baseline.onnx",
                 ref_samples,
                 seed=seed,
+                dataset_generation={
+                    "source_kind": "real_images_dir",
+                    "samples_per_class": int(samples_per_class),
+                    "burst_views_per_sample": 10,
+                    "burst_policy": "_make_aerial_burst_views/10pct_crops_flips",
+                    "mission_classes": list(MISSION_CLASSES),
+                },
             )
+            model_arch = "conv-avgpool-gemm"
         else:
             onnx_path, preprocess = build_calibrated_floodnet_onnx(mission_dir / "model_baseline.onnx")
+            model_arch = "conv-gap-gemm"
+            training_provenance = unknown_training_provenance(
+                reason=(
+                    "Analytical constant-weight ONNX model (build_calibrated_floodnet_onnx); "
+                    "weights were hand-authored rather than fitted to a training corpus."
+                )
+            )
             for c_idx, cls_name in enumerate(MISSION_CLASSES):
                 for k in range(6):
                     tile = _render_uav_tile(cls_name, size=128, rng=rng, variant=k)
@@ -892,9 +1103,12 @@ class MissionRunner:
                 model_id="aerialproof-floodnet-cnn",
                 model_version="1.0.0",
                 weights_digest=model_file_digest,
-                architecture="conv-gap-gemm",
-                training_corpus_hash=hash_bytes(b"synthetic-floodnet-ref").sha256,
-                hyperparameters=preprocess.model_dump(mode="json"),
+                architecture=model_arch,
+                training_corpus_hash=training_provenance.training_corpus_hash,
+                hyperparameters={
+                    **preprocess.model_dump(mode="json"),
+                    "training_provenance": training_provenance.to_registration_metadata(),
+                },
             ),
             priv_key,
             actor_id="model-registry",
