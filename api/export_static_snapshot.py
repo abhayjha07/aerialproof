@@ -49,11 +49,11 @@ def export_demo_snapshot(
             for row in detail.samples_overview
         }
 
-        art = store.get_artifact(m_id)
         bundle_dst = out / "demo_mission.aproof"
-        shutil.copy2(art.bundle_path, bundle_dst)
         pubkey_dst = out / "public_key.pem"
-        pubkey_dst.write_text(art.public_key_pem, encoding="utf-8")
+        with store.lease_mission(m_id) as art:
+            shutil.copy2(art.bundle_path, bundle_dst)
+            pubkey_dst.write_text(art.public_key_pem, encoding="utf-8")
 
         snapshot: dict[str, Any] = {
             "schema_version": "1.0",

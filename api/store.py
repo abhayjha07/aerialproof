@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import threading
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -25,10 +28,20 @@ from engine.policy.loader import load_policy
 from engine.policy.models import PolicyConfig
 
 
+DEFAULT_MAX_MISSIONS = 4
+
+
+class MissionCapacityError(RuntimeError):
+    """Every retention slot is pinned or reserved by a running operation."""
+
+
 class MissionStore:
     """Thread-safe local mission workspace store backed by disk bundles and SQLite ledgers."""
 
-    def __init__(self, storage_dir: Path | None = None) -> None:
+    def __init__(self, storage_dir: Path | None = None, *, max_missions: int = DEFAULT_MAX_MISSIONS) -> None:
+        if max_missions < 1:
+            raise ValueError("Mission retention must be at least 1")
+        self._max_missions = max_missions
         if storage_dir is None:
             self._temp_ctx = tempfile.TemporaryDirectory(prefix="aerialproof_api_")
             self._root = Path(self._temp_ctx.name)
@@ -38,7 +51,11 @@ class MissionStore:
             self._root.mkdir(parents=True, exist_ok=True)
 
         self._lock = threading.RLock()
-        self._runner = MissionRunner(self._root / "missions")
+        self._mission_root = self._root / "missions"
+        self._runner = MissionRunner(self._mission_root)
+        self._creating = 0
+        self._leases: dict[str, int] = {}
+        self._benchmark_lock = threading.Lock()
         self._policy, self._policy_digest = load_policy()
         self._missions: dict[str, MissionRunArtifact] = {}
         self._latest_benchmark: BenchmarkReport | None = None
@@ -69,29 +86,70 @@ class MissionStore:
         samples_per_class: int = 3,
     ) -> MissionSummary:
         """Execute a live 6-stage mission and register it in the store."""
-        artifact = self._runner.run_mission(
-            mission_name=mission_name,
-            seed=seed,
-            enabled_attacks=enabled_attacks or [],
-            real_images_dir=real_images_dir,
-            samples_per_class=samples_per_class,
-        )
+        # Reserve capacity before expensive generation. The dict preserves
+        # registration order, and leased missions cannot be selected for eviction.
         with self._lock:
-            self._missions[artifact.mission_id] = artifact
-        return self._to_summary(artifact)
+            evicted_id = None
+            if len(self._missions) + self._creating >= self._max_missions:
+                evicted_id = next((mid for mid in self._missions if mid not in self._leases), None)
+                if evicted_id is None:
+                    raise MissionCapacityError("All mission slots are in use. Retry shortly.")
+                del self._missions[evicted_id]
+            self._creating += 1
+
+        mission_dir = None
+        try:
+            if evicted_id is not None:
+                shutil.rmtree(self._mission_root / evicted_id)
+            mission_dir = Path(tempfile.mkdtemp(prefix="msn-", dir=self._mission_root))
+            artifact = self._runner.run_mission(
+                mission_id=mission_dir.name,
+                mission_name=mission_name,
+                seed=seed,
+                enabled_attacks=enabled_attacks or [],
+                real_images_dir=real_images_dir,
+                samples_per_class=samples_per_class,
+            )
+            summary = self._to_summary(artifact)
+            with self._lock:
+                self._missions[mission_dir.name] = artifact
+                self._creating -= 1
+        except BaseException:
+            try:
+                if mission_dir is not None:
+                    shutil.rmtree(mission_dir)
+            finally:
+                with self._lock:
+                    self._creating -= 1
+            raise
+        return summary
 
     def list_missions(self) -> list[MissionSummary]:
         with self._lock:
             return [self._to_summary(a) for a in self._missions.values()]
 
-    def get_artifact(self, mission_id: str) -> MissionRunArtifact:
+    @contextmanager
+    def lease_mission(self, mission_id: str) -> Iterator[MissionRunArtifact]:
         with self._lock:
-            if mission_id not in self._missions:
-                raise KeyError(f"Unknown mission_id: {mission_id}")
-            return self._missions[mission_id]
+            try:
+                artifact = self._missions[mission_id]
+            except KeyError:
+                raise KeyError(f"Unknown mission_id: {mission_id}") from None
+            self._leases[mission_id] = self._leases.get(mission_id, 0) + 1
+        try:
+            yield artifact
+        finally:
+            with self._lock:
+                self._leases[mission_id] -= 1
+                if not self._leases[mission_id]:
+                    del self._leases[mission_id]
 
     def get_mission_detail(self, mission_id: str) -> MissionDetailResponse:
-        art = self.get_artifact(mission_id)
+        with self.lease_mission(mission_id) as art:
+            return self._get_mission_detail(art)
+
+    @staticmethod
+    def _get_mission_detail(art: MissionRunArtifact) -> MissionDetailResponse:
         maps_by_id = {m.sample_id: m for m in art.policy_report.sample_maps}
         overview = [
             MissionSampleOverview(
@@ -123,7 +181,11 @@ class MissionStore:
         )
 
     def get_sample_detail(self, mission_id: str, sample_id: str) -> SampleDetailResponse:
-        art = self.get_artifact(mission_id)
+        with self.lease_mission(mission_id) as art:
+            return self._get_sample_detail(art, sample_id)
+
+    @staticmethod
+    def _get_sample_detail(art: MissionRunArtifact, sample_id: str) -> SampleDetailResponse:
         sample = next((s for s in art.samples if s.sample_id == sample_id), None)
         if sample is None:
             raise KeyError(f"Unknown sample_id {sample_id!r} in mission {mission_id!r}")
@@ -167,7 +229,11 @@ class MissionStore:
         )
 
     def get_dag(self, mission_id: str) -> DAGResponse:
-        art = self.get_artifact(mission_id)
+        with self.lease_mission(mission_id) as art:
+            return self._get_dag(art)
+
+    @staticmethod
+    def _get_dag(art: MissionRunArtifact) -> DAGResponse:
         merkle_proofs: list[dict[str, Any]] = []
         key_manifest: dict[str, Any] = {}
         signed_tree_heads: list[dict[str, Any]] = []
@@ -204,11 +270,12 @@ class MissionStore:
         )
 
     def get_model_audit(self, mission_id: str) -> ModelAuditReport:
-        return self.get_artifact(mission_id).model_audit
+        with self.lease_mission(mission_id) as art:
+            return art.model_audit
 
     def get_bundle_bytes(self, mission_id: str) -> bytes:
-        art = self.get_artifact(mission_id)
-        return Path(art.bundle_path).read_bytes()
+        with self.lease_mission(mission_id) as art:
+            return Path(art.bundle_path).read_bytes()
 
     def simulate_tamper(
         self,
@@ -218,7 +285,12 @@ class MissionStore:
         target_node_hash: str | None = None,
     ) -> TamperSimulationResponse:
         """Clone `.aproof` bundle in temp storage, apply tamper mutation, and verify without mutating original."""
-        art = self.get_artifact(mission_id)
+        with self.lease_mission(mission_id) as art:
+            return self._simulate_tamper(art, tamper_type, target_node_hash)
+
+    def _simulate_tamper(
+        self, art: MissionRunArtifact, tamper_type: TamperType, target_node_hash: str | None,
+    ) -> TamperSimulationResponse:
         orig_bundle = Path(art.bundle_path)
         pub_path = orig_bundle.parent / "public_key.pem"
         before_report = verify_bundle(orig_bundle, trusted_pubkey_path=pub_path)
@@ -289,7 +361,7 @@ class MissionStore:
             "failure_reasons": [f.reason for f in after_report.failures],
         }
         return TamperSimulationResponse(
-            mission_id=mission_id,
+            mission_id=art.mission_id,
             tamper_type=tamper_type,
             target_node_hash=mutated_hash,
             mutation_description=description,
@@ -299,13 +371,15 @@ class MissionStore:
         )
 
     def run_benchmark(self, seed: int = 42) -> BenchmarkReport:
-        report = run_adversarial_benchmark(seed=seed)
-        with self._lock:
+        with self._benchmark_lock:
+            report = run_adversarial_benchmark(seed=seed)
             self._latest_benchmark = report
-        return report
+            return report
 
     def get_latest_benchmark(self) -> BenchmarkReport:
-        with self._lock:
+        if (cached := self._latest_benchmark) is not None:
+            return cached
+        with self._benchmark_lock:
             if self._latest_benchmark is None:
                 self._latest_benchmark = run_adversarial_benchmark(seed=42)
             return self._latest_benchmark

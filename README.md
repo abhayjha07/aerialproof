@@ -177,6 +177,20 @@ Regenerate the engine bundle after changing Python sources:
 
 The optional Remote Engine toggle can target a FastAPI deployment by entering its base URL, or by building with `VITE_REMOTE_API_URL` configured. Set `AERIALPROOF_CORS_ORIGINS` on that API deployment to an explicit comma-separated allowlist containing your hosted frontend origin (for example `https://your-site.netlify.app`). Remote mode is off by default and shows an upload warning. The root [Dockerfile](Dockerfile) starts the same local API on port 8000 and can be used for a CPU Hugging Face Space deployment.
 
+### API capacity and mission retention
+
+Each API process admits two concurrent analysis requests and lets two more wait. Configure these limits with `AERIALPROOF_ANALYSIS_WORKERS` (at least 1) and `AERIALPROOF_ANALYSIS_WAITING` (0 or more). The limits apply to image, bundle and model uploads, mission generation, tamper simulation, and benchmark requests. Upload admission happens before multipart parsing. Health, policy, and mission reads are outside this queue, so the workbench can still load an existing mission and its images. A full queue returns HTTP `503` with `detail.code: API_CAPACITY_EXHAUSTED` and `Retry-After: 1`. Waiting slots bound the number of requests in line. Work already running can finish after a client disconnects.
+
+`AERIALPROOF_MAX_MISSIONS` defaults to four retained or reserved mission slots per process (at least 1). At capacity, a new run evicts the earliest registered idle mission before generation. Reads and tamper simulation hold a lease while using a mission, so eviction skips it. If all slots are in use or reserved, creation returns HTTP `503` with `detail.code: MISSION_CAPACITY_EXHAUSTED` and `Retry-After: 1`. Eviction drops the mission record and removes its store-owned directory, including its bundle, models, and custody database. Evicted IDs return the usual `404`. A failed replacement cleans up its partial files and releases its slot. It does not restore the evicted mission. Download evidence you want to retain.
+
+For a local measurement after installing development dependencies, run:
+
+```sh
+.venv/bin/python -m scripts.measure_api_capacity
+```
+
+On macOS 27.2.1 arm64 with Python 3.11.18, 15 in-process health requests had a median of 0.51 ms and a maximum of 0.66 ms at idle. During three shipped-JPEG uploads, 15 overlapping health requests had a median of 0.71 ms and a maximum of 1.72 ms. Across eight sequential seed-42 clean mission runs, retained records and directories reached four and stayed there. Retained base64 image data reached 4.30 MiB and stayed there. Process peak RSS was 284.48 MiB at run four and 287.89 MiB at run eight. Peak RSS measures the process high-water mark, including native allocations, and cannot show whether the allocator returns memory after eviction. These are local observations with fixture inputs and in-process HTTP, without network latency.
+
 ### Container runtime and trust
 
 The static site serves the sample mission and performs browser-native image and bundle checks. It reports a timestamp anchor as unverified. Optional Pyodide image and model analysis also runs client-side and loads runtime packages on first use. Connect to FastAPI for live missions and Python-backed uploads.
