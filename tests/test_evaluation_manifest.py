@@ -3,11 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 import pytest
+from PIL import Image
 
+from cli.evaluation_manifest import Manifest, Original, inspect_manifest
 from engine.crypto.hashing import hash_file
-from scripts.check_evaluation_manifest import Manifest, Original, inspect_manifest
 
 
 @pytest.fixture

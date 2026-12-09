@@ -5,6 +5,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+from cli.holdout import HOLDOUT_OPTIONS, add_holdout_arguments, run_holdout
 from engine.attacks.evaluation import (
     EVALUATION_PROTOCOL_VERSION,
     PREDEFINED_EVALUATION_SEEDS,
@@ -19,9 +20,9 @@ def configure_evaluate_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--fixture",
         choices=("auto", "curated", "synthetic"),
-        default="auto",
+        default=None,
         help=(
-            "Fixture population source: 'auto' uses assets/demo_uav if present else synthetic; "
+            "Fixture population source (default auto): 'auto' uses assets/demo_uav if present else synthetic; "
             "'curated' requires assets/demo_uav; 'synthetic' uses the built-in RNG generator."
         ),
     )
@@ -29,8 +30,9 @@ def configure_evaluate_parser(parser: argparse.ArgumentParser) -> None:
         "--corpus",
         type=Path,
         default=None,
-        help="Optional explicit directory of attributed source JPEGs overriding --fixture.",
+        help="Override the fixture corpus with attributed JPEGs. This can feed fitting and does not designate an external holdout.",
     )
+    add_holdout_arguments(parser)
     parser.add_argument(
         "--out",
         type=Path,
@@ -51,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="aerialproof evaluate",
         description=(
             f"Run offline AP-19 local fixture evaluation ({EVALUATION_PROTOCOL_VERSION}) "
-            f"across predefined seeds {list(PREDEFINED_EVALUATION_SEEDS)}."
+            f"across predefined seeds {list(PREDEFINED_EVALUATION_SEEDS)}, or score an external holdout."
         ),
     )
     configure_evaluate_parser(parser)
@@ -75,16 +77,21 @@ def _resolve_corpus_path(fixture: str, corpus: Path | None) -> Path | None:
 def run_evaluate_args(args: argparse.Namespace) -> int:
     """Execute parsed `aerialproof evaluate` arguments."""
     try:
-        corpus_path = _resolve_corpus_path(args.fixture, args.corpus)
-        report = evaluate_protocol(
-            seeds=PREDEFINED_EVALUATION_SEEDS,
-            real_images_dir=corpus_path,
-        )
+        if args.holdout_manifest is not None:
+            rendered = json.dumps(run_holdout(args), indent=2)
+        else:
+            if any(getattr(args, key) is not None and getattr(args, key) is not False for key in HOLDOUT_OPTIONS):
+                raise ValueError("External evaluation options require --holdout-manifest.")
+            corpus_path = _resolve_corpus_path(args.fixture or "auto", args.corpus)
+            report = evaluate_protocol(
+                seeds=PREDEFINED_EVALUATION_SEEDS,
+                real_images_dir=corpus_path,
+            )
+            rendered = report.model_dump_json(indent=2)
     except Exception as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
         return 1
 
-    rendered = report.model_dump_json(indent=2)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(rendered + "\n", encoding="utf-8")

@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     configure_ledger_parser(ledger)
     evaluate = commands.add_parser(
         "evaluate",
-        help="Run versioned multi-seed offline fixture evaluation and emit JSON",
+        help="Run offline fixture evaluation or score a frozen model on an external holdout",
     )
     configure_evaluate_parser(evaluate)
     return parser
