@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install dependencies
+        run: python -m pip install '.[dev]'
+      - name: Full suite and explicit crypto interoperability (offline)
+        run: |
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env "PATH=$PATH" "HOME=$HOME" bash -eu -c '
+              openssl version
+              python -m pytest -v
+              python -m pytest -v tests/test_crypto_interop_vectors.py
+            '
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck, tests, explicit crypto interoperability, and build (offline)
+        run: |
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env "PATH=$PATH" "HOME=$HOME" bash -eu -c '
+              npm run typecheck
+              npm run test
+              npm run test -- src/lib/cryptoInterop.test.ts
+              npm run build
+            '
+
+  artifacts:
+    name: Shipped artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install verifier
+        run: python -m pip install .
+      - name: Verify sample and check shipped artifacts (offline)
+        run: |
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env "PATH=$PATH" "HOME=$HOME" bash -eu -c '
+              aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
+              python -B -m scripts.check_release_artifacts
+            '

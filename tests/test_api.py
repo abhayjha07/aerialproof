@@ -21,7 +21,7 @@ from api.app import (
     create_app,
     resolve_cors_origins,
 )
-from api.export_static_snapshot import export_demo_snapshot
+from api.export_static_snapshot import export_release_snapshot
 from engine.crypto.bundle import verify_bundle
 
 
@@ -150,7 +150,7 @@ def test_api_full_mission_lifecycle_and_tamper_simulation(tmp_path: Path) -> Non
 
 def test_static_snapshot_exporter(tmp_path: Path) -> None:
     snap_dir = tmp_path / "snapshot"
-    snap_path = export_demo_snapshot(snap_dir, seed=42)
+    snap_path = export_release_snapshot(snap_dir)
     assert snap_path.is_file()
 
     payload = json.loads(snap_path.read_text(encoding="utf-8"))

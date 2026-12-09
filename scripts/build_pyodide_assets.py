@@ -29,6 +29,15 @@ def _protobuf_module(source: Path) -> bytes:
     return text.encode("utf-8")
 
 
+def engine_sources(root: Path = ROOT) -> dict[str, Path]:
+    return {
+        source.relative_to(root).as_posix(): source
+        for suffix in ("*.py", "*.json")
+        for source in sorted((root / "engine").rglob(suffix))
+        if "__pycache__" not in source.parts
+    }
+
+
 def build_assets(output_dir: Path, *, pyodide_version: str = PYODIDE_VERSION) -> dict[str, object]:
     """Create a reproducible source zip and manifest for the pinned Pyodide worker."""
     if pyodide_version != PYODIDE_VERSION:
@@ -43,16 +52,7 @@ def build_assets(output_dir: Path, *, pyodide_version: str = PYODIDE_VERSION) ->
     output_dir.mkdir(parents=True, exist_ok=True)
     bundle_path = output_dir / BUNDLE_NAME
     with zipfile.ZipFile(bundle_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for source in sorted((ROOT / "engine").rglob("*.py")):
-            if "__pycache__" in source.parts:
-                continue
-            relative = source.relative_to(ROOT).as_posix()
-            info = zipfile.ZipInfo(relative, date_time=(2020, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-        for source in sorted((ROOT / "engine").rglob("*.json")):
-            relative = source.relative_to(ROOT).as_posix()
+        for relative, source in engine_sources().items():
             info = zipfile.ZipInfo(relative, date_time=(2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16

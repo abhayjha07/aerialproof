@@ -97,6 +97,35 @@ The [benchmark suite](engine/attacks/benchmark.py) reports single-seed synthetic
 
 Benchmark JSON uses `scoring_version: 2`. It replaces the legacy aggregate detection rate and mixed scenario scores. [Benchmark tests](tests/test_attacks_benchmark.py)
 
+## CI and release assets
+
+[GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The jobs use Python 3.14 and Node.js 26.
+
+Run the same underlying commands from the repository root with OpenSSL available for the local timestamp fixtures. Installation can use package registries. The checks use local fixtures and installed tools.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install '.[dev]'
+.venv/bin/python -m pytest -v
+.venv/bin/python -m pytest -v tests/test_crypto_interop_vectors.py
+(cd web && npm ci --no-audit --no-fund)
+(cd web && npm run typecheck && npm run test && npm run test -- src/lib/cryptoInterop.test.ts && npm run build)
+.venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
+.venv/bin/python -B -m scripts.check_release_artifacts
+```
+
+Regenerate the curated demo as a set. The exporter uses seed 42, the default policy, six mission injections, and the default three candidate slots per class. It runs the synthetic benchmark separately. Missing or extra JPEG inputs in `assets/demo_uav/` fail the release export. The in-process demo exporter still supports explicit synthetic use with `real_images_dir=None`.
+
+```sh
+.venv/bin/python -m api.export_static_snapshot
+.venv/bin/python scripts/build_pyodide_assets.py
+.venv/bin/python -B -m scripts.check_release_artifacts --demo-dir dist/demo_snapshot
+cp dist/demo_snapshot/demo_snapshot.json dist/demo_snapshot/demo_mission.aproof dist/demo_snapshot/public_key.pem web/public/demo/
+.venv/bin/python -B -m scripts.check_release_artifacts
+```
+
+Keep the three demo files together. Each export creates a new demo-only signing key, mission and bundle identifiers, and timestamps. The checker compares the snapshot's mission identity, DAG and proofs, key manifest, and tree heads against its matching verified bundle. It compares all 11 aerial originals against signed training provenance and the three OOD images against signed raw-artifact hashes. The snapshot also contains unsigned presentation and benchmark data. Pyodide checks compare the archive SHA-256 with its manifest and each packaged engine file with the repository. [Release inventory](api/demo_release.py) · [Consistency checker](scripts/check_release_artifacts.py)
+
 ## API Endpoints (`api/app.py`)
 
 | Method | Path | Purpose |

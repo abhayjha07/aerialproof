@@ -6,6 +6,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from api.demo_release import (
+    DEMO_ATTACKS,
+    DEMO_MISSION_NAME,
+    RELEASE_SEED,
+    check_signed_source_inventory,
+    release_source_digests,
+)
 from api.store import MissionStore
 
 
@@ -18,28 +25,18 @@ def export_demo_snapshot(
     real_images_dir: Path | None = DEFAULT_REAL_IMAGES_DIR,
 ) -> Path:
     """Export a self-contained static demo snapshot (`demo_snapshot.json` + `.aproof` + `.pem`)."""
+    if real_images_dir is not None and not Path(real_images_dir).is_dir():
+        raise ValueError(f"Demo image directory does not exist: {real_images_dir}")
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    resolved_real_dir = (
-        Path(real_images_dir)
-        if real_images_dir is not None and Path(real_images_dir).is_dir()
-        else None
-    )
 
     with tempfile.TemporaryDirectory(prefix="aerialproof_snapshot_") as tmp:
         store = MissionStore(storage_dir=Path(tmp))
         summary = store.run_demo_mission(
             seed=seed,
-            enabled_attacks=[
-                "splice",
-                "trailing_bytes",
-                "telemetry_spoof",
-                "near_dup_flood",
-                "ood_injection",
-                "label_flip",
-            ],
-            mission_name="floodnet-static-demo",
-            real_images_dir=resolved_real_dir,
+            enabled_attacks=list(DEMO_ATTACKS),
+            mission_name=DEMO_MISSION_NAME,
+            real_images_dir=real_images_dir,
         )
         m_id = summary.mission_id
         detail = store.get_mission_detail(m_id)
@@ -82,7 +79,28 @@ def export_demo_snapshot(
         return snapshot_path
 
 
+def export_release_snapshot(output_dir: Path, source_dir: Path = DEFAULT_REAL_IMAGES_DIR) -> Path:
+    """Generate a release from the curated sources, then check its source provenance."""
+    digests = release_source_digests(source_dir)
+    # Validate generated output before publishing any of the trio.
+    with tempfile.TemporaryDirectory(prefix="aerialproof_release_") as tmp:
+        snapshot_path = export_demo_snapshot(Path(tmp), seed=RELEASE_SEED, real_images_dir=source_dir)
+        snapshot = json.loads(snapshot_path.read_bytes())
+        check_signed_source_inventory(snapshot["dag"]["nodes"], digests)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        for name in (snapshot_path.name, snapshot["bundle_filename"], snapshot["public_key_filename"]):
+            shutil.copy2(Path(tmp) / name, output_dir / name)
+    return output_dir / snapshot_path.name
+
+
 if __name__ == "__main__":
-    default_out = Path("dist/demo_snapshot")
-    written = export_demo_snapshot(default_out, seed=42)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Export the curated AerialProof demo")
+    parser.add_argument("--output", type=Path, default=Path("dist/demo_snapshot"))
+    args = parser.parse_args()
+    try:
+        written = export_release_snapshot(args.output)
+    except ValueError as exc:
+        parser.exit(1, f"Demo export failed: {exc}\n")
     print(f"Exported static demo snapshot to {written}")
