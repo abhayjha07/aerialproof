@@ -321,13 +321,14 @@ def test_calibration_metrics_and_temperature_scaling() -> None:
     # Deliberately make model strongly overconfident (logits * 4.0)
     overconf_logits = base_logits * 4.0
     overconf_probs = softmax_logits(overconf_logits, temperature=1.0)
+    # This unit fixture tests the optimizer on its fitting inputs.
+    fitted_t = fit_temperature(overconf_logits, labels)
     cal_bad = compute_calibration_metrics(
-        overconf_probs, labels, logits=overconf_logits, n_bins=10
+        overconf_probs, labels, logits=overconf_logits, n_bins=10, temperature=fitted_t
     )
     assert cal_bad.ece > cal_good.ece + 0.08
     assert cal_bad.overconfidence_gap > 0.08
 
-    fitted_t = fit_temperature(overconf_logits, labels)
     assert fitted_t > 2.5
     assert abs(cal_bad.optimal_temperature - fitted_t) < 1e-6
     assert cal_bad.nll_after < cal_bad.nll_before
@@ -488,6 +489,8 @@ def test_model_auditor_end_to_end(tmp_path: Path) -> None:
     assert clean_report.diff_vs_baseline.identical is True
     assert clean_report.canary is not None and clean_report.canary.passed is True
     assert clean_report.calibration is not None
+    assert clean_report.calibration.optimal_temperature is None
+    assert clean_report.calibration.nll_after is None
     assert clean_report.perturbation is not None
     assert clean_report.sensitivity is not None
     assert clean_report.model_reliability_score > 0.6
@@ -548,7 +551,8 @@ def test_calibration_bounds_and_temperature_nll_property(
     probs = softmax_logits(logits)
     labels = rng.integers(0, logits.shape[1], size=logits.shape[0], dtype=np.int64)
 
-    rep = compute_calibration_metrics(probs, labels, logits=logits, n_bins=10)
+    temperature = fit_temperature(logits, labels)
+    rep = compute_calibration_metrics(probs, labels, logits=logits, n_bins=10, temperature=temperature)
     assert 0.0 <= rep.ece <= 1.0
     assert 0.0 <= rep.ace <= 1.0
     assert 0.0 <= rep.brier_score <= 2.0

@@ -83,6 +83,7 @@ class ModelAuditor:
         eval_labels: np.ndarray | None = None,
         eval_logits: np.ndarray | None = None,
         eval_probs: np.ndarray | None = None,
+        calibration_temperature: float | None = None,
         predict_probs_fn: Callable[[np.ndarray], np.ndarray] | None = None,
         extract_features_fn: Callable[[np.ndarray], np.ndarray] | None = None,
         run_perturbations: bool = True,
@@ -181,6 +182,7 @@ class ModelAuditor:
                     eval_labels,
                     logits=logits_for_cal,
                     n_bins=self._config.calibration_bins,
+                    temperature=calibration_temperature,
                 )
                 if calibration_report.ece > self._config.ece_warn_threshold:
                     flags.append("POOR_CALIBRATION_HIGH_ECE")

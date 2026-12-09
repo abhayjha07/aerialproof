@@ -15,8 +15,17 @@ import type { ModelAuditReport } from '../../types/aerialproof';
 import { MetricTile, TruncatedHash } from '../StatusBadges';
 
 export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) {
-  const { identity, diff_vs_baseline: diff, canary, calibration, perturbation, sensitivity } =
+  const { identity, diff_vs_baseline: diff, canary, perturbation, sensitivity, evaluation_population: population } =
     modelAudit;
+
+  const calibration = population?.stress_population === 'held_out' ? modelAudit.calibration : null;
+  const stressLabel = population?.stress_population === 'held_out'
+    ? 'Held-out stress diagnostics'
+    : population?.stress_population === 'in_sample'
+      ? 'In-sample stress diagnostics on training views'
+      : population?.stress_population === 'synthetic'
+        ? 'Synthetic stress diagnostics'
+        : 'Stress diagnostic population unrecorded';
 
   const reliabilityData = calibration
     ? calibration.bin_confidences.map((conf, idx) => {
@@ -50,11 +59,12 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
   return (
     <div className="space-y-6">
       {/* Top KPI Strip */}
-      <section aria-label="ONNX Model Reliability Summary">
+      <section aria-label="ONNX model audit summary">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <MetricTile
-            label="Model Reliability Score"
+            label="Model audit score"
             value={`${(modelAudit.model_reliability_score * 100).toFixed(1)}%`}
+            sublabel="Summary of checks that ran"
             tone={modelAudit.model_reliability_score >= 0.8 ? 'emerald' : 'crimson'}
           />
           <MetricTile
@@ -78,10 +88,10 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             tone={canary?.passed === false ? 'crimson' : 'emerald'}
           />
           <MetricTile
-            label="Calibration ECE / T*"
-            value={calibration ? calibration.ece.toFixed(4) : '—'}
+            label="Held-out ECE"
+            value={calibration ? calibration.ece.toFixed(4) : 'Unavailable'}
             sublabel={
-              calibration
+              calibration?.ece_after_scaling != null && calibration.optimal_temperature != null
                 ? `After scaling: ${calibration.ece_after_scaling.toFixed(4)} (T*=${calibration.optimal_temperature.toFixed(2)})`
                 : undefined
             }
@@ -247,10 +257,20 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
           <div className="mb-2 flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
               <Thermometer className="h-4 w-4 text-[#13C8E8]" />
-              Calibration &amp; Temperature Scaling
+              Held-out calibration metrics
             </h2>
           </div>
 
+          <p className="mb-2 text-xs text-[#A9B8C5]">{stressLabel}. The audit score summarizes checks that ran.</p>
+          {population && (
+            <ul aria-label="Model data splits" className="mb-3 space-y-1 text-xs">
+              {Object.entries(population.splits).map(([split, counts]) => (
+                <li key={split} className="capitalize">
+                  {split} · {counts.source_count} original images · {counts.sample_count} samples
+                </li>
+              ))}
+            </ul>
+          )}
           {calibration ? (
             <div className="space-y-3">
               <div className="ws-inset grid grid-cols-3 gap-2 rounded-md p-2.5 font-mono-tech text-xs">
@@ -267,8 +287,8 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                 <div>
                   <div className="text-[10px] text-[#8194A5]">NLL → Scaled (T*)</div>
                   <div className="text-[#18C29C]">
-                    {calibration.nll_before.toFixed(3)} → {calibration.nll_after.toFixed(3)} (T*=
-                    {calibration.optimal_temperature.toFixed(2)})
+                    {calibration.nll_before.toFixed(3)} → {calibration.nll_after?.toFixed(3) ?? 'Unavailable'}
+                    {calibration.optimal_temperature != null && ` (T*=${calibration.optimal_temperature.toFixed(2)})`}
                   </div>
                 </div>
               </div>
@@ -310,7 +330,11 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                 </ResponsiveContainer>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p role="status" className="text-xs text-[#A9B8C5]">
+              Unavailable. {population?.unavailable_reason ?? 'This report has no documented held-out evaluation.'}
+            </p>
+          )}
         </section>
 
         <section className="ws-panel rounded-lg p-4 lg:col-span-7">

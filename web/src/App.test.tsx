@@ -138,6 +138,12 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
       expect(screen.getByText(/CRYPTOGRAPHIC INTEGRITY BREACH DETECTED/i)).toBeTruthy();
     });
 
+    fireEvent.click(screen.getByRole('tab', { name: 'Model audit' }));
+    expect(await screen.findByRole('heading', { name: 'Held-out calibration metrics' })).toBeTruthy();
+    expect(screen.getByText(/train · 11 original images · 120 samples/i)).toBeTruthy();
+    expect(screen.getByText(/In-sample stress diagnostics on training views/)).toBeTruthy();
+    expect(screen.getByText(/Unavailable.*At least 5 distinct originals per class/)).toBeTruthy();
+
     // 4. Switch to Tab 6: Benchmark & Policy
     fireEvent.click(screen.getByRole('tab', { name: /Benchmark & Policy/i }));
     await waitFor(() => {

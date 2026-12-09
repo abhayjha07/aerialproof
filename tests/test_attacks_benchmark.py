@@ -290,3 +290,118 @@ def test_ap04_training_corpus_inventory_provenance(tmp_path: Path) -> None:
 
     _, _, prov_seed_chg = train_real_aerial_floodnet_onnx(tmp_path / "m_seed.onnx", base_samples, seed=99)
     assert prov_seed_chg.training_corpus_hash != prov_orig.training_corpus_hash
+
+
+def test_ap06_mission_routes_original_source_groups(tmp_path, monkeypatch) -> None:
+    import cv2
+    import numpy as np
+    import onnxruntime as ort
+    from PIL import Image
+
+    from engine.attacks import pipeline
+    from engine.model_audit.source_split import partition_model_sources
+
+    corpus = _write_offline_real_corpus_fixture(tmp_path / "corpus")
+    # Add independently authored fixture originals to reach five per class.
+    rng = np.random.default_rng(217)
+    for prefix, count in (("building", 2), ("grass", 2), ("road", 3), ("water", 2)):
+        for index in range(count):
+            image = rng.integers(0, 256, (480, 640, 3), dtype=np.uint8)
+            Image.fromarray(image).save(corpus / f"{prefix}_z{index}.jpg")
+
+    files = {
+        "Building-non-flooded": [*sorted(corpus.glob("urban_*.jpg"))[2:4],
+                                sorted(corpus.glob("flood_*.jpg"))[3], *sorted(corpus.glob("building_*.jpg"))],
+        "Grass": [*sorted(corpus.glob("flood_*.jpg"))[:3], *sorted(corpus.glob("grass_*.jpg"))],
+        "Road-non-flooded": [*sorted(corpus.glob("urban_*.jpg"))[:2], *sorted(corpus.glob("road_*.jpg"))],
+        "Water": sorted(corpus.glob("water_*.jpg")),
+    }
+    sources = [(pipeline.hash_file(path).sha256, label) for label, paths in files.items() for path in paths]
+    assignments, reason = partition_model_sources(sources, pipeline.MISSION_CLASSES, 42)
+    assert reason is None
+    assert partition_model_sources(reversed(sources + sources[:1]), pipeline.MISSION_CLASSES, 42) == (assignments, None)
+    assert list(assignments.values()).count("train") == 4
+    assert list(assignments.values()).count("calibration") == list(assignments.values()).count("evaluation") == 8
+
+    observed = {}
+    train = pipeline.train_real_aerial_floodnet_onnx
+    audit = pipeline.ModelAuditor.audit
+
+    def capture_train(path, samples, **kwargs):
+        observed["train"] = list(samples)
+        observed["fit"] = train(path, samples, **kwargs)
+        return observed["fit"]
+
+    def capture_temperature(logits, labels):
+        observed["calibration"] = (logits.copy(), labels.copy())
+        return 2.0
+
+    def capture_audit(self, path, **kwargs):
+        observed["audit"] = kwargs
+        return audit(self, path, **kwargs)
+
+    monkeypatch.setattr(pipeline, "train_real_aerial_floodnet_onnx", capture_train)
+    monkeypatch.setattr(pipeline, "fit_temperature", capture_temperature)
+    monkeypatch.setattr(pipeline.ModelAuditor, "audit", capture_audit)
+    mission = MissionRunner(tmp_path / "mission").run_mission(real_images_dir=corpus, seed=42)
+    path, preprocess, provenance = observed["fit"]
+    fitted_sources = {sample.metadata["source_file_sha256"] for sample in observed["train"]}
+    assert fitted_sources == {source for source, split in assignments.items() if split == "train"}
+    assert all(sample.split == "train" for sample in observed["train"])
+    assert provenance.inventory is not None
+    assert provenance.inventory.sample_count == len(observed["train"])
+    registration = next(n for n in mission.dag_nodes if n["node_type"] == "ModelRegistration")
+    assert registration["payload"]["training_corpus_hash"] == provenance.training_corpus_hash
+
+    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    for split in ("calibration", "evaluation"):
+        entries = [
+            (pipeline.MISSION_CLASSES.index(label), candidate)
+            for label, paths in files.items() for candidate in paths
+            if assignments[pipeline.hash_file(candidate).sha256] == split
+        ]
+        images = np.stack([cv2.resize(pipeline._load_rgb_640x480(candidate), (64, 64), interpolation=cv2.INTER_AREA)
+                           for _, candidate in entries])
+        logits = session.run(None, {preprocess.input_name: pipeline.apply_preprocess(images, preprocess)})[0]
+        if split == "calibration":
+            actual_logits, actual_labels = observed["calibration"]
+        else:
+            actual_logits, actual_labels = observed["audit"]["eval_logits"], observed["audit"]["eval_labels"]
+            np.testing.assert_array_equal(observed["audit"]["eval_images_rgb"], images)
+        np.testing.assert_allclose(actual_logits, logits, atol=1e-5, rtol=1e-5)
+        np.testing.assert_array_equal(actual_labels, [label for label, _ in entries])
+    assert observed["audit"]["calibration_temperature"] == 2.0
+    assert mission.model_audit.calibration.optimal_temperature == 2.0
+    assert sum(mission.model_audit.calibration.bin_counts) == 8
+
+
+def test_ap06_small_corpus_has_no_held_out_metrics(tmp_path, monkeypatch) -> None:
+    from collections import Counter
+
+    from engine.attacks import pipeline
+
+    corpus = _write_offline_real_corpus_fixture(tmp_path / "corpus")
+    train = pipeline.train_real_aerial_floodnet_onnx
+
+    def inspect_training(path, samples, **kwargs):
+        source_frames = Counter(sample.metadata["source_file_sha256"] for sample in samples)
+        road_parent = pipeline.hash_file(sorted(corpus.glob("urban_*.jpg"))[0]).sha256
+        assert source_frames[road_parent] == 20
+        assert set(source_frames.values()) == {10, 20}
+        assert all(sample.split == "train" for sample in samples)
+        return train(path, samples, **kwargs)
+
+    def unexpected_fit(*args):
+        raise AssertionError("No calibration fit should run on an insufficient corpus")
+
+    monkeypatch.setattr(pipeline, "train_real_aerial_floodnet_onnx", inspect_training)
+    monkeypatch.setattr(pipeline, "fit_temperature", unexpected_fit)
+    audit = MissionRunner(tmp_path / "mission").run_mission(real_images_dir=corpus).model_audit
+    assert audit.calibration is None
+    assert audit.canary is not None and audit.canary.passed
+    assert audit.evaluation_population.stress_population == "in_sample"
+    assert audit.evaluation_population.unavailable_reason
+    counts = audit.evaluation_population.splits
+    assert (counts["train"].source_count, counts["train"].sample_count) == (11, 120)
+    assert all(counts[split].source_count == counts[split].sample_count == 0
+               for split in ("calibration", "evaluation"))

@@ -78,6 +78,14 @@ npm --prefix web run build
 
 Run `.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000` to use the local API from the Vite dev server (`127.0.0.1:5187`). By default `create_app()` allows local development origins (`http://127.0.0.1:5187`, `http://localhost:5187`, `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:4173`, `http://127.0.0.1:4173`); set `AERIALPROOF_CORS_ORIGINS` to a comma-separated list of explicit origins (`http://` or `https://`, without `*` wildcards) for hosted deployments. Run `.venv/bin/python -m api.export_static_snapshot` from the repository root to generate a fresh snapshot, bundle and demo-only public key in `dist/demo_snapshot/`. Each export generates a new signing key. [API configuration](api/app.py) · [Snapshot exporter](api/export_static_snapshot.py)
 
+### Model evaluation split
+
+The model runner groups images by the SHA-256 of original file bytes before making crops, flips, and burst views. A seeded hash order within each class assigns at least two originals to each of calibration and evaluation, with at least one original left for training. Extra labeled sources can be supplied as `building_*.jpg`, `grass_*.jpg`, `road_*.jpg`, and `water_*.jpg` alongside the curated inputs. Exact file copies share a group. Re-encoded copies and distinct frames from the same flight require separate dataset curation.
+
+The classifier and its signed training inventory use only training views. Temperature fitting uses one original per calibration source. ECE, ACE, Brier score, NLL and reliability-bin accuracy use one original per evaluation source. The fitted temperature is used for the audit's scaled metrics. Mission inference and canary comparisons use raw model outputs.
+
+The shipped corpus has **11 originals** across four classes (3 building, 3 grass, 2 road, 3 water). It falls below the five-originals-per-class floor. All 11 originals supply **120 training views**, including ten views from the road crop. Calibration and evaluation each have **0 originals and 0 samples**. Held-out metrics are unavailable. Perturbation and patch-sensitivity results are labeled in-sample stress diagnostics. Fingerprint and canary checks still run. The split floor makes the demonstration computable on larger inputs and does not establish field accuracy. [Source partition](engine/model_audit/source_split.py) · [Model tests](tests/test_model_audit.py)
+
 ### Benchmark scope
 
 The [benchmark suite](engine/attacks/benchmark.py) reports single-seed synthetic outcomes. The inputs and thresholds are fixed for this run. These results provide no field accuracy estimate.

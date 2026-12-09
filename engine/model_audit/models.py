@@ -133,9 +133,9 @@ class CalibrationReport(BaseModel):
     ace: float
     brier_score: float
     nll_before: float
-    nll_after: float
-    optimal_temperature: float
-    ece_after_scaling: float
+    nll_after: float | None
+    optimal_temperature: float | None
+    ece_after_scaling: float | None
     bin_accuracies: list[float]
     bin_confidences: list[float]
     bin_counts: list[int]
@@ -189,6 +189,18 @@ class PatchSensitivityProbe(BaseModel):
     caveat: str
 
 
+class ModelSplitCounts(BaseModel):
+    source_count: int
+    sample_count: int
+    sources_by_class: dict[str, int]
+
+
+class ModelEvaluationPopulation(BaseModel):
+    splits: dict[str, ModelSplitCounts]
+    unavailable_reason: str | None = None
+    stress_population: Literal["held_out", "in_sample", "synthetic"]
+
+
 class ModelAuditReport(BaseModel):
     """Unified Milestone 4 ONNX model verification and stress-testing report."""
 
@@ -198,6 +210,7 @@ class ModelAuditReport(BaseModel):
     diff_vs_baseline: ModelDiffReport | None = None
     canary: CanaryReport | None = None
     calibration: CalibrationReport | None = None
+    evaluation_population: ModelEvaluationPopulation | None = None
     perturbation: PerturbationReport | None = None
     sensitivity: PatchSensitivityProbe | None = None
     model_reliability_score: float = Field(ge=0.0, le=1.0)

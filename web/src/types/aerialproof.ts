@@ -411,9 +411,9 @@ export interface CalibrationReport {
   ace: number;
   brier_score: number;
   nll_before: number;
-  nll_after: number;
-  optimal_temperature: number;
-  ece_after_scaling: number;
+  nll_after: number | null;
+  optimal_temperature: number | null;
+  ece_after_scaling: number | null;
   bin_accuracies: number[];
   bin_confidences: number[];
   bin_counts: number[];
@@ -460,6 +460,11 @@ export interface ModelAuditReport {
   diff_vs_baseline: ModelDiffReport | null;
   canary: CanaryReport | null;
   calibration: CalibrationReport | null;
+  evaluation_population?: {
+    splits: Record<string, {source_count: number; sample_count: number; sources_by_class: Record<string, number>}>;
+    unavailable_reason: string | null;
+    stress_population: 'held_out' | 'in_sample' | 'synthetic';
+  } | null;
   perturbation: PerturbationReport | null;
   sensitivity: PatchSensitivityProbe | null;
   model_reliability_score: number;

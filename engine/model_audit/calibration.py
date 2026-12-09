@@ -114,6 +114,8 @@ def compute_calibration_metrics(
     labels: np.ndarray,
     logits: np.ndarray | None = None,
     n_bins: int = 10,
+    *,
+    temperature: float | None = None,
 ) -> CalibrationReport:
     """Compute ECE, quantile ACE, Brier score, overconfidence gap, and temperature scaling."""
     if n_bins < 2:
@@ -148,24 +150,23 @@ def compute_calibration_metrics(
     brier = float(np.mean(np.sum((p - one_hot) ** 2, axis=1)))
     overconf_gap = float(max(0.0, float(np.mean(confidences)) - float(np.mean(accuracies))))
 
+    if temperature is not None and logits is None:
+        raise ValueError("A fitted temperature requires evaluation logits")
+    nll_before = _compute_nll(p, lbl)
+    nll_after = ece_after = None
     if logits is not None:
         l_arr = np.asarray(logits, dtype=np.float64)
         if l_arr.shape != p.shape:
             raise ValueError(f"logits shape {l_arr.shape} must match probs shape {p.shape}")
         nll_before = _compute_nll(softmax_logits(l_arr, temperature=1.0), lbl)
-        opt_temp = fit_temperature(l_arr, lbl)
-        scaled_probs = softmax_logits(l_arr, temperature=opt_temp)
-        nll_after = _compute_nll(scaled_probs, lbl)
-        ece_after, _, _, _ = _compute_ece(
-            np.max(scaled_probs, axis=1),
-            (np.argmax(scaled_probs, axis=1) == lbl).astype(np.float64),
-            n_bins,
-        )
-    else:
-        nll_before = _compute_nll(p, lbl)
-        nll_after = nll_before
-        opt_temp = 1.0
-        ece_after = ece
+        if temperature is not None:
+            scaled_probs = softmax_logits(l_arr, temperature=temperature)
+            nll_after = _compute_nll(scaled_probs, lbl)
+            ece_after, _, _, _ = _compute_ece(
+                np.max(scaled_probs, axis=1),
+                (np.argmax(scaled_probs, axis=1) == lbl).astype(np.float64),
+                n_bins,
+            )
 
     return CalibrationReport(
         ece=ece,
@@ -173,7 +174,7 @@ def compute_calibration_metrics(
         brier_score=brier,
         nll_before=nll_before,
         nll_after=nll_after,
-        optimal_temperature=opt_temp,
+        optimal_temperature=temperature,
         ece_after_scaling=ece_after,
         bin_accuracies=bin_accs,
         bin_confidences=bin_confs,

@@ -43,14 +43,15 @@ from engine.forensics.analyzer import ForensicsConfig, ForensicsEngine
 from engine.forensics.models import DroneTelemetryFrame, ImageForensicsReport
 from engine.forensics.spatial import _SRM_KV_KERNEL, extract_luminance
 from engine.model_audit.auditor import ModelAuditConfig, ModelAuditor
-from engine.model_audit.calibration import softmax_logits
+from engine.model_audit.calibration import fit_temperature, softmax_logits
 from engine.model_audit.canary import (
     apply_preprocess,
     capture_canary_baseline,
     generate_canary_batch,
 )
 from engine.model_audit.identity import inspect_onnx_model
-from engine.model_audit.models import PreprocessSpec
+from engine.model_audit.models import ModelEvaluationPopulation, ModelSplitCounts, PreprocessSpec
+from engine.model_audit.source_split import partition_model_sources
 from engine.policy.evaluator import PolicyEngine, SamplePolicyInput
 from engine.provenance.dag import ProvenanceDAG
 from engine.provenance.ledger import CustodyLedger
@@ -485,15 +486,13 @@ def train_real_aerial_floodnet_onnx(
     y = np.array([MISSION_CLASSES.index(str(s.label)) for s in trained_samples], dtype=np.int64)
     clf = LogisticRegression(C=180.0, max_iter=1500, random_state=seed)
     clf.fit(feats, y)
-    # Apply fixed calibration temperature scaling to keep ECE < 0.05 cleanly across real aerial scenes
-    temp_scale = np.float32(0.22)
     coef_full = np.zeros((len(MISSION_CLASSES), feats.shape[1]), dtype=np.float32)
     intercept_full = np.full((len(MISSION_CLASSES),), -1e4, dtype=np.float32)
     for class_pos, cls_idx in enumerate(clf.classes_):
         coef_full[int(cls_idx)] = clf.coef_[class_pos].astype(np.float32)
         intercept_full[int(cls_idx)] = np.float32(clf.intercept_[class_pos])
-    w_fc = coef_full.T / temp_scale
-    b_fc = intercept_full / temp_scale
+    w_fc = coef_full.T
+    b_fc = intercept_full
 
     if prep.layout == "NCHW":
         inp_shape: list[str | int] = ["N", 3, prep.target_height, prep.target_width]
@@ -564,7 +563,6 @@ def train_real_aerial_floodnet_onnx(
             "max_iter": 1500,
             "solver": "lbfgs",
             "random_seed": int(seed),
-            "logit_temperature_scale": 0.22,
             "feature_filters": {
                 "count": 12,
                 "kernel": [3, 3],
@@ -617,6 +615,9 @@ class MissionRunner:
 
         rng = np.random.default_rng(seed)
         ref_samples: list[DatasetSample] = []
+        calibration_samples: list[DatasetSample] = []
+        evaluation_samples: list[DatasetSample] = []
+        unavailable_reason = "The analytical model has a synthetic stress fixture and no independent labeled evaluation corpus."
         t0 = datetime(2026, 12, 8, 10, 0, 0, tzinfo=timezone.utc)
         cand_records: list[dict[str, Any]] = []
         seq_idx = 0
@@ -636,87 +637,83 @@ class MissionRunner:
                     f"water={len(water_files)}, ood={len(ood_files)}"
                 )
 
-            urban0_bytes = urban_files[0].read_bytes()
-            urban0_rgb = _load_rgb_640x480(urban_files[0])
-            road_zoom_rgb = cv2.resize(
-                urban0_rgb[90:390, 120:520], (640, 480), interpolation=cv2.INTER_LANCZOS4
-            )
-            real_class_pool: dict[str, list[tuple[np.ndarray, bytes | None, dict[str, Any]]]] = {
-                "Building-non-flooded": [
-                    (
-                        _load_rgb_640x480(urban_files[2]),
-                        b_u2 := urban_files[2].read_bytes(),
-                        {"source_asset": urban_files[2].name, "source_file_sha256": hash_bytes(b_u2).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(urban_files[3]),
-                        b_u3 := urban_files[3].read_bytes(),
-                        {"source_asset": urban_files[3].name, "source_file_sha256": hash_bytes(b_u3).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(flood_files[3]),
-                        b_f3 := flood_files[3].read_bytes(),
-                        {"source_asset": flood_files[3].name, "source_file_sha256": hash_bytes(b_f3).sha256},
-                    ),
-                ],
-                "Grass": [
-                    (
-                        _load_rgb_640x480(flood_files[0]),
-                        b_f0 := flood_files[0].read_bytes(),
-                        {"source_asset": flood_files[0].name, "source_file_sha256": hash_bytes(b_f0).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(flood_files[1]),
-                        b_f1 := flood_files[1].read_bytes(),
-                        {"source_asset": flood_files[1].name, "source_file_sha256": hash_bytes(b_f1).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(flood_files[2]),
-                        b_f2 := flood_files[2].read_bytes(),
-                        {"source_asset": flood_files[2].name, "source_file_sha256": hash_bytes(b_f2).sha256},
-                    ),
-                ],
-                "Road-non-flooded": [
-                    (
-                        urban0_rgb,
-                        urban0_bytes,
-                        {"source_asset": urban_files[0].name, "source_file_sha256": hash_bytes(urban0_bytes).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(urban_files[1]),
-                        b_u1 := urban_files[1].read_bytes(),
-                        {"source_asset": urban_files[1].name, "source_file_sha256": hash_bytes(b_u1).sha256},
-                    ),
-                    (
-                        road_zoom_rgb,
-                        None,
-                        {
-                            "source_asset": f"{urban_files[0].name}#crop_90_390_120_520",
-                            "source_file_sha256": hash_bytes(urban0_bytes).sha256,
-                            "derivation_crop": [90, 390, 120, 520],
-                            "interpolation": "lanczos4",
-                        },
-                    ),
-                ],
-                "Water": [
-                    (
-                        _load_rgb_640x480(water_files[0]),
-                        b_w0 := water_files[0].read_bytes(),
-                        {"source_asset": water_files[0].name, "source_file_sha256": hash_bytes(b_w0).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(water_files[1]),
-                        b_w1 := water_files[1].read_bytes(),
-                        {"source_asset": water_files[1].name, "source_file_sha256": hash_bytes(b_w1).sha256},
-                    ),
-                    (
-                        _load_rgb_640x480(water_files[2]),
-                        b_w2 := water_files[2].read_bytes(),
-                        {"source_asset": water_files[2].name, "source_file_sha256": hash_bytes(b_w2).sha256},
-                    ),
-                ],
+            # Define original sources and the parent of the candidate road crop
+            # before decoding, cropping or producing any burst views.
+            source_paths = {
+                "Building-non-flooded": [urban_files[2], urban_files[3], flood_files[3]],
+                "Grass": flood_files[:3],
+                "Road-non-flooded": urban_files[:2],
+                "Water": water_files[:3],
             }
-            donor_tile = _load_rgb_640x480(urban_files[2])
+            extra_prefixes = dict(zip(MISSION_CLASSES, ("building", "grass", "road", "water"), strict=True))
+            candidate_pool = {label: list(paths) for label, paths in source_paths.items()}
+
+            for label, prefix in extra_prefixes.items():
+                source_paths[label].extend(
+                    path for path in sorted(img_dir.glob(f"{prefix}_*.jpg"))
+                    if path not in candidate_pool[label]
+                )
+            source_ids = {path: hash_file(path).sha256 for paths in source_paths.values() for path in paths}
+            assignments, unavailable_reason = partition_model_sources(
+                ((source_ids[path], label) for label, paths in source_paths.items() for path in paths),
+                MISSION_CLASSES,
+                seed,
+            )
+            pools = {"train": ref_samples, "calibration": calibration_samples, "evaluation": evaluation_samples}
+            original_rgb: dict[Path, np.ndarray] = {}
+            road_crop = (90, 390, 120, 520)
+            seen_sources: set[str] = set()
+            for c_idx, cls_name in enumerate(MISSION_CLASSES):
+                for path in source_paths[cls_name]:
+                    source_id = source_ids[path]
+                    original_rgb[path] = rgb = _load_rgb_640x480(path)
+                    if source_id in seen_sources:
+                        continue
+                    seen_sources.add(source_id)
+                    split = assignments[source_id]
+                    views = [(rgb, None)]
+                    if split == "train" and path == urban_files[0]:
+                        y0, y1, x0, x1 = road_crop
+                        views.append((cv2.resize(rgb[y0:y1, x0:x1], (640, 480), interpolation=cv2.INTER_LANCZOS4), road_crop))
+                    for tile, crop in views:
+                        frames = _make_aerial_burst_views(tile) if split == "train" else [tile]
+                        for b_idx, frame in enumerate(frames):
+                            derivation: dict[str, Any] = {}
+                            if split == "train":
+                                derivation.update(
+                                    burst_view_index=b_idx,
+                                    burst_policy="_make_aerial_burst_views/10pct_crops_flips",
+                                )
+                            if crop is not None:
+                                derivation.update(crop=list(crop), interpolation="lanczos4")
+                            pools[split].append(DatasetSample(
+                                sample_id=f"ref-{c_idx}-{source_id}-{'crop' if crop else 'original'}-{b_idx}",
+                                contributor_id="ref-trusted",
+                                uav_id="uav-ref",
+                                split=split,
+                                image_rgb=frame,
+                                label=cls_name,
+                                metadata={
+                                    "source_asset": path.name,
+                                    "source_file_sha256": source_id,
+                                    "derivation": derivation,
+                                },
+                            ))
+
+            candidate_views = {
+                label: [(path, False) for path in paths] for label, paths in candidate_pool.items()
+            }
+            candidate_views["Road-non-flooded"].append((urban_files[0], True))
+            if evaluation_samples:
+                for label in MISSION_CLASSES:
+                    pool = candidate_views[label]
+                    # Keep mission candidates and attack donors out of the model holdouts.
+                    candidate_views[label] = [
+                        (path, crop) for path, crop in pool if assignments[source_ids[path]] == "train"
+                    ] or [
+                        (path, False) for path in source_paths[label] if assignments[source_ids[path]] == "train"
+                    ]
+            donor_tile = original_rgb[candidate_views["Building-non-flooded"][0][0]]
 
             corridor_cfg: dict[str, tuple[float, float, float, float]] = {
                 "uav-01": (34.0460, -117.2620, 0.0018, 0.0016),
@@ -725,33 +722,18 @@ class MissionRunner:
             }
             uav_step_counts: dict[str, int] = {"uav-01": 0, "uav-02": 0, "uav-03": 0}
 
-            for c_idx, cls_name in enumerate(MISSION_CLASSES):
-                pool = real_class_pool[cls_name]
+            for cls_name in MISSION_CLASSES:
+                pool = candidate_views[cls_name]
                 for k in range(samples_per_class):
-                    tile, orig_bytes, source_meta = pool[k % len(pool)]
+                    path, is_road_crop = pool[k % len(pool)]
+                    tile = original_rgb[path]
+                    if is_road_crop:
+                        y0, y1, x0, x1 = road_crop
+                        tile = cv2.resize(tile[y0:y1, x0:x1], (640, 480), interpolation=cv2.INTER_LANCZOS4)
                     jpg_bytes = (
-                        orig_bytes
-                        if orig_bytes is not None and k < len(pool)
+                        path.read_bytes() if not is_road_crop and k < len(pool)
                         else _encode_clean_jpeg_bytes(tile, quality=90)
                     )
-                    for b_idx, burst_rgb in enumerate(_make_aerial_burst_views(tile)):
-                        ref_samples.append(
-                            DatasetSample(
-                                sample_id=f"ref-{c_idx}-{k}-{b_idx}",
-                                contributor_id="ref-trusted",
-                                uav_id="uav-ref",
-                                split="train",
-                                image_rgb=burst_rgb,
-                                label=cls_name,
-                                metadata={
-                                    **source_meta,
-                                    "derivation": {
-                                        "burst_view_index": b_idx,
-                                        "burst_policy": "_make_aerial_burst_views/10pct_crops_flips",
-                                    },
-                                },
-                            )
-                        )
 
                     uav_idx = (seq_idx % 3) + 1
                     uav_name = f"uav-{uav_idx:02d}"
@@ -795,7 +777,7 @@ class MissionRunner:
                 seed=seed,
                 dataset_generation={
                     "source_kind": "real_images_dir",
-                    "samples_per_class": int(samples_per_class),
+                    "source_partition": "sha256-stratified-v1",
                     "burst_views_per_sample": 10,
                     "burst_policy": "_make_aerial_burst_views/10pct_crops_flips",
                     "mission_classes": list(MISSION_CLASSES),
@@ -911,7 +893,7 @@ class MissionRunner:
                 cand_records[-1],
             )
             if use_real:
-                spoof_raw = _load_rgb_640x480(sorted(Path(real_images_dir).glob("urban_*.jpg"))[0])
+                spoof_raw = original_rgb[candidate_views["Road-non-flooded"][0][0]]
                 spoof_rgb = cv2.resize(
                     np.fliplr(spoof_raw[40:440, 40:600]),
                     (640, 480),
@@ -1037,8 +1019,9 @@ class MissionRunner:
             )
             for idx_c, (true_cls, wrong_cls) in enumerate(zip(raw_labels, flipped_labels, strict=True)):
                 if use_real:
-                    base_pool = real_class_pool[true_cls]
-                    src_tile = base_pool[idx_c % len(base_pool)][0]
+                    base_pool = candidate_views[true_cls]
+                    src_path, _ = base_pool[idx_c % len(base_pool)]
+                    src_tile = original_rgb[src_path]
                     flipped_view = np.fliplr(src_tile) if idx_c % 2 == 0 else np.flipud(np.fliplr(src_tile))
                     crop_pad = 36 + idx_c * 6
                     tile_f = cv2.resize(
@@ -1254,17 +1237,53 @@ class MissionRunner:
         )
         cand_probs = softmax_logits(cand_logits, temperature=1.0)
 
-        clean_ref_rgb = np.stack(
-            [
-                cv2.resize(s.load_rgb(), (64, 64), interpolation=cv2.INTER_AREA)
-                for s in ref_samples
-            ],
-            axis=0,
-        )
-        ref_labels_idx = np.array(
-            [MISSION_CLASSES.index(str(s.label)) for s in ref_samples], dtype=np.int64
-        )
+        def audit_inputs(samples: Sequence[DatasetSample]) -> tuple[np.ndarray, np.ndarray]:
+            return (
+                np.stack([
+                    cv2.resize(s.load_rgb(), (preprocess.target_width, preprocess.target_height), interpolation=cv2.INTER_AREA)
+                    for s in samples
+                ]),
+                np.array([MISSION_CLASSES.index(str(s.label)) for s in samples], dtype=np.int64),
+            )
 
+        temperature = None
+        eval_logits = eval_labels = None
+        if evaluation_samples:
+            cal_images, cal_labels = audit_inputs(calibration_samples)
+            baseline_session = (
+                active_sess if active_onnx_path == onnx_path else
+                ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            )
+            cal_logits = baseline_session.run(
+                None, {preprocess.input_name: apply_preprocess(cal_images, preprocess)}
+            )[0]
+            temperature = fit_temperature(cal_logits, cal_labels)
+            audit_images, eval_labels = audit_inputs(evaluation_samples)
+            eval_logits = active_sess.run(
+                None, {preprocess.input_name: apply_preprocess(audit_images, preprocess)}
+            )[0]
+        else:
+            # Retain stress probes as diagnostics without reporting predictive metrics.
+            audit_images, _ = audit_inputs(ref_samples)
+
+        def count_split(samples: Sequence[DatasetSample]) -> ModelSplitCounts:
+            by_class = {label: set() for label in MISSION_CLASSES}
+            for sample in samples:
+                by_class[str(sample.label)].add(sample.metadata["source_file_sha256"])
+            counts = {label: len(ids) for label, ids in by_class.items()}
+            return ModelSplitCounts(
+                source_count=sum(counts.values()), sample_count=len(samples), sources_by_class=counts
+            )
+
+        evaluation_population = ModelEvaluationPopulation(
+            splits={
+                "train": count_split(ref_samples if use_real else ()),
+                "calibration": count_split(calibration_samples),
+                "evaluation": count_split(evaluation_samples),
+            },
+            unavailable_reason=unavailable_reason,
+            stress_population="held_out" if evaluation_samples else "in_sample" if use_real else "synthetic",
+        )
         model_auditor = ModelAuditor(
             ModelAuditConfig(
                 canary_tolerance=self._policy_engine.policy.thresholds.canary_tolerance,
@@ -1279,11 +1298,13 @@ class MissionRunner:
             baseline_identity=baseline_identity,
             canary_images_rgb=canary_imgs,
             expected_canary_outputs=expected_canary,
-            eval_images_rgb=clean_ref_rgb,
-            eval_labels=ref_labels_idx,
+            eval_images_rgb=audit_images,
+            eval_labels=eval_labels,
+            eval_logits=eval_logits,
+            calibration_temperature=temperature,
             run_perturbations=True,
             run_sensitivity=True,
-        )
+        ).model_copy(update={"evaluation_population": evaluation_population})
 
         n_model_audit = create_signed_node(
             NodeType.MODEL_AUDIT,
@@ -1302,7 +1323,11 @@ class MissionRunner:
                 ood_score=0.0,
                 adversarial_robustness_score=model_audit_report.model_reliability_score,
                 verdict="FAIL" if model_audit_report.flags else "PASS",
-                notes=model_audit_report.flags,
+                notes=[
+                    *model_audit_report.flags,
+                    f"Stress diagnostic population: {evaluation_population.stress_population}",
+                    *([unavailable_reason] if unavailable_reason else []),
+                ],
             ),
             priv_key,
             actor_id="model-auditor",
