@@ -594,6 +594,7 @@ export interface HealthResponse {
   policy_version: string;
   policy_digest: string;
   mission_count: number;
+  timestamp_verification?: { runtime_available: boolean; trusted_ca_configured: boolean };
 }
 
 export interface PolicyResponse {

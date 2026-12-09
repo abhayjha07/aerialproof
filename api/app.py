@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import tempfile
 import uuid
 import warnings
@@ -30,6 +31,7 @@ from api.schemas import (
     SampleDetailResponse,
     TamperSimulationRequest,
     TamperSimulationResponse,
+    TimestampVerificationCapability,
 )
 from api.store import MissionStore
 from engine.attacks.pipeline import _build_visual_maps
@@ -43,6 +45,7 @@ MAX_ONNX_UPLOAD_BYTES = 104_857_600
 MAX_IMAGE_PIXELS = 100_000_000
 
 CORS_ORIGINS_ENV_VAR = "AERIALPROOF_CORS_ORIGINS"
+TSA_CA_ENV_VAR = "AERIALPROOF_TSA_CA"
 DEFAULT_DEV_CORS_ORIGINS: tuple[str, ...] = (
     "http://127.0.0.1:5187",
     "http://localhost:5187",
@@ -98,6 +101,33 @@ def resolve_cors_origins(configured_origins: Sequence[str] | None = None) -> lis
     return deduped
 
 
+def timestamp_runtime_available() -> bool:
+    """Check the local OpenSSL CLI commands once at application startup."""
+    try:
+        return all(
+            subprocess.run(
+                ["openssl", command, "-help"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=2,
+            ).returncode == 0
+            for command in ("ts", "cms")
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def configured_tsa_ca() -> Path | None:
+    value = os.environ.get(TSA_CA_ENV_VAR, "").strip()
+    if not value:
+        return None
+    path = Path(value).resolve()
+    if not path.is_file() or not os.access(path, os.R_OK):
+        raise ValueError(f"{TSA_CA_ENV_VAR} must name a readable TSA CA PEM file.")
+    return path
+
+
 def create_app(
     storage_dir: Path | None = None,
     *,
@@ -115,6 +145,12 @@ def create_app(
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+    )
+
+    tsa_ca = configured_tsa_ca()
+    timestamp_verification = TimestampVerificationCapability(
+        runtime_available=timestamp_runtime_available(),
+        trusted_ca_configured=tsa_ca is not None,
     )
 
     store = MissionStore(storage_dir=storage_dir)
@@ -139,6 +175,7 @@ def create_app(
             policy_version=store.policy.policy_version,
             policy_digest=store.policy_digest,
             mission_count=store.mission_count(),
+            timestamp_verification=timestamp_verification,
         )
 
     @app.get("/api/policy", response_model=PolicyResponse)
@@ -281,7 +318,7 @@ def create_app(
             with tempfile.TemporaryDirectory(prefix="aerialproof-upload-") as temp_dir:
                 bundle_path = Path(temp_dir) / "upload.aproof"
                 bundle_path.write_bytes(raw)
-                report = verify_bundle(bundle_path)
+                report = verify_bundle(bundle_path, tsa_ca=tsa_ca)
                 nodes: list[dict[str, object]] = []
                 if report.verified:
                     try:

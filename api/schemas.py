@@ -42,6 +42,13 @@ class TamperSimulationRequest(BaseModel):
     target_node_hash: str | None = None
 
 
+class TimestampVerificationCapability(BaseModel):
+    """Timestamp runtime readiness and operator-supplied trust are separate."""
+
+    runtime_available: bool
+    trusted_ca_configured: bool
+
+
 class HealthResponse(BaseModel):
     """API health and active policy summary."""
 
@@ -52,6 +59,7 @@ class HealthResponse(BaseModel):
     policy_version: str
     policy_digest: str
     mission_count: int
+    timestamp_verification: TimestampVerificationCapability
 
 
 class PolicyResponse(BaseModel):

@@ -10,7 +10,7 @@ from engine.crypto.bundle import export_bundle, verify_bundle
 from test_provenance import _build_full_mission_dag
 
 
-def test_offline_timestamp_chain(tmp_path):
+def make_local_timestamp_bundle(tmp_path):
     def openssl(*args):
         return subprocess.run(["openssl", *args], cwd=tmp_path, capture_output=True, check=True).stdout
 
@@ -37,12 +37,17 @@ def test_offline_timestamp_chain(tmp_path):
     dag, _, (key, _) = _build_full_mission_dag()
     path = tmp_path/"anchored.aproof"
     export_bundle(dag, key, path, timestamp_response=issue)
+    return path, tmp_path / "root.pem", heads[0], issue
+
+
+def test_offline_timestamp_chain(tmp_path):
+    path, ca_path, head, issue = make_local_timestamp_bundle(tmp_path)
     with zipfile.ZipFile(path) as archive:
         assert archive.read(ANCHOR_PATH)
     untrusted = verify_bundle(path)
     assert untrusted.verified and untrusted.anchor_status == UNTRUSTED
     assert untrusted.checks["timestamp_anchor"] == "unavailable"
-    report = verify_bundle(path, tsa_ca=tmp_path/"root.pem")
+    report = verify_bundle(path, tsa_ca=ca_path)
     assert report.verified and report.anchor_status == "VERIFIED_OFFLINE", report.failures
     assert report.checks["timestamp_anchor"] == "pass"
     wrong_cert = verify_bundle(path, tsa_ca=tmp_path/"tsa.pem")
@@ -70,7 +75,6 @@ def test_offline_timestamp_chain(tmp_path):
     assert early_rejected.hashes_verified is None
     assert early_rejected.signatures_verified is None
     assert early_rejected.merkle_proofs_verified is None
-    head = heads[0]
     different_head = head.model_copy(update={"root_hash":"a"*64})
     response = issue(head)
     for raw, target in [(encode_anchor(different_head, response), different_head),

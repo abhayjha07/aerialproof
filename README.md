@@ -48,7 +48,7 @@ Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anch
 
 - **Browser & multi-actor profile.** The browser single-signer profile expects the bundle and every node to use the same Ed25519 key. The browser checks the manifest against the embedded key (or a supplied trusted `.pem`), compares payload paths, lengths, SHA-256 and BLAKE3 digests, and checks node signatures, graph links, signed tree heads and Merkle proofs. With an embedded key only, integrity may pass while signer trust remains `Signer identity unconfirmed`; anyone can generate a key and sign their own records. When a validly signed `.aproof` v2 bundle uses recognized delegated actor keys declared in `actor_keys_pem` and validly authorized by `key_manifest.json`, the browser reports an unsupported signing profile and points to the Python CLI instead of conflating it with malformed (`INVALID`) or signature-failed (`TAMPERED`) bundles. [Manifest and node checks](web/src/lib/cryptoVerify.ts) · [Bundle upload verifier](web/src/lib/bundleUpload.ts)
 - **Independent key & canonical fingerprint.** Python, CLI, and TypeScript compute key fingerprints identically in `sha256:<64-lowercase-hex>` format over the canonical 44-byte X.509 SPKI DER Ed25519 public key (`sha256-spki-der-hex`). Supply a `.pem` obtained through a trusted channel with CLI `--pubkey` (or the browser upload key selector) to require a match (`Matched supplied trusted key` vs `Trusted key mismatch`). Remote or upload endpoints that verify without a separate trusted key report `Embedded in bundle` (`Signer identity unconfirmed`) or `Unavailable` rather than inferring trust from a `VERIFIED` verdict. The Python CLI also supports separate actor keys authorized by the bundle signer (`aerialproof-verify <bundle.aproof> --pubkey <trusted.pem>`). [Signer & fingerprint helpers](engine/crypto/signing.py) · [Multi-actor test](tests/test_provenance.py#L498)
-- **Timestamps.** An optional RFC 3161 response covers the signed tree head. The browser reports presence as unverified. For a well-formed matching timestamp, the CLI reports `anchor present, not verified offline` without a trusted CA. With `--tsa-ca CA.pem`, `VERIFIED_OFFLINE` requires the imprint, signature, TSA purpose, validity and chain checks to pass. Invalid timestamps fail verification (`invalid`). If verification stops before inspecting the signed tree head and anchor entry, both CLI and browser report `Not checked` rather than `absent` or `invalid`. The offline policy excludes revocation checks. A trusted timestamp concerns the recorded head, independently of camera capture time. [Verifier](engine/crypto/anchoring.py) · [Local TSA tests](tests/test_anchoring.py)
+- **Timestamps.** An optional RFC 3161 response covers the signed tree head. The API can use an operator-supplied TSA CA for upload verification. See [container runtime and trust](#container-runtime-and-trust). The browser reports presence as unverified. For a well-formed matching timestamp, the CLI reports `anchor present, not verified offline` without a trusted CA. With `--tsa-ca CA.pem`, `VERIFIED_OFFLINE` requires the imprint, signature, TSA purpose, validity and chain checks to pass. Invalid timestamps fail verification (`invalid`). If verification stops before inspecting the signed tree head and anchor entry, both CLI and browser report `Not checked` rather than `absent` or `invalid`. The offline policy excludes revocation checks. A trusted timestamp concerns the recorded head, independently of camera capture time. [Verifier](engine/crypto/anchoring.py) · [Local TSA tests](tests/test_anchoring.py)
 - **C2PA.** Python scans JPEG APP11 markers for JUMBF indicators. A missing credential is informational. An indicator alone yields `present_unvalidated`. The optional reader requires a local trust file via `AERIALPROOF_C2PA_CA` and a trusted embedded active manifest for `validated`. Malformed input or a failed validation can yield `invalid`. The SDK integration test uses a reader double, so real credential validation remains unverified by that test. [Reader](engine/forensics/c2pa_ingest.py) · [Tests](tests/test_c2pa_ingest.py)
 
 ### Verification report fields & compatibility
@@ -152,7 +152,7 @@ Keep the three demo files together. Each export creates a new demo-only signing 
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Backend liveness, pure-Python flag, policy version/digest |
+| `GET` | `/api/health` | Backend liveness, pure-Python flag, policy version/digest, and timestamp capability |
 | `GET` | `/api/policy` | Active YAML `PolicyConfig` & RFC 8785 `policy_digest` |
 | `GET` | `/api/missions` | List executed missions in memory/store |
 | `POST` | `/api/missions/run-demo` | Execute 6-stage mission with selectable attack vectors |
@@ -176,6 +176,65 @@ Regenerate the engine bundle after changing Python sources:
 ```
 
 The optional Remote Engine toggle can target a FastAPI deployment by entering its base URL, or by building with `VITE_REMOTE_API_URL` configured. Set `AERIALPROOF_CORS_ORIGINS` on that API deployment to an explicit comma-separated allowlist containing your hosted frontend origin (for example `https://your-site.netlify.app`). Remote mode is off by default and shows an upload warning. The root [Dockerfile](Dockerfile) starts the same local API on port 8000 and can be used for a CPU Hugging Face Space deployment.
+
+### Container runtime and trust
+
+The static site serves the sample mission and performs browser-native image and bundle checks. It reports a timestamp anchor as unverified. Optional Pyodide image and model analysis also runs client-side and loads runtime packages on first use. Connect to FastAPI for live missions and Python-backed uploads.
+
+The Docker image installs the Python 3.11 runtime dependencies from the tracked constraints and runs FastAPI as the `aerialproof` user (UID 10001). RFC 3161 verification uses the local OpenSSL CLI. `ts` parses replies, creates the matching local query, and checks the timestamp chain and purpose. `cms` checks the token signature. Neither command contacts a TSA. The image includes both commands and checks their availability during the build.
+
+Set `AERIALPROOF_CORS_ORIGINS` to the exact frontend origins you authorize for a hosted API. To verify trusted timestamps on uploads, mount your independently trusted TSA CA PEM read-only and set `AERIALPROOF_TSA_CA` to its path **inside the container**. Without that setting, a structurally valid, matching anchor is reported as `anchor present, not verified offline`. A missing anchor is reported as `absent`. `GET /api/health` reports `timestamp_verification.runtime_available` and `timestamp_verification.trusted_ca_configured` separately. The first is a startup probe for the two OpenSSL commands. The second means a readable file was configured. The verifier validates that file and the token during the upload check. TSA trust and bundle signing-key trust are separate.
+
+### Local container smoke checks
+
+Install the [Python development dependencies](#ci-and-release-assets) on the host for the fixture generator. Build the container, then run it on loopback to check the configured command and UID.
+
+```sh
+docker build -t aerialproof:local .
+docker run -d --rm --name aerialproof-smoke -p 127.0.0.1:8000:8000 aerialproof:local
+docker exec aerialproof-smoke id -u
+curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health
+docker stop aerialproof-smoke
+```
+
+Expect UID `10001`, health `status: ok`, runtime availability `true`, and TSA CA configured `false` with default settings. Verify the sample in an isolated container with its checked-in key. It should return `VERIFIED` and `anchor_status: absent`.
+
+```sh
+docker run --rm --network none \
+  --mount "type=bind,src=$PWD/web/public/demo,dst=/demo,readonly" aerialproof:local \
+  aerialproof-verify /demo/demo_mission.aproof --pubkey /demo/public_key.pem --json
+```
+
+For a separate RFC 3161 smoke check, create an ephemeral fixture with the existing test generator. The command prints a temporary directory containing only the anchored bundle and the public test CA. Generate a fresh fixture for each session because its certificates are short-lived.
+
+```sh
+TSA_FIXTURE_DIR="$(.venv/bin/python - <<'PYFIXTURE'
+import shutil
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+
+sys.path.insert(0, "tests")
+from test_anchoring import make_local_timestamp_bundle
+
+output = Path(mkdtemp(prefix="aerialproof-tsa-smoke-"))
+with TemporaryDirectory() as directory:
+    bundle, ca, _, _ = make_local_timestamp_bundle(Path(directory))
+    shutil.copy2(bundle, output / "anchored.aproof")
+    shutil.copy2(ca, output / "ca.pem")
+# The container has a different UID. Expose only these public fixtures.
+for fixture in output.iterdir():
+    fixture.chmod(0o644)
+output.chmod(0o755)
+print(output)
+PYFIXTURE
+)"
+docker run --rm --network none \
+  --mount "type=bind,src=$TSA_FIXTURE_DIR,dst=/fixture,readonly" aerialproof:local \
+  aerialproof-verify /fixture/anchored.aproof --tsa-ca /fixture/ca.pem --json
+```
+
+Expect `anchor_status: VERIFIED_OFFLINE`. Repeat without `--tsa-ca /fixture/ca.pem` to check the unverified state. The test CA is for this fixture only. The verification containers have networking disabled.
 
 The Pyodide parity harness distinguishes native adapter checks from real WASM execution:
 

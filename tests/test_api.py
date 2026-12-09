@@ -388,3 +388,71 @@ def test_cors_explicit_deployment_allowlist_and_invalid_origin_rejection(
         monkeypatch.setenv(CORS_ORIGINS_ENV_VAR, bad_value)
         with pytest.raises(ValueError):
             create_app(storage_dir=tmp_path / "cors_bad_store")
+
+
+def test_timestamp_capability_without_openssl(tmp_path, monkeypatch) -> None:
+    from api.app import TSA_CA_ENV_VAR, timestamp_runtime_available
+
+    api_module = import_module("api.app")
+    monkeypatch.delenv(TSA_CA_ENV_VAR, raising=False)
+
+    def missing_openssl(*args, **kwargs):
+        raise FileNotFoundError("openssl")
+
+    monkeypatch.setattr(api_module.subprocess, "run", missing_openssl)
+    assert timestamp_runtime_available() is False
+    with TestClient(create_app(storage_dir=tmp_path / "api")) as client:
+        health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["timestamp_verification"] == {
+        "runtime_available": False,
+        "trusted_ca_configured": False,
+    }
+
+
+def test_upload_timestamp_with_and_without_operator_ca(tmp_path, monkeypatch) -> None:
+    from api.app import TSA_CA_ENV_VAR
+    from test_anchoring import make_local_timestamp_bundle
+
+    fixture_dir = tmp_path / "tsa"
+    fixture_dir.mkdir()
+    bundle, test_ca, _, _ = make_local_timestamp_bundle(fixture_dir)
+    monkeypatch.delenv(TSA_CA_ENV_VAR, raising=False)
+
+    def inspect_upload(label: str, ca_path: Path | None):
+        if ca_path is not None:
+            monkeypatch.setenv(TSA_CA_ENV_VAR, str(ca_path))
+        with TestClient(create_app(storage_dir=tmp_path / label)) as client:
+            health = client.get("/api/health")
+            assert health.status_code == 200
+            assert health.json()["timestamp_verification"] == {
+                "runtime_available": True,
+                "trusted_ca_configured": ca_path is not None,
+            }
+            response = client.post(
+                "/api/bundles/verify-upload",
+                files={"file": ("anchored.aproof", bundle.read_bytes(), "application/zip")},
+            )
+        assert response.status_code == 200
+        return response.json()["report"]
+
+    untrusted = inspect_upload("no-ca", None)
+    assert untrusted["verified"] is True
+    assert untrusted["anchor_status"] == "anchor present, not verified offline"
+    assert untrusted["checks"]["timestamp_anchor"] == "unavailable"
+    trusted = inspect_upload("test-ca", test_ca)
+    assert trusted["verified"] is True
+    assert trusted["anchor_status"] == "VERIFIED_OFFLINE"
+    assert trusted["checks"]["timestamp_anchor"] == "pass"
+    wrong = inspect_upload("wrong-ca", fixture_dir / "other.pem")
+    assert wrong["verified"] is False
+    assert wrong["anchor_status"] == "invalid"
+    assert wrong["checks"]["timestamp_anchor"] == "fail"
+
+
+def test_configured_timestamp_ca_requires_readable_file(tmp_path, monkeypatch) -> None:
+    from api.app import TSA_CA_ENV_VAR
+
+    monkeypatch.setenv(TSA_CA_ENV_VAR, str(tmp_path / "missing.pem"))
+    with pytest.raises(ValueError, match=TSA_CA_ENV_VAR):
+        create_app(storage_dir=tmp_path / "api")
