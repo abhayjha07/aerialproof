@@ -11,6 +11,7 @@ from engine.crypto.bundle import export_bundle, verify_bundle
 from engine.crypto.hashing import hash_bytes
 from engine.crypto.signing import (
     compute_key_id,
+    format_key_fingerprint,
     generate_keypair,
     public_key_to_pem,
 )
@@ -706,3 +707,55 @@ def test_v2_event_framing(tmp_path):
     encoded = (struct.pack(">Q32sQ",32,bytes(32),len(payload)) + payload
                + struct.pack(">QQ",1,len(stamp)) + stamp)
     assert entry.entry_hash == hashlib.sha256(encoded).hexdigest()
+
+
+def test_signer_key_fingerprint_and_trust_outcomes(tmp_path: Path) -> None:
+    dag, _, (priv_bundle, pub_bundle) = _build_full_mission_dag()
+    bundle_path = tmp_path / "trust_check.aproof"
+    export_bundle(dag, priv_bundle, bundle_path, created_at_utc="2026-12-01T10:05:00+00:00")
+
+    expected_fp = format_key_fingerprint(pub_bundle)
+    assert expected_fp == format_key_fingerprint(compute_key_id(pub_bundle))
+    assert expected_fp.startswith("sha256:") and len(expected_fp) == 71
+
+    with pytest.raises(ValueError):
+        format_key_fingerprint("not-a-key-id")
+
+    embedded_report = verify_bundle(bundle_path)
+    assert embedded_report.verified is True
+    assert embedded_report.signer_fingerprint == expected_fp
+    assert embedded_report.trusted_key_fingerprint is None
+    assert embedded_report.signer_key_source == "embedded"
+    assert embedded_report.signer_trust_status == "signer_identity_unconfirmed"
+    assert embedded_report.signer_trust_label == "Signer identity unconfirmed"
+
+    trusted_pem = tmp_path / "trusted.pem"
+    trusted_pem.write_bytes(public_key_to_pem(pub_bundle))
+    matched_report = verify_bundle(bundle_path, trusted_pubkey_path=trusted_pem)
+    assert matched_report.verified is True
+    assert matched_report.signer_fingerprint == expected_fp
+    assert matched_report.trusted_key_fingerprint == expected_fp
+    assert matched_report.signer_key_source == "trusted_file"
+    assert matched_report.signer_trust_status == "trusted_key_matched"
+    assert matched_report.signer_trust_label == "Matched supplied trusted key"
+
+    _, other_pub = generate_keypair()
+    other_pem = tmp_path / "other.pem"
+    other_pem.write_bytes(public_key_to_pem(other_pub))
+    mismatch_report = verify_bundle(bundle_path, trusted_pubkey_path=other_pem)
+    assert mismatch_report.verified is False
+    assert mismatch_report.status == "TAMPERED"
+    assert mismatch_report.signer_fingerprint == expected_fp
+    assert mismatch_report.trusted_key_fingerprint == format_key_fingerprint(other_pub)
+    assert mismatch_report.signer_key_source == "trusted_file"
+    assert mismatch_report.signer_trust_status == "trusted_key_mismatch"
+    assert mismatch_report.signer_trust_label == "Trusted key mismatch"
+
+    corrupt_path = tmp_path / "corrupt.aproof"
+    corrupt_path.write_bytes(b"not-a-zip")
+    corrupt_report = verify_bundle(corrupt_path, trusted_pubkey_path=trusted_pem)
+    assert corrupt_report.verified is False
+    assert corrupt_report.signer_key_source == "not_checked"
+    assert corrupt_report.signer_trust_status == "not_checked"
+    assert corrupt_report.signer_trust_label == "Not checked"
+    assert corrupt_report.trusted_key_fingerprint is None

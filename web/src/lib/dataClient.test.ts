@@ -3,14 +3,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  evaluateBundleMissionAssociation,
   initializeWorkspace,
   resolveApiBaseUrl,
   resolveConfiguredApiBaseUrl,
+  verifyMissionSampleBundle,
 } from './dataClient';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEMO_SNAPSHOT_PATH = path.resolve(__dirname, '../../public/demo/demo_snapshot.json');
+const DEMO_BUNDLE_PATH = path.resolve(__dirname, '../../public/demo/demo_mission.aproof');
+const DEMO_PUBKEY_PATH = path.resolve(__dirname, '../../public/demo/public_key.pem');
 
 function loadSnapshotJson() {
   return JSON.parse(readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8'));
@@ -154,5 +158,86 @@ describe('workspace API discovery and status fallback', () => {
     expect(reloadWorkspace.apiStatus).toBe('fallback');
     expect(reloadWorkspace.apiFallbackReason).toBe('session_lost');
     expect(reloadWorkspace.apiFallbackNotice).toContain('showing the sample');
+  });
+
+  it('tracks on-load DAG checks separately from fresh session bundle verification and standalone mismatches', async () => {
+    const snap = loadSnapshotJson();
+    const snapshotText = JSON.stringify(snap);
+    const demoBundleBytes = readFileSync(DEMO_BUNDLE_PATH);
+    const demoPubPem = readFileSync(DEMO_PUBKEY_PATH, 'utf-8');
+    vi.stubEnv('VITE_API_URL', '');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/health')) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      if (url.endsWith('demo_snapshot.json')) {
+        return Promise.resolve(new Response(snapshotText, { status: 200 }));
+      }
+      if (url.endsWith('.aproof')) {
+        return Promise.resolve(new Response(demoBundleBytes, { status: 200 }));
+      }
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    });
+
+    const workspace = await initializeWorkspace();
+    expect(workspace.snapshotLoadChecks).toEqual({
+      status: 'passed',
+      nodesChecked: 100,
+      reason: null,
+    });
+
+    const matchedSession = await verifyMissionSampleBundle(workspace);
+    expect(matchedSession.status).toBe('verified');
+    expect(matchedSession.association).toBe('matched');
+    expect(matchedSession.result?.signer_key_source).toBe('embedded');
+    expect(matchedSession.result?.signer_trust_status).toBe('signer_identity_unconfirmed');
+    expect(matchedSession.result?.signer_trust_label).toBe('Signer identity unconfirmed');
+
+    const trustedSession = await verifyMissionSampleBundle(workspace, {
+      trustedPublicKeyPem: demoPubPem,
+    });
+    expect(trustedSession.status).toBe('verified');
+    expect(trustedSession.result?.signer_key_source).toBe('trusted_file');
+    expect(trustedSession.result?.signer_trust_status).toBe('trusted_key_matched');
+
+    // Mismatched signed metadata must surface as standalone rather than matching the mission.
+    const mismatchedBundleResult = {
+      ...matchedSession.result!,
+      bundle_id: 'unrelated-bundle-id',
+    };
+    const standaloneCheck = evaluateBundleMissionAssociation(
+      mismatchedBundleResult,
+      workspace.missionDetail,
+      workspace.dag,
+    );
+    expect(standaloneCheck.associated).toBe(false);
+    expect(standaloneCheck.reason).toContain('bundle_id');
+
+    const differentMissionWorkspace = {
+      ...workspace,
+      currentMissionId: 'other-mission',
+      missionDetail: {
+        ...workspace.missionDetail,
+        mission_id: 'other-mission',
+        bundle_verification: {
+          ...workspace.missionDetail.bundle_verification,
+          bundle_id: 'other-bundle-id',
+        },
+      },
+    };
+    const standaloneSession = await verifyMissionSampleBundle(differentMissionWorkspace);
+    expect(standaloneSession.status).toBe('mismatch_standalone');
+    expect(standaloneSession.association).toBe('standalone');
+
+    // Missing/404 bundle leaves snapshot usable and reports unavailable status.
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('Not found', { status: 404 }),
+    );
+    const unavailable = await verifyMissionSampleBundle(workspace);
+    expect(unavailable.status).toBe('unavailable');
+    expect(unavailable.association).toBeNull();
+    expect(unavailable.errorMessage).toContain('remains usable');
   });
 });

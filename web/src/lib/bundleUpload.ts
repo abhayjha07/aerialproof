@@ -2,10 +2,12 @@ import { parseStrictJson } from './jcs';
 import {
   parseEd25519SpkiPem,
   sha256Hex,
+  tryFormatKeyIdFingerprint,
   verifyDualDigest,
   verifyBundleManifestLocally,
   verifyKeyManifestEntryLocally,
   verifyProvenanceChainLocally,
+  type ParsedEd25519Key,
 } from './cryptoVerify';
 import { merkleRootHex, verifyConsistencyProof, verifySignedTreeHead, type SignedTreeHead } from './merkle';
 import type {
@@ -15,6 +17,8 @@ import type {
   DAGResponse,
   MerkleProof,
   ProvenanceNode,
+  SignerKeySource,
+  SignerTrustStatus,
   VerificationCheckStatus,
 } from '../types/aerialproof';
 
@@ -23,6 +27,7 @@ export interface BundleUploadLimits {
   maxEntryBytes: number;
   maxTotalBytes: number;
   maxCompressionRatio: number;
+  trustedPublicKeyPem?: string | null;
 }
 export const DEFAULT_BUNDLE_LIMITS: BundleUploadLimits = {
   maxEntries: 50,
@@ -44,8 +49,20 @@ export type BundleCheckName =
 
 export type BundleCheckMap = Record<BundleCheckName, VerificationCheckStatus>;
 
+export interface UnsupportedSigningProfileInfo {
+  profile: 'multi_actor';
+  actor_key_ids: string[];
+  cli_instructions: string;
+  message: string;
+}
+
 export interface BundleUploadVerificationResult {
-  status: 'VERIFIED' | 'TAMPERED' | 'INVALID' | 'REJECTED_UNSAFE_ARCHIVE';
+  status:
+    | 'VERIFIED'
+    | 'TAMPERED'
+    | 'INVALID'
+    | 'REJECTED_UNSAFE_ARCHIVE'
+    | 'UNSUPPORTED_SIGNING_PROFILE';
   verified: boolean;
   zip_safety_checks_passed: boolean;
   bundle_signature_valid: boolean;
@@ -63,6 +80,14 @@ export interface BundleUploadVerificationResult {
   reasons: string[];
   anchor_status: string;
   bundle_id: string | null;
+  merkle_root: string | null;
+  signer_key_id: string | null;
+  signer_fingerprint: string | null;
+  trusted_key_fingerprint: string | null;
+  signer_key_source: SignerKeySource;
+  signer_trust_status: SignerTrustStatus;
+  signer_trust_label: string;
+  unsupported_profile?: UnsupportedSigningProfileInfo | null;
 }
 
 const ANCHOR = 'anchors/sth_anchor.json';
@@ -92,6 +117,20 @@ function createDefaultChecks(overrides: Partial<BundleCheckMap> = {}): BundleChe
   };
 }
 
+const DEFAULT_TRUST_LABELS: Record<SignerTrustStatus, string> = {
+  trusted_key_matched: 'Matched supplied trusted key',
+  trusted_key_mismatch: 'Trusted key mismatch',
+  signer_identity_unconfirmed: 'Signer identity unconfirmed',
+  signature_failed: 'Signature verification failed',
+  key_invalid: 'Invalid signing key',
+  not_checked: 'Not checked',
+  unavailable: 'Unavailable (verifier did not report signer trust check)',
+};
+
+function defaultTrustLabel(status: SignerTrustStatus): string {
+  return DEFAULT_TRUST_LABELS[status];
+}
+
 function buildEarlyFailureResult(params: {
   reason: string;
   layer?: BundleVerificationFailure['layer'];
@@ -100,6 +139,14 @@ function buildEarlyFailureResult(params: {
   bundleSignatureValid?: boolean;
   anchorStatus?: string;
   bundleId?: string | null;
+  merkleRoot?: string | null;
+  signerKeyId?: string | null;
+  signerFingerprint?: string | null;
+  trustedKeyFingerprint?: string | null;
+  signerKeySource?: SignerKeySource;
+  signerTrustStatus?: SignerTrustStatus;
+  signerTrustLabel?: string;
+  unsupportedProfile?: UnsupportedSigningProfileInfo | null;
   checkOverrides?: Partial<BundleCheckMap>;
 }): BundleUploadVerificationResult {
   const {
@@ -110,6 +157,14 @@ function buildEarlyFailureResult(params: {
     bundleSignatureValid = false,
     anchorStatus = ANCHOR_NOT_CHECKED,
     bundleId = null,
+    merkleRoot = null,
+    signerKeyId = null,
+    signerFingerprint = null,
+    trustedKeyFingerprint = null,
+    signerKeySource = 'not_checked',
+    signerTrustStatus = 'not_checked',
+    signerTrustLabel = defaultTrustLabel(signerTrustStatus),
+    unsupportedProfile = null,
     checkOverrides = { archive_safety: 'fail' },
   } = params;
   return {
@@ -131,6 +186,14 @@ function buildEarlyFailureResult(params: {
     reasons: [reason],
     anchor_status: anchorStatus,
     bundle_id: bundleId,
+    merkle_root: merkleRoot,
+    signer_key_id: signerKeyId,
+    signer_fingerprint: signerFingerprint,
+    trusted_key_fingerprint: trustedKeyFingerprint,
+    signer_key_source: signerKeySource,
+    signer_trust_status: signerTrustStatus,
+    signer_trust_label: signerTrustLabel,
+    unsupported_profile: unsupportedProfile,
   };
 }
 
@@ -317,6 +380,29 @@ export function mapApiBundleUploadResponse(
           : 'INVALID'
         : 'TAMPERED';
 
+  const signerKeyId = r.signer_key_id ?? null;
+  const signerFingerprint = r.signer_fingerprint ?? tryFormatKeyIdFingerprint(signerKeyId);
+  const trustedKeyFingerprint = r.trusted_key_fingerprint ?? null;
+
+  let signerKeySource: SignerKeySource;
+  let signerTrustStatus: SignerTrustStatus;
+  let signerTrustLabel: string;
+
+  if (r.signer_key_source && r.signer_trust_status) {
+    signerKeySource = r.signer_key_source;
+    signerTrustStatus = r.signer_trust_status;
+    signerTrustLabel = r.signer_trust_label ?? defaultTrustLabel(r.signer_trust_status);
+  } else if (earlyStoppedBeforeDag && !r.bundle_signature_valid) {
+    signerKeySource = r.signer_key_source ?? 'not_checked';
+    signerTrustStatus = r.signer_trust_status ?? 'not_checked';
+    signerTrustLabel = r.signer_trust_label ?? 'Not checked';
+  } else {
+    // Do not infer remote trust settings from selected engine or VERIFIED verdict.
+    signerKeySource = r.signer_key_source ?? 'unavailable';
+    signerTrustStatus = r.signer_trust_status ?? 'unavailable';
+    signerTrustLabel = r.signer_trust_label ?? defaultTrustLabel(signerTrustStatus);
+  }
+
   return {
     status: uiStatus,
     verified: r.verified,
@@ -336,6 +422,14 @@ export function mapApiBundleUploadResponse(
     reasons: failures.map((f) => f.reason),
     anchor_status: anchorStatus,
     bundle_id: r.bundle_id,
+    merkle_root: r.merkle_root ?? null,
+    signer_key_id: signerKeyId,
+    signer_fingerprint: signerFingerprint,
+    trusted_key_fingerprint: trustedKeyFingerprint,
+    signer_key_source: signerKeySource,
+    signer_trust_status: signerTrustStatus,
+    signer_trust_label: signerTrustLabel,
+    unsupported_profile: null,
   };
 }
 
@@ -535,8 +629,117 @@ export async function verifyUploadedBundle(
     }
 
     const bundleId = String(manifest.bundle_id ?? '') || null;
-    const signatureCheck = await verifyBundleManifestLocally(manifest, signature, pem, keyManifest);
+    const merkleRoot = typeof manifest.merkle_root === 'string' ? manifest.merkle_root : null;
+    const manifestSignerId =
+      typeof manifest.signer_key_id === 'string' && /^[0-9a-f]{64}$/.test(manifest.signer_key_id)
+        ? manifest.signer_key_id
+        : null;
+
+    let embeddedParsed: ParsedEd25519Key | null = null;
+    try {
+      embeddedParsed = await parseEd25519SpkiPem(pem);
+    } catch {
+      embeddedParsed = null;
+    }
+
+    const trustedPemRaw = overrides.trustedPublicKeyPem?.trim() ?? '';
+    const hasTrustedInput = trustedPemRaw.length > 0;
+    let trustedParsed: ParsedEd25519Key | null = null;
+    if (hasTrustedInput) {
+      try {
+        trustedParsed = await parseEd25519SpkiPem(trustedPemRaw);
+      } catch (err) {
+        const reason =
+          err instanceof Error
+            ? `Failed to load supplied trusted public key: ${err.message}`
+            : 'Failed to load supplied trusted public key PEM.';
+        const bundleKeyId = manifestSignerId ?? embeddedParsed?.keyId ?? null;
+        return buildEarlyFailureResult({
+          reason,
+          layer: 'signature',
+          status: 'INVALID',
+          zipSafetyPassed: true,
+          bundleSignatureValid: false,
+          bundleId,
+          merkleRoot,
+          signerKeyId: bundleKeyId,
+          signerFingerprint: tryFormatKeyIdFingerprint(bundleKeyId),
+          trustedKeyFingerprint: null,
+          signerKeySource: 'trusted_file',
+          signerTrustStatus: 'key_invalid',
+          signerTrustLabel: 'Failed to load supplied trusted key',
+          checkOverrides: { archive_safety: 'pass', bundle_signature: 'not_run' },
+        });
+      }
+    }
+
+    const bundleKeyId = manifestSignerId ?? embeddedParsed?.keyId ?? null;
+    const signerFingerprint = tryFormatKeyIdFingerprint(bundleKeyId);
+    const trustedKeyFingerprint = trustedParsed?.fingerprint ?? null;
+    const signerKeySource: SignerKeySource = hasTrustedInput ? 'trusted_file' : 'embedded';
+
+    if (embeddedParsed === null) {
+      return buildEarlyFailureResult({
+        reason: 'Invalid embedded public_key.pem: unable to parse Ed25519 SPKI public key',
+        layer: 'signature',
+        status: 'TAMPERED',
+        zipSafetyPassed: true,
+        bundleSignatureValid: false,
+        bundleId,
+        merkleRoot,
+        signerKeyId: bundleKeyId,
+        signerFingerprint,
+        trustedKeyFingerprint,
+        signerKeySource,
+        signerTrustStatus: 'key_invalid',
+        signerTrustLabel: 'Invalid embedded public key',
+        checkOverrides: { archive_safety: 'pass', bundle_signature: 'fail' },
+      });
+    }
+
+    if (
+      trustedParsed !== null &&
+      (embeddedParsed.keyId !== trustedParsed.keyId ||
+        (manifestSignerId !== null && manifestSignerId !== trustedParsed.keyId))
+    ) {
+      return buildEarlyFailureResult({
+        reason: `Trusted public key mismatch: supplied key ${trustedParsed.fingerprint} does not match bundle signer ${signerFingerprint ?? embeddedParsed.fingerprint}`,
+        layer: 'signature',
+        status: 'TAMPERED',
+        zipSafetyPassed: true,
+        bundleSignatureValid: false,
+        bundleId,
+        merkleRoot,
+        signerKeyId: bundleKeyId,
+        signerFingerprint,
+        trustedKeyFingerprint,
+        signerKeySource: 'trusted_file',
+        signerTrustStatus: 'trusted_key_mismatch',
+        signerTrustLabel: 'Trusted key mismatch',
+        checkOverrides: { archive_safety: 'pass', bundle_signature: 'fail' },
+      });
+    }
+
+    const verificationPem = trustedParsed !== null ? trustedPemRaw : pem;
+    const signatureCheck = await verifyBundleManifestLocally(
+      manifest,
+      signature,
+      verificationPem,
+      keyManifest,
+    );
     if (!signatureCheck.verified) {
+      const embeddedManifestMismatch =
+        !hasTrustedInput &&
+        manifestSignerId !== null &&
+        manifestSignerId !== embeddedParsed.keyId;
+      const failTrustStatus: SignerTrustStatus = embeddedManifestMismatch
+        ? 'trusted_key_mismatch'
+        : 'signature_failed';
+      const failTrustLabel = embeddedManifestMismatch
+        ? 'Manifest signer_key_id mismatches embedded public key'
+        : hasTrustedInput
+          ? 'Signature verification failed (supplied trusted key)'
+          : 'Signature verification failed (embedded key)';
       return buildEarlyFailureResult({
         reason: signatureCheck.reason,
         layer: 'signature',
@@ -544,9 +747,23 @@ export async function verifyUploadedBundle(
         zipSafetyPassed: true,
         bundleSignatureValid: false,
         bundleId,
+        merkleRoot,
+        signerKeyId: bundleKeyId,
+        signerFingerprint,
+        trustedKeyFingerprint,
+        signerKeySource,
+        signerTrustStatus: failTrustStatus,
+        signerTrustLabel: failTrustLabel,
         checkOverrides: { archive_safety: 'pass', bundle_signature: 'fail' },
       });
     }
+
+    const validTrustStatus: SignerTrustStatus = hasTrustedInput
+      ? 'trusted_key_matched'
+      : 'signer_identity_unconfirmed';
+    const validTrustLabel = hasTrustedInput
+      ? 'Matched supplied trusted key'
+      : 'Signer identity unconfirmed';
 
     if (manifest.schema_version !== '2.0' || !Array.isArray(manifest.entries)) {
       return buildEarlyFailureResult({
@@ -556,6 +773,13 @@ export async function verifyUploadedBundle(
         zipSafetyPassed: true,
         bundleSignatureValid: true,
         bundleId,
+        merkleRoot,
+        signerKeyId: bundleKeyId,
+        signerFingerprint,
+        trustedKeyFingerprint,
+        signerKeySource,
+        signerTrustStatus: validTrustStatus,
+        signerTrustLabel: validTrustLabel,
         checkOverrides: {
           archive_safety: 'pass',
           bundle_signature: 'pass',
@@ -582,6 +806,13 @@ export async function verifyUploadedBundle(
           zipSafetyPassed: true,
           bundleSignatureValid: true,
           bundleId,
+          merkleRoot,
+          signerKeyId: bundleKeyId,
+          signerFingerprint,
+          trustedKeyFingerprint,
+          signerKeySource,
+          signerTrustStatus: validTrustStatus,
+          signerTrustLabel: validTrustLabel,
           anchorStatus: missingAnchor ? 'invalid' : ANCHOR_NOT_CHECKED,
           checkOverrides: {
             archive_safety: 'pass',
@@ -601,6 +832,13 @@ export async function verifyUploadedBundle(
           zipSafetyPassed: true,
           bundleSignatureValid: true,
           bundleId,
+          merkleRoot,
+          signerKeyId: bundleKeyId,
+          signerFingerprint,
+          trustedKeyFingerprint,
+          signerKeySource,
+          signerTrustStatus: validTrustStatus,
+          signerTrustLabel: validTrustLabel,
           anchorStatus: tamperedAnchor ? 'invalid' : ANCHOR_NOT_CHECKED,
           checkOverrides: {
             archive_safety: 'pass',
@@ -619,6 +857,13 @@ export async function verifyUploadedBundle(
         zipSafetyPassed: true,
         bundleSignatureValid: true,
         bundleId,
+        merkleRoot,
+        signerKeyId: bundleKeyId,
+        signerFingerprint,
+        trustedKeyFingerprint,
+        signerKeySource,
+        signerTrustStatus: validTrustStatus,
+        signerTrustLabel: validTrustLabel,
         checkOverrides: {
           archive_safety: 'pass',
           bundle_signature: 'pass',
@@ -627,11 +872,100 @@ export async function verifyUploadedBundle(
       });
     }
 
+    // Detect genuine authenticated multi-actor signing profile before single-signer chain checks.
+    const authorityParsed = trustedParsed ?? embeddedParsed;
+    const actorKeysMap =
+      manifest.actor_keys_pem &&
+      typeof manifest.actor_keys_pem === 'object' &&
+      !Array.isArray(manifest.actor_keys_pem)
+        ? (manifest.actor_keys_pem as Record<string, unknown>)
+        : {};
+    const delegatedItems: Array<{ keyId: string; timestamp: string }> = [];
+    for (const node of nodes) {
+      if (typeof node.key_id === 'string' && node.key_id !== authorityParsed.keyId) {
+        delegatedItems.push({ keyId: node.key_id, timestamp: node.timestamp_utc });
+      }
+    }
+    for (const head of [
+      ...(sthRecord.history ?? []),
+      ...(sthRecord.custody_history ?? []).map((item) => item.sth),
+    ]) {
+      if (head && typeof head.key_id === 'string' && head.key_id !== authorityParsed.keyId) {
+        delegatedItems.push({ keyId: head.key_id, timestamp: head.timestamp_utc });
+      }
+    }
+    if (delegatedItems.length > 0) {
+      const delegatedKeyIds = Array.from(new Set(delegatedItems.map((item) => item.keyId)));
+      let allAuthorized = true;
+      for (const kid of delegatedKeyIds) {
+        const actorPem = actorKeysMap[kid];
+        if (typeof actorPem !== 'string') {
+          allAuthorized = false;
+          break;
+        }
+        try {
+          const parsedActor = await parseEd25519SpkiPem(actorPem);
+          if (parsedActor.keyId !== kid) {
+            allAuthorized = false;
+            break;
+          }
+        } catch {
+          allAuthorized = false;
+          break;
+        }
+      }
+      if (allAuthorized) {
+        for (const item of delegatedItems) {
+          const ok = await verifyKeyManifestEntryLocally(
+            keyManifest,
+            authorityParsed.rawPublicKey,
+            authorityParsed.keyId,
+            item.keyId,
+            item.timestamp,
+          );
+          if (!ok) {
+            allAuthorized = false;
+            break;
+          }
+        }
+      }
+      if (allAuthorized) {
+        const message =
+          'Unsupported signing profile in browser: this bundle uses separate actor keys authorized by the bundle signer (multi-actor profile). Browser verification supports single-signer Ed25519 bundles only; use the Python CLI instructions in README.md ("Python CLI" and "Verification and trust") to verify multi-actor bundles.';
+        return buildEarlyFailureResult({
+          reason: message,
+          layer: 'signature',
+          status: 'UNSUPPORTED_SIGNING_PROFILE',
+          zipSafetyPassed: true,
+          bundleSignatureValid: true,
+          bundleId,
+          merkleRoot,
+          signerKeyId: bundleKeyId,
+          signerFingerprint,
+          trustedKeyFingerprint,
+          signerKeySource,
+          signerTrustStatus: validTrustStatus,
+          signerTrustLabel: validTrustLabel,
+          unsupportedProfile: {
+            profile: 'multi_actor',
+            actor_key_ids: delegatedKeyIds,
+            cli_instructions: '.venv/bin/aerialproof-verify <bundle.aproof> --pubkey <trusted.pem> --json',
+            message,
+          },
+          checkOverrides: {
+            archive_safety: 'pass',
+            bundle_signature: 'pass',
+            payload_inventory: 'pass',
+          },
+        });
+      }
+    }
+
     const sth = sthRecord.history?.at(-1);
     let sthValid = Boolean(
       sth &&
         (await sha256Hex(files.get('signed_tree_heads.json')!)) === manifest.sth_sha256 &&
-        (await verifySignedTreeHead(sth, pem, String(manifest.merkle_root))) &&
+        (await verifySignedTreeHead(sth, verificationPem, String(manifest.merkle_root))) &&
         sth.tree_size === nodes.length,
     );
     let previous: SignedTreeHead | undefined;
@@ -643,18 +977,17 @@ export async function verifyUploadedBundle(
       const leaves = (sthRecord.custody_leaf_hashes ?? [])
         .slice(0, head.tree_size)
         .map((value) => new TextEncoder().encode(value));
-      const parsedAuthority = await parseEd25519SpkiPem(pem);
       const lifecycleValid = await verifyKeyManifestEntryLocally(
         keyManifest,
-        parsedAuthority.rawPublicKey,
-        parsedAuthority.keyId,
+        authorityParsed.rawPublicKey,
+        authorityParsed.keyId,
         head.key_id,
         head.timestamp_utc,
       );
       if (
         head.tree_size > (sthRecord.custody_leaf_hashes ?? []).length ||
         !lifecycleValid ||
-        !(await verifySignedTreeHead(head, pem, await merkleRootHex(leaves))) ||
+        !(await verifySignedTreeHead(head, verificationPem, await merkleRootHex(leaves))) ||
         (previous &&
           !(await verifyConsistencyProof(
             previous.root_hash,
@@ -697,10 +1030,10 @@ export async function verifyUploadedBundle(
       },
       ledger_verified: false,
       ledger_event_count: 0,
-      public_key_pem: pem,
+      public_key_pem: verificationPem,
     } as unknown as DAGResponse;
 
-    const chain = await verifyProvenanceChainLocally(dagData, pem);
+    const chain = await verifyProvenanceChainLocally(dagData, verificationPem);
     const listed = Array.isArray(manifest.node_hashes) ? manifest.node_hashes : [];
     const manifestHashesMatch =
       nodes.length === Number(manifest.node_count) &&
@@ -800,6 +1133,14 @@ export async function verifyUploadedBundle(
       failures,
       reasons: failures.map((f) => f.reason),
       bundle_id: bundleId,
+      merkle_root: merkleRoot,
+      signer_key_id: bundleKeyId,
+      signer_fingerprint: signerFingerprint,
+      trusted_key_fingerprint: trustedKeyFingerprint,
+      signer_key_source: signerKeySource,
+      signer_trust_status: validTrustStatus,
+      signer_trust_label: validTrustLabel,
+      unsupported_profile: null,
     };
   } catch (err) {
     return resultError(

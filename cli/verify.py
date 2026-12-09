@@ -63,6 +63,15 @@ def _format_count_check(
     return status_label
 
 
+def _format_key_source(source: str | None) -> str:
+    return {
+        "embedded": "Embedded public_key.pem (self-asserted)",
+        "trusted_file": "Supplied trusted key (--pubkey)",
+        "not_checked": "Not checked",
+        "unavailable": "Unavailable",
+    }.get(source or "", "Unavailable")
+
+
 def format_report_text(report: BundleVerificationReport) -> str:
     """Render a `BundleVerificationReport` into a human-readable forensic summary."""
     lines: list[str] = [
@@ -72,6 +81,13 @@ def format_report_text(report: BundleVerificationReport) -> str:
         f"Bundle Path:      {report.bundle_path}",
         f"Bundle ID:        {report.bundle_id or 'N/A'}",
         f"Signer Key ID:    {report.signer_key_id or 'N/A'}",
+        f"Signer Print:     {report.signer_fingerprint or 'N/A'}",
+        f"Key Source:       {_format_key_source(report.signer_key_source)}",
+        f"Trust Outcome:    {report.signer_trust_label or 'Unavailable'}",
+    ]
+    if report.trusted_key_fingerprint is not None:
+        lines.append(f"Supplied Key:     {report.trusted_key_fingerprint}")
+    lines.extend([
         f"Merkle Root:      {report.merkle_root or 'N/A'}",
         f"Archive Safety:   {_format_check_state(report, 'archive_safety', report.status != 'INVALID')}",
         f"Bundle Signature: {_format_check_state(report, 'bundle_signature', report.bundle_signature_valid)}",
@@ -81,7 +97,7 @@ def format_report_text(report: BundleVerificationReport) -> str:
         f"Merkle Proofs:    {_format_count_check(report, 'merkle_proofs', report.merkle_proofs_verified, report.merkle_proofs_total, report.merkle_proofs_valid)}",
         f"Timestamp anchor: {report.anchor_status}",
         f"Node Count:       {report.node_count}",
-    ]
+    ])
 
     if not report.failures:
         lines.append("Failed Items:     None")

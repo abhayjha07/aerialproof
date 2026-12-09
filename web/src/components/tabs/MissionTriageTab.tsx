@@ -11,6 +11,15 @@ import type {
 } from '../../types/aerialproof';
 import { EvidenceFilmstrip } from '../EvidenceFilmstrip';
 import { TacticalFlightMap } from '../TacticalFlightMap';
+import type {
+  MissionSampleBundleVerification,
+  SnapshotLoadChecks,
+} from '../../lib/dataClient';
+import {
+  formatSignerFingerprintDisplay,
+  formatSignerKeySource,
+  formatVerifiedCountRow,
+} from '../../lib/verificationDisplay';
 import {
   AXIS_LABELS,
   AXIS_ORDER,
@@ -35,10 +44,18 @@ export function MissionTriageTab({
   mission,
   samplesById = {},
   onInspectSample,
+  snapshotLoadChecks,
+  bundleCheck = null,
+  verifyingBundle = false,
+  onVerifySampleBundle,
 }: {
   mission: MissionDetailResponse;
   samplesById?: Record<string, SampleDetailResponse>;
   onInspectSample: (sampleId: string) => void;
+  snapshotLoadChecks?: SnapshotLoadChecks;
+  bundleCheck?: MissionSampleBundleVerification | null;
+  verifyingBundle?: boolean;
+  onVerifySampleBundle?: () => void;
 }) {
   const { policy_report: policyReport, dataset_audit: dsAudit } = mission;
 
@@ -102,6 +119,44 @@ export function MissionTriageTab({
   const insufficientCount = policyReport.decision_counts.INSUFFICIENT_EVIDENCE ?? 0;
   const quarantinedCount = policyReport.quarantined_contributors.length;
 
+  const recordedVerdict = mission.bundle_verification;
+  const recordedFingerprint = formatSignerFingerprintDisplay(
+    recordedVerdict.signer_fingerprint,
+    recordedVerdict.signer_key_id,
+  );
+  const recordedTrustSummary =
+    recordedVerdict.signer_key_source && recordedVerdict.signer_trust_label
+      ? `${formatSignerKeySource(recordedVerdict.signer_key_source)} · ${recordedVerdict.signer_trust_label}`
+      : 'Trust source not recorded in export';
+
+  const matchedSessionResult =
+    bundleCheck?.status === 'verified' && bundleCheck.association === 'matched' && bundleCheck.result
+      ? bundleCheck.result
+      : null;
+
+  const bundleTileLabel = matchedSessionResult
+    ? 'Verified this session'
+    : 'Recorded bundle verdict';
+  const bundleTileValue = matchedSessionResult
+    ? matchedSessionResult.status
+    : `${recordedVerdict.status} (recorded)`;
+  const bundleTileSublabel = matchedSessionResult
+    ? `${matchedSessionResult.signer_trust_label} · Custody: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`
+    : bundleCheck?.status === 'unavailable'
+      ? `Session check: Unavailable · Custody: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`
+      : bundleCheck?.association === 'standalone'
+        ? `Session check: Standalone (${bundleCheck.result?.status ?? bundleCheck.status}) · Custody: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`
+        : `Not verified this session · Custody: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`;
+  const bundleTileTone: 'emerald' | 'amber' | 'crimson' | 'sky' = matchedSessionResult
+    ? !mission.ledger_verified
+      ? 'crimson'
+      : matchedSessionResult.signer_trust_status === 'trusted_key_matched'
+        ? 'emerald'
+        : 'amber'
+    : recordedVerdict.verified && mission.ledger_verified
+      ? 'sky'
+      : 'crimson';
+
   const sortedContributors = useMemo(
     () =>
       [...dsAudit.contributor_profiles].sort(
@@ -151,11 +206,225 @@ export function MissionTriageTab({
             tone={quarantinedCount > 0 ? 'crimson' : 'neutral'}
           />
           <MetricTile
-            label={mission.bundle_verification.verified ? 'Bundle integrity verified' : 'Bundle integrity'}
-            value={mission.bundle_verification.verified ? 'Passed' : mission.bundle_verification.status}
-            sublabel={`Custody chain: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`}
-            tone={mission.bundle_verification.verified && mission.ledger_verified ? 'emerald' : 'crimson'}
+            label={bundleTileLabel}
+            value={bundleTileValue}
+            sublabel={bundleTileSublabel}
+            tone={bundleTileTone}
           />
+        </div>
+      </section>
+
+      {/* AP-02 & AP-03: Provenance of Verdicts & Session Bundle Check */}
+      <section
+        aria-label="Evidence Provenance and Session Verification"
+        className="ws-panel ws-corner-ticks rounded-lg p-4"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
+              Evidence Provenance &amp; Session Bundle Check
+            </h2>
+            <p className="text-xs text-[#8194A5]">
+              Separates export-time mission records, snapshot DAG checks run on load, and fresh
+              cryptographic verification of the .aproof archive in this session.
+            </p>
+          </div>
+          {onVerifySampleBundle ? (
+            <button
+              type="button"
+              onClick={onVerifySampleBundle}
+              disabled={verifyingBundle}
+              className="rounded border border-[#13C8E8]/50 bg-[#13C8E8]/10 px-3 py-1.5 font-mono-tech text-xs font-semibold text-[#13C8E8] transition hover:bg-[#13C8E8]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {verifyingBundle ? 'Verifying sample bundle…' : 'Verify sample bundle'}
+            </button>
+          ) : null}
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="rounded border border-white/10 bg-[#05090E]/75 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#DCEAF2]">Recorded at export</span>
+              <span className="rounded border border-[#13C8E8]/30 bg-[#13C8E8]/10 px-1.5 py-0.5 font-mono-tech text-[10px] text-[#13C8E8]">
+                RECORDED
+              </span>
+            </div>
+            <p className="mt-2 font-mono-tech text-xs text-[#DCEAF2]">
+              Verdict: {recordedVerdict.status} (recorded at export)
+            </p>
+            <p className="mt-1 break-all font-mono-tech text-[11px] text-[#8194A5]">
+              Signer print: {recordedFingerprint}
+            </p>
+            <p className="mt-1 text-[11px] text-[#8194A5]">
+              Signer trust: {recordedTrustSummary}
+            </p>
+            <p className="mt-1 text-[11px] text-[#8194A5]">
+              Anchor (recorded): {recordedVerdict.anchor_status} · Custody:{' '}
+              {mission.ledger_event_count} events ({mission.ledger_verified ? 'OK' : 'FAIL'})
+            </p>
+          </div>
+
+          <div className="rounded border border-white/10 bg-[#05090E]/75 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#DCEAF2]">
+                Snapshot DAG checks on load
+              </span>
+              <span
+                className={`rounded border px-1.5 py-0.5 font-mono-tech text-[10px] ${
+                  snapshotLoadChecks?.status === 'passed'
+                    ? 'border-[#18C29C]/40 bg-[#18C29C]/10 text-[#18C29C]'
+                    : snapshotLoadChecks?.status === 'failed'
+                      ? 'border-[#E35D5B]/40 bg-[#E35D5B]/10 text-[#E35D5B]'
+                      : 'border-white/15 bg-white/5 text-[#8194A5]'
+                }`}
+              >
+                {snapshotLoadChecks?.status === 'passed'
+                  ? 'PASSED ON LOAD'
+                  : snapshotLoadChecks?.status === 'failed'
+                    ? 'FAILED ON LOAD'
+                    : 'NOT REPORTED'}
+              </span>
+            </div>
+            {snapshotLoadChecks?.status === 'passed' ? (
+              <p className="mt-2 text-xs text-[#DCEAF2]">
+                Checked {snapshotLoadChecks.nodesChecked} loaded nodes for parent links, DAG
+                acyclicity, and canonical JCS SHA-256 node hashes on load.
+              </p>
+            ) : snapshotLoadChecks?.status === 'failed' ? (
+              <p className="mt-2 text-xs text-[#E35D5B]">
+                {snapshotLoadChecks.reason ?? 'Snapshot DAG checks failed on load.'}
+              </p>
+            ) : (
+              <p className="mt-2 text-xs text-[#8194A5]">
+                Snapshot load check metadata not supplied to this view.
+              </p>
+            )}
+            <p className="mt-1 text-[11px] text-[#8194A5]">
+              Does not verify Ed25519 signatures, Merkle inclusion proofs, or external .aproof
+              archives.
+            </p>
+          </div>
+
+          <div className="rounded border border-white/10 bg-[#05090E]/75 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#DCEAF2]">
+                Bundle verification this session
+              </span>
+              <span
+                className={`rounded border px-1.5 py-0.5 font-mono-tech text-[10px] ${
+                  verifyingBundle
+                    ? 'border-[#13C8E8]/40 bg-[#13C8E8]/10 text-[#13C8E8]'
+                    : !bundleCheck
+                      ? 'border-white/15 bg-white/5 text-[#8194A5]'
+                      : bundleCheck.status === 'unavailable'
+                        ? 'border-[#E6A74B]/40 bg-[#E6A74B]/10 text-[#E6A74B]'
+                        : bundleCheck.association === 'matched' &&
+                            bundleCheck.result?.signer_trust_status === 'trusted_key_matched'
+                          ? 'border-[#18C29C]/40 bg-[#18C29C]/10 text-[#18C29C]'
+                          : bundleCheck.association === 'matched'
+                            ? 'border-[#E6A74B]/40 bg-[#E6A74B]/10 text-[#E6A74B]'
+                            : 'border-[#E35D5B]/40 bg-[#E35D5B]/10 text-[#E35D5B]'
+                }`}
+              >
+                {verifyingBundle
+                  ? 'VERIFYING'
+                  : !bundleCheck
+                    ? 'NOT RUN THIS SESSION'
+                    : bundleCheck.status === 'unavailable'
+                      ? 'UNAVAILABLE'
+                      : bundleCheck.association === 'matched'
+                        ? 'VERIFIED THIS SESSION · MATCHED'
+                        : 'STANDALONE RESULT'}
+              </span>
+            </div>
+
+            {verifyingBundle ? (
+              <p className="mt-2 text-xs text-[#13C8E8]">
+                Fetching and verifying the associated .aproof bundle…
+              </p>
+            ) : !bundleCheck ? (
+              <p className="mt-2 text-xs text-[#8194A5]">
+                Opening the snapshot does not produce a fresh bundle verdict. Run &quot;Verify sample
+                bundle&quot; to inspect the .aproof archive now.
+              </p>
+            ) : bundleCheck.status === 'unavailable' ? (
+              <div className="mt-2 space-y-1 text-xs">
+                <p className="text-[#E6A74B]">{bundleCheck.errorMessage}</p>
+                <p className="break-all font-mono-tech text-[11px] text-[#8194A5]">
+                  Target: {bundleCheck.bundleUrl}
+                </p>
+              </div>
+            ) : bundleCheck.result ? (
+              <div className="mt-2 space-y-1.5 text-xs">
+                <p className="font-mono-tech text-[#DCEAF2]">
+                  {bundleCheck.result.status} ·{' '}
+                  {bundleCheck.verifierEngine === 'live_api'
+                    ? 'Python API verifier'
+                    : 'Browser WebCrypto + Ed25519'}
+                </p>
+                <p className="break-all font-mono-tech text-[11px] text-[#DCEAF2]">
+                  Signer print:{' '}
+                  {formatSignerFingerprintDisplay(
+                    bundleCheck.result.signer_fingerprint,
+                    bundleCheck.result.signer_key_id,
+                  )}
+                </p>
+                <p className="text-[11px] text-[#DCEAF2]">
+                  Key source: {formatSignerKeySource(bundleCheck.result.signer_key_source)} ·{' '}
+                  Trust outcome:{' '}
+                  <span
+                    className={
+                      bundleCheck.result.signer_trust_status === 'trusted_key_matched'
+                        ? 'font-semibold text-[#18C29C]'
+                        : bundleCheck.result.signer_trust_status === 'signer_identity_unconfirmed'
+                          ? 'font-semibold text-[#E6A74B]'
+                          : 'font-semibold text-[#E35D5B]'
+                    }
+                  >
+                    {bundleCheck.result.signer_trust_label}
+                  </span>
+                </p>
+                <p className="font-mono-tech text-[11px] text-[#8194A5]">
+                  Hashes:{' '}
+                  {formatVerifiedCountRow(
+                    bundleCheck.result.checks.node_hashes,
+                    bundleCheck.result.hashes_verified,
+                    bundleCheck.result.hashes_total,
+                    'verified',
+                  )}{' '}
+                  · Sigs:{' '}
+                  {formatVerifiedCountRow(
+                    bundleCheck.result.checks.node_signatures,
+                    bundleCheck.result.signatures_verified,
+                    bundleCheck.result.signatures_total,
+                    'verified',
+                  )}{' '}
+                  · Proofs:{' '}
+                  {formatVerifiedCountRow(
+                    bundleCheck.result.checks.merkle_proofs,
+                    bundleCheck.result.merkle_proofs_verified,
+                    bundleCheck.result.merkle_proofs_total,
+                    'fraction',
+                  )}{' '}
+                  · Anchor: {bundleCheck.result.anchor_status}
+                </p>
+                <p className="text-[11px] text-[#8194A5]">{bundleCheck.associationReason}</p>
+                {bundleCheck.result.unsupported_profile ? (
+                  <p className="rounded border border-[#E6A74B]/40 bg-[#E6A74B]/10 px-2 py-1 text-[11px] text-[#E6A74B]">
+                    {bundleCheck.result.unsupported_profile.message}{' '}
+                    <span className="font-mono-tech">
+                      {bundleCheck.result.unsupported_profile.cli_instructions}
+                    </span>
+                  </p>
+                ) : null}
+                {bundleCheck.result.failures.length > 0 ? (
+                  <p className="font-mono-tech text-[11px] text-[#E35D5B]">
+                    Failure: {bundleCheck.result.failures[0]?.reason}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
       </section>
 

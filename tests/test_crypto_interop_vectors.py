@@ -86,3 +86,33 @@ def test_shared_sth_key_manifest_validity_and_dual_hash_vectors() -> None:
     data=bytes.fromhex(digest_vector["data_hex"])
     assert verify_dual_digest(data,{"sha256":digest_vector["sha256"],"blake3":digest_vector["blake3"]})
     assert not verify_dual_digest(data,{"sha256":digest_vector["sha256"],"blake3":"0"*64})
+
+
+def test_shared_canonical_spki_key_fingerprint() -> None:
+    import hashlib
+    from cryptography.hazmat.primitives import serialization
+    from engine.crypto.signing import (
+        KEY_FINGERPRINT_FORMAT,
+        compute_key_id,
+        format_key_fingerprint,
+        load_public_key_pem,
+    )
+
+    vector = json.loads((VECTORS.parent / "sth_key_manifest_vectors.json").read_text())
+    public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(vector["authority_public_key"]))
+    spki_der = public.public_bytes(
+        encoding=serialization.Encoding.DER,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    assert KEY_FINGERPRINT_FORMAT == "sha256-spki-der-hex"
+    expected_fp = f"sha256:{hashlib.sha256(spki_der).hexdigest()}"
+    assert format_key_fingerprint(public) == expected_fp
+    assert format_key_fingerprint(compute_key_id(public)) == expected_fp
+
+    demo_pub_path = VECTORS.parents[2] / "web/public/demo/public_key.pem"
+    demo_pub = load_public_key_pem(demo_pub_path.read_bytes())
+    demo_spki = demo_pub.public_bytes(
+        encoding=serialization.Encoding.DER,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    assert format_key_fingerprint(demo_pub) == f"sha256:{hashlib.sha256(demo_spki).hexdigest()}"

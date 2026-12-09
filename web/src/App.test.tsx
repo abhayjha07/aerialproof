@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import Lightfall from './components/backgrounds/Lightfall';
@@ -9,6 +9,7 @@ import Lightfall from './components/backgrounds/Lightfall';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEMO_SNAPSHOT_PATH = path.resolve(__dirname, '../public/demo/demo_snapshot.json');
+const DEMO_BUNDLE_PATH = path.resolve(__dirname, '../public/demo/demo_mission.aproof');
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -227,5 +228,200 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     await waitFor(() => {
       expect(screen.getByTestId('workspace-status').textContent).toContain('API connected');
     });
+  });
+});
+
+describe('AP-02 and AP-03 mission verdict provenance and session bundle checks', () => {
+  it('distinguishes recorded export verdict and on-load DAG check before running Verify sample bundle', async () => {
+    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
+    const bundleBytes = readFileSync(DEMO_BUNDLE_PATH);
+    vi.stubEnv('VITE_API_URL', '');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/health')) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      if (url.endsWith('demo_snapshot.json')) {
+        return Promise.resolve(new Response(snapshotText, { status: 200 }));
+      }
+      if (url.endsWith('.aproof')) {
+        return Promise.resolve(new Response(bundleBytes, { status: 200 }));
+      }
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+
+    const provSection = await screen.findByRole('region', {
+      name: 'Evidence Provenance and Session Verification',
+    });
+    expect(screen.getByText('Recorded bundle verdict')).toBeTruthy();
+    expect(screen.getByText('VERIFIED (recorded)')).toBeTruthy();
+    expect(screen.queryByText('Verified this session')).toBeNull();
+    expect(screen.queryByText('Bundle integrity verified')).toBeNull();
+    expect(within(provSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
+    expect(within(provSection).getByText('PASSED ON LOAD')).toBeTruthy();
+    expect(within(provSection).getByText(/Checked 100 loaded nodes/)).toBeTruthy();
+
+    fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
+
+    expect(await within(provSection).findByText('VERIFIED THIS SESSION · MATCHED')).toBeTruthy();
+    expect(screen.getByText('Verified this session')).toBeTruthy();
+    expect(within(provSection).getByText(/Embedded in bundle/)).toBeTruthy();
+    expect(within(provSection).getByText('Signer identity unconfirmed')).toBeTruthy();
+    expect(
+      within(provSection).getAllByText(
+        /sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf/,
+      ).length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('keeps the loaded snapshot usable if the sample bundle is missing (404)', async () => {
+    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
+    vi.stubEnv('VITE_API_URL', '');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/health')) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      if (url.endsWith('demo_snapshot.json')) {
+        return Promise.resolve(new Response(snapshotText, { status: 200 }));
+      }
+      if (url.endsWith('.aproof')) {
+        return Promise.resolve(new Response('Missing archive', { status: 404 }));
+      }
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+
+    const provSection = await screen.findByRole('region', {
+      name: 'Evidence Provenance and Session Verification',
+    });
+    fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
+
+    expect(await within(provSection).findByText('UNAVAILABLE')).toBeTruthy();
+    expect(within(provSection).getByText(/remains usable/i)).toBeTruthy();
+    // Sample triage and tab navigation remain usable.
+    expect(screen.getByRole('heading', { name: /Risk-Prioritized Human Triage Queue/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Image Forensics/i }));
+    expect(await screen.findByRole('heading', { name: 'Mission images' })).toBeTruthy();
+  });
+
+  it('clears session bundle verification on mission switch and ignores late responses from the previous mission', async () => {
+    const snap = JSON.parse(readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8'));
+    const bundleBytes = readFileSync(DEMO_BUNDLE_PATH);
+    const m1 = snap.mission_summary.mission_id as string;
+    const m2 = 'msn-second-mission';
+
+    const m2Summary = { ...snap.mission_summary, mission_id: m2, mission_name: 'second-mission' };
+    const m2Detail = {
+      ...snap.mission_detail,
+      mission_id: m2,
+      mission_name: 'second-mission',
+      bundle_verification: { ...snap.mission_detail.bundle_verification, bundle_id: 'bundle-m2' },
+    };
+    const m2Dag = { ...snap.dag, mission_id: m2 };
+
+    let resolveLateM1Bundle!: (resp: Response) => void;
+    const m1BundleDeferred = new Promise<Response>((resolve) => {
+      resolveLateM1Bundle = resolve;
+    });
+
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8000');
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === 'http://127.0.0.1:8000/api/health') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: 'ok',
+              engine_pure_python: true,
+              policy_version: snap.policy.policy_version,
+              policy_digest: snap.policy_digest,
+              mission_count: 2,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      if (url === 'http://127.0.0.1:8000/api/policy') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ policy: snap.policy, policy_digest: snap.policy_digest }), { status: 200 }),
+        );
+      }
+      if (url === 'http://127.0.0.1:8000/api/missions') {
+        return Promise.resolve(
+          new Response(JSON.stringify([snap.mission_summary, m2Summary]), { status: 200 }),
+        );
+      }
+      if (url === 'http://127.0.0.1:8000/api/benchmark/latest') {
+        return Promise.resolve(new Response(JSON.stringify({ report: snap.benchmark }), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m1}`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.mission_detail), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m2}`) {
+        return Promise.resolve(new Response(JSON.stringify(m2Detail), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m1}/dag`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.dag), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m2}/dag`) {
+        return Promise.resolve(new Response(JSON.stringify(m2Dag), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m1}/model-audit` || url === `http://127.0.0.1:8000/api/missions/${m2}/model-audit`) {
+        return Promise.resolve(new Response(JSON.stringify(snap.model_audit), { status: 200 }));
+      }
+      if (url.includes(`/api/missions/${m1}/samples/`) || url.includes(`/api/missions/${m2}/samples/`)) {
+        const sid = url.split('/samples/')[1]!;
+        return Promise.resolve(new Response(JSON.stringify(snap.samples[sid]), { status: 200 }));
+      }
+      if (url === `http://127.0.0.1:8000/api/missions/${m1}/bundle`) {
+        return m1BundleDeferred;
+      }
+      if (url === 'http://127.0.0.1:8000/api/bundles/verify-upload') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              report: {
+                ...snap.mission_detail.bundle_verification,
+                signer_key_source: 'embedded',
+                signer_trust_status: 'signer_identity_unconfirmed',
+                signer_trust_label: 'Signer identity unconfirmed',
+              },
+              nodes: snap.dag.nodes,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    const provSection = await screen.findByRole('region', {
+      name: 'Evidence Provenance and Session Verification',
+    });
+
+    fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
+    expect(within(provSection).getByText('VERIFYING')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Sample mission'), { target: { value: m2 } });
+    await waitFor(() => {
+      expect((screen.getByLabelText('Sample mission') as HTMLSelectElement).value).toBe(m2);
+    });
+    expect(within(provSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
+
+    // Now settle the late response from m1; m2 must still remain NOT RUN THIS SESSION.
+    resolveLateM1Bundle(new Response(bundleBytes, { status: 200 }));
+    await new Promise((r) => setTimeout(r, 40));
+    expect(within(provSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
+    expect(screen.queryByText('VERIFIED THIS SESSION · MATCHED')).toBeNull();
   });
 });

@@ -467,6 +467,15 @@ export interface ModelAuditReport {
 }
 
 export type VerificationCheckStatus = 'pass' | 'fail' | 'not_run' | 'unavailable';
+export type SignerKeySource = 'embedded' | 'trusted_file' | 'not_checked' | 'unavailable';
+export type SignerTrustStatus =
+  | 'trusted_key_matched'
+  | 'trusted_key_mismatch'
+  | 'signer_identity_unconfirmed'
+  | 'signature_failed'
+  | 'key_invalid'
+  | 'not_checked'
+  | 'unavailable';
 
 export interface BundleVerificationChecks {
   archive_safety?: VerificationCheckStatus;
@@ -494,6 +503,11 @@ export interface BundleVerificationReport {
   bundle_path: string;
   bundle_id: string | null;
   signer_key_id: string | null;
+  signer_fingerprint?: string | null;
+  trusted_key_fingerprint?: string | null;
+  signer_key_source?: SignerKeySource | null;
+  signer_trust_status?: SignerTrustStatus | null;
+  signer_trust_label?: string | null;
   merkle_root: string | null;
   node_count: number;
   bundle_signature_valid: boolean;

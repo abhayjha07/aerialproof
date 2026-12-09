@@ -194,3 +194,45 @@ def test_cli_detects_tampered_node_and_corrupted_bytes(tmp_path: Path) -> None:
     assert demo_payload["signatures_verified"] == 100
     assert demo_payload["merkle_proofs_verified"] == 100
     assert demo_payload["merkle_proofs_total"] == 100
+
+
+def test_cli_reports_signer_fingerprint_key_source_and_trust_outcomes(tmp_path: Path) -> None:
+    bundle_path, pubkey_path, _ = _create_sample_bundle(tmp_path)
+
+    proc_embedded = subprocess.run(
+        [_installed_cli_executable(), str(bundle_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_embedded.returncode == 0
+    assert "Signer Print:     sha256:" in proc_embedded.stdout
+    assert "Key Source:       Embedded public_key.pem (self-asserted)" in proc_embedded.stdout
+    assert "Trust Outcome:    Signer identity unconfirmed" in proc_embedded.stdout
+
+    proc_matched = subprocess.run(
+        [_installed_cli_executable(), str(bundle_path), "--pubkey", str(pubkey_path), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_matched.returncode == 0
+    matched_json = json.loads(proc_matched.stdout)
+    assert matched_json["signer_key_source"] == "trusted_file"
+    assert matched_json["signer_trust_status"] == "trusted_key_matched"
+    assert matched_json["signer_trust_label"] == "Matched supplied trusted key"
+    assert matched_json["signer_fingerprint"] == matched_json["trusted_key_fingerprint"]
+
+    _, wrong_pub = generate_keypair()
+    wrong_pem = tmp_path / "wrong.pem"
+    wrong_pem.write_bytes(public_key_to_pem(wrong_pub))
+    proc_mismatch = subprocess.run(
+        [_installed_cli_executable(), str(bundle_path), "--pubkey", str(wrong_pem)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_mismatch.returncode == 1
+    assert "Key Source:       Supplied trusted key (--pubkey)" in proc_mismatch.stdout
+    assert "Trust Outcome:    Trusted key mismatch" in proc_mismatch.stdout
+    assert "Supplied Key:     sha256:" in proc_mismatch.stdout

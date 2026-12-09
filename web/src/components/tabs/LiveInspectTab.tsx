@@ -5,14 +5,24 @@ import { SplitCurtainViewer } from '../SplitCurtainViewer';
 import { ImageFindings, reviewFlags } from '../ImageFindings';
 import { inspectImageInBrowser, type LiveImageInspectionResult } from '../../lib/browserForensics';
 import {
+  formatKeyIdFingerprint,
+} from '../../lib/cryptoVerify';
+import {
   verifyBundleViaApi,
   verifyUploadedBundle,
   type BundleUploadVerificationResult,
 } from '../../lib/bundleUpload';
+import {
+  formatCheckStatus,
+  formatSignerFingerprintDisplay,
+  formatSignerKeySource,
+  formatVerifiedCountRow,
+  formatZipSafetyBadge,
+} from '../../lib/verificationDisplay';
 import { inspectOnnxModel, type OnnxBrowserInspection } from '../../lib/onnxBrowser';
 import { getPyodideClient, type PyodideProgress } from '../../lib/pyodideClient';
 import type { WorkbenchMode } from '../../lib/dataClient';
-import type { VerificationCheckStatus } from '../../types/aerialproof';
+import type { SignerTrustStatus } from '../../types/aerialproof';
 
 export type UploadIntent = 'image' | 'bundle';
 
@@ -32,9 +42,11 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
   const [deepIdentity,setDeepIdentity]=useState<DeepIdentity|null>(null);
   const [baselineFile,setBaselineFile]=useState<File|null>(null);
   const [baselineIdentity,setBaselineIdentity]=useState<DeepIdentity|null>(null);
+  const [trustedPemFile, setTrustedPemFile] = useState<File | null>(null);
+  const [trustedPemText, setTrustedPemText] = useState<string | null>(null);
   const [busy,setBusy]=useState(false);const [error,setError]=useState<string|null>(null);
   const [progress,setProgress]=useState<PyodideProgress|null>(null);const [pyodideReady,setPyodideReady]=useState(false);
-  const inputRef=useRef<HTMLInputElement|null>(null);const baselineRef=useRef<HTMLInputElement|null>(null);
+  const inputRef=useRef<HTMLInputElement|null>(null);const baselineRef=useRef<HTMLInputElement|null>(null);const trustedPemRef=useRef<HTMLInputElement|null>(null);
   const localPythonAvailable=mode==='LIVE ENGINE'&&Boolean(apiBaseUrl);
 
   const targetApiUrl = remoteActive
@@ -88,7 +100,13 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
           setBundle(await verifyBundleViaApi(targetApiUrl, file));
           return;
         }
-        setBundle(await verifyUploadedBundle(file));return;
+        setBundle(
+          await verifyUploadedBundle(
+            file,
+            trustedPemText !== null ? { trustedPublicKeyPem: trustedPemText } : undefined,
+          ),
+        );
+        return;
       }
       if (targetApiUrl) {
         const body = await postFileToApi(targetApiUrl, '/api/forensics/upload', file);
@@ -105,6 +123,18 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
   const onFile=(file?:File)=>{if(!file)return;if(file.name.toLowerCase().endsWith('.onnx'))modelFileRef.current=file;else if(!file.name.toLowerCase().endsWith('.aproof'))imageFileRef.current=file;void selectFile(file);};
   const onDrop=(e:React.DragEvent<HTMLDivElement>)=>{e.preventDefault();onFile(e.dataTransfer.files[0]);};
   const setBaseline=(file?:File)=>{if(file?.name.toLowerCase().endsWith('.onnx')){setBaselineFile(file);setBaselineIdentity(null);}};
+  const onTrustedPem=(file?:File)=>{
+    if(!file)return;
+    void file.text().then(text=>{
+      setTrustedPemFile(file);
+      setTrustedPemText(text);
+      setBundle(null);
+      setError(null);
+    }).catch(()=>{
+      setError('Could not read the selected PEM file.');
+    });
+  };
+  const clearTrustedPem=()=>{setTrustedPemFile(null);setTrustedPemText(null);setBundle(null);setError(null);};
   const diff=deepIdentity&&baselineIdentity?{ast:deepIdentity.graph_ast_digest===baselineIdentity.graph_ast_digest,weights:deepIdentity.weights_merkle_or_digest===baselineIdentity.weights_merkle_or_digest}:null;
 
   const inspectionFeedback = (
@@ -158,6 +188,50 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
           </button>
         )}
       </div>
+      {intent !== 'image' && (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#8194A5]">
+          {!targetApiUrl ? (
+            <>
+              <button
+                type="button"
+                onClick={() => trustedPemRef.current?.click()}
+                className="rounded border border-white/15 bg-[#05090E]/80 px-2.5 py-1 text-xs text-[#DCEAF2] hover:border-[#13C8E8]/50"
+              >
+                {trustedPemFile ? `Trusted key: ${trustedPemFile.name}` : 'Supply trusted public key (.pem)'}
+              </button>
+              {trustedPemFile ? (
+                <button
+                  type="button"
+                  onClick={clearTrustedPem}
+                  className="rounded border border-white/10 px-2 py-1 text-xs text-[#A9B8C5] hover:text-[#E35D5B]"
+                >
+                  Clear key
+                </button>
+              ) : null}
+              <input
+                ref={trustedPemRef}
+                type="file"
+                accept=".pem,application/x-pem-file,text/plain"
+                className="visually-hidden"
+                aria-label="Choose trusted public key PEM"
+                onChange={(e) => {
+                  onTrustedPem(e.currentTarget.files?.[0]);
+                  e.currentTarget.value = '';
+                }}
+              />
+              <span>
+                {trustedPemFile
+                  ? 'Browser verification will match the signer against this key.'
+                  : 'Optional: without a supplied key, the embedded key only confirms internal consistency.'}
+              </span>
+            </>
+          ) : (
+            <span>
+              Upload verification sends only the bundle archive and checks the embedded key unless the endpoint reports a separate trust source.
+            </span>
+          )}
+        </div>
+      )}
       <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{onFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
       {!image && inspectionFeedback}
     </section>
@@ -173,7 +247,159 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
     </details>
     {onnx?<section className="ws-panel space-y-4 rounded-lg p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold text-[#DCEAF2]">ONNX Structural Audit</h2><span className="rounded border border-[#18C29C]/40 bg-[#18C29C]/10 px-2 py-1 text-xs text-[#18C29C]">EXTERNAL DATA {onnx.external_data_status}</span></div><div className="grid gap-3 md:grid-cols-2"><Info label="SHA-256" value={onnx.sha256} mono/><Info label="BLAKE3" value={onnx.blake3} mono/><Info label="IR Version" value={String(onnx.ir_version??'unknown')}/><Info label="Opset Imports" value={JSON.stringify(onnx.opset_imports)}/></div><div><h3 className="mb-2 text-xs font-semibold text-[#8194A5]">Operator Histogram</h3><div className="flex flex-wrap gap-2">{Object.entries(onnx.op_histogram).map(([op,n])=><span key={op} className="rounded border border-[#13C8E8]/25 bg-[#13C8E8]/5 px-2 py-1 font-mono-tech text-xs text-[#DCEAF2]">{op} × {n}</span>)}</div></div><div className="grid gap-3 md:grid-cols-2"><TensorList title="Inputs" values={onnx.inputs}/><TensorList title="Outputs" values={onnx.outputs}/><TensorList title="Initializers" values={onnx.initializers}/></div><p className="text-xs text-[#8194A5]">WASM canary: {onnx.inference.status==='RAN'?`ran in ${onnx.inference.latency_ms} ms; repeat max Δ ${onnx.inference.self_consistency_max_abs_diff}; ${onnx.inference.perturbations.map(p=>`${p.name} Δ ${p.max_abs_diff}`).join(' · ')}`:onnx.inference.reason}</p><div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={()=>void runDeepModel()} className="rounded border border-[#18C29C]/50 bg-[#18C29C]/10 px-3 py-2 text-xs font-semibold text-[#18C29C] disabled:opacity-50">Deep AST + Weight Merkle (Pyodide)</button><button type="button" onClick={()=>baselineRef.current?.click()} className="rounded border border-white/10 px-3 py-2 text-xs text-[#DCEAF2]">{baselineFile?`Baseline: ${baselineFile.name}`:'Choose Baseline .onnx'}</button><input ref={baselineRef} type="file" accept=".onnx,application/octet-stream" className="visually-hidden" aria-label="Choose baseline ONNX model" onChange={e=>setBaseline(e.currentTarget.files?.[0])}/></div>{deepIdentity?<div className="space-y-2 rounded border border-[#13C8E8]/20 bg-[#0A1119] p-3"><p className="text-xs font-semibold text-[#13C8E8]">Deep Pyodide identity</p><Info label="Graph AST digest" value={deepIdentity.graph_ast_digest} mono/><Info label="Weight Merkle root" value={deepIdentity.weights_merkle_or_digest} mono/>{diff?<p className="text-xs text-[#DCEAF2]">Baseline diff · graph {diff.ast?'MATCH':'CHANGED'} · weights {diff.weights?'MATCH':'CHANGED'}</p>:baselineFile?<p className="text-xs text-[#8194A5]">Run deep analysis to compare the selected baseline.</p>:null}</div>:null}<Limitations items={['Model identity matches structure and weights only; it does NOT prove absence of backdoors or harmful behavior.','WASM inference is a limited canary diagnostic and does not establish operational safety.','External tensor data and custom operator libraries are not loaded.']}/></section>:null}
     {deepIdentity&&!onnx?<section className="ws-panel space-y-3 rounded-lg p-4"><h2 className="text-sm font-semibold text-[#DCEAF2]">Model Identity</h2><Info label="Graph AST" value={deepIdentity.graph_ast_digest} mono/><Info label="Weights Merkle" value={deepIdentity.weights_merkle_or_digest} mono/></section>:null}
-    {bundle?<section className="space-y-4"><div className={`ws-panel flex flex-wrap items-center gap-3 rounded-lg border p-4 ${bundle.verified?'border-[#18C29C]/40':'border-[#E35D5B]/40'}`}><span className={`font-mono-tech text-lg font-bold ${bundle.verified?'text-[#18C29C]':'text-[#E35D5B]'}`}>{bundle.verified ? 'Bundle integrity verified' : bundle.status}</span><span className="text-xs text-[#8194A5]">{bundle.bundle_id??'Uploaded bundle'} · ZIP safety {formatZipSafetyBadge(bundle.checks.archive_safety)}</span></div><div className="grid gap-4 lg:grid-cols-3"><InfoCard title="Cryptographic Checks" rows={ [['Timestamp anchor',bundle.anchor_status],['Bundle Ed25519',formatCheckStatus(bundle.checks.bundle_signature)],['DAG integrity',formatCheckStatus(bundle.checks.dag_integrity)],['Node hashes',formatVerifiedCountRow(bundle.checks.node_hashes,bundle.hashes_verified,bundle.hashes_total,'verified')],['Node signatures',formatVerifiedCountRow(bundle.checks.node_signatures,bundle.signatures_verified,bundle.signatures_total,'verified')],['Merkle proofs',formatVerifiedCountRow(bundle.checks.merkle_proofs,bundle.merkle_proofs_verified,bundle.merkle_proofs_total,'fraction')]]}/><section className="ws-panel rounded-lg p-4 lg:col-span-2"><h3 className="mb-2 text-sm font-semibold text-[#DCEAF2]">Provenance Nodes ({bundle.nodes.length})</h3>{bundle.nodes.length > 0 ? <ul className="max-h-64 space-y-1 overflow-auto font-mono-tech text-[11px] text-[#8194A5]">{bundle.nodes.map((n,i)=><li key={`${n.node_hash}-${i}`}>{n.node_type} · {n.node_hash}</li>)}</ul> : <p className="text-xs text-[#8194A5]">Provenance nodes are hidden because verification did not complete on a valid signed bundle.</p>}</section></div>{bundle.failures.length?<section className="ws-panel rounded-lg p-4"><h3 className="mb-2 text-sm font-semibold text-[#E35D5B]">Verification Failures</h3>{bundle.failures.map((f,i)=><p key={i} className="mb-1 break-all font-mono-tech text-xs text-[#DCEAF2]">{f.node_hash??'archive'} · {f.reason}</p>)}</section>:null}</section>:null}
+    {bundle ? (
+      <section className="space-y-4">
+        <div
+          className={`ws-panel flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
+            bundle.verified && bundle.signer_trust_status === 'trusted_key_matched'
+              ? 'border-[#18C29C]/40'
+              : bundle.verified || bundle.status === 'UNSUPPORTED_SIGNING_PROFILE'
+                ? 'border-[#E6A74B]/45'
+                : 'border-[#E35D5B]/40'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`font-mono-tech text-lg font-bold ${
+                bundle.verified
+                  ? 'text-[#18C29C]'
+                  : bundle.status === 'UNSUPPORTED_SIGNING_PROFILE'
+                    ? 'text-[#E6A74B]'
+                    : 'text-[#E35D5B]'
+              }`}
+            >
+              {bundle.verified
+                ? 'Bundle integrity verified'
+                : bundle.status === 'UNSUPPORTED_SIGNING_PROFILE'
+                  ? 'Unsupported signing profile'
+                  : bundle.status}
+            </span>
+            <span
+              className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] ${trustStatusBadgeClass(
+                bundle.signer_trust_status,
+              )}`}
+            >
+              {bundle.signer_trust_label}
+            </span>
+          </div>
+          <span className="text-xs text-[#8194A5]">
+            {bundle.bundle_id ?? 'Uploaded bundle'} · ZIP safety{' '}
+            {formatZipSafetyBadge(bundle.checks.archive_safety)}
+          </span>
+        </div>
+
+        {bundle.status === 'UNSUPPORTED_SIGNING_PROFILE' && bundle.unsupported_profile ? (
+          <section
+            role="alert"
+            className="rounded-lg border border-[#E6A74B]/50 bg-[#E6A74B]/10 p-4 text-xs text-[#DCEAF2]"
+          >
+            <h3 className="font-display text-sm font-semibold text-[#E6A74B]">
+              Unsupported signing profile in browser
+            </h3>
+            <p className="mt-1">{bundle.unsupported_profile.message}</p>
+            <p className="mt-2 text-[#A9B8C5]">
+              Verify multi-actor bundles using the Python CLI instructions:
+            </p>
+            <pre className="mt-1 overflow-x-auto rounded border border-white/10 bg-[#05090E] p-2 font-mono-tech text-[11px] text-[#13C8E8]">
+              {bundle.unsupported_profile.cli_instructions}
+            </pre>
+            {bundle.unsupported_profile.actor_key_ids.length > 0 ? (
+              <p className="mt-2 break-all font-mono-tech text-[11px] text-[#8194A5]">
+                Authorized actor keys:{' '}
+                {bundle.unsupported_profile.actor_key_ids
+                  .map((id) => formatKeyIdFingerprint(id))
+                  .join(', ')}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="space-y-4">
+            <InfoCard
+              title="Cryptographic Checks"
+              rows={[
+                ['Timestamp anchor', bundle.anchor_status],
+                ['Bundle Ed25519', formatCheckStatus(bundle.checks.bundle_signature)],
+                ['DAG integrity', formatCheckStatus(bundle.checks.dag_integrity)],
+                [
+                  'Node hashes',
+                  formatVerifiedCountRow(
+                    bundle.checks.node_hashes,
+                    bundle.hashes_verified,
+                    bundle.hashes_total,
+                    'verified',
+                  ),
+                ],
+                [
+                  'Node signatures',
+                  formatVerifiedCountRow(
+                    bundle.checks.node_signatures,
+                    bundle.signatures_verified,
+                    bundle.signatures_total,
+                    'verified',
+                  ),
+                ],
+                [
+                  'Merkle proofs',
+                  formatVerifiedCountRow(
+                    bundle.checks.merkle_proofs,
+                    bundle.merkle_proofs_verified,
+                    bundle.merkle_proofs_total,
+                    'fraction',
+                  ),
+                ],
+              ]}
+            />
+            <InfoCard
+              title="Signer & Trust"
+              rows={[
+                [
+                  'Signer fingerprint',
+                  formatSignerFingerprintDisplay(bundle.signer_fingerprint, bundle.signer_key_id),
+                ],
+                ['Key source', formatSignerKeySource(bundle.signer_key_source)],
+                ['Trust outcome', bundle.signer_trust_label],
+                ...(bundle.trusted_key_fingerprint
+                  ? [['Trusted key fingerprint', bundle.trusted_key_fingerprint] as [string, string]]
+                  : []),
+                ['Signer key ID', bundle.signer_key_id ?? 'Unavailable'],
+              ]}
+            />
+          </div>
+          <section className="ws-panel rounded-lg p-4 lg:col-span-2">
+            <h3 className="mb-2 text-sm font-semibold text-[#DCEAF2]">
+              Provenance Nodes ({bundle.nodes.length})
+            </h3>
+            {bundle.nodes.length > 0 ? (
+              <ul className="max-h-64 space-y-1 overflow-auto font-mono-tech text-[11px] text-[#8194A5]">
+                {bundle.nodes.map((n, i) => (
+                  <li key={`${n.node_hash}-${i}`}>
+                    {n.node_type} · {n.node_hash}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-[#8194A5]">
+                Provenance nodes are hidden because verification did not complete on a valid signed
+                bundle.
+              </p>
+            )}
+          </section>
+        </div>
+
+        {bundle.failures.length ? (
+          <section className="ws-panel rounded-lg p-4">
+            <h3 className="mb-2 text-sm font-semibold text-[#E35D5B]">Verification Failures</h3>
+            {bundle.failures.map((f, i) => (
+              <p key={i} className="mb-1 break-all font-mono-tech text-xs text-[#DCEAF2]">
+                {f.node_hash ?? 'archive'} · {f.reason}
+              </p>
+            ))}
+          </section>
+        ) : null}
+      </section>
+    ) : null}
   </div>;
 }
 
@@ -287,49 +513,20 @@ function UploadedImageReview({ image, busy, onRunPython, feedback }: {
   );
 }
 
-function formatCheckStatus(status: VerificationCheckStatus): string {
+function trustStatusBadgeClass(status: SignerTrustStatus): string {
   switch (status) {
-    case 'pass':
-      return 'PASS';
-    case 'fail':
-      return 'FAIL';
-    case 'not_run':
-      return 'Not run';
+    case 'trusted_key_matched':
+      return 'border-[#18C29C]/40 bg-[#18C29C]/10 text-[#18C29C]';
+    case 'signer_identity_unconfirmed':
+      return 'border-[#E6A74B]/40 bg-[#E6A74B]/10 text-[#E6A74B]';
+    case 'trusted_key_mismatch':
+    case 'signature_failed':
+    case 'key_invalid':
+      return 'border-[#E35D5B]/40 bg-[#E35D5B]/10 text-[#E35D5B]';
+    case 'not_checked':
     case 'unavailable':
-      return 'Unavailable';
+      return 'border-white/15 bg-white/5 text-[#A9B8C5]';
   }
-}
-
-function formatZipSafetyBadge(status: VerificationCheckStatus): string {
-  switch (status) {
-    case 'pass':
-      return 'PASSED';
-    case 'fail':
-      return 'REJECTED';
-    case 'not_run':
-      return 'Not run';
-    case 'unavailable':
-      return 'Unavailable';
-  }
-}
-
-function formatVerifiedCountRow(
-  status: VerificationCheckStatus,
-  verifiedCount: number | null,
-  totalCount: number | null,
-  mode: 'verified' | 'fraction',
-): string {
-  if (verifiedCount === null || (mode === 'fraction' && totalCount === null)) {
-    return formatCheckStatus(status);
-  }
-  if (mode === 'fraction') {
-    const base = `${verifiedCount}/${totalCount}`;
-    return status === 'fail' ? `${base} · FAIL` : base;
-  }
-  if (totalCount !== null && verifiedCount !== totalCount) {
-    return `${verifiedCount}/${totalCount} verified · FAIL`;
-  }
-  return status === 'fail' ? `${verifiedCount} verified · FAIL` : `${verifiedCount} verified`;
 }
 
 function Info({label,value,mono=false}:{label:string;value:string;mono?:boolean}){return <div><div className="text-[10px] font-semibold uppercase tracking-wider text-[#8194A5]">{label}</div><div className={`mt-0.5 break-all text-xs text-[#DCEAF2] ${mono?'font-mono-tech':''}`}>{value}</div></div>}

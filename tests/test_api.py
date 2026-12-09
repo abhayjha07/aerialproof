@@ -218,6 +218,11 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
     assert valid_report["merkle_proofs_verified"] == 100
     assert valid_report["merkle_proofs_total"] == 100
     assert valid_report["checks"]["timestamp_anchor"] == "unavailable"
+    assert valid_report["signer_key_source"] == "embedded"
+    assert valid_report["signer_trust_status"] == "signer_identity_unconfirmed"
+    assert valid_report["signer_trust_label"] == "Signer identity unconfirmed"
+    assert valid_report["signer_fingerprint"].startswith("sha256:")
+    assert valid_report["trusted_key_fingerprint"] is None
     assert len(valid.json()["nodes"]) == 100
 
     tampered_path = tmp_path / "tampered.aproof"

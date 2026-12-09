@@ -3,7 +3,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { canonicalizeJcs, parseStrictJson } from './jcs';
-import { verifyDomainSignature, verifyEd25519Raw, verifyKeyManifestEntryLocally, hasValidDualDigests, verifyDualDigest, verifyMerkleProof } from './cryptoVerify';
+import {
+  KEY_FINGERPRINT_FORMAT,
+  computeSpkiFingerprint,
+  formatKeyIdFingerprint,
+  parseEd25519SpkiPem,
+  sha256Hex,
+  verifyDomainSignature,
+  verifyEd25519Raw,
+  verifyKeyManifestEntryLocally,
+  hasValidDualDigests,
+  verifyDualDigest,
+  verifyMerkleProof,
+} from './cryptoVerify';
 import { generateConsistencyProof, generateMerkleProof, merkleRootHex, verifyConsistencyProof, verifySignedTreeHead, type SignedTreeHead } from './merkle';
 import * as noble from '@noble/ed25519';
 
@@ -62,6 +74,21 @@ describe('shared Python and TypeScript JCS vectors', () => {
     const data=bytes(identityVectors.dual_hash_vector.data_hex);
     expect(await verifyDualDigest(data,identityVectors.dual_hash_vector)).toBe(true);
     expect(await verifyDualDigest(data,{sha256:identityVectors.dual_hash_vector.sha256,blake3:'0'.repeat(64)})).toBe(false);
+  });
+
+  it('computes identical canonical sha256 SPKI DER key fingerprints across vectors and sample key', async () => {
+    expect(KEY_FINGERPRINT_FORMAT).toBe('sha256-spki-der-hex');
+    const authParsed = await parseEd25519SpkiPem(identityVectors.authority_public_key_pem);
+    expect(authParsed.fingerprint).toBe(formatKeyIdFingerprint(authParsed.keyId));
+    expect(authParsed.fingerprint).toBe(await computeSpkiFingerprint(authParsed.spkiDer));
+    expect(authParsed.fingerprint).toBe(`sha256:${await sha256Hex(authParsed.spkiDer)}`);
+
+    const demoPem = readFileSync(path.resolve(here, '../../public/demo/public_key.pem'), 'utf8');
+    const demoParsed = await parseEd25519SpkiPem(demoPem);
+    expect(demoParsed.fingerprint).toBe(formatKeyIdFingerprint(demoParsed.keyId));
+    expect(demoParsed.fingerprint).toBe(
+      'sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf',
+    );
   });
 });
 

@@ -1,9 +1,14 @@
+import * as ed from '@noble/ed25519';
+import { blake3 } from 'hash-wasm';
+import JSZip from 'jszip';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveImageInspectionResult } from '../../lib/browserForensics';
+import { bytesToHex, canonicalizeJcsBytes, sha256Hex } from '../../lib/cryptoVerify';
+import { generateMerkleProof, merkleRootHex } from '../../lib/merkle';
 import type { OnnxBrowserInspection } from '../../lib/onnxBrowser';
 import { LiveInspectTab } from './LiveInspectTab';
 
@@ -76,8 +81,13 @@ describe('Live Inspect Tier 2 controls',()=>{
     });
 
     expect(await screen.findByText('REJECTED_UNSAFE_ARCHIVE')).toBeTruthy();
-    expect(screen.getByText('Not checked')).toBeTruthy();
-    expect(screen.getAllByText('Not run').length).toBeGreaterThanOrEqual(5);
+    const checksHeading = screen.getByRole('heading', { name: 'Cryptographic Checks' });
+    const checksCard = checksHeading.parentElement!;
+    expect(within(checksCard).getByText('Not checked')).toBeTruthy();
+    expect(within(checksCard).getAllByText('Not run').length).toBeGreaterThanOrEqual(5);
+    const trustHeading = screen.getByRole('heading', { name: 'Signer & Trust' });
+    const trustCard = trustHeading.parentElement!;
+    expect(within(trustCard).getAllByText('Not checked').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(/0 verified/)).toBeNull();
     expect(screen.queryByText('0/0')).toBeNull();
   });
@@ -119,8 +129,14 @@ describe('Live Inspect Tier 2 controls',()=>{
     });
 
     expect(await screen.findByText('TAMPERED')).toBeTruthy();
-    expect(screen.getByText('anchor present, not verified offline')).toBeTruthy();
-    expect(screen.getAllByText('Unavailable')).toHaveLength(2);
+    const checksHeading = screen.getByRole('heading', { name: 'Cryptographic Checks' });
+    const checksCard = checksHeading.parentElement!;
+    expect(within(checksCard).getByText('anchor present, not verified offline')).toBeTruthy();
+    expect(within(checksCard).getAllByText('Unavailable')).toHaveLength(2);
+    const trustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
+    expect(
+      within(trustCard).getByText('Unavailable (verifier did not report signer trust check)'),
+    ).toBeTruthy();
     expect(screen.queryByText(/9 verified/)).toBeNull();
     expect(screen.queryByText(/10\/10/)).toBeNull();
 
@@ -177,5 +193,139 @@ describe('Live Inspect Tier 2 controls',()=>{
       'https://remote.example.test/api/bundles/verify-upload',
       expect.any(Object),
     );
+  });
+
+  it('displays embedded signer warning, trusted key match and mismatch in browser upload', async () => {
+    const demoPem = readFileSync(path.resolve(__dirname, '../../../public/demo/public_key.pem'), 'utf8');
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="bundle" />);
+
+    const validFile = new File([demoBundleBytes], 'demo_mission.aproof', { type: 'application/zip' });
+    Object.defineProperty(validFile, 'arrayBuffer', {
+      value: async () => demoBundleBytes.slice().buffer,
+    });
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), {
+      target: { files: [validFile] },
+    });
+
+    expect(await screen.findByText('Bundle integrity verified')).toBeTruthy();
+    const trustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
+    expect(within(trustCard).getByText('Signer identity unconfirmed')).toBeTruthy();
+    expect(within(trustCard).getByText('Embedded in bundle')).toBeTruthy();
+    expect(
+      within(trustCard).getByText(
+        'sha256:3d353d5cafd8de5607e4e20db56b282a70a50d08f1023cf1a9325d4435fe2fbf',
+      ),
+    ).toBeTruthy();
+
+    // Supply matching PEM
+    const pemFile = new File([demoPem], 'public_key.pem', { type: 'application/x-pem-file' });
+    Object.defineProperty(pemFile, 'text', { value: async () => demoPem });
+    fireEvent.change(screen.getByLabelText('Choose trusted public key PEM'), {
+      target: { files: [pemFile] },
+    });
+    await screen.findByText('Trusted key: public_key.pem');
+
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), {
+      target: { files: [validFile] },
+    });
+    expect(await screen.findByText('Bundle integrity verified')).toBeTruthy();
+    const matchedTrustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
+    expect(within(matchedTrustCard).getByText('Matched supplied trusted key')).toBeTruthy();
+    expect(within(matchedTrustCard).getByText('Trusted key fingerprint')).toBeTruthy();
+
+    // Supply different valid PEM -> Trusted key mismatch
+    const kp = (await globalThis.crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])) as CryptoKeyPair;
+    const spki = new Uint8Array(await globalThis.crypto.subtle.exportKey('spki', kp.publicKey));
+    const b64 = Buffer.from(spki).toString('base64');
+    const otherPem = `-----BEGIN PUBLIC KEY-----\n${b64}\n-----END PUBLIC KEY-----\n`;
+    const otherPemFile = new File([otherPem], 'other.pem', { type: 'application/x-pem-file' });
+    Object.defineProperty(otherPemFile, 'text', { value: async () => otherPem });
+    fireEvent.change(screen.getByLabelText('Choose trusted public key PEM'), {
+      target: { files: [otherPemFile] },
+    });
+    await screen.findByText('Trusted key: other.pem');
+
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), {
+      target: { files: [validFile] },
+    });
+    expect(await screen.findByText('TAMPERED')).toBeTruthy();
+    const mismatchTrustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
+    expect(within(mismatchTrustCard).getByText('Trusted key mismatch')).toBeTruthy();
+  });
+
+  it('renders dedicated unsupported signing profile notice with CLI instructions for multi-actor bundles', async () => {
+    const spkiPrefix = Uint8Array.from([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00]);
+    const mkKey = async () => {
+      const priv = ed.utils.randomPrivateKey();
+      const pubRaw = await ed.getPublicKeyAsync(priv);
+      const spki = new Uint8Array(spkiPrefix.length + pubRaw.length);
+      spki.set(spkiPrefix);
+      spki.set(pubRaw, spkiPrefix.length);
+      const pem = `-----BEGIN PUBLIC KEY-----\n${Buffer.from(spki).toString('base64')}\n-----END PUBLIC KEY-----\n`;
+      const keyId = await sha256Hex(spki);
+      const sign = async (ctx: string, payload: Uint8Array) => {
+        const prefix = new TextEncoder().encode(`aerialproof/v1/${ctx}\0`);
+        const msg = new Uint8Array(prefix.length + payload.length);
+        msg.set(prefix);
+        msg.set(payload, prefix.length);
+        return bytesToHex(await ed.signAsync(msg, priv));
+      };
+      return { keyId, pem, sign };
+    };
+    const auth = await mkKey();
+    const actor = await mkKey();
+    const nodeBody = {
+      node_type: 'RawArtifact',
+      parent_hashes: [],
+      payload: { artifact_id: 'ui-ma', filename: 'x.jpg', byte_size: 1, digest: { sha256: 'a'.repeat(64), blake3: 'b'.repeat(64) } },
+      timestamp_utc: '2026-12-01T10:00:00Z',
+      actor_id: 'uav-worker',
+      key_id: actor.keyId,
+    };
+    const nodeHash = await sha256Hex(canonicalizeJcsBytes(nodeBody));
+    const nodes = [{ ...nodeBody, node_hash: nodeHash, signature: await actor.sign('RawArtifact', canonicalizeJcsBytes(nodeBody)) }];
+    const leaf = canonicalizeJcsBytes(nodes[0]);
+    const merkleRoot = await merkleRootHex([leaf]);
+    const proofs = [await generateMerkleProof([leaf], 0)];
+    const mkKm = async (id: { keyId: string; pem: string }, role: string) => {
+      const u = { key_id: id.keyId, public_key_pem: id.pem, role, status: 'active', not_before: '2026-01-01T00:00:00Z', not_after: '2027-01-01T00:00:00Z', revoked_at: null };
+      return { ...u, signature: await auth.sign('key_manifest', canonicalizeJcsBytes(u)) };
+    };
+    const keyManifest = { schema_version: '1.0', authority_key_id: auth.keyId, entries: [await mkKm(auth, 'bundle_signer'), await mkKm(actor, 'worker')] };
+    const uSth = { tree_size: 1, root_hash: merkleRoot, timestamp_utc: '2026-12-01T10:05:00Z', key_id: auth.keyId };
+    const sthRecord = { history: [{ ...uSth, signature: await auth.sign('sth', canonicalizeJcsBytes(uSth)) }], consistency_proofs: [], custody_history: [], custody_leaf_hashes: [] };
+    const map = new Map<string, Uint8Array>([
+      ['dag_nodes.json', canonicalizeJcsBytes(nodes)],
+      ['key_manifest.json', canonicalizeJcsBytes(keyManifest)],
+      ['merkle_proofs.json', canonicalizeJcsBytes(proofs)],
+      ['public_key.pem', new TextEncoder().encode(auth.pem)],
+      ['signed_tree_heads.json', canonicalizeJcsBytes(sthRecord)],
+    ]);
+    const entries = await Promise.all(
+      Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b)).map(async ([p, data]) => ({
+        path: p, size: data.length, sha256: await sha256Hex(data), blake3: await blake3(data),
+      })),
+    );
+    const manifest = {
+      schema_version: '2.0', bundle_id: 'ui-multi-actor', created_at_utc: '2026-12-01T10:05:00Z',
+      signer_key_id: auth.keyId, merkle_root: merkleRoot, node_count: 1, node_hashes: [nodeHash],
+      key_manifest_sha256: await sha256Hex(map.get('key_manifest.json')!),
+      sth_sha256: await sha256Hex(map.get('signed_tree_heads.json')!),
+      actor_keys_pem: { [actor.keyId]: actor.pem }, entries,
+    };
+    const zip = new JSZip();
+    for (const [p, data] of map.entries()) zip.file(p, data);
+    zip.file('manifest.json', canonicalizeJcsBytes(manifest));
+    zip.file('bundle.sig', `${await auth.sign('bundle_manifest', canonicalizeJcsBytes(manifest))}\n`);
+    const bytes = await zip.generateAsync({ type: 'uint8array' });
+
+    render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="bundle" />);
+    const file = new File([bytes.slice()], 'multi_actor.aproof', { type: 'application/zip' });
+    Object.defineProperty(file, 'arrayBuffer', { value: async () => bytes.slice().buffer });
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [file] } });
+
+    expect(await screen.findByText('Unsupported signing profile')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Unsupported signing profile in browser' })).toBeTruthy();
+    expect(screen.getByText(/\.venv\/bin\/aerialproof-verify/)).toBeTruthy();
   });
 });

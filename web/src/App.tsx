@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HeroLanding } from './components/HeroLanding';
 import {
   WorkbenchHeader,
@@ -17,8 +17,17 @@ import {
   loadMissionBundleFromLiveApi,
   runLiveBenchmark,
   runLiveDemoMission,
+  verifyMissionSampleBundle,
   type ActiveWorkspaceData,
+  type MissionSampleBundleVerification,
 } from './lib/dataClient';
+
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === 'AbortError') ||
+    (err instanceof Error && err.name === 'AbortError')
+  );
+}
 
 export function App() {
   const [workspace, setWorkspace] = useState<ActiveWorkspaceData | null>(null);
@@ -28,12 +37,31 @@ export function App() {
   const [activeTab, setActiveTab] = useState<WorkbenchTabId>('triage');
   const [selectedSampleId, setSelectedSampleId] = useState<string>('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [bundleCheck, setBundleCheck] = useState<MissionSampleBundleVerification | null>(null);
+  const [verifyingBundle, setVerifyingBundle] = useState(false);
+  const activeMissionIdRef = useRef<string | null>(null);
+  const bundleReqSeqRef = useRef(0);
+  const bundleAbortRef = useRef<AbortController | null>(null);
+
+  const resetSessionBundleCheck = () => {
+    bundleAbortRef.current?.abort();
+    bundleAbortRef.current = null;
+    bundleReqSeqRef.current += 1;
+    setBundleCheck(null);
+    setVerifyingBundle(false);
+  };
+
+  useEffect(() => {
+    activeMissionIdRef.current = workspace?.currentMissionId ?? null;
+  }, [workspace?.currentMissionId]);
 
   useEffect(() => {
     let cancelled = false;
     void initializeWorkspace()
       .then((data) => {
         if (cancelled) return;
+        activeMissionIdRef.current = data.currentMissionId;
+        resetSessionBundleCheck();
         setWorkspace(data);
         const firstTriage = data.missionDetail.policy_report.triage_queue[0]?.sample_id;
         setSelectedSampleId(
@@ -46,6 +74,7 @@ export function App() {
       });
     return () => {
       cancelled = true;
+      bundleAbortRef.current?.abort();
     };
   }, []);
 
@@ -68,6 +97,7 @@ export function App() {
     if (!workspace || workspace.mode !== 'LIVE ENGINE' || !workspace.apiBaseUrl) {
       return;
     }
+    resetSessionBundleCheck();
     setBusyAction('load-mission');
     setError(null);
     try {
@@ -79,6 +109,8 @@ export function App() {
         workspace.missions,
         workspace.benchmark,
       );
+      activeMissionIdRef.current = next.currentMissionId;
+      resetSessionBundleCheck();
       setWorkspace(next);
       const firstTriage = next.missionDetail.policy_report.triage_queue[0]?.sample_id;
       setSelectedSampleId(
@@ -93,6 +125,7 @@ export function App() {
 
   const handleRunPresetMission = async (preset: 'clean' | 'multi' | 'model_swap') => {
     if (!workspace || workspace.mode !== 'LIVE ENGINE') return;
+    resetSessionBundleCheck();
     setBusyAction('run-mission');
     setError(null);
     try {
@@ -114,6 +147,8 @@ export function App() {
         enabledAttacks: attacks,
         missionName: `live-${preset}`,
       });
+      activeMissionIdRef.current = next.currentMissionId;
+      resetSessionBundleCheck();
       setWorkspace(next);
       const firstTriage = next.missionDetail.policy_report.triage_queue[0]?.sample_id;
       setSelectedSampleId(
@@ -140,6 +175,59 @@ export function App() {
       setError(err instanceof Error ? err.message : 'Live benchmark run failed');
     } finally {
       setBusyAction(null);
+    }
+  };
+
+  const handleVerifyMissionSampleBundle = async () => {
+    if (!workspace) return;
+    const expectedMissionId = workspace.currentMissionId;
+    bundleAbortRef.current?.abort();
+    const controller = new AbortController();
+    bundleAbortRef.current = controller;
+    const seq = ++bundleReqSeqRef.current;
+    setVerifyingBundle(true);
+    try {
+      const verification = await verifyMissionSampleBundle(workspace, {
+        signal: controller.signal,
+      });
+      if (
+        seq !== bundleReqSeqRef.current ||
+        activeMissionIdRef.current !== expectedMissionId
+      ) {
+        return;
+      }
+      setBundleCheck(verification);
+    } catch (err: unknown) {
+      if (isAbortError(err)) {
+        return;
+      }
+      if (
+        seq !== bundleReqSeqRef.current ||
+        activeMissionIdRef.current !== expectedMissionId
+      ) {
+        return;
+      }
+      setBundleCheck({
+        missionId: expectedMissionId,
+        status: 'unavailable',
+        association: null,
+        associationReason: 'Sample bundle check failed unexpectedly.',
+        bundleUrl: workspace.bundleDownloadUrl,
+        verifierEngine: workspace.mode === 'LIVE ENGINE' ? 'live_api' : 'browser',
+        verifiedAtUtc: new Date().toISOString(),
+        result: null,
+        errorMessage:
+          err instanceof Error
+            ? `${err.message} The loaded snapshot remains usable.`
+            : 'Sample bundle unavailable. The loaded snapshot remains usable.',
+      });
+    } finally {
+      if (
+        seq === bundleReqSeqRef.current &&
+        activeMissionIdRef.current === expectedMissionId
+      ) {
+        setVerifyingBundle(false);
+      }
     }
   };
 
@@ -198,11 +286,16 @@ export function App() {
               Loading sample mission…
             </p>
           )}
+
           {workspace && activeTab === 'triage' ? (
             <MissionTriageTab
               mission={workspace.missionDetail}
               samplesById={workspace.samplesById}
               onInspectSample={handleInspectSample}
+              snapshotLoadChecks={workspace.snapshotLoadChecks}
+              bundleCheck={bundleCheck}
+              verifyingBundle={verifyingBundle}
+              onVerifySampleBundle={() => void handleVerifyMissionSampleBundle()}
             />
           ) : null}
 

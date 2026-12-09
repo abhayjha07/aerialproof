@@ -37,6 +37,7 @@ from engine.crypto.key_manifest import KeyManifest, create_key_manifest, manifes
 from engine.crypto.merkle import MerkleProof, MerkleTree, SignedTreeHead, sign_tree_head, verify_consistency_proof, verify_proof, verify_tree_head
 from engine.crypto.signing import (
     compute_key_id,
+    format_key_fingerprint,
     load_public_key_pem,
     public_key_to_pem,
     sign_bytes,
@@ -167,6 +168,82 @@ class BundleManifest(BaseModel):
 
 
 CheckStatus = Literal["pass", "fail", "not_run", "unavailable"]
+SignerKeySource = Literal["embedded", "trusted_file", "not_checked", "unavailable"]
+SignerTrustStatus = Literal[
+    "trusted_key_matched",
+    "trusted_key_mismatch",
+    "signer_identity_unconfirmed",
+    "signature_failed",
+    "key_invalid",
+    "not_checked",
+    "unavailable",
+]
+
+
+def _resolve_signer_trust(
+    *,
+    embedded_key_id: str | None,
+    trusted_key_id: str | None,
+    manifest_signer_id: str | None,
+    has_trusted_input: bool,
+    bundle_sig_valid: bool,
+) -> tuple[str | None, str | None, SignerKeySource, SignerTrustStatus, str]:
+    """Compute canonical signer fingerprint, key source, and explicit trust outcome."""
+    effective_bundle_id = manifest_signer_id or embedded_key_id
+    signer_fp = format_key_fingerprint(effective_bundle_id) if effective_bundle_id else None
+    trusted_fp = format_key_fingerprint(trusted_key_id) if trusted_key_id else None
+
+    if has_trusted_input:
+        key_source: SignerKeySource = "trusted_file"
+        if trusted_key_id is None:
+            return signer_fp, None, key_source, "key_invalid", "Failed to load supplied trusted key"
+        if (
+            (embedded_key_id is not None and not hmac.compare_digest(trusted_key_id, embedded_key_id))
+            or (manifest_signer_id is not None and not hmac.compare_digest(manifest_signer_id, trusted_key_id))
+        ):
+            return signer_fp, trusted_fp, key_source, "trusted_key_mismatch", "Trusted key mismatch"
+        if embedded_key_id is None:
+            return signer_fp, trusted_fp, key_source, "key_invalid", "Invalid embedded public key"
+        if manifest_signer_id is None:
+            return signer_fp, trusted_fp, key_source, "not_checked", "Not checked (invalid manifest)"
+        if bundle_sig_valid:
+            return signer_fp, trusted_fp, key_source, "trusted_key_matched", "Matched supplied trusted key"
+        return (
+            signer_fp,
+            trusted_fp,
+            key_source,
+            "signature_failed",
+            "Signature verification failed (supplied trusted key)",
+        )
+
+    key_source = "embedded"
+    if embedded_key_id is None:
+        return signer_fp, None, key_source, "key_invalid", "Invalid embedded public key"
+    if manifest_signer_id is None:
+        return signer_fp, None, key_source, "not_checked", "Not checked (invalid manifest)"
+    if bundle_sig_valid:
+        return (
+            signer_fp,
+            None,
+            key_source,
+            "signer_identity_unconfirmed",
+            "Signer identity unconfirmed",
+        )
+    if not hmac.compare_digest(manifest_signer_id, embedded_key_id):
+        return (
+            signer_fp,
+            None,
+            key_source,
+            "trusted_key_mismatch",
+            "Manifest signer_key_id mismatches embedded public key",
+        )
+    return (
+        signer_fp,
+        None,
+        key_source,
+        "signature_failed",
+        "Signature verification failed (embedded key)",
+    )
 
 
 def _initial_checks() -> dict[str, CheckStatus]:
@@ -206,6 +283,11 @@ class BundleVerificationReport(BaseModel):
     anchor_status: str = ANCHOR_NOT_CHECKED
     bundle_id: str | None = None
     signer_key_id: str | None = None
+    signer_fingerprint: str | None = None
+    trusted_key_fingerprint: str | None = None
+    signer_key_source: SignerKeySource | None = None
+    signer_trust_status: SignerTrustStatus | None = None
+    signer_trust_label: str | None = None
     merkle_root: str | None = None
     node_count: int = 0
     bundle_signature_valid: bool = False
@@ -367,6 +449,9 @@ def verify_bundle(
             verified=False,
             bundle_path=str(path),
             anchor_status=ANCHOR_NOT_CHECKED,
+            signer_key_source="not_checked",
+            signer_trust_status="not_checked",
+            signer_trust_label="Not checked",
             checks=checks,
             failures=failures,
         )
@@ -394,6 +479,9 @@ def verify_bundle(
                     verified=False,
                     bundle_path=str(path),
                     anchor_status=ANCHOR_NOT_CHECKED,
+                    signer_key_source="not_checked",
+                    signer_trust_status="not_checked",
+                    signer_trust_label="Not checked",
                     checks=checks,
                     failures=[BundleVerificationFailure(layer="archive", reason=safety_error)],
                 )
@@ -412,6 +500,9 @@ def verify_bundle(
                     verified=False,
                     bundle_path=str(path),
                     anchor_status=ANCHOR_NOT_CHECKED,
+                    signer_key_source="not_checked",
+                    signer_trust_status="not_checked",
+                    signer_trust_label="Not checked",
                     checks=checks,
                     failures=failures,
                 )
@@ -429,6 +520,9 @@ def verify_bundle(
             verified=False,
             bundle_path=str(path),
             anchor_status=ANCHOR_NOT_CHECKED,
+            signer_key_source="not_checked",
+            signer_trust_status="not_checked",
+            signer_trust_label="Not checked",
             checks=checks,
             failures=failures,
         )
@@ -438,8 +532,11 @@ def verify_bundle(
     # Parse embedded public key and optional external trusted public key.
     bundle_pub_key: Ed25519PublicKey | None = None
     trusted_pub_key: Ed25519PublicKey | None = None
+    embedded_key_id: str | None = None
+    trusted_key_id: str | None = None
     try:
         bundle_pub_key = load_public_key_pem(raw_files["public_key.pem"])
+        embedded_key_id = compute_key_id(bundle_pub_key)
     except Exception as exc:
         failures.append(
             BundleVerificationFailure(
@@ -451,6 +548,7 @@ def verify_bundle(
     if trusted_pubkey_path is not None:
         try:
             trusted_pub_key = load_public_key_pem(Path(trusted_pubkey_path).read_bytes())
+            trusted_key_id = compute_key_id(trusted_pub_key)
         except Exception as exc:
             failures.append(
                 BundleVerificationFailure(
@@ -458,11 +556,24 @@ def verify_bundle(
                     reason=f"Failed to load trusted public key {trusted_pubkey_path}: {exc}",
                 )
             )
+            signer_fp, trusted_fp, key_source, trust_status, trust_label = _resolve_signer_trust(
+                embedded_key_id=embedded_key_id,
+                trusted_key_id=None,
+                manifest_signer_id=None,
+                has_trusted_input=True,
+                bundle_sig_valid=False,
+            )
             return BundleVerificationReport(
                 status="INVALID",
                 verified=False,
                 bundle_path=str(path),
                 anchor_status=ANCHOR_NOT_CHECKED,
+                signer_key_id=embedded_key_id,
+                signer_fingerprint=signer_fp,
+                trusted_key_fingerprint=trusted_fp,
+                signer_key_source=key_source,
+                signer_trust_status=trust_status,
+                signer_trust_label=trust_label,
                 checks=checks,
                 failures=failures,
             )
@@ -533,6 +644,14 @@ def verify_bundle(
                     )
                 )
 
+    signer_fp, trusted_fp, signer_key_source, signer_trust_status, signer_trust_label = _resolve_signer_trust(
+        embedded_key_id=embedded_key_id,
+        trusted_key_id=trusted_key_id,
+        manifest_signer_id=manifest.signer_key_id if manifest is not None else None,
+        has_trusted_input=trusted_pubkey_path is not None,
+        bundle_sig_valid=bundle_sig_valid,
+    )
+
     if not bundle_sig_valid or manifest is None:
         if manifest is None:
             checks["bundle_signature"] = "not_run"
@@ -546,7 +665,12 @@ def verify_bundle(
             bundle_path=str(path),
             anchor_status=ANCHOR_NOT_CHECKED,
             bundle_id=manifest.bundle_id if manifest is not None else None,
-            signer_key_id=manifest.signer_key_id if manifest is not None else None,
+            signer_key_id=manifest.signer_key_id if manifest is not None else embedded_key_id,
+            signer_fingerprint=signer_fp,
+            trusted_key_fingerprint=trusted_fp,
+            signer_key_source=signer_key_source,
+            signer_trust_status=signer_trust_status,
+            signer_trust_label=signer_trust_label,
             merkle_root=manifest.merkle_root if manifest is not None else None,
             checks=checks,
             failures=failures,
@@ -886,6 +1010,11 @@ def verify_bundle(
         bundle_path=str(path),
         bundle_id=manifest.bundle_id,
         signer_key_id=manifest.signer_key_id,
+        signer_fingerprint=signer_fp,
+        trusted_key_fingerprint=trusted_fp,
+        signer_key_source=signer_key_source,
+        signer_trust_status=signer_trust_status,
+        signer_trust_label=signer_trust_label,
         merkle_root=manifest.merkle_root,
         node_count=len(nodes) if nodes_parse_ok else 0,
         bundle_signature_valid=bundle_sig_valid,

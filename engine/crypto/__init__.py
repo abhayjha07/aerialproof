@@ -6,7 +6,10 @@ from engine.crypto.hashing import DualDigest, hash_bytes, hash_file
 from engine.crypto.jcs import canonicalize
 from engine.crypto.merkle import MerkleProof, MerkleTree, ProofStep, verify_proof
 from engine.crypto.signing import (
+    KEY_FINGERPRINT_FORMAT,
+    KEY_FINGERPRINT_PREFIX,
     compute_key_id,
+    format_key_fingerprint,
     generate_keypair,
     load_private_key_pem,
     load_public_key_pem,
@@ -30,12 +33,15 @@ __all__ = [
     "BundleVerificationFailure",
     "BundleVerificationReport",
     "DualDigest",
+    "KEY_FINGERPRINT_FORMAT",
+    "KEY_FINGERPRINT_PREFIX",
     "MerkleProof",
     "MerkleTree",
     "ProofStep",
     "canonicalize",
     "compute_key_id",
     "export_bundle",
+    "format_key_fingerprint",
     "generate_keypair",
     "hash_bytes",
     "hash_file",

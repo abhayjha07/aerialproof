@@ -10,6 +10,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 _SIG_HEX_RE = re.compile(r"^[0-9a-fA-F]{128}$")
+_HEX64_LOWER_RE = re.compile(r"^[0-9a-f]{64}$")
+KEY_FINGERPRINT_FORMAT = "sha256-spki-der-hex"
+KEY_FINGERPRINT_PREFIX = "sha256:"
 _ED25519_L = 2**252 + 27742317777372353535851937790883648493
 _ED25519_P = 2**255 - 19
 _SMALL_ORDER_PUBLIC_KEYS = frozenset(bytes.fromhex(value) for value in (
@@ -81,6 +84,19 @@ def compute_key_id(public_key: Ed25519PublicKey) -> str:
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
     return hashlib.sha256(spki_der).hexdigest()
+
+
+def format_key_fingerprint(key_or_id: Ed25519PublicKey | str) -> str:
+    """Format an Ed25519 SPKI SHA-256 key digest using the canonical `sha256:<hex>` representation."""
+    if isinstance(key_or_id, Ed25519PublicKey):
+        digest = compute_key_id(key_or_id)
+    elif isinstance(key_or_id, str):
+        digest = key_or_id.strip().lower()
+        if not _HEX64_LOWER_RE.fullmatch(digest):
+            raise ValueError(f"Expected 64-char hex SHA-256 key_id, got {key_or_id!r}")
+    else:
+        raise TypeError(f"Expected Ed25519PublicKey or str, got {type(key_or_id).__name__}")
+    return f"{KEY_FINGERPRINT_PREFIX}{digest}"
 
 
 def sign_bytes(private_key: Ed25519PrivateKey, data: bytes, *, context: str) -> str:

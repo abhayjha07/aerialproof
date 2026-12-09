@@ -49,10 +49,29 @@ export function hasValidDualDigests(value: unknown): boolean {
   return true;
 }
 
+export const KEY_FINGERPRINT_FORMAT = 'sha256-spki-der-hex';
+export const KEY_FINGERPRINT_PREFIX = 'sha256:';
+export const KEY_FINGERPRINT_SPEC = 'SHA-256 of canonical 44-byte X.509 SPKI DER Ed25519 public key';
+
+export function formatKeyIdFingerprint(keyId: string): string {
+  const normalized = keyId.trim().toLowerCase();
+  if (!HEX64_RE.test(normalized)) {
+    throw new Error(`Expected 64-char hex SHA-256 key_id, got ${keyId}`);
+  }
+  return `${KEY_FINGERPRINT_PREFIX}${normalized}`;
+}
+
+export function tryFormatKeyIdFingerprint(keyId: string | null | undefined): string | null {
+  if (!keyId) return null;
+  const normalized = keyId.trim().toLowerCase();
+  return HEX64_RE.test(normalized) ? `${KEY_FINGERPRINT_PREFIX}${normalized}` : null;
+}
+
 export interface ParsedEd25519Key {
   rawPublicKey: Uint8Array;
   spkiDer: Uint8Array;
   keyId: string;
+  fingerprint: string;
 }
 
 export interface ClientVerificationFailure {
@@ -222,7 +241,12 @@ export async function parseEd25519SpkiPem(pem: string): Promise<ParsedEd25519Key
   }
   const rawPublicKey = spkiDer.slice(ED25519_SPKI_PREFIX.length);
   const keyId = await sha256Hex(spkiDer);
-  return { rawPublicKey, spkiDer, keyId };
+  const fingerprint = formatKeyIdFingerprint(keyId);
+  return { rawPublicKey, spkiDer, keyId, fingerprint };
+}
+
+export async function computeSpkiFingerprint(spkiDer: Uint8Array): Promise<string> {
+  return formatKeyIdFingerprint(await sha256Hex(spkiDer));
 }
 
 function concatBytes(prefixByte: number, a: Uint8Array, b?: Uint8Array): Uint8Array {
