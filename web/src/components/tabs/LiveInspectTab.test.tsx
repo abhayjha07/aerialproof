@@ -451,6 +451,24 @@ describe('inspection request ownership', () => {
     expect(screen.queryByText(/obsolete|runtime cached/)).toBeNull();
   });
 
+  it('aborts pending work and clears image-only controls when intent switches from image to bundle', async () => {
+    const pyodide = deferred<LiveImageInspectionResult>();
+    mocks.inspectImage.mockResolvedValue(fakeImage);
+    mocks.runPyodide.mockReturnValue(pyodide.promise);
+    const { rerender } = render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="image" />);
+    upload('a.jpg');
+    await screen.findByRole('heading', { name: 'a.jpg' });
+    fireEvent.click(screen.getByRole('button', { name: 'Run Full Engine (Pyodide)' }));
+    await waitFor(() => expect(mocks.runPyodide).toHaveBeenCalledTimes(1));
+    const signal = mocks.runPyodide.mock.calls[0]![3] as AbortSignal;
+
+    rerender(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="bundle" />);
+    expect(signal.aborted).toBe(true);
+    expect(screen.queryByRole('heading', { name: 'a.jpg' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Run Full Engine|Retry Pyodide/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Drop an .aproof bundle here' })).toBeTruthy();
+  });
+
   it('cancels the sample download when the user chooses a file', async () => {
     const sample = deferred<Response>();
     const fetchMock = vi.fn().mockReturnValue(sample.promise);

@@ -1,17 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { ShieldCheck, UploadCloud } from 'lucide-react';
-import { blake3 } from 'hash-wasm';
 import { SplitCurtainViewer } from '../SplitCurtainViewer';
 import { ImageFindings, reviewFlags } from '../ImageFindings';
-import { inspectImageInBrowser, type LiveImageInspectionResult } from '../../lib/browserForensics';
-import {
-  formatKeyIdFingerprint,
-} from '../../lib/cryptoVerify';
-import {
-  verifyBundleViaApi,
-  verifyUploadedBundle,
-  type BundleUploadVerificationResult,
-} from '../../lib/bundleUpload';
+import { type LiveImageInspectionResult } from '../../lib/browserForensics';
+import { formatKeyIdFingerprint } from '../../lib/cryptoVerify';
 import {
   formatCheckStatus,
   formatSignerFingerprintDisplay,
@@ -19,280 +11,74 @@ import {
   formatVerifiedCountRow,
   formatZipSafetyBadge,
 } from '../../lib/verificationDisplay';
-import { inspectOnnxModel, type OnnxBrowserInspection } from '../../lib/onnxBrowser';
-import { getPyodideClient, type PyodideProgress } from '../../lib/pyodideClient';
+import { useLiveInspection, type UploadIntent } from '../../hooks/useLiveInspection';
 import type { WorkbenchMode } from '../../lib/dataClient';
 import type { SignerTrustStatus } from '../../types/aerialproof';
 
-export type UploadIntent = 'image' | 'bundle';
+export type { UploadIntent };
 
-type EngineChoice = 'browser' | 'python';
-interface DeepIdentity { file_sha256:string; file_blake3:string; graph_ast_digest:string; weights_merkle_or_digest:string; op_histogram:Record<string,number>; inputs:Array<{name:string;elem_type:number;shape:Array<number|string>}>; outputs:Array<{name:string;elem_type:number;shape:Array<number|string>}> }
-const LIMITS = ['Browser image inspection is an empirical diagnostic and does not establish capture authenticity.','No hardware root-of-trust or camera attestation is checked.','Patch-sensitivity or spectral checks do not prove a model benign or backdoor-free.'];
-const DEFAULT_REMOTE_URL = import.meta.env.VITE_REMOTE_API_URL as string | undefined;
-const WASM_PROGRESS:PyodideProgress={stage:'loading_runtime',percent:0,message:''};
+const LIMITS = [
+  'Browser image inspection is an empirical diagnostic and does not establish capture authenticity.',
+  'No hardware root-of-trust or camera attestation is checked.',
+  'Patch-sensitivity or spectral checks do not prove a model benign or backdoor-free.',
+];
 
-interface InspectionRequest {
-  signal: AbortSignal;
-  commit: (update: () => void) => void;
-}
+export function LiveInspectTab({
+  mode,
+  apiBaseUrl,
+  intent,
+}: {
+  mode: WorkbenchMode;
+  apiBaseUrl: string | null;
+  intent?: UploadIntent;
+}) {
+  const {
+    engine,
+    remoteActive,
+    remoteUrl,
+    localPythonAvailable,
+    targetApiUrl,
+    selectedFile,
+    image,
+    bundle,
+    onnx,
+    deepIdentity,
+    baselineFile,
+    baselineIdentity,
+    trustedPemFile,
+    busy,
+    error,
+    progress,
+    pyodideReady,
+    retryPyodide,
+    selectEngine,
+    toggleRemote,
+    setRemoteUrl,
+    inspectFile,
+    loadSampleBundle,
+    runFullPython,
+    runDeepModel,
+    selectBaseline,
+    selectTrustedPem,
+    clearTrustedPem,
+  } = useLiveInspection({ mode, apiBaseUrl, intent });
 
-type PyodideRetry = 'image' | 'model';
-
-export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMode; apiBaseUrl: string | null; intent?: UploadIntent }) {
-  const [engine,setEngine]=useState<EngineChoice>('browser');
-  const [remoteActive,setRemoteActive]=useState(false);
-  const [remoteUrl,setRemoteUrl]=useState(DEFAULT_REMOTE_URL??'');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [image,setImage]=useState<LiveImageInspectionResult|null>(null);
-  const [bundle,setBundle]=useState<BundleUploadVerificationResult|null>(null);
-  const [onnx,setOnnx]=useState<OnnxBrowserInspection|null>(null);
-  const [deepIdentity,setDeepIdentity]=useState<DeepIdentity|null>(null);
-  const [baselineFile,setBaselineFile]=useState<File|null>(null);
-  const [baselineIdentity,setBaselineIdentity]=useState<DeepIdentity|null>(null);
-  const [trustedPemFile, setTrustedPemFile] = useState<File | null>(null);
-  const [trustedPemText, setTrustedPemText] = useState<string | null>(null);
-  const [busy,setBusy]=useState(false);const [error,setError]=useState<string|null>(null);
-  const [progress,setProgress]=useState<PyodideProgress|null>(null);const [pyodideReady,setPyodideReady]=useState(false);
-  const [retryPyodide, setRetryPyodide] = useState<PyodideRetry | null>(null);
-  const currentRequest = useRef<AbortController | null>(null);
-  const inputRef=useRef<HTMLInputElement|null>(null);const baselineRef=useRef<HTMLInputElement|null>(null);const trustedPemRef=useRef<HTMLInputElement|null>(null);
-  const localPythonAvailable=mode==='LIVE ENGINE'&&Boolean(apiBaseUrl);
-
-  const targetApiUrl = remoteActive
-    ? remoteUrl.trim().replace(/\/+$/, '')
-    : engine === 'python' && localPythonAvailable
-      ? apiBaseUrl
-      : null;
-
-  const postFileToApi = async (base: string, endpoint: string, file: File, signal: AbortSignal) => {
-    const form = new FormData();
-    form.append('file', file);
-    const response = await fetch(`${base}${endpoint}`, { method: 'POST', body: form, signal });
-    const text = await response.text();
-    let body: unknown = null;
-    if (text) {
-      try {
-        body = JSON.parse(text);
-      } catch {
-        body = null;
-      }
-    }
-    if (!response.ok) {
-      const detailObj = body as { detail?: { reason?: string } | string } | null;
-      const reason =
-        typeof detailObj?.detail === 'string'
-          ? detailObj.detail
-          : detailObj?.detail?.reason;
-      throw new Error(reason ?? `Upload failed (${response.status}).`);
-    }
-    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-      throw new Error('The engine returned an unreadable response.');
-    }
-    return body as Record<string, unknown>;
-  };
-
-  const cancelRequest = useCallback(() => {
-    const previous = currentRequest.current;
-    currentRequest.current = null;
-    previous?.abort();
-  }, []);
-
-  const clearSelection = useCallback(() => {
-    setSelectedFile(null);
-    setImage(null);
-    setBundle(null);
-    setOnnx(null);
-    setDeepIdentity(null);
-    setBaselineFile(null);
-    setBaselineIdentity(null);
-    setError(null);
-    setProgress(null);
-    setRetryPyodide(null);
-    setPyodideReady(false);
-    setBusy(false);
-  }, []);
-
-  useLayoutEffect(() => {
-    // An engine or endpoint change requires an explicit new file selection.
-    // In particular, enabling Remote Engine never submits the previous file.
-    clearSelection();
-    return cancelRequest;
-  }, [cancelRequest, clearSelection, engine, remoteActive, targetApiUrl, intent]);
-
-  async function runRequest(
-    work: (request: InspectionRequest) => Promise<void>,
-    pyodideOperation?: PyodideRetry,
-  ) {
-    cancelRequest();
-    // Each controller is a unique request token. File and engine inputs are
-    // captured by work, which can only publish through this token.
-    const controller = new AbortController();
-    currentRequest.current = controller;
-    const commit = (update: () => void) => {
-      if (currentRequest.current === controller) update();
-    };
-    setError(null);
-    setRetryPyodide(null);
-    setProgress(pyodideOperation ? WASM_PROGRESS : null);
-    setBusy(true);
-    try {
-      await work({ signal: controller.signal, commit });
-    } catch (err) {
-      commit(() => {
-        setError(err instanceof Error ? err.message : 'Inspection failed.');
-        if (pyodideOperation) {
-          setPyodideReady(false);
-          setRetryPyodide(pyodideOperation);
-        }
-      });
-    } finally {
-      commit(() => {
-        currentRequest.current = null;
-        setProgress(null);
-        setBusy(false);
-      });
-    }
-  }
-
-  async function inspectSelected(file: File, { signal, commit }: InspectionRequest) {
-    signal.throwIfAborted();
-    if (remoteActive && !targetApiUrl) {
-      throw new Error('Enter a remote engine URL before enabling Remote Engine.');
-    }
-    const name = file.name.toLowerCase();
-    if (name.endsWith('.onnx')) {
-      if (targetApiUrl) {
-        const body = await postFileToApi(targetApiUrl, '/api/model-audit/upload', file, signal);
-        commit(() => setDeepIdentity(body.identity as DeepIdentity));
-      } else {
-        const result = await inspectOnnxModel(file);
-        if (!result.ok) throw new Error(`${result.code}: ${result.reason}`);
-        commit(() => setOnnx(result.result));
-      }
-    } else if (name.endsWith('.aproof')) {
-      const result = targetApiUrl
-        ? await verifyBundleViaApi(targetApiUrl, file, fetch, signal)
-        : await verifyUploadedBundle(
-          file, trustedPemText !== null ? { trustedPublicKeyPem: trustedPemText } : undefined,
-        );
-      commit(() => setBundle(result));
-    } else {
-      const result = targetApiUrl
-        ? await postFileToApi(targetApiUrl, '/api/forensics/upload', file, signal) as unknown as LiveImageInspectionResult
-        : await inspectImageInBrowser(file);
-      commit(() => setImage({ ...result, filename: file.name }));
-    }
-  }
-
-  const onFile = (file?: File) => {
-    if (!file) return;
-    clearSelection();
-    setSelectedFile(file);
-    void runRequest(request => inspectSelected(file, request));
-  };
-
-  const loadSampleBundle = () => {
-    clearSelection();
-    return runRequest(async request => {
-      const response = await fetch('./demo/demo_mission.aproof', { signal: request.signal });
-      if (!response.ok) throw new Error(`Could not load sample bundle (${response.status}).`);
-      const file = new File([await response.blob()], 'demo_mission.aproof', { type: 'application/zip' });
-      request.commit(() => setSelectedFile(file));
-      await inspectSelected(file, request);
-    });
-  };
-
-  async function pyodideInput(file: File, signal: AbortSignal) {
-    const bytes = await file.arrayBuffer();
-    signal.throwIfAborted();
-    const digest = await blake3(new Uint8Array(bytes));
-    signal.throwIfAborted();
-    return { bytes, digest };
-  }
-
-  const runFullPython = () => {
-    const file = selectedFile;
-    if (!file || !image) return;
-    return runRequest(async ({ signal, commit }) => {
-      const { bytes, digest } = await pyodideInput(file, signal);
-      const result = await getPyodideClient().runImageForensics(
-        bytes, digest, event => commit(() => setProgress(event)), signal,
-      ) as LiveImageInspectionResult;
-      commit(() => {
-        setImage({ ...result, filename: file.name });
-        setPyodideReady(true);
-      });
-    }, 'image');
-  };
-
-  const runDeepModel = () => {
-    const file = selectedFile;
-    if (!file || !onnx) return;
-    const baseline = baselineFile;
-    return runRequest(async ({ signal, commit }) => {
-      const inspect = async (input: File) => {
-        const { bytes, digest } = await pyodideInput(input, signal);
-        return await getPyodideClient().inspectOnnxModel(
-          bytes, digest, event => commit(() => setProgress(event)), signal,
-        ) as DeepIdentity;
-      };
-      const main = await inspect(file);
-      signal.throwIfAborted();
-      const compared = baseline ? await inspect(baseline) : null;
-      commit(() => {
-        setDeepIdentity(main);
-        setBaselineIdentity(compared);
-        setPyodideReady(true);
-      });
-    }, 'model');
-  };
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const baselineRef = useRef<HTMLInputElement | null>(null);
+  const trustedPemRef = useRef<HTMLInputElement | null>(null);
 
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    onFile(event.dataTransfer.files[0]);
+    inspectFile(event.dataTransfer.files[0]);
   };
 
-  function resetFeedback() {
-    cancelRequest();
-    setBusy(false);
-    setProgress(null);
-    setError(null);
-    setRetryPyodide(null);
-    setPyodideReady(false);
-  }
-
-  const setBaseline = (file?: File) => {
-    if (!file?.name.toLowerCase().endsWith('.onnx')) return;
-    resetFeedback();
-    setBaselineFile(file);
-    setBaselineIdentity(null);
-  };
-
-  const onTrustedPem = (file?: File) => {
-    if (!file) return;
-    setBundle(null);
-    void runRequest(async ({ commit }) => {
-      let text: string;
-      try {
-        text = await file.text();
-      } catch {
-        throw new Error('Could not read the selected PEM file.');
-      }
-      commit(() => {
-        setTrustedPemFile(file);
-        setTrustedPemText(text);
-      });
-    });
-  };
-
-  const clearTrustedPem = () => {
-    resetFeedback();
-    setTrustedPemFile(null);
-    setTrustedPemText(null);
-    setBundle(null);
-  };
-  const diff=deepIdentity&&baselineIdentity?{ast:deepIdentity.graph_ast_digest===baselineIdentity.graph_ast_digest,weights:deepIdentity.weights_merkle_or_digest===baselineIdentity.weights_merkle_or_digest}:null;
+  const diff =
+    deepIdentity && baselineIdentity
+      ? {
+          ast: deepIdentity.graph_ast_digest === baselineIdentity.graph_ast_digest,
+          weights: deepIdentity.weights_merkle_or_digest === baselineIdentity.weights_merkle_or_digest,
+        }
+      : null;
 
   const inspectionFeedback = (
     <>
@@ -379,7 +165,7 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
                 className="visually-hidden" tabIndex={-1}
                 aria-label="Choose trusted public key PEM"
                 onChange={(e) => {
-                  onTrustedPem(e.currentTarget.files?.[0]);
+                  selectTrustedPem(e.currentTarget.files?.[0]);
                   e.currentTarget.value = '';
                 }}
               />
@@ -396,20 +182,20 @@ export function LiveInspectTab({ mode, apiBaseUrl, intent }: { mode: WorkbenchMo
           )}
         </div>
       )}
-      <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{onFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
+      <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{inspectFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
       {!image && inspectionFeedback}
     </section>
     <details className="space-y-3 border-b border-white/10 pb-4">
       <summary className="w-fit cursor-pointer text-sm font-semibold text-[#DCEAF2]">Analysis engine</summary>
       <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={!remoteActive&&engine==='browser'} onClick={()=>{setRemoteActive(false);setEngine('browser');}} className="rounded border border-[#13C8E8]/45 px-3 py-2 text-xs text-[#DCEAF2]">Browser</button>
-        {localPythonAvailable?<button type="button" aria-pressed={!remoteActive&&engine==='python'} onClick={()=>{setRemoteActive(false);setEngine('python');}} className="rounded border border-white/15 px-3 py-2 text-xs text-[#DCEAF2]">Local Python</button>:null}
-        <button type="button" aria-pressed={remoteActive} onClick={()=>setRemoteActive(v=>!v)} className="rounded border border-[#E6A74B]/45 px-3 py-2 text-xs text-[#DCEAF2]">{remoteActive?'Disable Remote Engine':'Use Remote Engine'}</button>
+        <button type="button" aria-pressed={!remoteActive&&engine==='browser'} onClick={()=>selectEngine('browser')} className="rounded border border-[#13C8E8]/45 px-3 py-2 text-xs text-[#DCEAF2]">Browser</button>
+        {localPythonAvailable?<button type="button" aria-pressed={!remoteActive&&engine==='python'} onClick={()=>selectEngine('python')} className="rounded border border-white/15 px-3 py-2 text-xs text-[#DCEAF2]">Local Python</button>:null}
+        <button type="button" aria-pressed={remoteActive} onClick={toggleRemote} className="rounded border border-[#E6A74B]/45 px-3 py-2 text-xs text-[#DCEAF2]">{remoteActive?'Disable Remote Engine':'Use Remote Engine'}</button>
       </div>
       {localPythonAvailable&&engine==='python'&&!remoteActive?<p className="text-xs text-[#8194A5]">Selected files are sent only to the local FastAPI server. Uploads are processed in memory or a temporary directory and are not stored as mission records.</p>:null}
       {remoteActive?<label className="block text-xs text-[#E6A74B]">Remote FastAPI / Hugging Face Space URL<input aria-label="Remote engine URL" type="url" value={remoteUrl} onChange={e=>setRemoteUrl(e.target.value)} placeholder="https://your-space.hf.space" className="mt-1 w-full rounded border border-[#E6A74B]/40 bg-[#0A1119] px-3 py-2 text-sm text-[#DCEAF2]"/></label>:null}
     </details>
-    {onnx?<section className="ws-panel space-y-4 rounded-lg p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold text-[#DCEAF2]">ONNX Structural Audit</h2><span className="rounded border border-[#18C29C]/40 bg-[#18C29C]/10 px-2 py-1 text-xs text-[#18C29C]">EXTERNAL DATA {onnx.external_data_status}</span></div><div className="grid gap-3 md:grid-cols-2"><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={onnx.sha256} mono/><Info label="BLAKE3" value={onnx.blake3} mono/><Info label="IR Version" value={String(onnx.ir_version??'unknown')}/><Info label="Opset Imports" value={JSON.stringify(onnx.opset_imports)}/></div><div><h3 className="mb-2 text-xs font-semibold text-[#8194A5]">Operator Histogram</h3><div className="flex flex-wrap gap-2">{Object.entries(onnx.op_histogram).map(([op,n])=><span key={op} className="rounded border border-[#13C8E8]/25 bg-[#13C8E8]/5 px-2 py-1 font-mono-tech text-xs text-[#DCEAF2]">{op} × {n}</span>)}</div></div><div className="grid gap-3 md:grid-cols-2"><TensorList title="Inputs" values={onnx.inputs}/><TensorList title="Outputs" values={onnx.outputs}/><TensorList title="Initializers" values={onnx.initializers}/></div><p className="text-xs text-[#8194A5]">WASM canary: {onnx.inference.status==='RAN'?`ran in ${onnx.inference.latency_ms} ms; repeat max Δ ${onnx.inference.self_consistency_max_abs_diff}; ${onnx.inference.perturbations.map(p=>`${p.name} Δ ${p.max_abs_diff}`).join(' · ')}`:onnx.inference.reason}</p><div className="flex flex-wrap items-center gap-2"><button type="button" aria-disabled={busy} onClick={() => { if (!busy) void runDeepModel(); }} className="rounded border border-[#18C29C]/50 bg-[#18C29C]/10 px-3 py-2 text-xs font-semibold text-[#18C29C] aria-disabled:opacity-50">{retryPyodide === 'model' && selectedFile ? `Retry Pyodide for ${selectedFile.name}` : 'Deep AST + Weight Merkle (Pyodide)'}</button><button type="button" onClick={()=>baselineRef.current?.click()} className="rounded border border-white/10 px-3 py-2 text-xs text-[#DCEAF2]">{baselineFile?`Baseline: ${baselineFile.name}`:'Choose Baseline .onnx'}</button><input ref={baselineRef} type="file" accept=".onnx,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose baseline ONNX model" onChange={e=>setBaseline(e.currentTarget.files?.[0])}/></div>{deepIdentity?<div className="space-y-2 rounded border border-[#13C8E8]/20 bg-[#0A1119] p-3"><p className="text-xs font-semibold text-[#13C8E8]">Deep Pyodide identity</p><Info label="Graph AST digest" value={deepIdentity.graph_ast_digest} mono/><Info label="Weight Merkle root" value={deepIdentity.weights_merkle_or_digest} mono/>{diff?<p className="text-xs text-[#DCEAF2]">Baseline diff · graph {diff.ast?'MATCH':'CHANGED'} · weights {diff.weights?'MATCH':'CHANGED'}</p>:baselineFile?<p className="text-xs text-[#8194A5]">Run deep analysis to compare the selected baseline.</p>:null}</div>:null}<Limitations items={['Model identity matches structure and weights only; it does NOT prove absence of backdoors or harmful behavior.','WASM inference is a limited canary diagnostic and does not establish operational safety.','External tensor data and custom operator libraries are not loaded.']}/></section>:null}
+    {onnx?<section className="ws-panel space-y-4 rounded-lg p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold text-[#DCEAF2]">ONNX Structural Audit</h2><span className="rounded border border-[#18C29C]/40 bg-[#18C29C]/10 px-2 py-1 text-xs text-[#18C29C]">EXTERNAL DATA {onnx.external_data_status}</span></div><div className="grid gap-3 md:grid-cols-2"><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={onnx.sha256} mono/><Info label="BLAKE3" value={onnx.blake3} mono/><Info label="IR Version" value={String(onnx.ir_version??'unknown')}/><Info label="Opset Imports" value={JSON.stringify(onnx.opset_imports)}/></div><div><h3 className="mb-2 text-xs font-semibold text-[#8194A5]">Operator Histogram</h3><div className="flex flex-wrap gap-2">{Object.entries(onnx.op_histogram).map(([op,n])=><span key={op} className="rounded border border-[#13C8E8]/25 bg-[#13C8E8]/5 px-2 py-1 font-mono-tech text-xs text-[#DCEAF2]">{op} × {n}</span>)}</div></div><div className="grid gap-3 md:grid-cols-2"><TensorList title="Inputs" values={onnx.inputs}/><TensorList title="Outputs" values={onnx.outputs}/><TensorList title="Initializers" values={onnx.initializers}/></div><p className="text-xs text-[#8194A5]">WASM canary: {onnx.inference.status==='RAN'?`ran in ${onnx.inference.latency_ms} ms; repeat max Δ ${onnx.inference.self_consistency_max_abs_diff}; ${onnx.inference.perturbations.map(p=>`${p.name} Δ ${p.max_abs_diff}`).join(' · ')}`:onnx.inference.reason}</p><div className="flex flex-wrap items-center gap-2"><button type="button" aria-disabled={busy} onClick={() => { if (!busy) void runDeepModel(); }} className="rounded border border-[#18C29C]/50 bg-[#18C29C]/10 px-3 py-2 text-xs font-semibold text-[#18C29C] aria-disabled:opacity-50">{retryPyodide === 'model' && selectedFile ? `Retry Pyodide for ${selectedFile.name}` : 'Deep AST + Weight Merkle (Pyodide)'}</button><button type="button" onClick={()=>baselineRef.current?.click()} className="rounded border border-white/10 px-3 py-2 text-xs text-[#DCEAF2]">{baselineFile?`Baseline: ${baselineFile.name}`:'Choose Baseline .onnx'}</button><input ref={baselineRef} type="file" accept=".onnx,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose baseline ONNX model" onChange={e=>selectBaseline(e.currentTarget.files?.[0])}/></div>{deepIdentity?<div className="space-y-2 rounded border border-[#13C8E8]/20 bg-[#0A1119] p-3"><p className="text-xs font-semibold text-[#13C8E8]">Deep Pyodide identity</p><Info label="Graph AST digest" value={deepIdentity.graph_ast_digest} mono/><Info label="Weight Merkle root" value={deepIdentity.weights_merkle_or_digest} mono/>{diff?<p className="text-xs text-[#DCEAF2]">Baseline diff · graph {diff.ast?'MATCH':'CHANGED'} · weights {diff.weights?'MATCH':'CHANGED'}</p>:baselineFile?<p className="text-xs text-[#8194A5]">Run deep analysis to compare the selected baseline.</p>:null}</div>:null}<Limitations items={['Model identity matches structure and weights only; it does NOT prove absence of backdoors or harmful behavior.','WASM inference is a limited canary diagnostic and does not establish operational safety.','External tensor data and custom operator libraries are not loaded.']}/></section>:null}
     {deepIdentity&&!onnx?<section className="ws-panel space-y-3 rounded-lg p-4"><h2 className="text-sm font-semibold text-[#DCEAF2]">Model Identity</h2><Info label="File" value={selectedFile?.name ?? 'Unavailable'}/><Info label="SHA-256" value={deepIdentity.file_sha256} mono/><Info label="Graph AST" value={deepIdentity.graph_ast_digest} mono/><Info label="Weights Merkle" value={deepIdentity.weights_merkle_or_digest} mono/></section>:null}
     {bundle ? (
       <section className="space-y-4">
