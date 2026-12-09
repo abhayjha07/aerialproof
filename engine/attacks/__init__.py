@@ -1,6 +1,22 @@
 from __future__ import annotations
 
 from engine.attacks.benchmark import run_adversarial_benchmark
+from engine.attacks.evaluation import (
+    EVALUATION_PROTOCOL_VERSION,
+    LOCAL_FIXTURE_BENCHMARK_LABEL,
+    MIN_INDEPENDENT_UNITS_FOR_CI,
+    PREDEFINED_EVALUATION_SEEDS,
+    AggregatedScenarioResult,
+    EvaluationProtocolReport,
+    FixturePopulationSummary,
+    HeldOutEvaluationSummary,
+    HeldOutPredictiveMetrics,
+    ScenarioDenominators,
+    SeedEvaluationResult,
+    UncertaintyEstimate,
+    aggregate_seed_evaluations,
+    evaluate_protocol,
+)
 from engine.attacks.injectors import (
     encode_jpeg_bytes,
     inject_label_flip_attack,
@@ -30,15 +46,29 @@ from engine.attacks.pipeline import (
 )
 
 __all__ = [
+    "AggregatedScenarioResult",
     "AttackName",
     "AttackScenarioResult",
     "BenchmarkReport",
+    "EVALUATION_PROTOCOL_VERSION",
+    "EvaluationProtocolReport",
+    "FixturePopulationSummary",
+    "HeldOutEvaluationSummary",
+    "HeldOutPredictiveMetrics",
+    "LOCAL_FIXTURE_BENCHMARK_LABEL",
+    "MIN_INDEPENDENT_UNITS_FOR_CI",
     "MISSION_CLASSES",
     "MissionRunArtifact",
     "MissionRunner",
     "MissionSampleArtifact",
+    "PREDEFINED_EVALUATION_SEEDS",
     "SampleVisualMaps",
+    "ScenarioDenominators",
+    "SeedEvaluationResult",
     "StageLatencyMetrics",
+    "UncertaintyEstimate",
+    "aggregate_seed_evaluations",
+    "evaluate_protocol",
     "build_calibrated_floodnet_onnx",
     "build_real_aerial_floodnet_onnx",
     "encode_jpeg_bytes",

@@ -12,6 +12,7 @@ from engine.attacks.models import (
     BenchmarkReport,
     ConfusionMatrix,
     IntegrityCheckResult,
+    MissionRunArtifact,
     StageLatencyMetrics,
 )
 from engine.attacks.pipeline import MissionRunner
@@ -85,15 +86,33 @@ def run_adversarial_benchmark(
     seed: int = 42,
     *,
     workspace_dir: Path | None = None,
+    real_images_dir: Path | None = None,
 ) -> BenchmarkReport:
-    """Run baseline and nine synthetic attack scenarios independently."""
+    """Run baseline and nine attack scenarios independently."""
     if workspace_dir is not None:
-        return _execute_benchmark(Path(workspace_dir), seed)
+        return _execute_benchmark(Path(workspace_dir), seed, real_images_dir=real_images_dir)
     with tempfile.TemporaryDirectory(prefix="aerialproof_bench_") as tmp:
-        return _execute_benchmark(Path(tmp), seed)
+        return _execute_benchmark(Path(tmp), seed, real_images_dir=real_images_dir)
 
 
-def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
+def _execute_benchmark(
+    root_dir: Path,
+    seed: int,
+    *,
+    real_images_dir: Path | None = None,
+) -> BenchmarkReport:
+    report, _ = _execute_benchmark_with_context(
+        root_dir, seed, real_images_dir=real_images_dir
+    )
+    return report
+
+
+def _execute_benchmark_with_context(
+    root_dir: Path,
+    seed: int,
+    *,
+    real_images_dir: Path | None = None,
+) -> tuple[BenchmarkReport, MissionRunArtifact]:
     runner = MissionRunner(root_dir)
     stage_samples: dict[str, list[float]] = {}
 
@@ -107,6 +126,7 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
         seed=seed,
         enabled_attacks=(),
         mission_id=f"bench-clean-{seed}",
+        real_images_dir=real_images_dir,
     )
     _record_timings(clean_run.stage_timings_ms)
 
@@ -128,6 +148,7 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
             seed=seed,
             enabled_attacks=() if scope == "telemetry" else (attack_name,),
             mission_id=f"bench-{attack_name}-{seed}",
+            real_images_dir=real_images_dir,
         )
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         _record_timings(run.stage_timings_ms)
@@ -200,7 +221,7 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
     statistical = [s for s in scenarios if s.integrity_check is None]
     clean_shift = clean_run.dataset_audit.shift_report.shift_detected
 
-    return BenchmarkReport(
+    report = BenchmarkReport(
         seed=seed,
         total_samples=total_samples_evaluated,
         clean_water_escalations=water_fps,
@@ -212,6 +233,7 @@ def _execute_benchmark(root_dir: Path, seed: int) -> BenchmarkReport:
         stage_latencies=stage_latencies,
         markdown_table=_format_summary(scenarios, clean_shift),
     )
+    return report, clean_run
 
 
 def _format_summary(scenarios: list[AttackScenarioResult], clean_shift: bool) -> str:

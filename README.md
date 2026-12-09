@@ -180,6 +180,20 @@ The [benchmark suite](engine/attacks/benchmark.py) reports single-seed synthetic
 
 Benchmark JSON uses `scoring_version: 2`. It replaces the legacy aggregate detection rate and mixed scenario scores. [Benchmark tests](tests/test_attacks_benchmark.py)
 
+### Offline evaluation protocol (`ap19.v1`)
+
+Run the versioned multi-seed offline evaluation protocol across predefined seeds `[42, 43, 44]` against local curated or synthetic fixtures:
+
+```sh
+.venv/bin/aerialproof evaluate --json
+# Or run explicitly against the built-in synthetic RNG fixture:
+.venv/bin/aerialproof evaluate --fixture synthetic --json
+```
+
+- **Protocol & labeling:** Reports emit `protocol_version: "ap19.v1"`, `benchmark_label: "LOCAL_FIXTURE_BENCHMARK_NOT_FIELD_ACCURACY"`, per-seed raw outputs, and micro-pooled counts across `[42, 43, 44]`.
+- **Independent source vs. derived accounting:** Curated runs (`assets/demo_uav` via `--fixture auto`/`--fixture curated`, or `--corpus <dir>`) deduplicate unique original files by SHA-256 (`11` aerial + `3` OOD = `14` independent sources in `assets/demo_uav/`), while synthetic RNG runs report `0` independent sources. Repeated seeds, burst views, and cropped views increment derived sample counts only.
+- **Denominators, undefined metrics & uncertainty:** Every scenario keeps `positive_denominator`, `negative_denominator`, `precision_denominator`, and `recall_denominator` explicit, preserves `null` for `0/0` undefined rates instead of `0.0`, and suppresses 95% Wilson confidence intervals (`available: false`) whenever fewer than `10` independent source units support a metric (including all repeated-seed scenario pools). Held-out predictive metrics remain `null` unless the AP-06 source split reaches `>= 5` distinct originals per class. [Evaluation module](engine/attacks/evaluation.py) · [CLI entrypoint](cli/evaluate.py) · [Evaluation tests](tests/test_evaluation.py)
+
 ## CI and release assets
 
 [GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The Python and frontend jobs test both the minimum and newer runtimes. The shipped-artifacts job uses Python 3.11.
