@@ -1,21 +1,22 @@
-import { AlertTriangle, Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
+import { useEffect, useMemo, useRef } from 'react';
 import { imageDataUri } from '../../lib/imageDataUri';
-import type {
-  MissionSampleOverview,
-  SampleDetailResponse,
-} from '../../types/aerialproof';
-import {
-  SplitCurtainViewer,
-  type ForensicOverlayKind,
-  type ForensicViewMode,
-} from '../SplitCurtainViewer';
-import {
-  AXIS_LABELS,
-  AXIS_ORDER,
-  AxisStatusBadge,
-  DecisionBadge,
-} from '../StatusBadges';
+import type { AuditDecision, MissionSampleOverview, SampleDetailResponse } from '../../types/aerialproof';
+import { ImageFindings, reviewFlags } from '../ImageFindings';
+import { SplitCurtainViewer } from '../SplitCurtainViewer';
+import { AXIS_LABELS, AXIS_ORDER } from '../StatusBadges';
+
+const decisionLabels: Record<AuditDecision, string> = {
+  VERIFIED_FOR_REVIEW: 'Verified for review',
+  MANUAL_REVIEW_REQUIRED: 'Manual review required',
+  INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
+};
+
+const decisionOrder: Record<AuditDecision, number> = {
+  INSUFFICIENT_EVIDENCE: 0,
+  MANUAL_REVIEW_REQUIRED: 1,
+  VERIFIED_FOR_REVIEW: 2,
+};
 
 export function ForensicsInspectorTab({
   samplesOverview,
@@ -28,284 +29,117 @@ export function ForensicsInspectorTab({
   selectedSampleId: string;
   onSelectSample: (sampleId: string) => void;
 }) {
-  const [viewMode, setViewMode] = useState<ForensicViewMode>('split');
-  const [overlayKind, setOverlayKind] = useState<ForensicOverlayKind>('ela');
-  const [hudEnabled, setHudEnabled] = useState<boolean>(true);
+  const filmstripRef = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  const orderedSamples = useMemo(() => [...samplesOverview].sort((a, b) =>
+    decisionOrder[a.decision] - decisionOrder[b.decision] || a.sample_id.localeCompare(b.sample_id),
+  ), [samplesOverview]);
+  const activeSample = samplesById[selectedSampleId] ?? samplesById[orderedSamples[0]?.sample_id ?? ''];
 
-  // Surface flagged / attacked samples first for rapid forensic triage
-  const orderedSamples = useMemo(() => {
-    const rankWeight = (d: string) =>
-      d === 'INSUFFICIENT_EVIDENCE' ? 0 : d === 'MANUAL_REVIEW_REQUIRED' ? 1 : 2;
-    return [...samplesOverview].sort((a, b) => {
-      const diff = rankWeight(a.decision) - rankWeight(b.decision);
-      return diff !== 0 ? diff : a.sample_id.localeCompare(b.sample_id);
-    });
-  }, [samplesOverview]);
+  useEffect(() => {
+    const strip = filmstripRef.current;
+    const selected = selectedRef.current;
+    if (!strip || !selected) return;
+    const stripBounds = strip.getBoundingClientRect();
+    const selectedBounds = selected.getBoundingClientRect();
+    if (selectedBounds.left < stripBounds.left) {
+      strip.scrollLeft += selectedBounds.left - stripBounds.left - 4;
+    } else if (selectedBounds.right > stripBounds.right) {
+      strip.scrollLeft += selectedBounds.right - stripBounds.right + 4;
+    }
+  }, [activeSample?.sample_id]);
 
-  const activeSample =
-    samplesById[selectedSampleId] ??
-    (orderedSamples[0] ? samplesById[orderedSamples[0].sample_id] : undefined);
-
-  if (!activeSample) {
-    return (
-      <div className="ws-panel rounded-lg p-6 text-sm text-[#DCEAF2]">
-        No sample data loaded for inspection.
-      </div>
-    );
-  }
+  if (!activeSample) return <p className="text-sm text-[#A9B8C5]">No sample images available.</p>;
 
   const f = activeSample.forensics;
+  const decision = activeSample.confidence_map.decision;
+  const flags = reviewFlags(f);
+  const review = [
+    ...(decision === 'VERIFIED_FOR_REVIEW' ? [] : [decisionLabels[decision]]),
+    ...flags,
+  ];
+  const checked = [
+    'Image container',
+    ...(f.spatial_tampering ? ['ELA and SRM overlays'] : []),
+    ...(f.patch_quality ? ['Patch quality and exposure'] : []),
+    ...(f.perceptual_hashes ? ['Perceptual hashes and near-duplicates'] : []),
+    ...(f.kinematics ? ['Flight checks on simulated telemetry'] : []),
+  ];
+  const credential = f.container.is_jpeg ? f.c2pa : null;
+  const unavailable = [
+    ...(!f.spatial_tampering ? ['ELA and SRM overlays'] : []),
+    ...(!f.patch_quality ? ['Patch quality and exposure'] : []),
+    ...(!f.perceptual_hashes ? ['Perceptual hashes'] : []),
+    ...(!f.kinematics ? ['Flight checks'] : []),
+  ];
+  const rawDigest = activeSample.lineage_nodes.find(({ node_type }) => node_type === 'RawArtifact')
+    ?.payload.digest as { sha256?: string; blake3?: string } | undefined;
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Sample Picker Sidebar */}
-      <aside
-        aria-label="Sample Picker"
-        className="ws-panel rounded-lg p-3 lg:col-span-3"
-      >
-        <div className="mb-2 flex items-center justify-between px-1">
-          <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
-            Samples ({orderedSamples.length})
-          </h2>
-          <span className="font-mono-tech text-[11px] text-[#8194A5]">Flagged first</span>
-        </div>
-        <div className="max-h-[760px] space-y-1.5 overflow-y-auto pr-1">
-          {orderedSamples.map((s) => {
-            const active = s.sample_id === activeSample.sample_id;
-            const dotClass =
-              s.decision === 'INSUFFICIENT_EVIDENCE'
-                ? 'bg-[#E35D5B]'
-                : s.decision === 'MANUAL_REVIEW_REQUIRED'
-                  ? 'bg-[#E6A74B]'
-                  : 'bg-[#18C29C]';
+    <div className="min-w-0 space-y-6">
+      <div>
+        <h2 className="font-display break-words text-xl font-semibold">{activeSample.sample_id}</h2>
+        <p className="mt-1 text-sm text-[#A9B8C5]">
+          {f.container.format_detected ?? 'Image'} · {f.container.width ?? '—'} × {f.container.height ?? '—'}
+          {' · '}{activeSample.predicted_label}
+        </p>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
+        <SplitCurtainViewer sample={activeSample} />
+        <ImageFindings review={review.slice(0, 4)} checked={checked} unavailable={unavailable} credential={credential} />
+      </div>
 
+      <section aria-label="Sample mission filmstrip" className="min-w-0 border-y border-white/10 py-4">
+        <h2 className="mb-2 font-display text-base font-semibold">Mission images</h2>
+        <div ref={filmstripRef} className="flex gap-2 overflow-x-auto px-1 py-1">
+          {orderedSamples.map((sample) => {
+            const selected = sample.sample_id === activeSample.sample_id;
             return (
               <button
-                key={s.sample_id}
+                key={sample.sample_id}
+                ref={selected ? selectedRef : undefined}
                 type="button"
-                onClick={() => onSelectSample(s.sample_id)}
-                className={`flex w-full items-center gap-2.5 rounded-md border p-2 text-left transition-colors ${
-                  active
-                    ? 'border-[#13C8E8]/60 bg-[#0E1722]'
-                    : 'border-[rgba(220,234,242,0.08)] bg-[#05090E] hover:border-[rgba(19,200,232,0.28)]'
-                }`}
+                aria-pressed={selected}
+                onClick={() => onSelectSample(sample.sample_id)}
+                className="w-[8rem] shrink-0 overflow-hidden rounded-md border border-white/10 bg-[#0B1016] text-left hover:border-[#13C8E8]/50 aria-pressed:border-[#13C8E8] aria-pressed:bg-[#13C8E8]/10"
               >
-                <img
-                  src={imageDataUri(s.thumbnail_rgb_b64)}
-                  alt={`Thumbnail for ${s.sample_id}`}
-                  className="h-9 w-12 flex-none rounded border border-[rgba(220,234,242,0.08)] object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="truncate font-mono-tech text-xs font-semibold text-[#DCEAF2]">
-                      {s.sample_id}
-                    </span>
-                    <span className={`h-2 w-2 flex-none rounded-full ${dotClass}`} aria-hidden="true" />
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-1 font-mono-tech text-[10px] text-[#8194A5]">
-                    <span className="truncate">{s.contributor_id}</span>
-                    {s.attack_tag ? (
-                      <span className="rounded bg-[#E35D5B]/15 px-1 text-[#E35D5B]">{s.attack_tag}</span>
-                    ) : (
-                      <span>{s.predicted_label}</span>
-                    )}
-                  </div>
-                </div>
+                <img src={imageDataUri(sample.thumbnail_rgb_b64)} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" />
+                <span className="block truncate px-2 pt-1.5 font-mono-tech text-xs font-semibold">{sample.sample_id}</span>
+                <span className="block px-2 pb-1.5 text-xs text-[#A9B8C5]">{selected ? 'Selected' : decisionLabels[sample.decision]}</span>
               </button>
             );
           })}
         </div>
-      </aside>
+      </section>
 
-      {/* Main Inspector Column */}
-      <div className="space-y-5 lg:col-span-9">
-        {/* Top Sample Header + Visual Canvas */}
-        <section className="ws-panel ws-corner-ticks rounded-lg p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(220,234,242,0.08)] pb-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-mono-tech text-base font-semibold text-[#DCEAF2]">
-                  {activeSample.sample_id}
-                </h2>
-                <DecisionBadge decision={activeSample.confidence_map.decision} />
-                {activeSample.attack_tag ? (
-                  <span className="rounded border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-2 py-0.5 font-mono-tech text-[11px] text-[#E35D5B]">
-                    Injected Vector: {activeSample.attack_tag}
-                  </span>
-                ) : null}
+      <details className="space-y-4 border-b border-white/10 pb-4">
+        <summary className="w-fit cursor-pointer font-display text-base font-semibold">Metadata and check details</summary>
+        <div className="space-y-2 text-sm text-[#A9B8C5] [overflow-wrap:anywhere]">
+          <p>Contributor {activeSample.contributor_id} · Source label {activeSample.label ?? 'Unavailable'}</p>
+          {activeSample.attack_tag && <p>Injected scenario · {activeSample.attack_tag}</p>}
+          {rawDigest?.sha256 && <p>SHA-256 <code className="font-mono-tech text-xs">{rawDigest.sha256}</code></p>}
+          {rawDigest?.blake3 && <p>BLAKE3 <code className="font-mono-tech text-xs">{rawDigest.blake3}</code></p>}
+          {credential && <p>C2PA check · {credential.detail}</p>}
+          {f.flags.length > 0 && (
+            <ul aria-label="All forensic flags" className="list-disc space-y-1 pl-4">
+              {f.flags.map((flag, index) => <li key={index}>{flag.severity} · {flag.code} · {flag.message}</li>)}
+            </ul>
+          )}
+        </div>
+        <section aria-label="Evidence policy assessments" className="divide-y divide-white/10 rounded-lg border border-white/10">
+          {AXIS_ORDER.map((axis) => {
+            const assessment = activeSample.confidence_map.axes[axis];
+            if (!assessment) return null;
+            return (
+              <div className="p-3 text-sm [overflow-wrap:anywhere]" key={axis}>
+                <h3 className="font-semibold">{AXIS_LABELS[axis].label} · {assessment.status} · {(assessment.score * 100).toFixed(0)}%</h3>
+                {assessment.triggered_gates.length > 0 && <p className="mt-1 text-[#A9B8C5]">{assessment.triggered_gates.join(', ')}</p>}
+                {assessment.reasons.map((reason, index) => <p key={index} className="mt-1 text-[#A9B8C5]">{reason}</p>)}
               </div>
-              <p className="mt-1 font-mono-tech text-xs text-[#8194A5]">
-                Contributor: <span className="text-[#DCEAF2]">{activeSample.contributor_id}</span> ·
-                UAV: <span className="text-[#DCEAF2]">{activeSample.uav_id}</span> · Label:{' '}
-                <span className="text-[#DCEAF2]">{activeSample.label ?? 'N/A'}</span> · Predicted:{' '}
-                <span className="text-[#13C8E8]">{activeSample.predicted_label}</span>
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5"
-                role="group"
-                aria-label="Forensic viewer mode"
-              >
-                {(
-                  [
-                    { id: 'split', label: 'Split Wipe' },
-                    { id: 'side-by-side', label: 'Side-by-Side' },
-                    { id: 'blend', label: 'Opacity Blend' },
-                  ] as const
-                ).map((modeOption) => {
-                  const active = viewMode === modeOption.id;
-                  return (
-                    <button
-                      key={modeOption.id}
-                      type="button"
-                      onClick={() => setViewMode(modeOption.id)}
-                      aria-pressed={active}
-                      className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-                        active
-                          ? 'bg-[#13C8E8]/20 text-[#13C8E8]'
-                          : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                      }`}
-                    >
-                      {modeOption.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                className="inline-flex rounded-md border border-[rgba(220,234,242,0.08)] bg-[#05090E] p-0.5"
-                role="group"
-                aria-label="Forensic overlay layer"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOverlayKind('ela')}
-                  aria-pressed={overlayKind === 'ela'}
-                  className={`rounded px-2.5 py-1 font-mono-tech text-xs ${
-                    overlayKind === 'ela'
-                      ? 'bg-[#E6A74B]/20 text-[#E6A74B]'
-                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                  }`}
-                >
-                  ELA Heatmap
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayKind('srm')}
-                  aria-pressed={overlayKind === 'srm'}
-                  className={`rounded px-2.5 py-1 font-mono-tech text-xs ${
-                    overlayKind === 'srm'
-                      ? 'bg-[#13C8E8]/20 text-[#13C8E8]'
-                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                  }`}
-                >
-                  SRM Residual
-                </button>
-              </div>
-
-              <button
-                type="button"
-                aria-pressed={hudEnabled}
-                onClick={() => setHudEnabled((v) => !v)}
-                className={`rounded border px-2.5 py-1 font-mono-tech text-xs transition-colors ${
-                  hudEnabled
-                    ? 'border-[#13C8E8]/45 bg-[#13C8E8]/12 text-[#13C8E8]'
-                    : 'border-[rgba(220,234,242,0.12)] bg-[#05090E] text-[#8194A5] hover:text-[#DCEAF2]'
-                }`}
-              >
-                HUD: {hudEnabled ? 'ON' : 'OFF'}
-              </button>
-            </div>
-          </div>
-
-          {/* CSI Split-Curtain Canvas Viewer */}
-          <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
-            <div className="xl:col-span-7">
-              <SplitCurtainViewer
-                sample={activeSample}
-                viewMode={viewMode}
-                overlayKind={overlayKind}
-                hudEnabled={hudEnabled}
-              />
-            </div>
-
-            {/* 5-Axis Evidence Confidence Map Card */}
-            <div className="ws-inset flex flex-col justify-between rounded-md p-3.5 xl:col-span-5">
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
-                  Sample 5-Axis Evidence Confidence Map
-                </h3>
-                <div className="mt-3 space-y-2.5">
-                  {AXIS_ORDER.map((ax) => {
-                    const assessment = activeSample.confidence_map.axes[ax];
-                    if (!assessment) {
-                      return null;
-                    }
-                    return (
-                      <div
-                        key={ax}
-                        className="ws-panel rounded p-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-medium text-[#DCEAF2]">
-                            {AXIS_LABELS[ax].label}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono-tech text-xs text-[#8194A5]">
-                              {(assessment.score * 100).toFixed(0)}%
-                            </span>
-                            <AxisStatusBadge status={assessment.status} />
-                          </div>
-                        </div>
-                        {assessment.triggered_gates.length > 0 ? (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {assessment.triggered_gates.map((g) => (
-                              <span
-                                key={g}
-                                className="rounded border border-[#E6A74B]/30 bg-[#0E1722] px-1.5 py-0.5 font-mono-tech text-[10px] text-[#E6A74B]"
-                              >
-                                {g}
-                              </span>
-                            ))}
-                          </div>
-                        ) : null}
-                        {assessment.reasons.length > 0 ? (
-                          <ul className="mt-1.5 space-y-0.5 text-[11px] text-[#8194A5]">
-                            {assessment.reasons.map((r, i) => (
-                              <li key={i} className="font-mono-tech leading-snug">
-                                {r}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {f.flags.length > 0 ? (
-                <div className="mt-3 rounded border border-[#E35D5B]/35 bg-[#E35D5B]/5 p-2.5">
-                  <div className="flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold text-[#E35D5B]">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Forensic Flags ({f.flags.length})
-                  </div>
-                  <ul className="mt-1 space-y-1 text-[11px] text-[#DCEAF2]">
-                    {f.flags.map((fl, i) => (
-                      <li key={i} className="font-mono-tech">
-                        [{fl.severity}] {fl.code}: {fl.message}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          </div>
+            );
+          })}
         </section>
-
-        {/* Detailed Signal Telemetry Panels */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {/* 1. Container & JPEG Integrity */}
           <section className="ws-panel rounded-lg p-4">
             <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
@@ -317,7 +151,7 @@ export function ForensicsInspectorTab({
                 {f.container.format_detected ?? 'UNKNOWN'} ({f.container.decode_ok ? 'OK' : 'ERR'})
               </dd>
               <dt className="text-[#8194A5]">Dimensions</dt>
-              <dd className="text-[#DCEAF2]">
+              <dd className="break-words text-[#DCEAF2]">
                 {f.container.width}×{f.container.height}×{f.container.channels} ({f.container.byte_size} B)
               </dd>
               <dt className="text-[#8194A5]">JPEG EOI Offset</dt>
@@ -343,10 +177,10 @@ export function ForensicsInspectorTab({
             </dl>
           </section>
 
-          {/* 2. Spatial Tampering (ELA + SRM) */}
+          {/* 2. ELA and SRM measurements */}
           <section className="ws-panel rounded-lg p-4">
             <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
-              <Layers className="h-3.5 w-3.5 text-[#E6A74B]" /> Spatial Tampering (ELA + SRM)
+              <Layers className="h-3.5 w-3.5 text-[#E6A74B]" /> ELA and SRM measurements
             </h3>
             {f.spatial_tampering ? (
               <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono-tech text-xs">
@@ -429,7 +263,6 @@ export function ForensicsInspectorTab({
             <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
               <Fingerprint className="h-3.5 w-3.5 text-[#13C8E8]" /> Perceptual Hash &amp; BK-Tree Matches
             </h3>
-            {f.c2pa && <p className="text-xs">C2PA {f.c2pa.status} · {f.c2pa.detail}</p>}
             {f.perceptual_hashes ? (
               <div className="space-y-2 font-mono-tech text-xs">
                 <div className="grid grid-cols-2 gap-2">
@@ -456,7 +289,7 @@ export function ForensicsInspectorTab({
                     </ul>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-[#18C29C]">No near-duplicate flood hits.</div>
+                  <div className="text-[11px] text-[#18C29C]">No near-duplicate matches.</div>
                 )}
               </div>
             ) : (
@@ -465,11 +298,11 @@ export function ForensicsInspectorTab({
           </section>
         </div>
 
-        {/* 5. UAV Kinematics & Telemetry Transitions */}
+
         <section className="ws-panel rounded-lg p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
-              <Compass className="h-3.5 w-3.5 text-[#13C8E8]" /> UAV Sensor Telemetry &amp; Trajectory Kinematics
+              <Compass className="h-3.5 w-3.5 text-[#13C8E8]" /> Simulated telemetry and flight checks
             </h3>
             {f.kinematics ? (
               <span
@@ -495,7 +328,7 @@ export function ForensicsInspectorTab({
               <div className="text-[10px] text-[#8194A5]">Altitude / Speed Max</div>
               <div className="text-[#DCEAF2]">
                 {activeSample.telemetry.alt_m.toFixed(1)}m ·{' '}
-                {f.kinematics?.max_observed_horiz_speed_mps.toFixed(1) ?? '0.0'} m/s
+                {f.kinematics?.max_observed_horiz_speed_mps.toFixed(1) ?? '—'} m/s
               </div>
             </div>
             <div>
@@ -520,7 +353,7 @@ export function ForensicsInspectorTab({
                     : 'text-[#DCEAF2]'
                 }
               >
-                {f.kinematics?.max_observed_jump_meters.toFixed(1) ?? '0.0'} m
+                {f.kinematics?.max_observed_jump_meters.toFixed(1) ?? '—'} m
               </div>
             </div>
             <div>
@@ -567,7 +400,7 @@ export function ForensicsInspectorTab({
             </div>
           ) : null}
         </section>
-      </div>
+      </details>
     </div>
   );
 }

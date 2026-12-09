@@ -1,4 +1,5 @@
 import exifr from 'exifr';
+import type { ImageForensicsReport } from '../types/aerialproof';
 import { blake3 } from 'hash-wasm';
 import { parseJpegContainer, type BrowserContainerReport } from './jpegContainer';
 
@@ -6,11 +7,11 @@ export const MAX_UPLOAD_BYTES = 52_428_800;
 export const MAX_DECODED_PIXELS = 100_000_000;
 export const MAX_PROCESS_DIMENSION = 1024;
 export interface LiveImageInspectionResult {
-  engine_source: 'browser_local' | 'local_python_fastapi';
+  engine_source: 'browser_local' | 'local_python_fastapi' | 'browser_pyodide_worker';
   filename: string;
   format: BrowserContainerReport['format'];
   sha256: string;
-  blake3: string;
+  blake3?: string;
   width: number;
   height: number;
   rgb_data_url: string;
@@ -22,7 +23,8 @@ export interface LiveImageInspectionResult {
   patch_sharpness: { p90: number; p50: number; sharp_fraction: number };
   exif: Record<string, unknown> | null;
   exif_status: 'present' | 'absent' | 'unreadable';
-  container: BrowserContainerReport;
+  container: BrowserContainerReport | ImageForensicsReport['container'];
+  forensics?: ImageForensicsReport;
   limitations: string[];
 }
 export class BrowserInspectionError extends Error { constructor(public code: string, message: string) { super(message); this.name='BrowserInspectionError'; } }

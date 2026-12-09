@@ -107,8 +107,8 @@ describe('TacticalFlightMap (Tab 1 Flight-Path & Spoof Vector Plot)', () => {
   });
 });
 
-describe('SplitCurtainViewer & ForensicsInspectorTab (Tab 2 CSI Lab)', () => {
-  it('defaults to Split Wipe mode at 50%, supports keyboard curtain movement, modes, and HUD toggle', () => {
+describe('Sample image inspection', () => {
+  it('identifies the sample and preserves keyboard comparison across the image layers', () => {
     const snap = loadSnapshot();
     const spliceOverview = snap.mission_detail.samples_overview.find((s) => s.attack_tag === 'splice');
     expect(spliceOverview).toBeTruthy();
@@ -123,13 +123,17 @@ describe('SplitCurtainViewer & ForensicsInspectorTab (Tab 2 CSI Lab)', () => {
       />,
     );
 
-    // Default mode is interactive Split Wipe at 50%
-    expect(screen.getByTestId('split-curtain-viewer')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.getByRole('button', { name: new RegExp(spliceSample.sample_id), pressed: true }).textContent).toContain('Selected');
+    expect(screen.getByText('C2PA · No credential detected')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
     const slider = screen.getByTestId('split-curtain-handle');
     expect(slider.getAttribute('aria-valuenow')).toBe('50');
 
-    const rgbLayer = screen.getByTestId('split-curtain-rgb-layer');
-    expect(rgbLayer.style.clipPath).toBe('inset(0 50% 0 0)');
+    const overlay = screen.getByTestId('forensic-overlay');
+    expect(overlay.style.clipPath).toBe('inset(0 0 0 50%)');
 
     // Keyboard wipe movements
     fireEvent.keyDown(slider, { key: 'ArrowRight' });
@@ -141,32 +145,54 @@ describe('SplitCurtainViewer & ForensicsInspectorTab (Tab 2 CSI Lab)', () => {
     fireEvent.keyDown(slider, { key: 'End' });
     expect(slider.getAttribute('aria-valuenow')).toBe('100');
 
-    // HUD visible by default with real telemetry & digest, toggles OFF cleanly
-    const hud = screen.getByTestId('csi-hud-overlay');
-    expect(hud.textContent).toContain('SHA256');
-    expect(hud.textContent).toContain('pHash');
-    expect(hud.textContent).toContain(spliceSample.uav_id);
+    fireEvent.click(screen.getByRole('button', { name: 'Noise residual (SRM)' }));
+    expect(screen.getByRole('slider', { name: 'Comparison split' }).getAttribute('aria-valuenow')).toBe('100');
+    expect(screen.getByTestId('forensic-overlay').getAttribute('alt')).toContain('Noise residual (SRM)');
 
-    fireEvent.click(screen.getByRole('button', { name: /HUD: ON/i }));
-    expect(screen.queryByTestId('csi-hud-overlay')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /HUD: OFF/i }));
-    expect(screen.getByTestId('csi-hud-overlay')).toBeTruthy();
+    const telemetry = screen.getByRole('button', { name: 'Simulated telemetry overlay' });
+    fireEvent.click(telemetry);
+    expect(screen.getByText(new RegExp(`Simulated telemetry · ${spliceSample.uav_id}`))).toBeTruthy();
+    fireEvent.click(telemetry);
+    expect(screen.queryByText(new RegExp(`Simulated telemetry · ${spliceSample.uav_id}`))).toBeNull();
 
-    // Switch between Split Wipe, Side-by-Side, and Opacity Blend
-    fireEvent.click(screen.getByRole('button', { name: 'Side-by-Side' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Side by side' }));
     expect(screen.getByTestId('side-by-side-viewer')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Blend' }));
+    expect(screen.getByRole('slider', { name: 'Overlay opacity' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Split' }));
+    expect(screen.getByTestId('split-curtain-handle')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Original' }));
+    expect(screen.queryByTestId('forensic-overlay')).toBeNull();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Opacity Blend' }));
-    expect(screen.getByTestId('opacity-blend-viewer')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Split Wipe' }));
-    expect(screen.getByTestId('split-curtain-viewer')).toBeTruthy();
+  it('shows credential failures distinctly and disables overlays without spatial results', () => {
+    const snapshot = loadSnapshot();
+    const sample = snapshot.samples['smp-000']!;
+    const unavailable = {
+      ...sample,
+      forensics: {
+        ...sample.forensics,
+        spatial_tampering: null,
+        c2pa: { status: 'invalid' as const, detail: 'C2PA reader reported invalid manifest' },
+      },
+    };
+    render(<ForensicsInspectorTab
+      samplesOverview={snapshot.mission_detail.samples_overview}
+      samplesById={{ ...snapshot.samples, [sample.sample_id]: unavailable }}
+      selectedSampleId={sample.sample_id}
+      onSelectSample={vi.fn()}
+    />);
+    expect(screen.getByText('C2PA · Credential check failed')).toBeTruthy();
+    expect(screen.queryByText('C2PA · No credential detected')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Error level (ELA)' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Noise residual (SRM)' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('allows direct pointer dragging inside stage bounds cleanly', () => {
     const snap = loadSnapshot();
     const first = Object.values(snap.samples)[0]!;
     render(<SplitCurtainViewer sample={first} initialSplitPct={30} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
     const stage = screen.getByTestId('split-curtain-stage');
     vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
       x: 0,

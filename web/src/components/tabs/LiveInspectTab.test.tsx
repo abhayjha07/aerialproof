@@ -19,6 +19,15 @@ describe('Live Inspect Tier 2 controls',()=>{
     mocks.runPyodide.mockImplementation(async(_bytes:string,_digest:string,onProgress:(p:{stage:string;percent:number;message:string})=>void)=>{onProgress({stage:'loading_runtime',percent:5,message:'Loading Pyodide…'});onProgress({stage:'ready',percent:100,message:'ready'});return {...fakeImage,engine_source:'browser_pyodide_worker'};});
     render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null}/>);
     const file=new File(['jpeg'], 'scene.jpg', {type:'image/jpeg'});Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('jpeg').buffer});fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'),{target:{files:[file]}});
+    expect(await screen.findByRole('heading', { name: 'scene.jpg' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
+    expect(screen.queryByText(/C2PA ·/)).toBeNull();
+    expect(screen.queryByText('Bundle integrity verified')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
+    const comparison = screen.getByRole('slider', { name: 'Comparison split' });
+    fireEvent.change(comparison, { target: { value: '27' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Noise residual (SRM)' }));
+    expect((screen.getByRole('slider', { name: 'Comparison split' }) as HTMLInputElement).value).toBe('27');
     fireEvent.click(await screen.findByRole('button',{name:'Run Full Engine (Pyodide)'}));
     await waitFor(()=>expect(mocks.runPyodide).toHaveBeenCalledTimes(1));expect(await screen.findByText(/Pyodide runtime cached/)).toBeTruthy();
     fireEvent.click(screen.getByText('Analysis engine'));
