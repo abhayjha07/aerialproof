@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "aerialproof"
 version = "0.1.0"
 description = "Tamper-evident evidence integrity and cryptographic provenance workbench for drone-based intelligence imagery"
-readme = "SPEC.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.6,<3.0",

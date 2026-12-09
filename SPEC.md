@@ -2,7 +2,12 @@
 
 **Tamper-Evident Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
 
-Version: `0.1.0` (Milestone 1 — Cryptographic Core, Provenance DAG, Custody Ledger & Offline Verifier)
+Baseline Specification (`0.1.0`, Milestone 1) · See [README.md](README.md) for current usage and [docs/STATUS.md](docs/STATUS.md) for current implementation and verification status.
+
+> **Document Scope:** This file preserves the original **Milestone 1** technical reference.
+> - **Section 4** defines the original Milestone 1 cryptographic core (dual SHA-256/BLAKE3 digests, RFC 8785 JCS, Ed25519 key formatting and SPKI `key_id`, RFC 6962 Merkle proofs, DAG rules, `.aproof` v1 layout, and SQLite v1 custody chaining).
+> - **Sections 1–3** preserve the original multi-milestone architecture and threat-model roadmap (including forward-looking concepts such as PRNU/CFA and solar shadow geometry that are not implemented detectors, and early policy labels superseded by `VERIFIED_FOR_REVIEW`, `MANUAL_REVIEW_REQUIRED`, and `INSUFFICIENT_EVIDENCE`).
+> - Subsequent hardening and shipped protocols — including `aerialproof/v1/<context>\0` signature domain separation, `key_manifest.json`, `.aproof` v2 manifest inventories and ZIP bounds, `custody_events` v2 framing, optional RFC 3161 TSA anchors, `TrainingCorpusInventory` corpus provenance, and current capability gaps — are documented in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/STATUS.md](docs/STATUS.md), and [README.md](README.md).
 
 ---
 
