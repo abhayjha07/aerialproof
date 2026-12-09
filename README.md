@@ -1,116 +1,79 @@
 # AerialProof
 
-**Tamper-Evident Evidence Integrity & Cryptographic Provenance Workbench for Drone-Based Intelligence Imagery**
+How can a reviewer check whether an aerial image’s processing history has changed since it was signed? AerialProof lets you inspect imagery, record processing steps as signed, linked records, and verify a portable `.aproof` evidence bundle in a browser or with a Python CLI.
 
-AerialProof is a defense- and humanitarian-grade telemetry, imagery, dataset, ONNX model, and provenance auditing system. It binds every stage of an uncrewed aerial vehicle (UAV) intelligence pipeline — from raw sensor capture through image forensics, OOD/distribution-shift auditing, ONNX model identity & stress-testing, analyst review, and final reporting — into an offline-verifiable cryptographic chain of custody.
-
-> **Audit Scope Notice:** AerialProof outputs analytical **software evidence assurance statuses** (`VERIFIED_FOR_REVIEW`, `MANUAL_REVIEW_REQUIRED`, `INSUFFICIENT_EVIDENCE`). It does **not** certify tactical accuracy, flight safety, or operational intelligence readiness.
-
-## Claims vs. Evidence vs. Limits
-
-| Claim | Test / File Proving It | Known Limit |
-|---|---|---|
-| `.aproof` edits are checked against content hashes, signatures, and Merkle proofs | [`engine/crypto/bundle.py`](engine/crypto/bundle.py), [`tests/test_crypto.py`](tests/test_crypto.py), [`tests/test_provenance.py`](tests/test_provenance.py) | The demo has no external timestamp anchor; see [Threat Model](docs/THREAT_MODEL.md). |
-| `engine/` stays free of web framework imports | [`tests/test_api.py`](tests/test_api.py), [`engine/`](engine/) | Does not make the full API or deployment air-gapped. |
-| Five assurance axes and scope limitations are returned by policy evaluation | [`engine/policy/evaluator.py`](engine/policy/evaluator.py), [`tests/test_policy.py`](tests/test_policy.py) | Policy statuses are software evidence assessments, not operational certification. |
-| Statistical image, dataset, and contributor signals are computed | [`engine/forensics/`](engine/forensics/), [`engine/dataset/`](engine/dataset/), [`tests/test_forensics.py`](tests/test_forensics.py), [`tests/test_dataset.py`](tests/test_dataset.py) | Heuristics depend on reference data and active thresholds; they are not guaranteed against adaptive inputs. |
-| Model identity, canary, calibration, perturbation, and patch-sensitivity diagnostics are available | [`engine/model_audit/`](engine/model_audit/), [`tests/test_model_audit.py`](tests/test_model_audit.py) | Patch-sensitivity and SVD checks are empirical diagnostics and do not prove a model benign or backdoor-free. |
-| Benchmark separates deterministic integrity guarantees from statistical detection baselines | [`engine/attacks/benchmark.py`](engine/attacks/benchmark.py), [`tests/test_attacks_benchmark.py`](tests/test_attacks_benchmark.py), [`web/src/components/tabs/BenchmarkPolicyTab.tsx`](web/src/components/tabs/BenchmarkPolicyTab.tsx) | Statistical results are single-seed synthetic checks; multi-seed curves, AUROC, and bootstrap 95% CIs are pending Phase 5. |
-| Browser verification uses Python-exported bundle artifacts | [`web/src/lib/cryptoVerify.ts`](web/src/lib/cryptoVerify.ts), [`web/src/lib/cryptoVerify.test.ts`](web/src/lib/cryptoVerify.test.ts), [`api/export_static_snapshot.py`](api/export_static_snapshot.py) | Browser WebCrypto support and key trust remain deployment responsibilities. |
-
-See the full [Threat Model](docs/THREAT_MODEL.md) for protected assets, adversaries, and non-goals.
-
----
-
-## Core Architecture & Design Invariants
-
-```text
-aerialproof/
-├── engine/                     # 100% pure Python assurance engine (zero web imports)
-│   ├── crypto/                 # Dual SHA-256/BLAKE3, RFC 8785 JCS, Ed25519, RFC 6962 Merkle, .aproof bundles
-│   ├── provenance/             # Cycle-free content-addressed ProvenanceDAG + SQLite WAL CustodyLedger
-│   ├── forensics/              # JPEG EOI/DQT, ELA, SRM noise residuals, pHash/dHash BK-Tree, UAV kinematics
-│   ├── dataset/                # Ledoit-Wolf Mahalanobis + k-NN cosine OOD, MMD²/PSI shift, Confident Learning, Beta trust
-│   ├── model_audit/            # ONNX identity, calibration, perturbation & patch-sensitivity diagnostics
-│   ├── policy/                 # Declarative YAML Policy-as-Code + uncoupled 5-Axis Evidence Confidence Map & triage ranking
-│   └── attacks/                # Seeded injectors, 6-stage MissionRunner & separated benchmark suites
-├── cli/                        # `aerialproof-verify` offline air-gapped `.aproof` verifier CLI
-├── api/                        # FastAPI service layer delegating to `engine/` + static demo snapshot exporter
-├── web/                        # Vite + React 19 + TypeScript forensic workbench + real browser WebCrypto/Ed25519 verifier
-├── tests/                      # Unit, property-based (Hypothesis), benchmark, and API tests
-├── SPEC.md                     # Technical & cryptographic specification
-└── netlify.toml                # Zero-backend static SPA deployment config
-```
-
-### Non-Negotiable Invariants
-1. **Air-Gapped Pure Engine (`engine/`)**: Zero FastAPI, Starlette, Uvicorn, Flask, or HTTP framework dependencies inside `engine/`.
-2. **Cross-Language Cryptographic Parity**: RFC 8785 JSON Canonicalization (UTF-16 code-unit key sorting, finite ES2015 numbers), Ed25519 signatures over `node_hash`, and RFC 6962 domain-separated Merkle trees (`0x00` leaf, `0x01` internal) execute identically in both Python (`engine/crypto/`) and browser TypeScript (`web/src/lib/cryptoVerify.ts` via Web Crypto + `@noble/ed25519`).
-3. **5-Axis Uncoupled Assurance**: Evaluation axes (`data_integrity`, `metadata_quality`, `image_quality`, `model_reliability`, `provenance`) never mask failures behind a single blended scalar score.
-4. **Dual-Mode Frontend**: Automatically connects to local FastAPI (`LIVE ENGINE` mode) when running locally, or falls back seamlessly to the self-contained signed static snapshot (`STATIC DEMO` mode with real client-side cryptographic verification & tamper simulation) on Netlify/static hosting.
-
----
-
-## Six-Stage Pipeline Overview
-
-1. **Stage 1 — Ingestion & Custody**: Streaming `SHA-256` + `BLAKE3` hashing, signed `RawArtifact` & `ModelRegistration` DAG nodes, and hash-chained SQLite WAL `CustodyLedger` (`custody_events`).
-2. **Stage 2 — Image Forensics & Kinematics**: JPEG SOI/DQT/EOI structural validation (trailing payload detection), Error Level Analysis (`ELA`), Spatial Rich Model (`SRM`) high-pass block residuals & excess kurtosis, UAV patch sharpness (`p90` Laplacian variance, Tenengrad, FFT high-freq ratio), 64-bit `pHash`/`dHash` with BK-Tree duplicate clustering, and UAV telemetry kinematic bounds + timestamp monotonicity.
-3. **Stage 3 — Dataset, OOD & Contributor Trust**: Ledoit-Wolf regularized Mahalanobis distance + 5-NN cosine OOD scoring, unbiased RBF `MMD²` permutation testing + per-feature radiometric `PSI`, Confident Learning joint-matrix label flip detection, and conjugate Beta-Binomial contributor quarantine tracking.
-4. **Stage 4 — ONNX Model Assurance**: Canonical ONNX AST + nested subgraph hashing, initializer digests & preprocess binding (`composite_model_id`), canary lockfile drift checks, calibration metrics, UAV perturbation stress testing, and patch-sensitivity / spectral SVD heuristics. These diagnostics do not prove model benignity.
-5. **Stage 5 — Portable Evidence Bundle**: Cycle-free `ProvenanceDAG` export into `.aproof` ZIP archives with `manifest.json`, `bundle.sig`, `dag_nodes.json`, RFC 6962 `merkle_proofs.json`, and `public_key.pem`.
-6. **Stage 6 — Policy-as-Code & Forensic Workbench**: Versioned YAML policy (`engine/policy/default_policy.yaml`) driving hard/review/pass gating, risk-prioritized triage queues, interactive overlay inspection, provenance tamper lab, and separated benchmark suites.
-
----
+**Signing begins at software ingestion.** Camera origin, capture time and the truth of the scene require independent evidence. The sample mission combines [attributed photographs](assets/demo_uav/ATTRIBUTION.md) with **simulated telemetry** and deliberately introduced changes. [Threat model](docs/THREAT_MODEL.md)
 
 ## Quick Start
 
-### 1. Python Backend, CLI & Test Suite
+Choose either path. Start in the repository root on macOS or Linux. Installation needs access to package registries or a populated package cache. Both paths use the [checked-in sample files](web/public/demo/).
 
-```bash
-# Activate virtualenv (Python 3.14 / 3.11+)
-source .venv/bin/activate
+### A. Browser workspace
 
-# Run full pytest + Hypothesis property-based suite (46 tests)
-.venv/bin/pytest -v --hypothesis-show-statistics
-
-# Offline air-gapped verification of the exported demo bundle
-.venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof \
-  --pubkey web/public/demo/public_key.pem --json
-
-# Regenerate static snapshot + .aproof bundle + public key into web/public/demo/
-.venv/bin/python -c "from pathlib import Path; from api.export_static_snapshot import export_demo_snapshot; export_demo_snapshot(Path('web/public/demo'), seed=42)"
-
-# Start Live Engine API server (http://127.0.0.1:8000)
-.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000
-```
-
-### 2. Frontend Workbench & Cross-Language Crypto Tests (`web/`)
+Use Node.js 22 or newer with npm and a current browser. The walkthrough was tested in Chrome with Node.js 26.6.0 and npm 11.18.0. Leave the local API stopped so the workspace opens the checked-in snapshot. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace prefers its missions. [Startup behavior](web/src/lib/dataClient.ts)
 
 ```bash
 cd web
-npm install
-
-# Run TypeScript check, Vitest cross-language crypto + UI tests, and production bundle build
-npm run typecheck
-npm run test
-npm run build
-
-# Start Vite dev server (connects to FastAPI Live Engine if running, or falls back to Static Demo)
-npm run dev
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5187 --strictPort
 ```
 
----
+Open [http://127.0.0.1:5187/](http://127.0.0.1:5187/). If the port is busy, choose another port and open the URL Vite prints. Stop Vite with Ctrl+C.
 
-## Benchmark Suites
+- **Explore a sample mission** opens mission triage. Select **Image forensics** to inspect a frame. Flight paths and kinematic findings use simulated telemetry.
+- **Inspect image** → **Choose image** opens a local JPEG, PNG or WebP. Try `assets/demo_uav/urban_01_ontario_interchange.jpg`. This standalone inspection produces diagnostics. The mission pipeline creates signed processing records.
+- **Verify evidence bundle** → **Load sample bundle** checks the included archive. Expect **Bundle integrity verified**, 100 verified node hashes, 100 verified node signatures, 100/100 Merkle proofs and a timestamp anchor of **absent**.
 
-The benchmark report and Tab 6 show distinct suites with per-scenario sample counts (`n`):
+Select **AerialProof** at the top left to return home between tasks. These steps use the default browser engine and need no Python server. [Browser verifier](web/src/lib/bundleUpload.ts) · [Sample verification tests](web/src/lib/bundleUpload.test.ts)
 
-### Deterministic Guarantees (By Construction)
+### B. Python CLI
 
-`post_hoc_report_tamper`, `silent_model_swap`, `trailing_bytes`, and `telemetry_hash_tamper`. Detection at `1.000` is expected for these integrity checks by construction.
+Use Python 3.11+ with `venv` and pip. The commands below were tested with Python 3.14.3. The included sample verifies offline after installation. Bundles with an RFC 3161 timestamp additionally require an `openssl` executable on `PATH` with the `ts` and `cms` commands. [Package and CLI declarations](pyproject.toml)
 
-### Statistical Detection (Synthetic Baseline — Curves & CIs Pending Phase 5)
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
+```
 
-`splice`, `telemetry_spoof`, `near_dup_flood`, `ood_injection`, and `label_flip`. These are single-seed synthetic baseline checks; multi-seed curves, AUROC, and bootstrap 95% CIs are pending Phase 5. No unqualified aggregate F1 claim is made.
+Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anchor_status` of `absent`. The bundle signature, DAG integrity and Merkle proof fields should all be true, with an empty `failures` list. A rejected bundle returns exit code **1**. The accompanying demo PEM checks that the archive matches the key shipped in this checkout. [CLI entry point](cli/verify.py) · [Python verifier](engine/crypto/bundle.py)
+
+## 90-second walkthrough
+
+1. **0–30 seconds.** Open the sample mission and select **Image forensics**. Choose a thumbnail, switch from **Original** to **Error level (ELA)**, and drag the divider. Switch to **Noise residual (SRM)**. Use compression differences and noise patterns to guide manual review. Neither overlay establishes manipulation or authenticity.
+2. **30–60 seconds.** Open **Provenance**. Wait for the initial chain check, then choose **Mutate Confidence**. The simulation changes a record in a copy. Inspect the reported integrity failure and the affected links. [Simulation code](web/src/lib/cryptoVerify.ts)
+3. **60–90 seconds.** Return home and choose **Verify evidence bundle** → **Load sample bundle**. Compare the original archive’s successful verification with the simulation. Point out the absent timestamp. If you prepared the CLI, compare its output with the browser’s checks.
+
+## Verification and trust
+
+- **Browser.** The single-signer profile expects the bundle and every node to use the same Ed25519 key. The browser checks the manifest against the embedded key, compares payload paths, lengths, SHA-256 and BLAKE3 digests, and checks node signatures, graph links, signed tree heads and Merkle proofs. This establishes internal consistency. Anyone can generate a key and sign their own records. [Manifest and node checks](web/src/lib/cryptoVerify.ts)
+- **Independent key.** Supply a PEM obtained through a trusted channel with `--pubkey` to require a match to the expected signer. The Python verifier also supports separate actor keys authorized by the bundle signer. Use the CLI for multi-actor bundles. [Multi-actor test](tests/test_provenance.py#L498)
+- **Timestamps.** An optional RFC 3161 response covers the signed tree head. The browser reports presence as unverified. For a well-formed matching timestamp, the CLI reports `anchor present, not verified offline` without a trusted CA. With `--tsa-ca CA.pem`, `VERIFIED_OFFLINE` requires the imprint, signature, TSA purpose, validity and chain checks to pass. Invalid timestamps fail verification. The offline policy excludes revocation checks. A trusted timestamp concerns the recorded head, independently of camera capture time. [Verifier](engine/crypto/anchoring.py) · [Local TSA tests](tests/test_anchoring.py)
+- **C2PA.** Python scans JPEG APP11 markers for JUMBF indicators. A missing credential is informational. An indicator alone yields `present_unvalidated`. The optional reader requires a local trust file via `AERIALPROOF_C2PA_CA` and a trusted embedded active manifest for `validated`. Malformed input or a failed validation can yield `invalid`. The SDK integration test uses a reader double, so real credential validation remains unverified by that test. [Reader](engine/forensics/c2pa_ingest.py) · [Tests](tests/test_c2pa_ingest.py)
+
+## Engineering evidence
+
+- **Concurrent custody.** Eight independent writers each append 200 events. The test checks all 1,600 sequence numbers, hash links, signed checkpoints and the complete chain. SQLite serializes appends. Detecting a truncated or replaced local history requires an independently retained checkpoint. [Ledger](engine/provenance/ledger.py) · [Concurrency test](tests/test_provenance.py#L597)
+- **Shared cryptographic vectors.** Python and TypeScript exercise [common fixtures](tests/vectors/) for JSON canonicalization, Ed25519 signatures, Merkle proofs and key lifecycle checks. These cover shared operations within the signing profiles described above. [Python tests](tests/test_crypto_interop_vectors.py) · [Browser tests](web/src/lib/cryptoInterop.test.ts)
+- **Mission export.** The [mission runner](engine/attacks/pipeline.py) records dependencies in a directed acyclic graph (DAG). The [exporter](engine/crypto/bundle.py) verifies the DAG, constructs proofs and signs a version 2 inventory. It covers every payload except the manifest and its own signature. The archive records source digests. Checking an external photograph against a recorded digest requires the original bytes.
+
+## Development
+
+From the repository root, use the CLI environment above for optional development tasks. For frontend checks, complete the browser install first. The Python dependency ranges are in [pyproject.toml](pyproject.toml). The frontend uses [package-lock.json](web/package-lock.json).
+
+```bash
+.venv/bin/python -m pip install '.[dev]'
+.venv/bin/pytest -v
+npm --prefix web run typecheck
+npm --prefix web run test
+npm --prefix web run build
+```
+
+Run `.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8000` to use the local API. Run `.venv/bin/python -m api.export_static_snapshot` from the repository root to generate a fresh snapshot, bundle and demo-only public key in `dist/demo_snapshot/`. Each export generates a new signing key. [Snapshot exporter](api/export_static_snapshot.py)
+
+### Benchmark scope
+
+The [benchmark suite](engine/attacks/benchmark.py) separates deterministic integrity checks from statistical image, dataset and telemetry diagnostics. The statistical results use seeded synthetic scenarios. They provide no field accuracy estimate. [Benchmark tests](tests/test_attacks_benchmark.py)
 
 ## API Endpoints (`api/app.py`)
 
@@ -121,7 +84,7 @@ The benchmark report and Tab 6 show distinct suites with per-scenario sample cou
 | `GET` | `/api/missions` | List executed missions in memory/store |
 | `POST` | `/api/missions/run-demo` | Execute 6-stage mission with selectable attack vectors |
 | `GET` | `/api/missions/{mission_id}` | 5-axis policy report, dataset audit, timings & sample overview |
-| `GET` | `/api/missions/{mission_id}/samples/{sample_id}` | Per-sample telemetry, forensics, RGB/ELA/SRM PNGs & lineage |
+| `GET` | `/api/missions/{mission_id}/samples/{sample_id}` | Per-sample telemetry, forensics, RGB/ELA/SRM previews & lineage |
 | `GET` | `/api/missions/{mission_id}/dag` | `ProvenanceDAG`, RFC 6962 `merkle_proofs`, Ed25519 pubkey & status |
 | `GET` | `/api/missions/{mission_id}/model-audit` | ONNX identity, diff, canary, calibration, perturbation & SVD probes |
 | `POST` | `/api/missions/{mission_id}/tamper-simulate` | Non-destructive cloned `.aproof` attack & diff report |
@@ -131,7 +94,7 @@ The benchmark report and Tab 6 show distinct suites with per-scenario sample cou
 
 ## Static Hosting & Optional Remote Engine
 
-The Vite workbench can be hosted as static files on Netlify. Tier 1 image and bundle checks run in the browser; Tier 2 Pyodide starts only after the analyst chooses **Run Full Engine (Pyodide)**. The pinned Pyodide runtime and its package wheels are fetched from the official Pyodide CDN on first use, while AerialProof's engine zip and ONNX protobuf module are served from `web/public/pyodide/` and SHA-256 checked against the generated manifest. Image and model bytes remain in the browser unless the analyst explicitly enables Remote Engine. ONNX external tensor data and custom operator libraries are rejected or left unloaded.
+The Vite workbench can be hosted as static files on Netlify. Tier 1 image and bundle checks run in the browser; Tier 2 Pyodide starts only after the analyst chooses **Run Full Engine (Pyodide)**. The pinned Pyodide runtime and its package wheels are fetched from the official Pyodide CDN on first use, while AerialProof's engine zip and ONNX protobuf module are served from `web/public/pyodide/` and SHA-256 checked against the generated manifest. Browser analysis keeps files on the device. Choosing a local Python or remote API engine sends files to that server. ONNX external tensor data and custom operator libraries are rejected or left unloaded.
 
 Regenerate the engine bundle after changing Python sources:
 
@@ -148,19 +111,4 @@ The Pyodide parity harness distinguishes native adapter checks from real WASM ex
 .venv/bin/python scripts/check_pyodide_parity.py --runtime-dir /path/to/node_modules/pyodide
 ```
 
-It compares image and model SHA-256/BLAKE3 values, JPEG marker offsets, ONNX graph identity, and weight identity exactly. ELA block ratio, SRM inconsistency ratio, and p90 sharpness allow up to 35% relative variance because JPEG re-encoding and image-kernel implementations differ between native OpenCV and the Pyodide WASM build. The current real-runtime run loads Pyodide 0.27.7 and its package wheels from the official CDN; the deterministic pytest adapter tests do not depend on CDN access.
-
----
-
-## Known Analytical Limitations
-
-- **Empirical Heuristic Detectors:** ELA/SRM residuals, patch-hijack sensitivity probes, and SVD spectral checks raise assurance scrutiny and require manual analyst review, rather than offering mathematical immunity against adaptive white-box attacks or distributed backdoors.
-- **Pre-Capture Analog Gap:** Digital signatures and container integrity bind data from sensor capture onward; physical staging, optical spoofing, or sensor fabrication prior to signing cannot be ruled out cryptographically.
-- **Domain Assumptions:** OOD, MMD², and PSI baseline gates assume reference calibration datasets reflect valid operational operating conditions.
-- **Synthetic Harness Scope:** Precision, recall, and latency metrics reported in the built-in benchmark come from AerialProof's seeded synthetic FloodNet-style evaluation suite.
-
-### Phase 1B evidence formats
-
-Version 2 bundles bind every payload path, byte length, SHA-256 and BLAKE3 to the signed manifest. Provide an independently trusted signer PEM to establish signer identity and `--tsa-ca CA.pem` to verify an optional embedded timestamp offline. The checked-in public key is demo-only and is regenerated with the demo. See [verification policy and migration](docs/THREAT_MODEL.md), [bundle verifier](engine/crypto/bundle.py), [archive tests](tests/test_bundle_fuzz.py), and [offline timestamp tests](tests/test_anchoring.py).
-
-JPEG ingestion records embedded C2PA indicators and reader results in the signed forensic audit. Missing credentials annotate the provenance assessment without changing its score. See [reader policy](engine/forensics/c2pa_ingest.py) and [integration tests](tests/test_c2pa_ingest.py).
+The real-runtime check requires a local Pyodide distribution and access to its package wheels. See the [parity harness](scripts/check_pyodide_parity.py) for the comparison policy and the [adapter tests](tests/test_pyodide_parity.py) for offline coverage.
