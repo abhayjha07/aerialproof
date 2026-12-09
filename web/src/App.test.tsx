@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import Lightfall from './components/backgrounds/Lightfall';
+import * as browserForensics from './lib/browserForensics';
 import { parseEd25519SpkiPem } from './lib/cryptoVerify';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,28 +57,91 @@ describe('Lightfall WebGL 2 Resilience & Static Fallback', () => {
 });
 
 describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
-  it('opens image inspection and retains the existing upload validation', async () => {
-    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
-    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-      if (url.includes('/api/health')) return Promise.reject(new Error('Simulated offline backend'));
-      if (url.endsWith('demo_snapshot.json')) {
-        return Promise.resolve(new Response(snapshotText, { status: 200, headers: { 'Content-Type': 'application/json' } }));
-      }
-      return Promise.reject(new Error(`Unexpected fetch URL in test: ${url}`));
-    });
-
+  it('starts static discovery without a mission request and inspects a local file independently', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Simulated offline backend'));
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Inspect image' }));
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['http://127.0.0.1:8000/api/health']);
 
-    expect(await screen.findByRole('heading', { name: 'Inspect image' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect image' }));
+    expect(screen.getByRole('heading', { name: 'Inspect image' })).toBeTruthy();
     expect(screen.getByText(/Browser analysis keeps files on this device/)).toBeTruthy();
     expect(screen.getByText('Drop an image here')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Choose image' })).toBeTruthy();
+
     const invalidFile = new File(['not an image'], 'invalid.jpg', { type: 'image/jpeg' });
     Object.defineProperty(invalidFile, 'arrayBuffer', { value: async () => new TextEncoder().encode('not an image').buffer });
     fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [invalidFile] } });
     expect((await screen.findByRole('alert')).textContent).toContain('Select a JPEG, PNG, or WebP image.');
+    // JSDOM has no native image decoder or canvas. Mock the browser engine's output.
+    const sample = JSON.parse(readFileSync(DEMO_SNAPSHOT_PATH, 'utf8')).samples['smp-000'];
+    const inspect = vi.spyOn(browserForensics, 'inspectImageInBrowser').mockResolvedValueOnce({
+      engine_source: 'browser_local',
+      filename: 'local.jpg',
+      format: 'JPEG',
+      sha256: 'a'.repeat(64),
+      blake3: 'b'.repeat(64),
+      width: 640,
+      height: 480,
+      rgb_data_url: 'data:image/jpeg;base64,AA==',
+      ela_data_url: 'data:image/png;base64,AA==',
+      srm_data_url: 'data:image/png;base64,AA==',
+      ela_label: 'Approximate browser ELA',
+      ela_block_max_to_median_ratio: 1,
+      srm_noise_inconsistency_ratio: 1,
+      patch_sharpness: { p90: 0, p50: 0, sharp_fraction: 0 },
+      exif: null,
+      exif_status: 'absent',
+      container: sample.forensics.container,
+      limitations: [],
+    });
+    const localFile = new File(['fixture'], 'local.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [localFile] } });
+    expect(await screen.findByRole('heading', { name: 'local.jpg' })).toBeTruthy();
+    expect(inspect).toHaveBeenCalledWith(localFile);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['http://127.0.0.1:8000/api/health']);
+  });
+
+  it('retries the snapshot after a failed load', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('Simulated offline backend'))
+      .mockResolvedValueOnce(new Response('Temporary failure', { status: 503 }))
+      .mockResolvedValueOnce(new Response(readFileSync(DEMO_SNAPSHOT_PATH, 'utf8')));
+    render(<App />);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('HTTP 503');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry loading sample mission' }));
+
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'http://127.0.0.1:8000/api/health', './demo/demo_snapshot.json', './demo/demo_snapshot.json',
+    ]);
+  });
+
+  it('shares one in-flight sample load and keeps a late response out of file inspection', async () => {
+    let finishSnapshot!: (response: Response) => void;
+    const pendingSnapshot = new Promise<Response>(resolve => { finishSnapshot = resolve; });
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('Simulated offline backend'))
+      .mockReturnValueOnce(pendingSnapshot);
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('Loading sample mission…')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Image forensics' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AerialProof home' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AerialProof home' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verify evidence bundle' }));
+    await act(async () => finishSnapshot(new Response(readFileSync(DEMO_SNAPSHOT_PATH, 'utf8'))));
+    expect(screen.getByRole('heading', { name: 'Verify evidence bundle' })).toBe(document.activeElement);
+    expect(screen.getByRole('tab', { name: 'File inspection', selected: true })).toBeTruthy();
+    expect(screen.queryByText('Risk-Prioritized Human Triage Queue')).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Mission triage' }));
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('opens bundle verification even when mission data is unavailable', () => {
@@ -207,7 +271,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     cleanup();
     window.sessionStorage.clear();
     vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8000');
-    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+    const liveFetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (url === 'http://127.0.0.1:8000/api/health') {
         return Promise.resolve(
@@ -217,7 +281,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
               engine_pure_python: true,
               policy_version: snap.policy.policy_version,
               policy_digest: snap.policy_digest,
-              mission_count: 1,
+              mission_count: 0,
             }),
             { status: 200 },
           ),
@@ -229,7 +293,10 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
         );
       }
       if (url === 'http://127.0.0.1:8000/api/missions') {
-        return Promise.resolve(new Response(JSON.stringify([snap.mission_summary]), { status: 200 }));
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+      }
+      if (url === 'http://127.0.0.1:8000/api/missions/run-demo') {
+        return Promise.resolve(new Response(JSON.stringify(snap.mission_summary), { status: 200 }));
       }
       const mId = snap.mission_summary.mission_id;
       if (url === `http://127.0.0.1:8000/api/missions/${mId}`) {
@@ -252,11 +319,23 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
       return Promise.reject(new Error(`Unexpected live fetch URL: ${url}`));
     });
 
+    liveFetch.mockClear();
     render(<App />);
+    expect(liveFetch.mock.calls.map(([url]) => url)).toEqual(['http://127.0.0.1:8000/api/health']);
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect image' }));
+    await waitFor(() => expect(screen.getByTestId('workspace-status').textContent).toContain('API connected'));
+    expect(liveFetch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Analysis engine'));
+    expect(screen.getByRole('button', { name: 'Local Python' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Use Remote Engine', pressed: false })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'AerialProof home' }));
     fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
-    await waitFor(() => {
-      expect(screen.getByTestId('workspace-status').textContent).toContain('API connected');
-    });
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    const created = liveFetch.mock.calls.filter(([url]) => String(url).endsWith('/api/missions/run-demo'));
+    expect(created).toHaveLength(1);
+    expect(created[0]?.[1]?.method).toBe('POST');
+    expect(liveFetch.mock.calls.some(([url]) => String(url).endsWith('/demo_snapshot.json'))).toBe(false);
   });
 });
 

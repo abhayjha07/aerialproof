@@ -1,6 +1,6 @@
 import { Activity, Cpu, Download, FileSearch, GitBranch, Map, Play, ShieldCheck, TableProperties } from 'lucide-react';
 import { useRef, useState } from 'react';
-import type { ActiveWorkspaceData } from '../lib/dataClient';
+import type { ActiveWorkspaceData, WorkspaceConnection } from '../lib/dataClient';
 
 const WORKBENCH_TABS = [
   { id: 'triage', label: 'Mission triage', icon: Map },
@@ -19,6 +19,7 @@ const control = 'min-h-10 rounded-md border border-white/15 bg-[#111923] px-3 te
 
 export function WorkbenchHeader({
   workspace,
+  connection,
   activeTab,
   titleOverride,
   onSelectTab,
@@ -28,6 +29,7 @@ export function WorkbenchHeader({
   busyAction,
 }: {
   workspace: ActiveWorkspaceData | null;
+  connection: WorkspaceConnection | null;
   activeTab: WorkbenchTabId;
   titleOverride?: string;
   onSelectTab: (tab: WorkbenchTabId) => void;
@@ -56,7 +58,7 @@ export function WorkbenchHeader({
               <ShieldCheck className="h-5 w-5 text-[#13C8E8]" aria-hidden="true" />
               AerialProof
             </button>
-            <WorkspaceStatusBadge workspace={workspace} />
+            <WorkspaceStatusBadge connection={connection} />
           </div>
 
           <nav aria-label="Evidence workspace">
@@ -166,12 +168,12 @@ export function WorkbenchHeader({
   );
 }
 
-function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | null }) {
-  if (!workspace) {
+function WorkspaceStatusBadge({ connection }: { connection: WorkspaceConnection | null }) {
+  if (!connection) {
     return null;
   }
 
-  const isConnected = workspace.apiStatus === 'connected' || workspace.mode === 'LIVE ENGINE';
+  const isConnected = connection.apiStatus === 'connected' || connection.mode === 'LIVE ENGINE';
   if (isConnected) {
     return (
       <div
@@ -181,16 +183,16 @@ function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | 
       >
         <span className="h-2 w-2 rounded-full bg-[#18C29C]" aria-hidden="true" />
         <span className="font-medium text-[#DCEAF2]">API connected</span>
-        {workspace.apiBaseUrl ? (
+        {connection.apiBaseUrl ? (
           <span className="hidden min-w-0 break-all font-mono-tech text-[#8194A5] sm:inline">
-            {workspace.apiBaseUrl}
+            {connection.apiBaseUrl}
           </span>
         ) : null}
       </div>
     );
   }
 
-  if (workspace.apiStatus === 'fallback') {
+  if (connection.apiStatus === 'fallback') {
     return (
       <div
         role="status"
@@ -202,7 +204,7 @@ function WorkspaceStatusBadge({ workspace }: { workspace: ActiveWorkspaceData | 
           Static mode
         </span>
         <span className="min-w-0 text-[#A9B8C5] [overflow-wrap:anywhere]">
-          {workspace.apiFallbackNotice ?? 'Configured API is unreachable — showing the sample.'}
+          {connection.apiFallbackNotice ?? 'Configured API is unreachable — showing the sample.'}
         </span>
       </div>
     );

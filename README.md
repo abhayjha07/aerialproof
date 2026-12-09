@@ -10,7 +10,7 @@ Choose either path. Start in the repository root on macOS or Linux. Installation
 
 ### A. Browser workspace
 
-Use Node.js 22 LTS or Node.js 24 or newer with npm and a current browser. The CI matrix includes Node.js 22.0.0 and 26. Leave the local API stopped so the workspace opens the checked-in snapshot in `Static mode`. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace shows `API connected` and prefers its missions. If a configured `VITE_API_URL` (or a previously connected local API on reload) is unreachable, the header indicates `Static mode` and notes that it is showing the checked-in sample. [Startup behavior](web/src/lib/dataClient.ts)
+Use Node.js 22 LTS or Node.js 24 or newer with npm and a current browser. The CI matrix includes Node.js 22.0.0 and 26. The landing page probes API health. Mission data loads when you choose **Explore a sample mission** or enter a mission tab. Standalone image and bundle inspection are available during discovery and mission loading. Leave the local API stopped to use the checked-in sample. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace shows `API connected` and prefers its missions. If a configured `VITE_API_URL` (or a previously connected local API on reload) is unreachable, the header indicates `Static mode` and notes that it is showing the checked-in sample. [Startup behavior](web/src/lib/dataClient.ts)
 
 ```bash
 cd web

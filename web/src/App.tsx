@@ -13,12 +13,14 @@ import { LiveInspectTab, type UploadIntent } from './components/tabs/LiveInspect
 import { ModelAuditTab } from './components/tabs/ModelAuditTab';
 import { ProvenanceDagTab } from './components/tabs/ProvenanceDagTab';
 import {
-  initializeWorkspace,
+  discoverWorkspaceConnection,
+  loadWorkspaceMission,
   loadMissionBundleFromLiveApi,
   runLiveBenchmark,
   runLiveDemoMission,
   verifyMissionSampleBundle,
   type ActiveWorkspaceData,
+  type WorkspaceConnection,
   type MissionSampleBundleVerification,
 } from './lib/dataClient';
 
@@ -30,6 +32,8 @@ function isAbortError(err: unknown): boolean {
 }
 
 export function App() {
+  const [connection, setConnection] = useState<WorkspaceConnection | null>(null);
+  const [missionLoadError, setMissionLoadError] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<ActiveWorkspaceData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [headingNavigation, setHeadingNavigation] = useState(0);
@@ -40,6 +44,9 @@ export function App() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [bundleCheck, setBundleCheck] = useState<MissionSampleBundleVerification | null>(null);
   const [verifyingBundle, setVerifyingBundle] = useState(false);
+  const connectionRequest = useRef<Promise<WorkspaceConnection> | null>(null);
+  const initialMissionRequest = useRef<AbortController | null>(null);
+  const navigationRevision = useRef(0);
   const activeMissionIdRef = useRef<string | null>(null);
   const bundleReqSeqRef = useRef(0);
   const bundleAbortRef = useRef<AbortController | null>(null);
@@ -53,31 +60,51 @@ export function App() {
   };
 
   useEffect(() => {
-    activeMissionIdRef.current = workspace?.currentMissionId ?? null;
-  }, [workspace?.currentMissionId]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void initializeWorkspace()
-      .then((data) => {
-        if (cancelled) return;
-        activeMissionIdRef.current = data.currentMissionId;
-        resetSessionBundleCheck();
-        setWorkspace(data);
-        const firstTriage = data.missionDetail.policy_report.triage_queue[0]?.sample_id;
-        setSelectedSampleId(
-          firstTriage ?? data.missionDetail.samples_overview[0]?.sample_id ?? '',
-        );
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Failed to load AerialProof workspace');
-      });
+    const controller = new AbortController();
+    const discovery = discoverWorkspaceConnection(controller.signal);
+    connectionRequest.current = discovery;
+    void discovery.then((next) => {
+      if (!controller.signal.aborted) setConnection(next);
+    }, () => {
+      // The discovery promise only rejects if startup was cancelled.
+    });
     return () => {
-      cancelled = true;
+      controller.abort();
+      initialMissionRequest.current?.abort();
       bundleAbortRef.current?.abort();
     };
   }, []);
+
+  const applyMission = (next: ActiveWorkspaceData) => {
+    activeMissionIdRef.current = next.currentMissionId;
+    resetSessionBundleCheck();
+    setWorkspace(next);
+    const firstTriage = next.missionDetail.policy_report.triage_queue[0]?.sample_id;
+    setSelectedSampleId(
+      firstTriage ?? next.missionDetail.samples_overview[0]?.sample_id ?? '',
+    );
+  };
+
+  const startMissionLoad = async () => {
+    const discovery = connectionRequest.current;
+    if (activeMissionIdRef.current || initialMissionRequest.current || !discovery) return;
+    const controller = new AbortController();
+    initialMissionRequest.current = controller;
+    setMissionLoadError(null);
+    try {
+      const availableConnection = await discovery;
+      const next = await loadWorkspaceMission(availableConnection, controller.signal);
+      // Cache the loaded mission without changing the user's current view.
+      if (!controller.signal.aborted) applyMission(next);
+    } catch (err: unknown) {
+      if (!controller.signal.aborted) {
+        setMissionLoadError(err instanceof Error ? err.message : 'Mission data is unavailable.');
+      }
+    } finally {
+      controller.abort();
+      if (initialMissionRequest.current === controller) initialMissionRequest.current = null;
+    }
+  };
 
   useLayoutEffect(() => {
     if (headingNavigation > 0) {
@@ -86,14 +113,16 @@ export function App() {
   }, [viewMode, headingNavigation]);
 
   const handleEnterWorkspace = (initialTab: WorkbenchTabId = 'triage') => {
+    navigationRevision.current += 1;
+    if (initialTab !== 'live-inspect') void startMissionLoad();
     setActiveTab(initialTab);
     setViewMode('workspace');
     setHeadingNavigation(value => value + 1);
   };
 
   const handleInspectSample = (sampleId: string) => {
-    setSelectedSampleId(sampleId);
     handleEnterWorkspace('forensics');
+    setSelectedSampleId(sampleId);
   };
 
   const handleSelectMission = async (missionId: string) => {
@@ -112,13 +141,7 @@ export function App() {
         workspace.missions,
         workspace.benchmark,
       );
-      activeMissionIdRef.current = next.currentMissionId;
-      resetSessionBundleCheck();
-      setWorkspace(next);
-      const firstTriage = next.missionDetail.policy_report.triage_queue[0]?.sample_id;
-      setSelectedSampleId(
-        firstTriage ?? next.missionDetail.samples_overview[0]?.sample_id ?? '',
-      );
+      applyMission(next);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to switch mission');
     } finally {
@@ -129,6 +152,7 @@ export function App() {
   const handleRunPresetMission = async (preset: 'clean' | 'multi' | 'model_swap') => {
     if (!workspace || workspace.mode !== 'LIVE ENGINE') return;
     resetSessionBundleCheck();
+    const revision = navigationRevision.current;
     setBusyAction('run-mission');
     setError(null);
     try {
@@ -150,14 +174,8 @@ export function App() {
         enabledAttacks: attacks,
         missionName: `live-${preset}`,
       });
-      activeMissionIdRef.current = next.currentMissionId;
-      resetSessionBundleCheck();
-      setWorkspace(next);
-      const firstTriage = next.missionDetail.policy_report.triage_queue[0]?.sample_id;
-      setSelectedSampleId(
-        firstTriage ?? next.missionDetail.samples_overview[0]?.sample_id ?? '',
-      );
-      if (preset === 'model_swap') {
+      applyMission(next);
+      if (preset === 'model_swap' && navigationRevision.current === revision) {
         setActiveTab('model');
       }
     } catch (err: unknown) {
@@ -250,6 +268,7 @@ export function App() {
     <div className="min-h-screen bg-[#05090E] text-[#DCEAF2]">
       <WorkbenchHeader
         workspace={workspace}
+        connection={connection}
         activeTab={activeTab}
         titleOverride={activeTab === 'live-inspect' ? (
           uploadIntent === 'image' ? 'Inspect image'
@@ -257,12 +276,15 @@ export function App() {
             : undefined
         ) : undefined}
         onSelectTab={(tab) => {
+          if (activeTab !== tab) navigationRevision.current += 1;
           if (tab === 'live-inspect' && activeTab !== tab) setUploadIntent(undefined);
+          if (tab !== 'live-inspect' && !missionLoadError) void startMissionLoad();
           setActiveTab(tab);
         }}
         onSelectMission={(id) => void handleSelectMission(id)}
         onRunPresetMission={(preset) => void handleRunPresetMission(preset)}
         onOpenHero={() => {
+          navigationRevision.current += 1;
           setViewMode('hero');
           setHeadingNavigation(value => value + 1);
         }}
@@ -271,9 +293,9 @@ export function App() {
 
       <main className="mx-auto min-w-0 max-w-[1600px] px-4 py-5 sm:px-6">
         <p role="status" aria-atomic="true" className="sr-only">
-          {activeTab !== 'live-inspect' && !error && (workspace ? 'Mission data ready.' : 'Loading sample mission.')}
+          {activeTab !== 'live-inspect' && !error && !missionLoadError && (workspace ? 'Mission data ready.' : 'Loading sample mission.')}
         </p>
-        {error && (workspace || activeTab !== 'live-inspect') ? (
+        {error && activeTab !== 'live-inspect' ? (
           <div
             role="alert"
             className="mb-4 rounded-lg border border-[#E35D5B]/45 bg-[#E35D5B]/10 px-4 py-2.5 font-mono-tech text-xs text-[#DCEAF2] [overflow-wrap:anywhere]"
@@ -289,7 +311,23 @@ export function App() {
           tabIndex={0}
           className="min-w-0"
         >
-          {!workspace && !error && activeTab !== 'live-inspect' && (
+          {activeTab !== 'live-inspect' && workspace?.apiFallbackReason === 'mission_load_failed' && (
+            <p className="mb-4 text-sm text-[#E6A74B]">{workspace.apiFallbackNotice}</p>
+          )}
+
+          {!workspace && missionLoadError && activeTab !== 'live-inspect' && (
+            <div className="space-y-3">
+              <p role="alert" className="text-sm text-[#E35D5B] [overflow-wrap:anywhere]">
+                Could not load the sample mission. {missionLoadError}
+              </p>
+              <button type="button" onClick={() => void startMissionLoad()}
+                className="min-h-10 rounded-md border border-[#13C8E8]/45 px-3 text-sm text-[#83E8F8]">
+                Retry loading sample mission
+              </button>
+            </div>
+          )}
+
+          {!workspace && !missionLoadError && activeTab !== 'live-inspect' && (
             <p className="flex items-center gap-2 text-sm text-[#A9B8C5]">
               <Loader2 className="h-4 w-4 animate-spin text-[#13C8E8]" aria-hidden="true" />
               Loading sample mission…
@@ -340,7 +378,7 @@ export function App() {
           ) : null}
 
           {activeTab === 'live-inspect' ? (
-            <LiveInspectTab mode={workspace?.mode ?? 'STATIC DEMO'} apiBaseUrl={workspace?.apiBaseUrl ?? null} intent={uploadIntent} />
+            <LiveInspectTab mode={connection?.mode ?? 'STATIC DEMO'} apiBaseUrl={connection?.apiBaseUrl ?? null} intent={uploadIntent} />
           ) : null}
         </div>
         {workspace && activeTab !== 'live-inspect' && (

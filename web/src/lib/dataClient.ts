@@ -28,7 +28,7 @@ import { parseStrictJson } from './jcs';
 
 export type WorkbenchMode = 'LIVE ENGINE' | 'STATIC DEMO';
 export type ApiConnectionStatus = 'connected' | 'static' | 'fallback';
-export type ApiFallbackReason = 'configured_unreachable' | 'session_lost' | null;
+export type ApiFallbackReason = 'configured_unreachable' | 'session_lost' | 'mission_load_failed' | null;
 
 export interface SnapshotLoadChecks {
   status: 'passed' | 'failed';
@@ -50,13 +50,16 @@ export interface MissionSampleBundleVerification {
   errorMessage: string | null;
 }
 
-export interface ActiveWorkspaceData {
+export interface WorkspaceConnection {
   mode: WorkbenchMode;
   apiBaseUrl: string | null;
   apiStatus: ApiConnectionStatus;
   attemptedApiUrl: string | null;
   apiFallbackReason: ApiFallbackReason;
   apiFallbackNotice: string | null;
+}
+
+export interface ActiveWorkspaceData extends WorkspaceConnection {
   policy: PolicyConfig;
   policyDigest: string;
   missions: MissionSummary[];
@@ -102,28 +105,34 @@ function recordConnectedApiUrl(url: string): void {
 }
 
 async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 8000): Promise<T> {
+  const signal = init?.signal;
+  signal?.throwIfAborted();
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort(signal?.reason);
+  signal?.addEventListener('abort', abort, { once: true });
+  const timer = window.setTimeout(() => controller.abort(new Error(`Request timed out (${url})`)), timeoutMs);
   try {
     const resp = await fetch(url, { ...init, signal: controller.signal });
+    const body = await (resp.ok ? resp.text() : resp.text().catch(() => resp.statusText));
+    controller.signal.throwIfAborted();
     if (!resp.ok) {
-      const detail = await resp.text().catch(() => resp.statusText);
-      throw new Error(`HTTP ${resp.status} (${url}): ${detail}`);
+      throw new Error(`HTTP ${resp.status} (${url}): ${body || resp.statusText}`);
     }
-    return parseStrictJson(await resp.text()) as T;
+    return parseStrictJson(body) as T;
   } finally {
+    signal?.removeEventListener('abort', abort);
     window.clearTimeout(timer);
   }
 }
 
-export async function probeLiveBackend(apiBaseUrl: string, timeoutMs = 800): Promise<HealthResponse | null> {
+export async function probeLiveBackend(
+  apiBaseUrl: string, timeoutMs = 800, signal?: AbortSignal,
+): Promise<HealthResponse | null> {
   try {
-    const health = await fetchJson<HealthResponse>(`${apiBaseUrl}/api/health`, undefined, timeoutMs);
-    if (health && health.status === 'ok') {
-      return health;
-    }
-    return null;
+    const health = await fetchJson<HealthResponse>(`${apiBaseUrl}/api/health`, { signal }, timeoutMs);
+    return health?.status === 'ok' ? health : null;
   } catch {
+    signal?.throwIfAborted();
     return null;
   }
 }
@@ -135,17 +144,19 @@ export async function loadMissionBundleFromLiveApi(
   policyDigest: string,
   missions: MissionSummary[],
   benchmark?: BenchmarkReport,
+  signal?: AbortSignal,
 ): Promise<ActiveWorkspaceData> {
   const [missionDetail, dag, modelAudit, benchResp] = await Promise.all([
-    fetchJson<MissionDetailResponse>(`${apiBaseUrl}/api/missions/${missionId}`),
-    fetchJson<DAGResponse>(`${apiBaseUrl}/api/missions/${missionId}/dag`),
-    fetchJson<ModelAuditReport>(`${apiBaseUrl}/api/missions/${missionId}/model-audit`),
+    fetchJson<MissionDetailResponse>(`${apiBaseUrl}/api/missions/${missionId}`, { signal }),
+    fetchJson<DAGResponse>(`${apiBaseUrl}/api/missions/${missionId}/dag`, { signal }),
+    fetchJson<ModelAuditReport>(`${apiBaseUrl}/api/missions/${missionId}/model-audit`, { signal }),
     benchmark
       ? Promise.resolve({ report: benchmark } satisfies BenchmarkResponse)
-      : fetchJson<BenchmarkResponse>(`${apiBaseUrl}/api/benchmark/latest`, undefined, 30000),
+      : fetchJson<BenchmarkResponse>(`${apiBaseUrl}/api/benchmark/latest`, { signal }, 30000),
   ]);
 
   await validateLoadedNodes(dag.nodes);
+  signal?.throwIfAborted();
   const snapshotLoadChecks: SnapshotLoadChecks = {
     status: 'passed',
     nodesChecked: dag.nodes.length,
@@ -154,7 +165,7 @@ export async function loadMissionBundleFromLiveApi(
   const sampleIds = missionDetail.samples_overview.map((s) => s.sample_id);
   const sampleDetails = await Promise.all(
     sampleIds.map((sid) =>
-      fetchJson<SampleDetailResponse>(`${apiBaseUrl}/api/missions/${missionId}/samples/${sid}`),
+      fetchJson<SampleDetailResponse>(`${apiBaseUrl}/api/missions/${missionId}/samples/${sid}`, { signal }),
     ),
   );
   const samplesById: Record<string, SampleDetailResponse> = {};
@@ -183,18 +194,46 @@ export async function loadMissionBundleFromLiveApi(
   };
 }
 
-export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
+export async function discoverWorkspaceConnection(signal?: AbortSignal): Promise<WorkspaceConnection> {
   const configuredApiUrl = resolveConfiguredApiBaseUrl();
   const apiBaseUrl = configuredApiUrl ?? DEFAULT_API_URL;
   const previousLiveUrl = readPreviousLiveApiUrl();
-  const health = await probeLiveBackend(apiBaseUrl, 800);
-  let liveLoadFailed = false;
+  if (await probeLiveBackend(apiBaseUrl, 800, signal)) {
+    recordConnectedApiUrl(apiBaseUrl);
+    return {
+      mode: 'LIVE ENGINE',
+      apiBaseUrl,
+      apiStatus: 'connected',
+      attemptedApiUrl: apiBaseUrl,
+      apiFallbackReason: null,
+      apiFallbackNotice: null,
+    };
+  }
 
-  if (health !== null) {
+  const fallback = configuredApiUrl !== null || previousLiveUrl === apiBaseUrl;
+  return {
+    mode: 'STATIC DEMO',
+    apiBaseUrl: null,
+    apiStatus: fallback ? 'fallback' : 'static',
+    attemptedApiUrl: fallback ? apiBaseUrl : null,
+    apiFallbackReason: configuredApiUrl ? 'configured_unreachable' : fallback ? 'session_lost' : null,
+    apiFallbackNotice: fallback
+      ? `${configuredApiUrl ? 'Configured' : 'Local'} API (${apiBaseUrl}) is unreachable — showing the sample when opened.`
+      : null,
+  };
+}
+
+export async function loadWorkspaceMission(
+  connection: WorkspaceConnection, signal?: AbortSignal,
+): Promise<ActiveWorkspaceData> {
+  const apiBaseUrl = connection.apiBaseUrl;
+  let missionConnection = connection;
+
+  if (connection.mode === 'LIVE ENGINE' && apiBaseUrl) {
     try {
       const [policyResp, existingMissions] = await Promise.all([
-        fetchJson<PolicyResponse>(`${apiBaseUrl}/api/policy`),
-        fetchJson<MissionSummary[]>(`${apiBaseUrl}/api/missions`),
+        fetchJson<PolicyResponse>(`${apiBaseUrl}/api/policy`, { signal }),
+        fetchJson<MissionSummary[]>(`${apiBaseUrl}/api/missions`, { signal }),
       ]);
 
       let missions = existingMissions;
@@ -203,6 +242,7 @@ export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
           `${apiBaseUrl}/api/missions/run-demo`,
           {
             method: 'POST',
+            signal,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               seed: 42,
@@ -227,53 +267,34 @@ export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
         throw new Error('Live backend returned no missions');
       }
 
-      const loaded = await loadMissionBundleFromLiveApi(
+      return await loadMissionBundleFromLiveApi(
         apiBaseUrl,
         activeMission.mission_id,
         policyResp.policy,
         policyResp.policy_digest,
         missions,
+        undefined,
+        signal,
       );
-      recordConnectedApiUrl(apiBaseUrl);
-      return loaded;
     } catch {
-      liveLoadFailed = true;
+      signal?.throwIfAborted();
+      missionConnection = {
+        mode: 'STATIC DEMO',
+        apiBaseUrl: null,
+        apiStatus: 'fallback',
+        attemptedApiUrl: apiBaseUrl,
+        apiFallbackReason: 'mission_load_failed',
+        apiFallbackNotice: 'The API responded to discovery but its mission could not load. Showing the checked-in sample.',
+      };
     }
   }
 
-  // Static Demo Mode fallback (Netlify / Vercel / GitHub Pages / offline static host)
-  const snapshot = await fetchJson<StaticDemoSnapshot>('./demo/demo_snapshot.json', undefined, 15000);
+  const snapshot = await fetchJson<StaticDemoSnapshot>('./demo/demo_snapshot.json', { signal }, 15000);
   await validateLoadedNodes(snapshot.dag.nodes);
-  const snapshotLoadChecks: SnapshotLoadChecks = {
-    status: 'passed',
-    nodesChecked: snapshot.dag.nodes.length,
-    reason: null,
-  };
-
-  let apiStatus: ApiConnectionStatus = 'static';
-  let attemptedApiUrl: string | null = null;
-  let apiFallbackReason: ApiFallbackReason = null;
-  let apiFallbackNotice: string | null = null;
-
-  if (configuredApiUrl !== null) {
-    apiStatus = 'fallback';
-    attemptedApiUrl = configuredApiUrl;
-    apiFallbackReason = 'configured_unreachable';
-    apiFallbackNotice = `Configured API (${configuredApiUrl}) is unreachable — showing the sample.`;
-  } else if (previousLiveUrl === apiBaseUrl || liveLoadFailed) {
-    apiStatus = 'fallback';
-    attemptedApiUrl = apiBaseUrl;
-    apiFallbackReason = 'session_lost';
-    apiFallbackNotice = `Local API (${apiBaseUrl}) is unreachable — showing the sample.`;
-  }
+  signal?.throwIfAborted();
 
   return {
-    mode: 'STATIC DEMO',
-    apiBaseUrl: null,
-    apiStatus,
-    attemptedApiUrl,
-    apiFallbackReason,
-    apiFallbackNotice,
+    ...missionConnection,
     policy: snapshot.policy,
     policyDigest: snapshot.policy_digest,
     missions: [snapshot.mission_summary],
@@ -284,7 +305,7 @@ export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
     modelAudit: snapshot.model_audit,
     benchmark: snapshot.benchmark,
     bundleDownloadUrl: `./demo/${snapshot.bundle_filename}`,
-    snapshotLoadChecks,
+    snapshotLoadChecks: { status: 'passed', nodesChecked: snapshot.dag.nodes.length, reason: null },
   };
 }
 

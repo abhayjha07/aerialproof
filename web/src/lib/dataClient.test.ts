@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   evaluateBundleMissionAssociation,
-  initializeWorkspace,
+  discoverWorkspaceConnection,
+  loadWorkspaceMission,
   resolveApiBaseUrl,
   resolveConfiguredApiBaseUrl,
   verifyMissionSampleBundle,
@@ -46,7 +47,7 @@ describe('workspace API discovery and status fallback', () => {
       return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
     });
 
-    const workspace = await initializeWorkspace();
+    const workspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(workspace.mode).toBe('STATIC DEMO');
     expect(workspace.apiStatus).toBe('static');
     expect(workspace.apiFallbackReason).toBeNull();
@@ -71,7 +72,7 @@ describe('workspace API discovery and status fallback', () => {
       return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
     });
 
-    const workspace = await initializeWorkspace();
+    const workspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(workspace.mode).toBe('STATIC DEMO');
     expect(workspace.apiStatus).toBe('fallback');
     expect(workspace.apiFallbackReason).toBe('configured_unreachable');
@@ -133,7 +134,7 @@ describe('workspace API discovery and status fallback', () => {
       return Promise.reject(new Error(`Unexpected live fetch URL: ${url}`));
     });
 
-    const liveWorkspace = await initializeWorkspace();
+    const liveWorkspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(liveWorkspace.mode).toBe('LIVE ENGINE');
     expect(liveWorkspace.apiStatus).toBe('connected');
     expect(liveWorkspace.apiBaseUrl).toBe('http://127.0.0.1:8000');
@@ -153,7 +154,7 @@ describe('workspace API discovery and status fallback', () => {
       return Promise.reject(new Error(`Unexpected reload fetch URL: ${url}`));
     });
 
-    const reloadWorkspace = await initializeWorkspace();
+    const reloadWorkspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(reloadWorkspace.mode).toBe('STATIC DEMO');
     expect(reloadWorkspace.apiStatus).toBe('fallback');
     expect(reloadWorkspace.apiFallbackReason).toBe('session_lost');
@@ -181,7 +182,7 @@ describe('workspace API discovery and status fallback', () => {
       return Promise.reject(new Error(`Unexpected fetch URL: ${url}`));
     });
 
-    const workspace = await initializeWorkspace();
+    const workspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(workspace.snapshotLoadChecks).toEqual({
       status: 'passed',
       nodesChecked: 100,
