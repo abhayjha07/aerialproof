@@ -242,3 +242,8 @@ input[type="range"].forensic-slider::-moz-range-thumb {
   border: 0 !important;
   white-space: nowrap !important;
 }
+
+:where(a, button, select, input):focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}

@@ -21,6 +21,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     const file=new File(['jpeg'], 'scene.jpg', {type:'image/jpeg'});Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('jpeg').buffer});fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'),{target:{files:[file]}});
     fireEvent.click(await screen.findByRole('button',{name:'Run Full Engine (Pyodide)'}));
     await waitFor(()=>expect(mocks.runPyodide).toHaveBeenCalledTimes(1));expect(await screen.findByText(/Pyodide runtime cached/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Analysis engine'));
     fireEvent.click(screen.getByRole('button',{name:'Use Remote Engine'}));
     expect(screen.getByRole('alert').textContent).toContain('Your file will be uploaded');expect(screen.getByLabelText('Remote engine URL')).toBeTruthy();
   });

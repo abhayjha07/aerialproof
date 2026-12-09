@@ -51,7 +51,7 @@ describe('Lightfall WebGL 2 Resilience & Static Fallback', () => {
 });
 
 describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
-  it('opens Live Inspect from the hero and explains local file handling', async () => {
+  it('opens image inspection and retains the existing upload validation', async () => {
     const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -63,25 +63,32 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     });
 
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: /Inspect Your File/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Inspect image' }));
 
-    expect(await screen.findByText(/Local-Only Browser Analysis/i)).toBeTruthy();
-    expect(screen.getByText(/Your files never leave this device/)).toBeTruthy();
-    expect(screen.getByText('Drop an image, `.aproof` bundle, or `.onnx` model')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Choose File' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Load Sample .aproof' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Inspect image' })).toBeTruthy();
+    expect(screen.getByText(/Browser analysis keeps files on this device/)).toBeTruthy();
+    expect(screen.getByText('Drop an image here')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose image' })).toBeTruthy();
     const invalidFile = new File(['not an image'], 'invalid.jpg', { type: 'image/jpeg' });
     Object.defineProperty(invalidFile, 'arrayBuffer', { value: async () => new TextEncoder().encode('not an image').buffer });
     fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [invalidFile] } });
     expect((await screen.findByRole('alert')).textContent).toContain('Select a JPEG, PNG, or WebP image.');
   });
 
-  it('boots into Hero with real telemetry and Lightfall fallback, unmounts Lightfall in Workspace, verifies crypto, simulates tampering, and renders benchmark table', async () => {
-    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
-    const parsedSnapshot = JSON.parse(snapshotText) as {
-      mission_detail: { mission_id: string; policy_report: { total_samples: number } };
-    };
+  it('opens bundle verification even when mission data is unavailable', () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Verify evidence bundle' }));
 
+    expect(screen.getByRole('heading', { name: 'Verify evidence bundle' })).toBe(document.activeElement);
+    expect(screen.getByRole('tab', { name: 'File inspection', selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose bundle' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Load sample bundle' })).toBeTruthy();
+    expect(screen.getByLabelText('Choose image, aproof bundle, or ONNX model')).toBeTruthy();
+  });
+
+  it('opens the labeled sample mission, verifies crypto, simulates tampering, and renders benchmarks', async () => {
+    const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (url.includes('/api/health')) {
@@ -100,24 +107,22 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
 
     render(<App />);
 
-    // 1. Verify Hero view boots with real snapshot metrics & Lightfall container
-    await waitFor(() => {
-      expect(screen.getByText('STATIC DEMO')).toBeTruthy();
-    });
-    expect(screen.getByText(parsedSnapshot.mission_detail.mission_id)).toBeTruthy();
-    expect(screen.getByTestId('lightfall-fallback')).toBeTruthy();
-
-    // 2. Enter Analysis Workspace -> Hero & Lightfall MUST unmount completely
-    fireEvent.click(screen.getByRole('button', { name: /Enter Analysis Workspace/i }));
-    await waitFor(() => {
-      expect(screen.getByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
-    });
+    expect(screen.getByRole('heading', { name: 'Inspect and verify aerial imagery' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /interchange in Ontario/ })).toBeTruthy();
     expect(screen.queryByTestId('lightfall-fallback')).toBeNull();
-    expect(document.querySelector('.lightfall-container')).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Explore a sample mission' }));
+    expect(await screen.findByText('Risk-Prioritized Human Triage Queue')).toBeTruthy();
+    expect(screen.getByText(/^Sample mission/)).toBeTruthy();
+    expect(screen.getByText(/Simulated telemetry · select a waypoint/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Mission triage', selected: true })).toBeTruthy();
     expect(screen.getByText('Contributor Beta-Binomial Trust Matrix')).toBeTruthy();
 
     // 3. Switch to Tab 3: Provenance DAG & Tamper Lab and verify intact -> tampered
-    fireEvent.click(screen.getByRole('tab', { name: /Provenance DAG & Tamper Lab/i }));
+    const activeTab = screen.getByRole('tab', { name: 'Mission triage', selected: true });
+    fireEvent.keyDown(activeTab, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Image forensics', selected: true })).toBe(document.activeElement);
+    fireEvent.click(screen.getByRole('tab', { name: 'Provenance' }));
     await waitFor(() => {
       expect(screen.getByText(/VERIFIED \(/)).toBeTruthy();
     });

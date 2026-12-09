@@ -1,246 +1,164 @@
-import {
-  Activity,
-  Cpu,
-  Download,
-  FileSearch,
-  GitBranch,
-  Home,
-  Play,
-  ShieldAlert,
-  ShieldCheck,
-  TableProperties,
-} from 'lucide-react';
+import { Activity, Cpu, Download, FileSearch, GitBranch, Map, Play, ShieldCheck, TableProperties } from 'lucide-react';
 import { useRef, useState } from 'react';
-import type { WorkbenchMode } from '../lib/dataClient';
-import type { MissionSummary } from '../types/aerialproof';
+import type { ActiveWorkspaceData } from '../lib/dataClient';
 
-export type WorkbenchTabId =
-  | 'triage'
-  | 'forensics'
-  | 'provenance'
-  | 'dataset'
-  | 'model'
-  | 'benchmark'
-  | 'live-inspect';
+const WORKBENCH_TABS = [
+  { id: 'triage', label: 'Mission triage', icon: Map },
+  { id: 'forensics', label: 'Image forensics', icon: FileSearch },
+  { id: 'provenance', label: 'Provenance', icon: GitBranch },
+  { id: 'dataset', label: 'Dataset audit', icon: Activity },
+  { id: 'model', label: 'Model audit', icon: Cpu },
+  { id: 'benchmark', label: 'Benchmark & policy', icon: TableProperties },
+  { id: 'live-inspect', label: 'File inspection', icon: ShieldCheck },
+] as const;
 
-interface TabDef {
-  id: WorkbenchTabId;
-  label: string;
-  icon: typeof ShieldCheck;
-}
+export type WorkbenchTabId = (typeof WORKBENCH_TABS)[number]['id'];
+type MissionPreset = 'clean' | 'multi' | 'model_swap';
 
-export const WORKBENCH_TABS: TabDef[] = [
-  { id: 'triage', label: 'Mission Triage & Confidence Map', icon: ShieldCheck },
-  { id: 'forensics', label: 'Image Forensics Inspector', icon: FileSearch },
-  { id: 'provenance', label: 'Provenance DAG & Tamper Lab', icon: GitBranch },
-  { id: 'dataset', label: 'Dataset OOD & Shift Lab', icon: Activity },
-  { id: 'model', label: 'ONNX Model Audit', icon: Cpu },
-  { id: 'benchmark', label: 'Benchmark & Policy', icon: TableProperties },
-  { id: 'live-inspect', label: 'Live Inspect', icon: FileSearch },
-];
+const control = 'min-h-10 rounded-md border border-white/15 bg-[#111923] px-3 text-sm text-[#DCEAF2] hover:border-[#13C8E8]/60';
 
 export function WorkbenchHeader({
-  mode,
-  policyVersion,
-  policyDigest,
-  auditNotice,
-  missions,
-  currentMissionId,
-  bundleDownloadUrl,
+  workspace,
   activeTab,
+  titleOverride,
   onSelectTab,
   onSelectMission,
   onRunPresetMission,
   onOpenHero,
   busyAction,
 }: {
-  mode: WorkbenchMode;
-  policyVersion: string;
-  policyDigest: string;
-  auditNotice: string;
-  missions: MissionSummary[];
-  currentMissionId: string;
-  bundleDownloadUrl: string;
+  workspace: ActiveWorkspaceData | null;
   activeTab: WorkbenchTabId;
+  titleOverride?: string;
   onSelectTab: (tab: WorkbenchTabId) => void;
   onSelectMission: (missionId: string) => void;
-  onRunPresetMission: (preset: 'clean' | 'multi' | 'model_swap') => void;
+  onRunPresetMission: (preset: MissionPreset) => void;
   onOpenHero: () => void;
   busyAction: string | null;
 }) {
-  const [presetChoice, setPresetChoice] = useState<'clean' | 'multi' | 'model_swap'>('multi');
+  const [presetChoice, setPresetChoice] = useState<MissionPreset>('multi');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  const handleTabKeyDown = (idx: number, key: string) => {
-    let next = idx;
-    if (key === 'ArrowRight') {
-      next = (idx + 1) % WORKBENCH_TABS.length;
-    } else if (key === 'ArrowLeft') {
-      next = (idx - 1 + WORKBENCH_TABS.length) % WORKBENCH_TABS.length;
-    } else if (key === 'Home') {
-      next = 0;
-    } else if (key === 'End') {
-      next = WORKBENCH_TABS.length - 1;
-    } else {
-      return;
-    }
-    const targetTab = WORKBENCH_TABS[next];
-    if (targetTab) {
-      onSelectTab(targetTab.id);
-      tabRefs.current[next]?.focus();
-    }
-  };
+  const live = workspace?.mode === 'LIVE ENGINE';
+  const missionView = activeTab !== 'live-inspect';
+  const title = titleOverride ?? WORKBENCH_TABS.find((tab) => tab.id === activeTab)?.label;
 
   return (
-    <header className="ws-telemetry-grid sticky top-0 z-30 border-b border-[rgba(19,200,232,0.16)] bg-[#05090E]/96 backdrop-blur">
-      <div className="mx-auto max-w-[1600px] px-4 pt-3 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5">
-          <div className="flex items-center gap-3">
+    <>
+      <header className="border-b border-white/10 bg-[#0B1016]">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3 py-3">
             <button
               type="button"
               onClick={onOpenHero}
-              title="Return to AerialProof Mission Briefing Hero"
-              aria-label="Return to Mission Briefing Hero"
-              className="flex h-9 w-9 items-center justify-center rounded border border-[rgba(19,200,232,0.28)] bg-[#0A1119] text-[#13C8E8] transition-colors hover:border-[#13C8E8] hover:bg-[#0E1722]"
+              aria-label="AerialProof home"
+              className="font-display inline-flex min-h-10 items-center gap-2 text-lg font-bold hover:text-[#13C8E8]"
             >
-              <ShieldAlert className="h-4.5 w-4.5" />
+              <ShieldCheck className="h-5 w-5 text-[#13C8E8]" aria-hidden="true" />
+              AerialProof
             </button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-base font-bold tracking-tight text-[#DCEAF2]">
-                  AerialProof
-                </h1>
-                {mode === 'LIVE ENGINE' ? (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#18C29C]"
-                    title="Connected to live local FastAPI + Python engine backend"
+            {live && <span className="text-xs text-[#A9B8C5]">Local engine connected</span>}
+          </div>
+
+          <nav aria-label="Evidence workspace">
+            <div role="tablist" aria-label="Workbench sections" className="flex flex-wrap gap-x-1 gap-y-0.5">
+              {WORKBENCH_TABS.map(({ id, label, icon: Icon }, idx) => {
+                const selected = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    ref={(el) => { tabRefs.current[idx] = el; }}
+                    id={`tab-${id}`}
+                    role="tab"
+                    type="button"
+                    aria-selected={selected}
+                    aria-controls={selected ? `panel-${id}` : undefined}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => onSelectTab(id)}
+                    onKeyDown={(event) => {
+                      const last = WORKBENCH_TABS.length - 1;
+                      const next = {
+                        ArrowLeft: (idx + last) % WORKBENCH_TABS.length,
+                        ArrowRight: (idx + 1) % WORKBENCH_TABS.length,
+                        Home: 0,
+                        End: last,
+                      }[event.key];
+                      if (next === undefined) return;
+                      event.preventDefault();
+                      onSelectTab(WORKBENCH_TABS[next]!.id);
+                      tabRefs.current[next]?.focus();
+                    }}
+                    className={`flex min-h-10 items-center gap-1.5 rounded-t-md border-b-2 px-2.5 text-xs font-semibold sm:px-3 sm:text-sm ${
+                      selected
+                        ? 'border-[#13C8E8] bg-[#13C8E8]/10 text-[#83E8F8]'
+                        : 'border-transparent text-[#A9B8C5] hover:bg-white/5 hover:text-[#EDF3F8]'
+                    }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#18C29C]" aria-hidden="true" />
-                    LIVE ENGINE
-                  </span>
-                ) : (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded border border-[#13C8E8]/40 bg-[#13C8E8]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#13C8E8]"
-                    title="Local FastAPI backend unreachable; running from signed static demo snapshot + WebCrypto verification"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#13C8E8]" aria-hidden="true" />
-                    STATIC DEMO
-                  </span>
-                )}
-                <span className="rounded border border-[rgba(220,234,242,0.08)] bg-[#0A1119] px-2 py-0.5 font-mono-tech text-[11px] text-[#8194A5]">
-                  policy v{policyVersion} · {policyDigest.slice(0, 10)}…
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-[#8194A5]">
-                Software Audit Workbench — Audit statuses are analytical evidence checks, not
-                operational intelligence certifications.
-                <span className="hidden xl:inline text-[#8194A5]/75"> ({auditNotice})</span>
-              </p>
+                    <Icon className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
+                    {label}
+                  </button>
+                );
+              })}
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenHero}
-              className="inline-flex h-8 items-center gap-1.5 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2.5 font-mono-tech text-xs text-[#8194A5] transition-colors hover:border-[#13C8E8]/45 hover:text-[#DCEAF2]"
-            >
-              <Home className="h-3.5 w-3.5 text-[#087F9B]" aria-hidden="true" />
-              Overview
-            </button>
-
-            <label htmlFor="mission-select" className="visually-hidden">
-              Select Mission
-            </label>
-            <select
-              id="mission-select"
-              value={currentMissionId}
-              onChange={(e) => onSelectMission(e.target.value)}
-              className="h-8 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2.5 font-mono-tech text-xs text-[#DCEAF2]"
-            >
-              {missions.map((m) => (
-                <option key={m.mission_id} value={m.mission_id}>
-                  {m.mission_id} ({m.mission_name} · {m.total_samples} smp)
-                </option>
-              ))}
-            </select>
-
-            {mode === 'LIVE ENGINE' ? (
-              <div className="flex items-center gap-1.5">
-                <label htmlFor="preset-select" className="visually-hidden">
-                  Mission scenario preset
-                </label>
-                <select
-                  id="preset-select"
-                  value={presetChoice}
-                  onChange={(e) =>
-                    setPresetChoice(e.target.value as 'clean' | 'multi' | 'model_swap')
-                  }
-                  className="h-8 rounded border border-[rgba(220,234,242,0.1)] bg-[#0A1119] px-2 font-mono-tech text-xs text-[#DCEAF2]"
-                >
-                  <option value="multi">6 Evidence Attacks</option>
-                  <option value="clean">Clean Baseline</option>
-                  <option value="model_swap">Silent Model Swap</option>
-                </select>
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={() => onRunPresetMission(presetChoice)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded border border-[#13C8E8]/50 bg-[#13C8E8]/15 px-2.5 font-mono-tech text-xs font-medium text-[#DCEAF2] hover:bg-[#13C8E8]/25 disabled:opacity-50"
-                >
-                  <Play className="h-3.5 w-3.5 text-[#13C8E8]" />
-                  {busyAction === 'run-mission' ? 'Running…' : 'Run Live'}
-                </button>
-              </div>
-            ) : null}
-
-            <a
-              href={bundleDownloadUrl}
-              download={`${currentMissionId}.aproof`}
-              className="inline-flex h-8 items-center gap-1.5 rounded border border-[rgba(19,200,232,0.22)] bg-[#0E1722] px-3 font-mono-tech text-xs font-medium text-[#DCEAF2] hover:border-[#13C8E8]"
-            >
-              <Download className="h-3.5 w-3.5 text-[#13C8E8]" />
-              Download .aproof
-            </a>
-          </div>
+          </nav>
         </div>
-
-        <nav aria-label="Forensic Workbench Views">
-          <div
-            role="tablist"
-            aria-label="Workbench Sections"
-            className="flex gap-1 overflow-x-auto border-t border-[rgba(220,234,242,0.08)] pt-1"
-          >
-            {WORKBENCH_TABS.map((tab, idx) => {
-              const Icon = tab.icon;
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  id={`tab-${tab.id}`}
-                  role="tab"
-                  type="button"
-                  aria-selected={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => onSelectTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(idx, e.key)}
-                  className={`flex flex-none items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
-                    selected
-                      ? 'text-[#13C8E8]'
-                      : 'text-[#8194A5] hover:text-[#DCEAF2]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+      </header>
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-5 sm:py-6">
+          <div className="min-w-0">
+            {missionView && workspace && (
+              <p className="mb-1 text-sm text-[#A9B8C5]">Sample mission <span aria-hidden="true">·</span> Simulated telemetry</p>
+            )}
+            <h1 id="workspace-title" tabIndex={-1} className="font-display text-2xl font-bold outline-none sm:text-3xl">{title}</h1>
           </div>
-        </nav>
+          {missionView && workspace && (
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {live && (
+                <>
+                  <select
+                    aria-label="Sample mission"
+                    value={workspace.currentMissionId}
+                    onChange={(event) => onSelectMission(event.target.value)}
+                    className={`${control} max-w-full sm:max-w-56`}
+                  >
+                    {workspace.missions.map((mission) => (
+                      <option key={mission.mission_id} value={mission.mission_id}>{mission.mission_name}</option>
+                    ))}
+                  </select>
+                  <div className="flex max-w-full flex-wrap gap-2">
+                    <select
+                      aria-label="Mission scenario preset"
+                      value={presetChoice}
+                      onChange={(event) => setPresetChoice(event.target.value as MissionPreset)}
+                      className={`${control} max-w-full`}
+                    >
+                      <option value="multi">Six evidence attacks</option>
+                      <option value="clean">Clean baseline</option>
+                      <option value="model_swap">Silent model swap</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => onRunPresetMission(presetChoice)}
+                      className={`${control} inline-flex items-center gap-1.5 disabled:opacity-50`}
+                    >
+                      <Play className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
+                      {busyAction === 'run-mission' ? 'Running…' : 'Run scenario'}
+                    </button>
+                  </div>
+                </>
+              )}
+              <a
+                href={workspace.bundleDownloadUrl}
+                download={`${workspace.currentMissionId}.aproof`}
+                className={`${control} inline-flex items-center gap-2`}
+              >
+                <Download className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
+                Download bundle
+              </a>
+            </div>
+          )}
+        </div>
       </div>
-    </header>
+    </>
   );
 }

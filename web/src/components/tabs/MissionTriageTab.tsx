@@ -22,6 +22,13 @@ import {
 
 type SortField = 'rank' | 'sample_id' | 'priority' | 'entropy' | 'ood' | 'risk';
 
+const DECISION_LABELS = {
+  ALL: 'All decisions',
+  INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
+  MANUAL_REVIEW_REQUIRED: 'Manual review required',
+  VERIFIED_FOR_REVIEW: 'Verified for review',
+} satisfies Record<'ALL' | AuditDecision, string>;
+
 const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 export function MissionTriageTab({
@@ -116,19 +123,19 @@ export function MissionTriageTab({
             tone="sky"
           />
           <MetricTile
-            label="VERIFIED_FOR_REVIEW"
+            label={DECISION_LABELS.VERIFIED_FOR_REVIEW}
             value={verifiedCount}
             sublabel="All 5 axes PASS"
             tone="emerald"
           />
           <MetricTile
-            label="MANUAL_REVIEW_REQUIRED"
+            label={DECISION_LABELS.MANUAL_REVIEW_REQUIRED}
             value={reviewCount}
             sublabel="Review gate triggered"
             tone={reviewCount > 0 ? 'amber' : 'neutral'}
           />
           <MetricTile
-            label="INSUFFICIENT_EVIDENCE"
+            label={DECISION_LABELS.INSUFFICIENT_EVIDENCE}
             value={insufficientCount}
             sublabel="Hard gate failed"
             tone={insufficientCount > 0 ? 'crimson' : 'neutral'}
@@ -141,11 +148,11 @@ export function MissionTriageTab({
                 ? policyReport.quarantined_contributors.join(', ')
                 : 'No quarantine triggered'
             }
-            tone={quarantinedCount > 0 ? 'crimson' : 'emerald'}
+            tone={quarantinedCount > 0 ? 'crimson' : 'neutral'}
           />
           <MetricTile
-            label="Cryptographic Chain"
-            value={mission.bundle_verification.status}
+            label={mission.bundle_verification.verified ? 'Bundle integrity verified' : 'Bundle integrity'}
+            value={mission.bundle_verification.verified ? 'Passed' : mission.bundle_verification.status}
             sublabel={`Custody chain: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`}
             tone={mission.bundle_verification.verified && mission.ledger_verified ? 'emerald' : 'crimson'}
           />
@@ -251,7 +258,7 @@ export function MissionTriageTab({
             {(['ALL', 'INSUFFICIENT_EVIDENCE', 'MANUAL_REVIEW_REQUIRED', 'VERIFIED_FOR_REVIEW'] as const).map(
               (opt) => (
                 <button
-                  key={opt}
+                  key={DECISION_LABELS[opt]}
                   type="button"
                   onClick={() => setDecisionFilter(opt)}
                   aria-pressed={decisionFilter === opt}
@@ -261,7 +268,7 @@ export function MissionTriageTab({
                       : 'border-[rgba(220,234,242,0.08)] bg-[#05090E] text-[#8194A5] hover:text-[#DCEAF2]'
                   }`}
                 >
-                  {opt}
+                  {DECISION_LABELS[opt]}
                 </button>
               ),
             )}

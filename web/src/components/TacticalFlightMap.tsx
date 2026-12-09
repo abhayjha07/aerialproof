@@ -252,10 +252,10 @@ export function TacticalFlightMap({
           <LocateFixed className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
           <div>
             <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
-              Tactical Flight-Path &amp; Spoof Vector Plot
+              Flight path and spoofing indicators
             </h2>
             <p className="font-mono-tech text-[11px] text-[#8194A5]">
-              WGS-84 corridor tracks · click any waypoint to inspect frame forensics
+              Simulated telemetry · select a waypoint to inspect its image
             </p>
           </div>
         </div>
