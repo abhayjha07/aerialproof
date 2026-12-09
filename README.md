@@ -10,7 +10,7 @@ Choose either path. Start in the repository root on macOS or Linux. Installation
 
 ### A. Browser workspace
 
-Use Node.js 22 or newer with npm and a current browser. The walkthrough was tested in Chrome with Node.js 26.6.0 and npm 11.18.0. Leave the local API stopped so the workspace opens the checked-in snapshot in `Static mode`. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace shows `API connected` and prefers its missions. If a configured `VITE_API_URL` (or a previously connected local API on reload) is unreachable, the header indicates `Static mode` and notes that it is showing the checked-in sample. [Startup behavior](web/src/lib/dataClient.ts)
+Use Node.js 22 LTS or Node.js 24 or newer with npm and a current browser. The CI matrix includes Node.js 22.0.0 and 26. Leave the local API stopped so the workspace opens the checked-in snapshot in `Static mode`. If an API is reachable at `127.0.0.1:8000` or the configured `VITE_API_URL`, the workspace shows `API connected` and prefers its missions. If a configured `VITE_API_URL` (or a previously connected local API on reload) is unreachable, the header indicates `Static mode` and notes that it is showing the checked-in sample. [Startup behavior](web/src/lib/dataClient.ts)
 
 ```bash
 cd web
@@ -28,11 +28,11 @@ Select **AerialProof** at the top left to return home between tasks. These steps
 
 ### B. Python CLI
 
-Use Python 3.11+ with `venv` and pip. The commands below were tested with Python 3.14.3. The included sample verifies offline after installation. Bundles with an RFC 3161 timestamp additionally require an `openssl` executable on `PATH` with the `ts` and `cms` commands. [Package and CLI declarations](pyproject.toml)
+Use CPython 3.11 or newer with `venv` and pip. CI covers Python 3.11 and 3.14. Use the tracked dependency constraints for the sample workflow. The included sample verifies offline after installation. Bundles with an RFC 3161 timestamp additionally require an `openssl` executable on `PATH` with the `ts` and `cms` commands. [Package and CLI declarations](pyproject.toml)
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install .
+.venv/bin/python -m pip install -c requirements/constraints.txt .
 .venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
 ```
 
@@ -69,7 +69,7 @@ Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anch
 From the repository root, use the CLI environment above for optional development tasks. For frontend checks, complete the browser install first. The Python dependency ranges are in [pyproject.toml](pyproject.toml). The frontend uses [package-lock.json](web/package-lock.json).
 
 ```bash
-.venv/bin/python -m pip install '.[dev]'
+.venv/bin/python -m pip install -c requirements/constraints.txt '.[dev]'
 .venv/bin/pytest -v
 npm --prefix web run typecheck
 npm --prefix web run test
@@ -99,13 +99,13 @@ Benchmark JSON uses `scoring_version: 2`. It replaces the legacy aggregate detec
 
 ## CI and release assets
 
-[GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The jobs use Python 3.14 and Node.js 26.
+[GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The Python and frontend jobs test both the minimum and newer runtimes. The shipped-artifacts job uses Python 3.11.
 
 Run the same underlying commands from the repository root with OpenSSL available for the local timestamp fixtures. Installation can use package registries. The checks use local fixtures and installed tools.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install '.[dev]'
+.venv/bin/python -m pip install -c requirements/constraints.txt '.[dev]'
 .venv/bin/python -m pytest -v
 .venv/bin/python -m pytest -v tests/test_crypto_interop_vectors.py
 (cd web && npm ci --no-audit --no-fund)
@@ -113,6 +113,28 @@ python3 -m venv .venv
 .venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
 .venv/bin/python -B -m scripts.check_release_artifacts
 ```
+
+### Updating dependencies
+
+[Python constraints](requirements/constraints.txt) pin the base and development dependency versions for the macOS and Linux CPython workflow. `pyproject.toml` still declares package compatibility ranges. The generated file keeps Python and platform markers where resolution differs. For example, Python 3.11 uses different NumPy and SciPy versions from Python 3.12 and newer. Platform wheel availability varies. The optional C2PA SDK and isolated build tooling are outside this runtime constraints set.
+
+Regenerate the file from the repository root with `uv 0.13.13`. Pip remains the installer for users and CI. The compiler prefers existing pins on reruns. Use `--upgrade-package <name>` for a targeted refresh or `--upgrade` for an intentional full refresh, then review the diff and rerun the checks above.
+
+```sh
+uv pip compile --universal --python-version 3.11 --extra dev pyproject.toml --output-file requirements/constraints.txt
+```
+
+The frontend uses the checked-in npm lockfile. Use `npm ci` for installation. Use a targeted `npm install` for a deliberate dependency change and review the lockfile diff.
+
+The December 9, 2026 npm audit reported three findings in the Vitest tooling tree:
+
+- **Vitest 3.2.7**, direct dev dependency. Updated to **4.1.12** to cover the direct finding and its affected dependencies. [GHSA-82fw-gwwq-j7x9](https://github.com/advisories/GHSA-82fw-gwwq-j7x9)
+- **@vitest/mocker 3.2.7**, transitive dev dependency. Resolved to **4.1.12** with Vitest. [GHSA-82fw-gwwq-j7x9](https://github.com/advisories/GHSA-82fw-gwwq-j7x9) · [GHSA-qxg6-89mg-rqv8](https://github.com/advisories/GHSA-qxg6-89mg-rqv8)
+- **tinypool 1.1.1**, transitive dev dependency. Removed from the resolved tree by the Vitest update. [GHSA-5gmw-xhrv-c9v3](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3) · [GHSA-85c8-ppgw-ccpr](https://github.com/advisories/GHSA-85c8-ppgw-ccpr)
+
+After the update, both `npm audit` and `npm audit --omit=dev` reported zero findings. The Vite version and production dependencies stayed unchanged.
+
+### Regenerating release assets
 
 Regenerate the curated demo as a set. The exporter uses seed 42, the default policy, six mission injections, and the default three candidate slots per class. It runs the synthetic benchmark separately. Missing or extra JPEG inputs in `assets/demo_uav/` fail the release export. The in-process demo exporter still supports explicit synthetic use with `real_images_dir=None`.
 
