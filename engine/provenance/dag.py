@@ -50,6 +50,8 @@ class DAGVerificationResult(BaseModel):
     has_cycle: bool = False
     cycle_nodes: list[str] = Field(default_factory=list)
     failed_nodes: list[NodeVerificationFailure] = Field(default_factory=list)
+    hashes_verified: int | None = None
+    signatures_verified: int | None = None
 
 
 def tamper_node_payload(node: ProvenanceNode, key: str, new_value: Any) -> ProvenanceNode:
@@ -279,6 +281,8 @@ class ProvenanceDAG:
         failures: list[NodeVerificationFailure] = []
         cycle_nodes = self._detect_cycle_nodes()
         cycle_set = set(cycle_nodes)
+        hashes_verified = 0
+        signatures_verified = 0
 
         for node in self.nodes:
             if node.node_hash in cycle_set:
@@ -290,7 +294,9 @@ class ProvenanceDAG:
                     )
                 )
 
-            if not node.verify_hash():
+            if node.verify_hash():
+                hashes_verified += 1
+            else:
                 failures.append(
                     NodeVerificationFailure(
                         node_hash=node.node_hash,
@@ -348,6 +354,8 @@ class ProvenanceDAG:
                             reason="Signing key is not valid at node timestamp according to key manifest",
                         )
                     )
+                else:
+                    signatures_verified += 1
 
             for parent_hash in node.parent_hashes:
                 if parent_hash == node.node_hash:
@@ -373,4 +381,6 @@ class ProvenanceDAG:
             has_cycle=bool(cycle_nodes),
             cycle_nodes=cycle_nodes,
             failed_nodes=failures,
+            hashes_verified=hashes_verified,
+            signatures_verified=signatures_verified,
         )

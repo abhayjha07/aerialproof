@@ -39,12 +39,37 @@ def test_offline_timestamp_chain(tmp_path):
     export_bundle(dag, key, path, timestamp_response=issue)
     with zipfile.ZipFile(path) as archive:
         assert archive.read(ANCHOR_PATH)
-    assert verify_bundle(path).anchor_status == UNTRUSTED
+    untrusted = verify_bundle(path)
+    assert untrusted.verified and untrusted.anchor_status == UNTRUSTED
+    assert untrusted.checks["timestamp_anchor"] == "unavailable"
     report = verify_bundle(path, tsa_ca=tmp_path/"root.pem")
     assert report.verified and report.anchor_status == "VERIFIED_OFFLINE", report.failures
-    assert verify_bundle(path, tsa_ca=tmp_path/"tsa.pem").anchor_status == "invalid"
+    assert report.checks["timestamp_anchor"] == "pass"
+    wrong_cert = verify_bundle(path, tsa_ca=tmp_path/"tsa.pem")
+    assert not wrong_cert.verified and wrong_cert.anchor_status == "invalid"
+    assert wrong_cert.checks["timestamp_anchor"] == "fail"
     report = verify_bundle(path, tsa_ca=tmp_path/"other.pem")
     assert not report.verified and report.anchor_status == "invalid"
+    assert report.checks["timestamp_anchor"] == "fail"
+
+    # Early signature rejection on an anchored bundle must report Not checked, not invalid/absent.
+    bad_sig_path = tmp_path / "anchored_bad_sig.aproof"
+    with zipfile.ZipFile(path, "r") as zin, zipfile.ZipFile(bad_sig_path, "w") as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "bundle.sig":
+                text = data.decode("ascii")
+                data = (("e" if text[0] != "e" else "f") + text[1:]).encode("ascii")
+            zout.writestr(item, data)
+    early_rejected = verify_bundle(bad_sig_path, tsa_ca=tmp_path / "root.pem")
+    assert not early_rejected.verified
+    assert early_rejected.status == "TAMPERED"
+    assert early_rejected.anchor_status == "Not checked"
+    assert early_rejected.checks["bundle_signature"] == "fail"
+    assert early_rejected.checks["timestamp_anchor"] == "not_run"
+    assert early_rejected.hashes_verified is None
+    assert early_rejected.signatures_verified is None
+    assert early_rejected.merkle_proofs_verified is None
     head = heads[0]
     different_head = head.model_copy(update={"root_hash":"a"*64})
     response = issue(head)

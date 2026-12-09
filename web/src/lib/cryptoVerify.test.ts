@@ -103,6 +103,16 @@ describe('Cross-Language Ed25519 + RFC 6962 Merkle + JCS Chain Verification', ()
   });
 });
 
+it('marks unexecuted chain metrics as null when PEM parsing fails', async () => {
+  const snapshot = loadRealDemoSnapshot();
+  const report = await verifyProvenanceChainLocally(snapshot.dag, 'not-a-valid-pem');
+  expect(report.verified).toBe(false);
+  expect(report.hashes_verified).toBeNull();
+  expect(report.signatures_verified).toBeNull();
+  expect(report.merkle_proofs_verified).toBeNull();
+  expect(report.dag_acyclic).toBeNull();
+});
+
 it('rejects altered, duplicate, dangling and cyclic nodes at the workspace boundary', async () => {
   const original = loadRealDemoSnapshot().dag.nodes[0]!;
   await expect(validateLoadedNodes([original])).resolves.toBeUndefined();

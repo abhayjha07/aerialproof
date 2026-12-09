@@ -466,6 +466,20 @@ export interface ModelAuditReport {
   flags: string[];
 }
 
+export type VerificationCheckStatus = 'pass' | 'fail' | 'not_run' | 'unavailable';
+
+export interface BundleVerificationChecks {
+  archive_safety?: VerificationCheckStatus;
+  bundle_signature?: VerificationCheckStatus;
+  payload_inventory?: VerificationCheckStatus;
+  dag_integrity?: VerificationCheckStatus;
+  node_hashes?: VerificationCheckStatus;
+  node_signatures?: VerificationCheckStatus;
+  signed_tree_head?: VerificationCheckStatus;
+  merkle_proofs?: VerificationCheckStatus;
+  timestamp_anchor?: VerificationCheckStatus;
+}
+
 export interface BundleVerificationFailure {
   layer: 'archive' | 'signature' | 'dag' | 'merkle';
   reason: string;
@@ -485,9 +499,21 @@ export interface BundleVerificationReport {
   bundle_signature_valid: boolean;
   dag_integrity_valid: boolean;
   merkle_proofs_valid: boolean;
+  hashes_verified?: number | null;
+  hashes_total?: number | null;
+  signatures_verified?: number | null;
+  signatures_total?: number | null;
+  merkle_proofs_verified?: number | null;
+  merkle_proofs_total?: number | null;
+  checks?: BundleVerificationChecks;
   failed_node_hashes: string[];
   failed_proof_indices: number[];
   failures: BundleVerificationFailure[];
+}
+
+export interface BundleUploadResponse {
+  report: BundleVerificationReport;
+  nodes: ProvenanceNode[];
 }
 
 export interface ProofStep {

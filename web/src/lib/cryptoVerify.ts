@@ -70,11 +70,11 @@ export interface ClientVerificationReport {
   status: 'VERIFIED' | 'TAMPERED';
   duration_ms: number;
   node_count: number;
-  signatures_verified: number;
-  hashes_verified: number;
-  merkle_proofs_verified: number;
+  signatures_verified: number | null;
+  hashes_verified: number | null;
+  merkle_proofs_verified: number | null;
   merkle_proofs_total: number;
-  dag_acyclic: boolean;
+  dag_acyclic: boolean | null;
   trusted_key_id: string;
   merkle_root: string | null;
   failed_node_hashes: string[];
@@ -427,11 +427,11 @@ export async function verifyProvenanceChainLocally(
       status: 'TAMPERED',
       duration_ms: Number((performance.now() - t0).toFixed(2)),
       node_count: dagData.nodes.length,
-      signatures_verified: 0,
-      hashes_verified: 0,
-      merkle_proofs_verified: 0,
+      signatures_verified: null,
+      hashes_verified: null,
+      merkle_proofs_verified: null,
       merkle_proofs_total: dagData.merkle_proofs.length,
-      dag_acyclic: false,
+      dag_acyclic: null,
       trusted_key_id: '',
       merkle_root: dagData.bundle_verification.merkle_root,
       failed_node_hashes: [],
@@ -655,7 +655,7 @@ export async function verifyProvenanceChainLocally(
   }
 
   // 4. RFC 6962 Merkle proof verification against bundle manifest root
-  let merkleProofsVerified = 0;
+  let merkleProofsVerified: number | null = nodes.length === 0 && (dagData.merkle_proofs ?? []).length === 0 ? 0 : null;
   const expectedRoot = dagData.bundle_verification.merkle_root;
   const proofs = dagData.merkle_proofs ?? [];
   if (nodes.length > 0 || proofs.length > 0) {
@@ -680,6 +680,7 @@ export async function verifyProvenanceChainLocally(
         reason: `Merkle proof count (${proofs.length}) does not match DAG node count (${nodes.length})`,
       });
     } else {
+      merkleProofsVerified = 0;
       for (let i = 0; i < proofs.length; i += 1) {
         const proof = proofs[i];
         const node = nodes[i];

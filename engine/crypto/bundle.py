@@ -21,7 +21,15 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 from pydantic import BaseModel, ConfigDict, Field
 
-from engine.crypto.anchoring import ANCHOR_PATH, encode_anchor, verify_anchor
+from engine.crypto.anchoring import (
+    ANCHOR_ABSENT,
+    ANCHOR_INVALID,
+    ANCHOR_NOT_CHECKED,
+    ANCHOR_PATH,
+    UNTRUSTED,
+    encode_anchor,
+    verify_anchor,
+)
 from engine.crypto.hashing import DualDigest, hash_bytes
 from engine.crypto.jcs import canonicalize
 from engine.crypto.jcs import strict_json_loads
@@ -158,6 +166,24 @@ class BundleManifest(BaseModel):
     sth_sha256: str
 
 
+CheckStatus = Literal["pass", "fail", "not_run", "unavailable"]
+
+
+def _initial_checks() -> dict[str, CheckStatus]:
+    """Return default per-stage check states before verification executes them."""
+    return {
+        "archive_safety": "not_run",
+        "bundle_signature": "not_run",
+        "payload_inventory": "not_run",
+        "dag_integrity": "not_run",
+        "node_hashes": "not_run",
+        "node_signatures": "not_run",
+        "signed_tree_head": "not_run",
+        "merkle_proofs": "not_run",
+        "timestamp_anchor": "not_run",
+    }
+
+
 class BundleVerificationFailure(BaseModel):
     """Structured failure entry pinpointing the exact node, proof index, or reason."""
 
@@ -177,7 +203,7 @@ class BundleVerificationReport(BaseModel):
     status: Literal["VERIFIED", "TAMPERED", "INVALID"]
     verified: bool
     bundle_path: str
-    anchor_status: str = "absent"
+    anchor_status: str = ANCHOR_NOT_CHECKED
     bundle_id: str | None = None
     signer_key_id: str | None = None
     merkle_root: str | None = None
@@ -185,6 +211,13 @@ class BundleVerificationReport(BaseModel):
     bundle_signature_valid: bool = False
     dag_integrity_valid: bool = False
     merkle_proofs_valid: bool = False
+    hashes_verified: int | None = None
+    hashes_total: int | None = None
+    signatures_verified: int | None = None
+    signatures_total: int | None = None
+    merkle_proofs_verified: int | None = None
+    merkle_proofs_total: int | None = None
+    checks: dict[str, CheckStatus] = Field(default_factory=dict)
     failed_node_hashes: list[str] = Field(default_factory=list)
     failed_proof_indices: list[int] = Field(default_factory=list)
     failures: list[BundleVerificationFailure] = Field(default_factory=list)
@@ -319,8 +352,10 @@ def verify_bundle(
     """Offline tamper-evident integrity verification of an `.aproof` archive."""
     path = Path(bundle_path)
     failures: list[BundleVerificationFailure] = []
+    checks = _initial_checks()
 
     if not path.is_file():
+        checks["archive_safety"] = "fail"
         failures.append(
             BundleVerificationFailure(
                 layer="archive",
@@ -331,6 +366,8 @@ def verify_bundle(
             status="INVALID",
             verified=False,
             bundle_path=str(path),
+            anchor_status=ANCHOR_NOT_CHECKED,
+            checks=checks,
             failures=failures,
         )
 
@@ -351,15 +388,19 @@ def verify_bundle(
                 raise ValueError("ZIP directory entry count mismatch")
             safety_error = _zip_safety_failure(zf)
             if safety_error is not None:
+                checks["archive_safety"] = "fail"
                 return BundleVerificationReport(
                     status="INVALID",
                     verified=False,
                     bundle_path=str(path),
+                    anchor_status=ANCHOR_NOT_CHECKED,
+                    checks=checks,
                     failures=[BundleVerificationFailure(layer="archive", reason=safety_error)],
                 )
             names = set(zf.namelist())
             missing = [m for m in REQUIRED_ARCHIVE_MEMBERS if m not in names]
             if missing:
+                checks["archive_safety"] = "fail"
                 failures.append(
                     BundleVerificationFailure(
                         layer="archive",
@@ -370,10 +411,13 @@ def verify_bundle(
                     status="INVALID",
                     verified=False,
                     bundle_path=str(path),
+                    anchor_status=ANCHOR_NOT_CHECKED,
+                    checks=checks,
                     failures=failures,
                 )
             raw_files = _read_members(zf)
     except Exception as exc:
+        checks["archive_safety"] = "fail"
         failures.append(
             BundleVerificationFailure(
                 layer="archive",
@@ -384,8 +428,12 @@ def verify_bundle(
             status="INVALID",
             verified=False,
             bundle_path=str(path),
+            anchor_status=ANCHOR_NOT_CHECKED,
+            checks=checks,
             failures=failures,
         )
+
+    checks["archive_safety"] = "pass"
 
     # Parse embedded public key and optional external trusted public key.
     bundle_pub_key: Ed25519PublicKey | None = None
@@ -414,6 +462,8 @@ def verify_bundle(
                 status="INVALID",
                 verified=False,
                 bundle_path=str(path),
+                anchor_status=ANCHOR_NOT_CHECKED,
+                checks=checks,
                 failures=failures,
             )
 
@@ -483,16 +533,41 @@ def verify_bundle(
                     )
                 )
 
-    anchor_status = "invalid" if ANCHOR_PATH in raw_files else "absent"
     if not bundle_sig_valid or manifest is None:
-        return BundleVerificationReport(status="INVALID" if manifest is None else "TAMPERED",
-                                        verified=False, bundle_path=str(path), anchor_status=anchor_status,
-                                        failures=failures)
-    if bundle_sig_valid and manifest is not None:
-        by_path = {entry.path: entry for entry in manifest.entries}
-        actual = _inventory(raw_files)
-        if len(by_path) != len(manifest.entries) or by_path != {entry.path: entry for entry in actual}:
-            failures.append(BundleVerificationFailure(layer="archive", reason="Signed payload inventory mismatch (path, size or digest)"))
+        if manifest is None:
+            checks["bundle_signature"] = "not_run"
+        elif any(f.layer == "signature" for f in failures) or verify_key is not None:
+            checks["bundle_signature"] = "fail"
+        else:
+            checks["bundle_signature"] = "not_run"
+        return BundleVerificationReport(
+            status="INVALID" if manifest is None else "TAMPERED",
+            verified=False,
+            bundle_path=str(path),
+            anchor_status=ANCHOR_NOT_CHECKED,
+            bundle_id=manifest.bundle_id if manifest is not None else None,
+            signer_key_id=manifest.signer_key_id if manifest is not None else None,
+            merkle_root=manifest.merkle_root if manifest is not None else None,
+            checks=checks,
+            failures=failures,
+        )
+
+    checks["bundle_signature"] = "pass"
+
+    by_path = {entry.path: entry for entry in manifest.entries}
+    actual = _inventory(raw_files)
+    inventory_valid = (
+        len(by_path) == len(manifest.entries)
+        and by_path == {entry.path: entry for entry in actual}
+    )
+    checks["payload_inventory"] = "pass" if inventory_valid else "fail"
+    if not inventory_valid:
+        failures.append(
+            BundleVerificationFailure(
+                layer="archive",
+                reason="Signed payload inventory mismatch (path, size or digest)",
+            )
+        )
 
     # Parse dag_nodes.json
     nodes: list[ProvenanceNode] = []
@@ -536,35 +611,39 @@ def verify_bundle(
         key_pool[compute_key_id(bundle_pub_key)] = bundle_pub_key
     if trusted_pub_key is not None:
         key_pool[compute_key_id(trusted_pub_key)] = trusted_pub_key
-    if manifest is not None:
-        for kid, pem_str in manifest.actor_keys_pem.items():
-            try:
-                loaded_actor_key = load_public_key_pem(pem_str)
-            except Exception as exc:
-                failures.append(
-                    BundleVerificationFailure(
-                        layer="signature",
-                        reason=f"Invalid actor PEM for key_id={kid} in manifest: {exc}",
-                    )
+    for kid, pem_str in manifest.actor_keys_pem.items():
+        try:
+            loaded_actor_key = load_public_key_pem(pem_str)
+        except Exception as exc:
+            failures.append(
+                BundleVerificationFailure(
+                    layer="signature",
+                    reason=f"Invalid actor PEM for key_id={kid} in manifest: {exc}",
                 )
-                continue
-            actual_kid = compute_key_id(loaded_actor_key)
-            if actual_kid != kid:
-                failures.append(
-                    BundleVerificationFailure(
-                        layer="signature",
-                        reason=f"Manifest actor key fingerprint mismatch for {kid} (got {actual_kid})",
-                    )
+            )
+            continue
+        actual_kid = compute_key_id(loaded_actor_key)
+        if actual_kid != kid:
+            failures.append(
+                BundleVerificationFailure(
+                    layer="signature",
+                    reason=f"Manifest actor key fingerprint mismatch for {kid} (got {actual_kid})",
                 )
-            elif trusted_pub_key is None or bundle_sig_valid:
-                key_pool[kid] = loaded_actor_key
+            )
+        elif trusted_pub_key is None or bundle_sig_valid:
+            key_pool[kid] = loaded_actor_key
 
     # Verify DAG structure, node hashes, node signatures, acyclicity, and parent links.
     dag_integrity_valid = False
+    hashes_verified: int | None = None
+    hashes_total: int | None = None
+    signatures_verified: int | None = None
+    signatures_total: int | None = None
     if nodes_parse_ok:
         try:
             dag = ProvenanceDAG.from_nodes(nodes, strict=False)
         except Exception as exc:
+            checks["dag_integrity"] = "fail"
             failures.append(
                 BundleVerificationFailure(
                     layer="dag",
@@ -579,6 +658,14 @@ def verify_bundle(
                 failures.append(BundleVerificationFailure(layer="signature", reason=f"Invalid key_manifest.json: {exc}"))
             dag_res = dag.verify_all(key_pool, key_manifest=key_manifest, authority_public_key=bundle_pub_key)
             dag_integrity_valid = dag_res.verified
+            hashes_verified = dag_res.hashes_verified
+            hashes_total = len(nodes)
+            signatures_verified = dag_res.signatures_verified
+            signatures_total = len(nodes)
+            if hashes_verified is not None:
+                checks["node_hashes"] = "pass" if hashes_verified == len(nodes) else "fail"
+            if signatures_verified is not None:
+                checks["node_signatures"] = "pass" if signatures_verified == len(nodes) else "fail"
             for err in dag_res.failed_nodes:
                 failures.append(
                     BundleVerificationFailure(
@@ -588,50 +675,58 @@ def verify_bundle(
                     )
                 )
 
-            if manifest is not None:
-                actual_hashes = [n.node_hash for n in nodes]
-                if len(nodes) != manifest.node_count or actual_hashes != manifest.node_hashes:
-                    dag_integrity_valid = False
-                    # Identify exact mismatched positions/nodes.
-                    max_len = max(len(actual_hashes), len(manifest.node_hashes))
-                    mismatch_reported = False
-                    for idx in range(max_len):
-                        actual_h = actual_hashes[idx] if idx < len(actual_hashes) else None
-                        expected_h = (
-                            manifest.node_hashes[idx] if idx < len(manifest.node_hashes) else None
-                        )
-                        if actual_h != expected_h:
-                            mismatch_reported = True
-                            failures.append(
-                                BundleVerificationFailure(
-                                    layer="dag",
-                                    node_hash=actual_h or expected_h,
-                                    proof_index=idx,
-                                    reason=(
-                                        f"Node list divergence at index {idx}: "
-                                        f"manifest expected {expected_h}, found {actual_h}"
-                                    ),
-                                )
-                            )
-                    if not mismatch_reported:
+            actual_hashes = [n.node_hash for n in nodes]
+            if len(nodes) != manifest.node_count or actual_hashes != manifest.node_hashes:
+                dag_integrity_valid = False
+                # Identify exact mismatched positions/nodes.
+                max_len = max(len(actual_hashes), len(manifest.node_hashes))
+                mismatch_reported = False
+                for idx in range(max_len):
+                    actual_h = actual_hashes[idx] if idx < len(actual_hashes) else None
+                    expected_h = (
+                        manifest.node_hashes[idx] if idx < len(manifest.node_hashes) else None
+                    )
+                    if actual_h != expected_h:
+                        mismatch_reported = True
                         failures.append(
                             BundleVerificationFailure(
                                 layer="dag",
-                                reason="Node count mismatch against manifest.node_count",
+                                node_hash=actual_h or expected_h,
+                                proof_index=idx,
+                                reason=(
+                                    f"Node list divergence at index {idx}: "
+                                    f"manifest expected {expected_h}, found {actual_h}"
+                                ),
                             )
                         )
+                if not mismatch_reported:
+                    failures.append(
+                        BundleVerificationFailure(
+                            layer="dag",
+                            reason="Node count mismatch against manifest.node_count",
+                        )
+                    )
+            checks["dag_integrity"] = "pass" if dag_integrity_valid else "fail"
+    else:
+        checks["dag_integrity"] = "fail"
 
-    # Verify every Merkle inclusion proof against the manifest's merkle_root.
+    # Verify Signed Tree Head and custody checkpoints before optional timestamp anchor.
+    sth_verified = False
+    anchor_target_sth: SignedTreeHead | None = None
     try:
         sth_record = strict_json_loads(raw_files["signed_tree_heads.json"])
         history = sth_record["history"] if isinstance(sth_record, dict) else None
         if not isinstance(history, list) or not history:
             raise ValueError("signed_tree_heads.json must contain a non-empty history")
-        if hashlib.sha256(raw_files["signed_tree_heads.json"]).hexdigest() != (manifest.sth_sha256 if manifest else None):
+        if hashlib.sha256(raw_files["signed_tree_heads.json"]).hexdigest() != manifest.sth_sha256:
             raise ValueError("signed_tree_heads.json digest does not match signed manifest")
         sth_obj = SignedTreeHead.model_validate(history[-1])
         key_manifest_obj = strict_json_loads(raw_files["key_manifest.json"])
-        if manifest is None or sth_obj.tree_size != manifest.node_count or not verify_tree_head(sth_obj, verify_key, manifest.merkle_root) or not verify_key_manifest(key_manifest_obj, verify_key, key_id=sth_obj.key_id, signed_at=sth_obj.timestamp_utc):
+        if (
+            sth_obj.tree_size != manifest.node_count
+            or not verify_tree_head(sth_obj, verify_key, manifest.merkle_root)
+            or not verify_key_manifest(key_manifest_obj, verify_key, key_id=sth_obj.key_id, signed_at=sth_obj.timestamp_utc)
+        ):
             raise ValueError("Signed Tree Head signature or root binding failed")
         custody_history = sth_record.get("custody_history", [])
         custody_hashes = sth_record.get("custody_leaf_hashes", [])
@@ -653,16 +748,49 @@ def verify_bundle(
             previous = custody_sth
         if (previous.tree_size if previous else 0) != len(custody_hashes):
             raise ValueError("Final custody checkpoint missing")
-        if ANCHOR_PATH in raw_files and bundle_sig_valid and not failures:
-            anchor_status = verify_anchor(raw_files[ANCHOR_PATH], previous or sth_obj, tsa_ca)
-
+        sth_verified = True
+        anchor_target_sth = previous or sth_obj
+        checks["signed_tree_head"] = "pass"
     except Exception as exc:
+        checks["signed_tree_head"] = "fail"
         failures.append(BundleVerificationFailure(layer="signature", reason=f"Invalid Signed Tree Head: {exc}"))
+
+    # Inspect/verify optional RFC 3161 timestamp anchor only after STH verification passes.
+    anchor_status = ANCHOR_NOT_CHECKED
+    if not sth_verified or anchor_target_sth is None:
+        checks["timestamp_anchor"] = "not_run"
+    elif ANCHOR_PATH in raw_files:
+        if ANCHOR_PATH not in by_path:
+            anchor_status = ANCHOR_INVALID
+            checks["timestamp_anchor"] = "fail"
+        else:
+            try:
+                anchor_status = verify_anchor(raw_files[ANCHOR_PATH], anchor_target_sth, tsa_ca)
+                checks["timestamp_anchor"] = "pass" if anchor_status == "VERIFIED_OFFLINE" else "unavailable"
+            except Exception as exc:
+                anchor_status = ANCHOR_INVALID
+                checks["timestamp_anchor"] = "fail"
+                failures.append(
+                    BundleVerificationFailure(
+                        layer="signature",
+                        reason=f"Invalid timestamp anchor: {exc}",
+                    )
+                )
+    elif ANCHOR_PATH in by_path:
+        anchor_status = ANCHOR_INVALID
+        checks["timestamp_anchor"] = "fail"
+    else:
+        anchor_status = ANCHOR_ABSENT
+        checks["timestamp_anchor"] = "unavailable"
 
     # Verify every Merkle inclusion proof against the manifest's merkle_root.
     merkle_proofs_valid = False
-    if manifest is not None and nodes_parse_ok and proofs_parse_ok:
+    merkle_proofs_verified: int | None = None
+    merkle_proofs_total: int | None = None
+    if nodes_parse_ok and proofs_parse_ok:
         all_proofs_ok = True
+        merkle_proofs_total = len(nodes)
+        verified_proof_count = 0
         if len(proofs) != len(nodes):
             all_proofs_ok = False
             failures.append(
@@ -718,8 +846,16 @@ def verify_bundle(
                         ),
                     )
                 )
+            else:
+                verified_proof_count += 1
 
         merkle_proofs_valid = all_proofs_ok
+        merkle_proofs_verified = verified_proof_count
+        checks["merkle_proofs"] = "pass" if all_proofs_ok else "fail"
+    elif not proofs_parse_ok:
+        checks["merkle_proofs"] = "fail"
+    else:
+        checks["merkle_proofs"] = "not_run"
 
     failed_node_hashes = list(
         dict.fromkeys(f.node_hash for f in failures if f.node_hash is not None)
@@ -738,7 +874,7 @@ def verify_bundle(
     status: Literal["VERIFIED", "TAMPERED", "INVALID"]
     if overall_verified:
         status = "VERIFIED"
-    elif manifest is None or not nodes_parse_ok or not proofs_parse_ok:
+    elif not nodes_parse_ok or not proofs_parse_ok:
         status = "INVALID"
     else:
         status = "TAMPERED"
@@ -748,13 +884,20 @@ def verify_bundle(
         anchor_status=anchor_status,
         verified=overall_verified,
         bundle_path=str(path),
-        bundle_id=manifest.bundle_id if manifest is not None else None,
-        signer_key_id=manifest.signer_key_id if manifest is not None else None,
-        merkle_root=manifest.merkle_root if manifest is not None else None,
+        bundle_id=manifest.bundle_id,
+        signer_key_id=manifest.signer_key_id,
+        merkle_root=manifest.merkle_root,
         node_count=len(nodes) if nodes_parse_ok else 0,
         bundle_signature_valid=bundle_sig_valid,
         dag_integrity_valid=dag_integrity_valid,
         merkle_proofs_valid=merkle_proofs_valid,
+        hashes_verified=hashes_verified,
+        hashes_total=hashes_total,
+        signatures_verified=signatures_verified,
+        signatures_total=signatures_total,
+        merkle_proofs_verified=merkle_proofs_verified,
+        merkle_proofs_total=merkle_proofs_total,
+        checks=checks,
         failed_node_hashes=failed_node_hashes,
         failed_proof_indices=failed_proof_indices,
         failures=failures,

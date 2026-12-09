@@ -210,7 +210,14 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
     before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
     valid = client.post("/api/bundles/verify-upload", files={"file": ("valid.aproof", valid_bytes, "application/zip")})
     assert valid.status_code == 200
-    assert valid.json()["report"]["status"] == "VERIFIED"
+    valid_report = valid.json()["report"]
+    assert valid_report["status"] == "VERIFIED"
+    assert valid_report["anchor_status"] == "absent"
+    assert valid_report["hashes_verified"] == 100
+    assert valid_report["signatures_verified"] == 100
+    assert valid_report["merkle_proofs_verified"] == 100
+    assert valid_report["merkle_proofs_total"] == 100
+    assert valid_report["checks"]["timestamp_anchor"] == "unavailable"
     assert len(valid.json()["nodes"]) == 100
 
     tampered_path = tmp_path / "tampered.aproof"
@@ -224,7 +231,25 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
             target.writestr(item, data)
     tampered = client.post("/api/bundles/verify-upload", files={"file": ("tampered.aproof", tampered_path.read_bytes(), "application/zip")})
     assert tampered.status_code == 200
-    assert tampered.json()["report"]["status"] == "TAMPERED"
+    tampered_report = tampered.json()["report"]
+    assert tampered_report["status"] == "TAMPERED"
+    assert tampered_report["hashes_verified"] == 99
+    assert tampered_report["signatures_verified"] == 100
+    assert tampered_report["merkle_proofs_verified"] == 99
+    assert tampered_report["checks"]["node_hashes"] == "fail"
+    assert tampered_report["checks"]["node_signatures"] == "pass"
+
+    corrupt = client.post("/api/bundles/verify-upload", files={"file": ("corrupt.aproof", b"not a zip archive", "application/zip")})
+    assert corrupt.status_code == 200
+    corrupt_report = corrupt.json()["report"]
+    assert corrupt_report["status"] == "INVALID"
+    assert corrupt_report["anchor_status"] == "Not checked"
+    assert corrupt_report["hashes_verified"] is None
+    assert corrupt_report["signatures_verified"] is None
+    assert corrupt_report["merkle_proofs_verified"] is None
+    assert corrupt_report["checks"]["archive_safety"] == "fail"
+    assert corrupt_report["checks"]["bundle_signature"] == "not_run"
+    assert corrupt_report["checks"]["timestamp_anchor"] == "not_run"
     assert set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*")) == before
 
 

@@ -22,7 +22,7 @@ Open [http://127.0.0.1:5187/](http://127.0.0.1:5187/). If the port is busy, choo
 
 - **Explore a sample mission** opens mission triage. Select **Image forensics** to inspect a frame. Flight paths and kinematic findings use simulated telemetry.
 - **Inspect image** → **Choose image** opens a local JPEG, PNG or WebP. Try `assets/demo_uav/urban_01_ontario_interchange.jpg`. This standalone inspection produces diagnostics. The mission pipeline creates signed processing records.
-- **Verify evidence bundle** → **Load sample bundle** checks the included archive. Expect **Bundle integrity verified**, 100 verified node hashes, 100 verified node signatures, 100/100 Merkle proofs and a timestamp anchor of **absent**.
+- **Verify evidence bundle** → **Load sample bundle** checks the included archive. Expect **Bundle integrity verified**, `Bundle Ed25519` and `DAG integrity` of `PASS`, 100 verified node hashes, 100 verified node signatures, 100/100 Merkle proofs and a timestamp anchor of **absent**.
 
 Select **AerialProof** at the top left to return home between tasks. These steps use the default browser engine and need no Python server. [Browser verifier](web/src/lib/bundleUpload.ts) · [Sample verification tests](web/src/lib/bundleUpload.test.ts)
 
@@ -36,7 +36,7 @@ python3 -m venv .venv
 .venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
 ```
 
-Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anchor_status` of `absent`. The bundle signature, DAG integrity and Merkle proof fields should all be true, with an empty `failures` list. A rejected bundle returns exit code **1**. The accompanying demo PEM checks that the archive matches the key shipped in this checkout. [CLI entry point](cli/verify.py) · [Python verifier](engine/crypto/bundle.py)
+Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anchor_status` of `absent`. The bundle signature, DAG integrity and Merkle proof fields should all be true, with an empty `failures` list. A rejected bundle returns exit code **1**, with unexecuted stages reported as `Not run` and an uninspected timestamp anchor reported as `Not checked`. The accompanying demo PEM checks that the archive matches the key shipped in this checkout. [CLI entry point](cli/verify.py) · [Python verifier](engine/crypto/bundle.py)
 
 ## 90-second walkthrough
 
@@ -48,8 +48,14 @@ Expect exit code **0**, `status` of `VERIFIED`, `node_count` of `100`, and `anch
 
 - **Browser.** The single-signer profile expects the bundle and every node to use the same Ed25519 key. The browser checks the manifest against the embedded key, compares payload paths, lengths, SHA-256 and BLAKE3 digests, and checks node signatures, graph links, signed tree heads and Merkle proofs. This establishes internal consistency. Anyone can generate a key and sign their own records. [Manifest and node checks](web/src/lib/cryptoVerify.ts)
 - **Independent key.** Supply a PEM obtained through a trusted channel with `--pubkey` to require a match to the expected signer. The Python verifier also supports separate actor keys authorized by the bundle signer. Use the CLI for multi-actor bundles. [Multi-actor test](tests/test_provenance.py#L498)
-- **Timestamps.** An optional RFC 3161 response covers the signed tree head. The browser reports presence as unverified. For a well-formed matching timestamp, the CLI reports `anchor present, not verified offline` without a trusted CA. With `--tsa-ca CA.pem`, `VERIFIED_OFFLINE` requires the imprint, signature, TSA purpose, validity and chain checks to pass. Invalid timestamps fail verification. The offline policy excludes revocation checks. A trusted timestamp concerns the recorded head, independently of camera capture time. [Verifier](engine/crypto/anchoring.py) · [Local TSA tests](tests/test_anchoring.py)
+- **Timestamps.** An optional RFC 3161 response covers the signed tree head. The browser reports presence as unverified. For a well-formed matching timestamp, the CLI reports `anchor present, not verified offline` without a trusted CA. With `--tsa-ca CA.pem`, `VERIFIED_OFFLINE` requires the imprint, signature, TSA purpose, validity and chain checks to pass. Invalid timestamps fail verification (`invalid`). If verification stops before inspecting the signed tree head and anchor entry, both CLI and browser report `Not checked` rather than `absent` or `invalid`. The offline policy excludes revocation checks. A trusted timestamp concerns the recorded head, independently of camera capture time. [Verifier](engine/crypto/anchoring.py) · [Local TSA tests](tests/test_anchoring.py)
 - **C2PA.** Python scans JPEG APP11 markers for JUMBF indicators. A missing credential is informational. An indicator alone yields `present_unvalidated`. The optional reader requires a local trust file via `AERIALPROOF_C2PA_CA` and a trusted embedded active manifest for `validated`. Malformed input or a failed validation can yield `invalid`. The SDK integration test uses a reader double, so real credential validation remains unverified by that test. [Reader](engine/forensics/c2pa_ingest.py) · [Tests](tests/test_c2pa_ingest.py)
+
+### Verification report fields & compatibility
+
+- **Signed bundle format & verification rules unchanged:** `.aproof` v2 archives and their signature/DAG/Merkle/anchor validation rules are preserved cleanly without breaking existing bundles.
+- **Additive per-stage counts & `checks` states:** `BundleVerificationReport` adds optional nullable counts (`hashes_verified`, `hashes_total`, `signatures_verified`, `signatures_total`, `merkle_proofs_verified`, `merkle_proofs_total`, defaulting to `None`) and `checks` (`"pass" | "fail" | "not_run" | "unavailable"`, defaulting to `{}`). Existing consumers reading `status`, `verified`, `bundle_signature_valid`, `dag_integrity_valid`, `merkle_proofs_valid`, `failed_node_hashes`, `failed_proof_indices`, and `failures` remain compatible. When a backend omits count fields, the browser UI displays stage status (`PASS`, `FAIL`, `Not run`, or `Unavailable`) instead of inferring counts from unrelated failure arrays.
+- **`anchor_status` semantics on early rejection:** `BundleVerificationReport.anchor_status` now defaults to `"Not checked"` instead of `"absent"`. Downstreams that previously expected rejected or truncated inputs to report `anchor_status == "absent"` (or `"invalid"` when `bundle.sig` failed on an anchored bundle) now receive `"Not checked"` until the signed bundle contents are inspected; inspected bundles preserve `"absent"`, `"anchor present, not verified offline"`, `"VERIFIED_OFFLINE"`, and `"invalid"`. CLI exit codes (`0` / `1`) and overall outcomes are unchanged.
 
 ## Engineering evidence
 

@@ -54,6 +54,13 @@ def test_bundle_corrupt_bytes_return_structured_failure(tmp_path: Path) -> None:
     path.write_bytes(b"not a zip archive")
     report = verify_bundle(path)
     assert report.status == "INVALID" and report.verified is False
+    assert report.anchor_status == "Not checked"
+    assert report.hashes_verified is None
+    assert report.signatures_verified is None
+    assert report.merkle_proofs_verified is None
+    assert report.checks["archive_safety"] == "fail"
+    assert report.checks["bundle_signature"] == "not_run"
+    assert report.checks["timestamp_anchor"] == "not_run"
     assert report.failures and report.failures[0].layer == "archive"
 
 

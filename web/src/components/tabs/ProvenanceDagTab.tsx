@@ -355,25 +355,43 @@ export function ProvenanceDagTab({
             <div className="ws-inset rounded px-2.5 py-1.5">
               <div className="text-[10px] text-[#8194A5]">JCS SHA-256 Hashes</div>
               <div className="text-[#DCEAF2]">
-                {clientReport.hashes_verified} / {clientReport.node_count}
+                {clientReport.hashes_verified !== null
+                  ? `${clientReport.hashes_verified} / ${clientReport.node_count}`
+                  : 'Not run'}
               </div>
             </div>
             <div className="ws-inset rounded px-2.5 py-1.5">
               <div className="text-[10px] text-[#8194A5]">Ed25519 Signatures</div>
               <div className="text-[#DCEAF2]">
-                {clientReport.signatures_verified} / {clientReport.node_count}
+                {clientReport.signatures_verified !== null
+                  ? `${clientReport.signatures_verified} / ${clientReport.node_count}`
+                  : 'Not run'}
               </div>
             </div>
             <div className="ws-inset rounded px-2.5 py-1.5">
               <div className="text-[10px] text-[#8194A5]">RFC 6962 Merkle Proofs</div>
               <div className="text-[#DCEAF2]">
-                {clientReport.merkle_proofs_verified} / {clientReport.merkle_proofs_total}
+                {clientReport.merkle_proofs_verified !== null
+                  ? `${clientReport.merkle_proofs_verified} / ${clientReport.merkle_proofs_total}`
+                  : 'Not run'}
               </div>
             </div>
             <div className="ws-inset rounded px-2.5 py-1.5">
               <div className="text-[10px] text-[#8194A5]">DAG Acyclicity</div>
-              <div className={clientReport.dag_acyclic ? 'text-[#18C29C]' : 'text-[#E35D5B]'}>
-                {clientReport.dag_acyclic ? 'ACYCLIC' : 'CYCLE DETECTED'}
+              <div
+                className={
+                  clientReport.dag_acyclic === true
+                    ? 'text-[#18C29C]'
+                    : clientReport.dag_acyclic === false
+                      ? 'text-[#E35D5B]'
+                      : 'text-[#8194A5]'
+                }
+              >
+                {clientReport.dag_acyclic === true
+                  ? 'ACYCLIC'
+                  : clientReport.dag_acyclic === false
+                    ? 'CYCLE DETECTED'
+                    : 'Not checked'}
               </div>
             </div>
             <div className="ws-inset rounded px-2.5 py-1.5">

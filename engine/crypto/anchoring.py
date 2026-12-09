@@ -15,6 +15,9 @@ from engine.crypto.jcs import canonicalize, strict_json_loads
 from engine.crypto.merkle import SignedTreeHead
 
 ANCHOR_PATH = "anchors/sth_anchor.json"
+ANCHOR_NOT_CHECKED = "Not checked"
+ANCHOR_ABSENT = "absent"
+ANCHOR_INVALID = "invalid"
 UNTRUSTED = "anchor present, not verified offline"
 MAX_RESPONSE = 128 * 1024
 

@@ -174,3 +174,23 @@ def test_cli_detects_tampered_node_and_corrupted_bytes(tmp_path: Path) -> None:
     )
     assert proc_corrupt.returncode == 1
     assert ("TAMPERED" in proc_corrupt.stdout) or ("INVALID" in proc_corrupt.stdout)
+    assert "Timestamp anchor: Not checked" in proc_corrupt.stdout
+    assert "Merkle Proofs:    Not run" in proc_corrupt.stdout
+
+    # 3. Checked-in sample bundle must pass with confirmed absent anchor and exact counts.
+    demo_bundle = Path(__file__).resolve().parents[1] / "web/public/demo/demo_mission.aproof"
+    demo_pub = Path(__file__).resolve().parents[1] / "web/public/demo/public_key.pem"
+    proc_demo = subprocess.run(
+        [_installed_cli_executable(), str(demo_bundle), "--pubkey", str(demo_pub), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_demo.returncode == 0
+    demo_payload = json.loads(proc_demo.stdout)
+    assert demo_payload["status"] == "VERIFIED"
+    assert demo_payload["anchor_status"] == "absent"
+    assert demo_payload["hashes_verified"] == 100
+    assert demo_payload["signatures_verified"] == 100
+    assert demo_payload["merkle_proofs_verified"] == 100
+    assert demo_payload["merkle_proofs_total"] == 100

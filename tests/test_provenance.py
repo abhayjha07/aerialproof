@@ -259,6 +259,18 @@ def test_full_six_stage_dag_lineage_bundle_and_ledger(tmp_path: Path) -> None:
     assert report_self.bundle_signature_valid is True
     assert report_self.dag_integrity_valid is True
     assert report_self.merkle_proofs_valid is True
+    assert report_self.anchor_status == "absent"
+    assert report_self.hashes_verified == 8
+    assert report_self.hashes_total == 8
+    assert report_self.signatures_verified == 8
+    assert report_self.signatures_total == 8
+    assert report_self.merkle_proofs_verified == 8
+    assert report_self.merkle_proofs_total == 8
+    assert report_self.checks["archive_safety"] == "pass"
+    assert report_self.checks["bundle_signature"] == "pass"
+    assert report_self.checks["dag_integrity"] == "pass"
+    assert report_self.checks["merkle_proofs"] == "pass"
+    assert report_self.checks["timestamp_anchor"] == "unavailable"
 
     report_trusted = verify_bundle(bundle_path, trusted_pubkey_path=pubkey_path)
     assert report_trusted.status == "VERIFIED"
@@ -338,6 +350,15 @@ def test_tamper_inference_and_model_registration_swap_in_dag_and_bundle(tmp_path
     assert target_idx in bundle_res.failed_proof_indices
     assert bundle_res.dag_integrity_valid is False
     assert bundle_res.merkle_proofs_valid is False
+    assert bundle_res.hashes_verified == 7
+    assert bundle_res.hashes_total == 8
+    assert bundle_res.signatures_verified == 8
+    assert bundle_res.signatures_total == 8
+    assert bundle_res.merkle_proofs_verified == 7
+    assert bundle_res.merkle_proofs_total == 8
+    assert bundle_res.checks["node_hashes"] == "fail"
+    assert bundle_res.checks["node_signatures"] == "pass"
+    assert bundle_res.checks["merkle_proofs"] == "fail"
 
 
 def test_tamper_bundle_signature_and_merkle_proof_and_untrusted_pubkey(tmp_path: Path) -> None:
@@ -352,6 +373,13 @@ def test_tamper_bundle_signature_and_merkle_proof_and_untrusted_pubkey(tmp_path:
     res_rogue = verify_bundle(bundle_path, trusted_pubkey_path=rogue_pem)
     assert res_rogue.verified is False
     assert res_rogue.bundle_signature_valid is False
+    assert res_rogue.anchor_status == "Not checked"
+    assert res_rogue.hashes_verified is None
+    assert res_rogue.signatures_verified is None
+    assert res_rogue.merkle_proofs_verified is None
+    assert res_rogue.checks["bundle_signature"] == "fail"
+    assert res_rogue.checks["dag_integrity"] == "not_run"
+    assert res_rogue.checks["timestamp_anchor"] == "not_run"
 
     # Forge bundle.sig.
     sig_tamper_path = tmp_path / "sig_tamper.aproof"
@@ -363,6 +391,10 @@ def test_tamper_bundle_signature_and_merkle_proof_and_untrusted_pubkey(tmp_path:
     assert res_sig.verified is False
     assert res_sig.bundle_signature_valid is False
     assert res_sig.status == "TAMPERED"
+    assert res_sig.anchor_status == "Not checked"
+    assert res_sig.checks["bundle_signature"] == "fail"
+    assert res_sig.checks["merkle_proofs"] == "not_run"
+    assert res_sig.hashes_verified is None
 
     # Tamper a single Merkle proof at index 3.
     merkle_tamper_path = tmp_path / "merkle_tamper.aproof"
@@ -377,6 +409,14 @@ def test_tamper_bundle_signature_and_merkle_proof_and_untrusted_pubkey(tmp_path:
     assert res_merkle.verified is False
     assert res_merkle.merkle_proofs_valid is False
     assert res_merkle.failed_proof_indices == [3]
+    assert res_merkle.dag_integrity_valid is True
+    assert res_merkle.hashes_verified == 8
+    assert res_merkle.signatures_verified == 8
+    assert res_merkle.merkle_proofs_verified == 7
+    assert res_merkle.merkle_proofs_total == 8
+    assert res_merkle.checks["node_hashes"] == "pass"
+    assert res_merkle.checks["node_signatures"] == "pass"
+    assert res_merkle.checks["merkle_proofs"] == "fail"
 
 
 def test_ledger_sqlite_tamper_detection_alter_delete_and_reorder(tmp_path: Path) -> None:

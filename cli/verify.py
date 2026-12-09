@@ -34,6 +34,35 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _format_check_state(report: BundleVerificationReport, key: str, legacy_valid: bool) -> str:
+    """Format an engine check state for human-readable CLI output."""
+    state = report.checks.get(key)
+    if state == "pass":
+        return "PASS"
+    if state == "fail":
+        return "FAIL"
+    if state == "not_run":
+        return "Not run"
+    if state == "unavailable":
+        return "Unavailable"
+    return "PASS" if legacy_valid else "Unavailable"
+
+
+def _format_count_check(
+    report: BundleVerificationReport,
+    key: str,
+    verified_count: int | None,
+    total_count: int | None,
+    legacy_valid: bool,
+) -> str:
+    """Format check state alongside exact verified/total counts when measured."""
+    status_label = _format_check_state(report, key, legacy_valid)
+    if verified_count is not None:
+        total = total_count if total_count is not None else report.node_count
+        return f"{status_label} ({verified_count}/{total})"
+    return status_label
+
+
 def format_report_text(report: BundleVerificationReport) -> str:
     """Render a `BundleVerificationReport` into a human-readable forensic summary."""
     lines: list[str] = [
@@ -44,9 +73,12 @@ def format_report_text(report: BundleVerificationReport) -> str:
         f"Bundle ID:        {report.bundle_id or 'N/A'}",
         f"Signer Key ID:    {report.signer_key_id or 'N/A'}",
         f"Merkle Root:      {report.merkle_root or 'N/A'}",
-        f"Bundle Signature: {'PASS' if report.bundle_signature_valid else 'FAIL'}",
-        f"DAG Integrity:    {'PASS' if report.dag_integrity_valid else 'FAIL'}",
-        f"Merkle Proofs:    {'PASS' if report.merkle_proofs_valid else 'FAIL'}",
+        f"Archive Safety:   {_format_check_state(report, 'archive_safety', report.status != 'INVALID')}",
+        f"Bundle Signature: {_format_check_state(report, 'bundle_signature', report.bundle_signature_valid)}",
+        f"DAG Integrity:    {_format_check_state(report, 'dag_integrity', report.dag_integrity_valid)}",
+        f"Node Hashes:      {_format_count_check(report, 'node_hashes', report.hashes_verified, report.hashes_total, report.dag_integrity_valid)}",
+        f"Node Signatures:  {_format_count_check(report, 'node_signatures', report.signatures_verified, report.signatures_total, report.dag_integrity_valid)}",
+        f"Merkle Proofs:    {_format_count_check(report, 'merkle_proofs', report.merkle_proofs_verified, report.merkle_proofs_total, report.merkle_proofs_valid)}",
         f"Timestamp anchor: {report.anchor_status}",
         f"Node Count:       {report.node_count}",
     ]
