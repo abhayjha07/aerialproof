@@ -146,7 +146,7 @@ export function MissionTriageTab({
           <MetricTile
             label="Cryptographic Chain"
             value={mission.bundle_verification.status}
-            sublabel={`SQLite WAL: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`}
+            sublabel={`Custody chain: ${mission.ledger_event_count} events (${mission.ledger_verified ? 'OK' : 'FAIL'})`}
             tone={mission.bundle_verification.verified && mission.ledger_verified ? 'emerald' : 'crimson'}
           />
         </div>

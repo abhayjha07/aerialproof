@@ -429,6 +429,7 @@ export function ForensicsInspectorTab({
             <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#DCEAF2]">
               <Fingerprint className="h-3.5 w-3.5 text-[#13C8E8]" /> Perceptual Hash &amp; BK-Tree Matches
             </h3>
+            {f.c2pa && <p className="text-xs">C2PA {f.c2pa.status} · {f.c2pa.detail}</p>}
             {f.perceptual_hashes ? (
               <div className="space-y-2 font-mono-tech text-xs">
                 <div className="grid grid-cols-2 gap-2">

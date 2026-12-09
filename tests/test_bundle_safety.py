@@ -73,3 +73,17 @@ def test_bundle_entry_count_entry_size_and_total_size_caps(tmp_path: Path, monke
     monkeypatch.setattr(bundle_module, "MAX_ARCHIVE_TOTAL_BYTES", 10)
     too_much = _archive(tmp_path / "total.aproof")
     assert "uncompressed size" in verify_bundle(too_much).failures[0].reason.lower()
+
+
+@pytest.mark.parametrize("name", ["./manifest.json", "x/../manifest.json", "x\\manifest.json", "manifest.json/"])
+def test_alias_and_separator_rejection(tmp_path, name):
+    report = verify_bundle(_archive(tmp_path/"alias.aproof",(name,b"")))
+    assert not report.verified and report.failures[0].layer == "archive"
+
+
+def test_empty_required_payload_rejected(tmp_path):
+    path = tmp_path/"empty.aproof"
+    with zipfile.ZipFile(path,"w") as archive:
+        for name in REQUIRED_ARCHIVE_MEMBERS:
+            archive.writestr(name,b"")
+    assert verify_bundle(path).status == "INVALID"

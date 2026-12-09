@@ -415,6 +415,10 @@ class PolicyEngine:
         reasons: list[str] = []
         penalty = 0.0
 
+        if item.forensics and item.forensics.c2pa:
+            assertion = item.forensics.c2pa
+            reasons.append(f"C2PA {assertion.status}: {assertion.detail}")
+
         if bundle_report is not None and not bundle_report.verified:
             if self._is_hard_enabled("HG_BUNDLE_TAMPERED"):
                 hard.append("HG_BUNDLE_TAMPERED")

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from engine.forensics.c2pa_ingest import inspect_c2pa
+
 from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -283,6 +285,7 @@ class ForensicsEngine:
         )
 
         return ImageForensicsReport(
+            c2pa=inspect_c2pa(image_bytes),
             frame_id=resolved_frame_id,
             container=container,
             spatial_tampering=spatial,

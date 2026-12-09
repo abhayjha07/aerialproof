@@ -88,12 +88,13 @@ export async function verifyBundleManifestLocally(manifest: unknown, signatureHe
     const parsed = await parseEd25519SpkiPem(pubkeyPem);
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return { verified: false, reason: 'Manifest must be a JSON object' };
     const record = manifest as Record<string, unknown>;
-    if (!keyManifest || typeof keyManifest !== 'object' || !Array.isArray((keyManifest as { entries?: unknown }).entries)) return { verified: false, reason: 'Missing or malformed key_manifest.json' };
-    if (await sha256Hex(canonicalizeJcsBytes(keyManifest)) !== record.key_manifest_sha256) return { verified: false, reason: 'key_manifest.json digest does not match signed manifest' };
-    if (!(await verifyKeyManifestEntryLocally(keyManifest, parsed.rawPublicKey, parsed.keyId, parsed.keyId, String(record.created_at_utc ?? '')))) return { verified: false, reason: 'key_manifest.json signature or signer validity failed' };
     if (record.signer_key_id !== parsed.keyId) return { verified: false, reason: 'Manifest signer_key_id does not match embedded public key' };
     if (!/^[0-9a-f]{128}$/i.test(signatureHex)) return { verified: false, reason: 'Malformed bundle.sig Ed25519 hex encoding' };
     const valid = await verifyDomainSignature(parsed.rawPublicKey, canonicalizeJcsBytes(manifest), signatureHex, 'bundle_manifest');
+    if (!valid) return {verified:false,reason:'Invalid bundle signature'};
+    if (!keyManifest || typeof keyManifest !== 'object' || !Array.isArray((keyManifest as { entries?: unknown }).entries)) return { verified: false, reason: 'Missing or malformed key_manifest.json' };
+    if (await sha256Hex(canonicalizeJcsBytes(keyManifest)) !== record.key_manifest_sha256) return { verified: false, reason: 'key_manifest.json digest does not match signed manifest' };
+    if (!(await verifyKeyManifestEntryLocally(keyManifest, parsed.rawPublicKey, parsed.keyId, parsed.keyId, String(record.created_at_utc ?? '')))) return { verified: false, reason: 'key_manifest.json signature or signer validity failed' };
     return valid ? { verified: true, reason: 'Bundle manifest Ed25519 signature verified' } : { verified: false, reason: 'bundle.sig Ed25519 signature verification failed' };
   } catch (err) {
     return { verified: false, reason: err instanceof Error ? err.message : 'Unable to verify bundle manifest signature' };
@@ -380,6 +381,19 @@ function detectCycleNodes(nodes: ProvenanceNode[], nodesByHash: Map<string, Prov
   return Array.from(cycleSet).sort();
 }
 
+export async function validateLoadedNodes(nodes: ProvenanceNode[]): Promise<void> {
+  const byHash = new Map(nodes.map(node => [node.node_hash, node]));
+  if (byHash.size !== nodes.length) throw new Error('Duplicate DAG identity');
+  for (const node of nodes) {
+    if (node.parent_hashes.some(parent => !byHash.has(parent))) throw new Error('Missing DAG parent');
+  }
+  if (detectCycleNodes(nodes, byHash).length) throw new Error('Cyclic DAG');
+  for (const node of nodes) {
+    const digest = await sha256Hex(canonicalizeJcsBytes(computeNodeCanonicalBody(node)));
+    if (node.node_hash !== digest) throw new Error('DAG node hash mismatch');
+  }
+}
+
 export function computeNodeCanonicalBody(node: ProvenanceNode): Record<string, unknown> {
   return {
     node_type: node.node_type,
@@ -644,7 +658,7 @@ export async function verifyProvenanceChainLocally(
   let merkleProofsVerified = 0;
   const expectedRoot = dagData.bundle_verification.merkle_root;
   const proofs = dagData.merkle_proofs ?? [];
-  if (proofs.length > 0) {
+  if (nodes.length > 0 || proofs.length > 0) {
     if (!expectedRoot) {
       failures.push({
         layer: 'merkle',

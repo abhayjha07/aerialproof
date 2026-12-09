@@ -67,7 +67,7 @@ known_limitations:
   - "The system cannot defeat a malicious insider holding the active Ed25519 signing key at ingestion."
   - "The system does not reliably detect diffusion or GAN generative inpainting."
   - "Patch-sensitivity and spectral probes are heuristics and do NOT formally prove that a model is benign or backdoor-free."
-  - "A local SQLite custody ledger alone cannot detect tail truncation or full-chain rewrite by a key holder without external timestamp anchoring; external anchoring is a Phase 1 roadmap item."
+  - "A local SQLite custody ledger alone cannot detect tail truncation or full-chain rewrite by a key holder without external timestamp anchoring; independent retention of trusted checkpoints is required."
   - "Cryptographic custody and container checks cannot detect physical staging, optical spoofing, or falsification occurring prior to digital sensor capture."
   - "Policy output is a software evidence assurance status and does NOT certify tactical accuracy, mission safety, or operational intelligence readiness."
   - "Statistical OOD and distribution-shift gates assume reference samples represent valid mission operating domains."

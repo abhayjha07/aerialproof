@@ -6,6 +6,8 @@ import json
 import math
 import re
 import stat
+import struct
+from collections.abc import Callable
 import uuid
 import zipfile
 import zlib
@@ -19,6 +21,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 from pydantic import BaseModel, ConfigDict, Field
 
+from engine.crypto.anchoring import ANCHOR_PATH, encode_anchor, verify_anchor
+from engine.crypto.hashing import DualDigest, hash_bytes
 from engine.crypto.jcs import canonicalize
 from engine.crypto.jcs import strict_json_loads
 from engine.crypto.key_manifest import KeyManifest, create_key_manifest, manifest_json_bytes, verify_key_manifest
@@ -62,7 +66,7 @@ def _zip_safety_failure(zf: zipfile.ZipFile) -> str | None:
         normalized = name.replace("\\", "/")
         parts = normalized.split("/")
         if (
-            normalized.startswith("/")
+            name != info.orig_filename or normalized != name or normalized.startswith("/")
             or re.match(r"^[A-Za-z]:", normalized) is not None
             or any(part == ".." for part in parts)
         ):
@@ -81,10 +85,59 @@ def _zip_safety_failure(zf: zipfile.ZipFile) -> str | None:
         ratio = (info.file_size / info.compress_size) if info.compress_size else (math.inf if info.file_size else 1.0)
         if ratio > MAX_ARCHIVE_COMPRESSION_RATIO:
             return f"Unsafe archive: member {name!r} compression ratio exceeds {MAX_ARCHIVE_COMPRESSION_RATIO}:1"
-    extras = names.difference(REQUIRED_ARCHIVE_MEMBERS)
+    extras = names.difference(REQUIRED_ARCHIVE_MEMBERS, {ANCHOR_PATH})
     if extras:
         return f"Unsafe archive: unlisted members are not allowed: {', '.join(sorted(extras))}"
     return None
+
+
+class PayloadEntry(DualDigest):
+    path: str
+    size: int = Field(ge=0, strict=True)
+
+
+def _inventory(files: dict[str, bytes]) -> list[PayloadEntry]:
+    return [PayloadEntry(path=name, size=len(files[name]), **hash_bytes(files[name]).model_dump())
+            for name in sorted(files.keys() - {"manifest.json", "bundle.sig"})]
+
+
+def _read_members(zf: zipfile.ZipFile) -> dict[str, bytes]:
+    """Check actual local records and cap inflation even if directory sizes are false."""
+    source = zf.fp
+    files = {}
+    total = 0
+    offset = 0
+    for info in sorted(zf.infolist(), key=lambda entry: entry.header_offset):
+        if info.header_offset != offset:
+            raise ValueError("Overlapping or unlisted local ZIP data")
+        source.seek(offset)
+        magic, _, flags, method, _, _, crc, compressed, size, n, extra = struct.unpack(
+            "<4s5H3I2H", source.read(30))
+        if (magic != b"PK\x03\x04" or flags & ~0x800 or extra or info.extra or
+            (flags, method, crc, compressed, size) !=
+            (info.flag_bits, info.compress_type, info.CRC, info.compress_size, info.file_size)
+            or source.read(n) != info.filename.encode("ascii")):
+            raise ValueError("Unsupported or inconsistent local ZIP metadata")
+        budget = min(size, MAX_ARCHIVE_ENTRY_BYTES, MAX_ARCHIVE_TOTAL_BYTES - total,
+                     int(compressed * MAX_ARCHIVE_COMPRESSION_RATIO))
+        data = source.read(compressed)
+        if len(data) != compressed:
+            raise ValueError("Truncated ZIP payload")
+        if method == zipfile.ZIP_DEFLATED:
+            decoder = zlib.decompressobj(-15)
+            data = decoder.decompress(data, budget + 1)
+            if not decoder.eof or decoder.unused_data:
+                raise ValueError("Invalid or oversized DEFLATE stream")
+        elif method != zipfile.ZIP_STORED:
+            raise ValueError("Unsupported ZIP method")
+        if len(data) != size or len(data) > budget or zlib.crc32(data) != crc:
+            raise ValueError("ZIP size, ratio or CRC mismatch")
+        total += len(data)
+        files[info.filename] = data
+        offset = source.tell()
+    if offset != zf.start_dir:
+        raise ValueError("Unlisted ZIP data before central directory")
+    return files
 
 
 class BundleManifest(BaseModel):
@@ -92,10 +145,11 @@ class BundleManifest(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: str = "1.0"
+    schema_version: Literal["2.0"]
+    entries: list[PayloadEntry]
     bundle_id: str
     created_at_utc: str
-    signer_key_id: str
+    signer_key_id: str = Field(pattern=r"^[0-9a-f]{64}$")
     merkle_root: str
     node_count: int = Field(ge=1)
     node_hashes: list[str]
@@ -123,6 +177,7 @@ class BundleVerificationReport(BaseModel):
     status: Literal["VERIFIED", "TAMPERED", "INVALID"]
     verified: bool
     bundle_path: str
+    anchor_status: str = "absent"
     bundle_id: str | None = None
     signer_key_id: str | None = None
     merkle_root: str | None = None
@@ -147,6 +202,7 @@ def export_bundle(
     signing_key: Ed25519PrivateKey,
     output_path: Path,
     *,
+    timestamp_response: Callable[[SignedTreeHead], bytes] | None = None,
     actor_public_keys: dict[str, Ed25519PublicKey] | None = None,
     bundle_id: str | None = None,
     created_at_utc: str | None = None,
@@ -209,30 +265,9 @@ def export_bundle(
     key_manifest = create_key_manifest(signing_key, merged_keys)
     key_manifest_bytes = manifest_json_bytes(key_manifest)
 
-    manifest = BundleManifest(
-        schema_version="1.0",
-        bundle_id=resolved_bundle_id,
-        created_at_utc=resolved_created_at,
-        signer_key_id=signer_key_id,
-        merkle_root=merkle_tree.root_hex,
-        node_count=len(ordered_nodes),
-        node_hashes=[node.node_hash for node in ordered_nodes],
-        actor_keys_pem=actor_keys_pem,
-        key_manifest_sha256=hashlib.sha256(key_manifest_bytes).hexdigest(),
-        sth_sha256=hashlib.sha256(sth_bytes).hexdigest(),
-    )
-    manifest_canonical = canonicalize(manifest.model_dump(mode="json"))
-    bundle_sig = sign_bytes(signing_key, manifest_canonical, context="bundle_manifest")
-
     entries: dict[str, bytes] = {
-        "bundle.sig": bundle_sig.encode("ascii"),
         "dag_nodes.json": json.dumps(
             [node.model_dump(mode="json") for node in ordered_nodes],
-            indent=2,
-            sort_keys=True,
-        ).encode("utf-8"),
-        "manifest.json": json.dumps(
-            manifest.model_dump(mode="json"),
             indent=2,
             sort_keys=True,
         ).encode("utf-8"),
@@ -246,6 +281,27 @@ def export_bundle(
         "signed_tree_heads.json": sth_bytes,
     }
 
+    if timestamp_response is not None:
+        target = SignedTreeHead.model_validate(custody_tree_heads[-1]["sth"]) if custody_tree_heads else sth
+        entries[ANCHOR_PATH] = encode_anchor(target, timestamp_response(target))
+        verify_anchor(entries[ANCHOR_PATH], target, None)
+    manifest = BundleManifest(
+        schema_version="2.0", entries=_inventory(entries),
+        bundle_id=resolved_bundle_id,
+        created_at_utc=resolved_created_at,
+        signer_key_id=signer_key_id,
+        merkle_root=merkle_tree.root_hex,
+        node_count=len(ordered_nodes),
+        node_hashes=[node.node_hash for node in ordered_nodes],
+        actor_keys_pem=actor_keys_pem,
+        key_manifest_sha256=hashlib.sha256(key_manifest_bytes).hexdigest(),
+        sth_sha256=hashlib.sha256(sth_bytes).hexdigest(),
+    )
+    manifest_canonical = canonicalize(manifest.model_dump(mode="json"))
+    bundle_sig = sign_bytes(signing_key, manifest_canonical, context="bundle_manifest")
+
+    entries["manifest.json"] = manifest_canonical
+    entries["bundle.sig"] = bundle_sig.encode("ascii")
     out_path = Path(output_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_path, mode="w") as zf:
@@ -258,6 +314,7 @@ def export_bundle(
 def verify_bundle(
     bundle_path: Path,
     trusted_pubkey_path: Path | None = None,
+    *, tsa_ca: Path | None = None,
 ) -> BundleVerificationReport:
     """Offline tamper-evident integrity verification of an `.aproof` archive."""
     path = Path(bundle_path)
@@ -279,7 +336,19 @@ def verify_bundle(
 
     raw_files: dict[str, bytes] = {}
     try:
+        if path.stat().st_size > MAX_ARCHIVE_TOTAL_BYTES + 65536:
+            raise ValueError("Archive exceeds input size cap")
+        # Bound the central directory before ZipFile constructs a ZipInfo per record.
+        with path.open("rb") as source:
+            source.seek(-22, 2)
+            magic, disk, directory_disk, disk_count, count, length, offset, comment = struct.unpack(
+                "<4s4H2IH", source.read(22))
+            if (magic != b"PK\x05\x06" or disk or directory_disk or disk_count != count or comment
+                    or offset + length != source.tell() - 22 or length > 65536):
+                raise ValueError("Invalid or unsupported central directory")
         with zipfile.ZipFile(path, mode="r") as zf:
+            if len(zf.infolist()) != count:
+                raise ValueError("ZIP directory entry count mismatch")
             safety_error = _zip_safety_failure(zf)
             if safety_error is not None:
                 return BundleVerificationReport(
@@ -287,20 +356,6 @@ def verify_bundle(
                     verified=False,
                     bundle_path=str(path),
                     failures=[BundleVerificationFailure(layer="archive", reason=safety_error)],
-                )
-            bad_member = zf.testzip()
-            if bad_member is not None:
-                failures.append(
-                    BundleVerificationFailure(
-                        layer="archive",
-                        reason=f"ZIP CRC check failed for member: {bad_member}",
-                    )
-                )
-                return BundleVerificationReport(
-                    status="TAMPERED",
-                    verified=False,
-                    bundle_path=str(path),
-                    failures=failures,
                 )
             names = set(zf.namelist())
             missing = [m for m in REQUIRED_ARCHIVE_MEMBERS if m not in names]
@@ -317,8 +372,7 @@ def verify_bundle(
                     bundle_path=str(path),
                     failures=failures,
                 )
-            for member in REQUIRED_ARCHIVE_MEMBERS:
-                raw_files[member] = zf.read(member)
+            raw_files = _read_members(zf)
     except Exception as exc:
         failures.append(
             BundleVerificationFailure(
@@ -408,7 +462,9 @@ def verify_bundle(
         else:
             try:
                 manifest_bytes = canonicalize(manifest_raw_obj)
-                if hashlib.sha256(raw_files["key_manifest.json"]).hexdigest() != manifest.key_manifest_sha256:
+                if not verify_signature(verify_key, manifest_bytes, bundle_sig_str, context="bundle_manifest"):
+                    failures.append(BundleVerificationFailure(layer="signature", reason="bundle.sig Ed25519 signature verification failed"))
+                elif hashlib.sha256(raw_files["key_manifest.json"]).hexdigest() != manifest.key_manifest_sha256:
                     failures.append(BundleVerificationFailure(layer="signature", reason="key_manifest.json digest does not match signed manifest"))
                 elif not verify_key_manifest(
                     strict_json_loads(raw_files["key_manifest.json"]),
@@ -417,19 +473,8 @@ def verify_bundle(
                     signed_at=manifest.created_at_utc,
                 ):
                     failures.append(BundleVerificationFailure(layer="signature", reason="key_manifest.json signature or signer validity failed"))
-                elif verify_signature(verify_key, manifest_bytes, bundle_sig_str, context="bundle_manifest"):
-                    if not failures:
-                        bundle_sig_valid = True
-                    else:
-                        # Signature matches verify_key, even if embedded key differed.
-                        bundle_sig_valid = False
                 else:
-                    failures.append(
-                        BundleVerificationFailure(
-                            layer="signature",
-                            reason="bundle.sig Ed25519 signature verification failed",
-                        )
-                    )
+                    bundle_sig_valid = not failures
             except Exception as exc:
                 failures.append(
                     BundleVerificationFailure(
@@ -437,6 +482,17 @@ def verify_bundle(
                         reason=f"Failed to canonicalize manifest.json for signature verification: {exc}",
                     )
                 )
+
+    anchor_status = "invalid" if ANCHOR_PATH in raw_files else "absent"
+    if not bundle_sig_valid or manifest is None:
+        return BundleVerificationReport(status="INVALID" if manifest is None else "TAMPERED",
+                                        verified=False, bundle_path=str(path), anchor_status=anchor_status,
+                                        failures=failures)
+    if bundle_sig_valid and manifest is not None:
+        by_path = {entry.path: entry for entry in manifest.entries}
+        actual = _inventory(raw_files)
+        if len(by_path) != len(manifest.entries) or by_path != {entry.path: entry for entry in actual}:
+            failures.append(BundleVerificationFailure(layer="archive", reason="Signed payload inventory mismatch (path, size or digest)"))
 
     # Parse dag_nodes.json
     nodes: list[ProvenanceNode] = []
@@ -493,7 +549,7 @@ def verify_bundle(
                 )
                 continue
             actual_kid = compute_key_id(loaded_actor_key)
-            if not hmac.compare_digest(actual_kid, kid):
+            if actual_kid != kid:
                 failures.append(
                     BundleVerificationFailure(
                         layer="signature",
@@ -579,6 +635,8 @@ def verify_bundle(
             raise ValueError("Signed Tree Head signature or root binding failed")
         custody_history = sth_record.get("custody_history", [])
         custody_hashes = sth_record.get("custody_leaf_hashes", [])
+        if not isinstance(custody_history, list) or not isinstance(custody_hashes, list):
+            raise ValueError("Invalid custody history")
         previous: SignedTreeHead | None = None
         for item in custody_history:
             custody_sth = SignedTreeHead.model_validate(item["sth"])
@@ -588,9 +646,16 @@ def verify_bundle(
             if not verify_tree_head(custody_sth, verify_key, custody_root) or not verify_key_manifest(key_manifest_obj, verify_key, key_id=custody_sth.key_id, signed_at=custody_sth.timestamp_utc):
                 raise ValueError("Custody STH signature or root verification failed")
             proof = item.get("consistency_proof", [])
+            if previous is None and proof or previous is not None and previous.tree_size >= custody_sth.tree_size:
+                raise ValueError("Invalid custody checkpoint sequence")
             if previous is not None and not verify_consistency_proof(previous.root_hash, previous.tree_size, custody_sth.root_hash, custody_sth.tree_size, proof):
                 raise ValueError("Custody STH consistency proof verification failed")
             previous = custody_sth
+        if (previous.tree_size if previous else 0) != len(custody_hashes):
+            raise ValueError("Final custody checkpoint missing")
+        if ANCHOR_PATH in raw_files and bundle_sig_valid and not failures:
+            anchor_status = verify_anchor(raw_files[ANCHOR_PATH], previous or sth_obj, tsa_ca)
+
     except Exception as exc:
         failures.append(BundleVerificationFailure(layer="signature", reason=f"Invalid Signed Tree Head: {exc}"))
 
@@ -680,6 +745,7 @@ def verify_bundle(
 
     return BundleVerificationReport(
         status=status,
+        anchor_status=anchor_status,
         verified=overall_verified,
         bundle_path=str(path),
         bundle_id=manifest.bundle_id if manifest is not None else None,

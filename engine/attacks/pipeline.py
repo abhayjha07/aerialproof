@@ -973,6 +973,7 @@ class MissionRunner:
             n_for = create_signed_node(
                 NodeType.FORENSIC_AUDIT,
                 ForensicAudit(
+                    c2pa=f_rep.c2pa,
                     artifact_hash=n_raw.node_hash,
                     exif_valid=not f_rep.container.metadata_dimension_mismatch,
                     ela_score=(

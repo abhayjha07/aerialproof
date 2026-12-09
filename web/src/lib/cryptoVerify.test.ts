@@ -6,6 +6,7 @@ import type { StaticDemoSnapshot } from '../types/aerialproof';
 import {
   canonicalizeJcs,
   parseEd25519SpkiPem,
+  validateLoadedNodes,
   simulateLocalTamper,
   verifyProvenanceChainLocally,
 } from './cryptoVerify';
@@ -100,4 +101,13 @@ describe('Cross-Language Ed25519 + RFC 6962 Merkle + JCS Chain Verification', ()
       expect(report.failures.length).toBeGreaterThanOrEqual(1);
     }
   });
+});
+
+it('rejects altered, duplicate, dangling and cyclic nodes at the workspace boundary', async () => {
+  const original = loadRealDemoSnapshot().dag.nodes[0]!;
+  await expect(validateLoadedNodes([original])).resolves.toBeUndefined();
+  await expect(validateLoadedNodes([{ ...original, actor_id: 'other' }])).rejects.toThrow(/hash/);
+  await expect(validateLoadedNodes([original, original])).rejects.toThrow(/Duplicate/);
+  await expect(validateLoadedNodes([{ ...original, parent_hashes: ['missing'] }])).rejects.toThrow(/parent/);
+  await expect(validateLoadedNodes([{ ...original, parent_hashes: [original.node_hash] }])).rejects.toThrow(/Cyclic/);
 });

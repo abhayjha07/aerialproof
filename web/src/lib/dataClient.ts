@@ -15,6 +15,7 @@ import type {
 } from '../types/aerialproof';
 import {
   simulateLocalTamper,
+  validateLoadedNodes,
   verifyProvenanceChainLocally,
   type ClientVerificationReport,
 } from './cryptoVerify';
@@ -91,6 +92,7 @@ export async function loadMissionBundleFromLiveApi(
       : fetchJson<BenchmarkResponse>(`${apiBaseUrl}/api/benchmark/latest`, undefined, 30000),
   ]);
 
+  await validateLoadedNodes(dag.nodes);
   const sampleIds = missionDetail.samples_overview.map((s) => s.sample_id);
   const sampleDetails = await Promise.all(
     sampleIds.map((sid) =>
@@ -169,6 +171,7 @@ export async function initializeWorkspace(): Promise<ActiveWorkspaceData> {
 
   // Static Demo Mode fallback (Netlify / Vercel / GitHub Pages / offline static host)
   const snapshot = await fetchJson<StaticDemoSnapshot>('./demo/demo_snapshot.json', undefined, 15000);
+  await validateLoadedNodes(snapshot.dag.nodes);
   return {
     mode: 'STATIC DEMO',
     apiBaseUrl: null,

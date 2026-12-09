@@ -3,7 +3,7 @@ from __future__ import annotations
 import contextlib
 import json
 import hashlib
-import hmac
+import re
 import sqlite3
 import uuid
 from collections.abc import Iterator
@@ -13,7 +13,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field
 
-from engine.crypto.jcs import canonicalize
+from engine.crypto.jcs import canonicalize, strict_json_loads
 from engine.crypto.merkle import MerkleTree, SignedTreeHead, generate_consistency_proof, sign_tree_head, verify_consistency_proof, verify_tree_head
 from engine.crypto.signing import compute_key_id, sign_bytes, verify_signature
 from engine.provenance.models import ProvenanceNode
@@ -69,16 +69,21 @@ def _compute_entry_hash(
     timestamp_utc: str,
     raw_node_json: str,
 ) -> str:
-    payload = {
-        "seq": seq,
-        "event_id": event_id,
-        "node_hash": node_hash,
-        "node_type": node_type,
-        "prev_entry_hash": prev_entry_hash,
-        "timestamp_utc": timestamp_utc,
-        "raw_node_json": raw_node_json,
-    }
-    return hashlib.sha256(canonicalize(payload)).hexdigest()
+    if not 1 <= seq <= 2**63 - 1 or not re.fullmatch(r"[0-9a-f]{64}", prev_entry_hash):
+        raise ValueError("Invalid ledger sequence or previous hash")
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z", timestamp_utc):
+        raise ValueError("Expected canonical UTC timestamp with six fractional digits")
+    datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00"))
+    payload = canonicalize({
+        "version": 2, "event_id": event_id, "node_hash": node_hash,
+        "node_type": node_type, "raw_node_json": raw_node_json,
+    })
+
+    def frame(value: bytes) -> bytes:
+        return len(value).to_bytes(8, "big") + value
+
+    return hashlib.sha256(frame(bytes.fromhex(prev_entry_hash)) + frame(payload)
+                          + seq.to_bytes(8, "big") + frame(timestamp_utc.encode("ascii"))).hexdigest()
 
 
 class CustodyLedger:
@@ -105,12 +110,23 @@ class CustodyLedger:
             conn.execute("PRAGMA foreign_keys=ON;")
             conn.execute("PRAGMA synchronous=FULL;")
             conn.execute("PRAGMA busy_timeout=5000;")
+            if (conn.execute("PRAGMA foreign_keys").fetchone()[0] != 1
+                    or conn.execute("PRAGMA synchronous").fetchone()[0] != 2):
+                raise RuntimeError("Required SQLite durability settings unavailable")
             yield conn
         finally:
             conn.close()
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if version == 2 and {"custody_events", "signed_tree_heads"} <= tables:
+                conn.commit()
+                return
+            if version or tables:
+                raise ValueError("Unsupported or legacy custody database: start a new v2 ledger")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS custody_events (
@@ -134,25 +150,26 @@ class CustodyLedger:
                 );"""
             )
 
+            conn.execute("PRAGMA user_version=2")
+            conn.commit()
+
     def get_pragmas(self) -> dict[str, str | int]:
         """Inspect active SQLite WAL and foreign_keys pragmas."""
         with self._connect() as conn:
             journal_mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
             foreign_keys = conn.execute("PRAGMA foreign_keys;").fetchone()[0]
-        return {"journal_mode": str(journal_mode), "foreign_keys": int(foreign_keys)}
+            synchronous = conn.execute("PRAGMA synchronous").fetchone()[0]
+        return {"synchronous": synchronous, "journal_mode": str(journal_mode), "foreign_keys": int(foreign_keys)}
 
     def list_entries(self) -> list[LedgerEntry]:
         """Return all custody events ordered by ascending `seq`."""
         with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT seq, event_id, node_hash, node_type, prev_entry_hash,
-                       entry_hash, signature, timestamp_utc, raw_node_json
-                FROM custody_events
-                ORDER BY seq ASC;
-                """
-            ).fetchall()
-        return [LedgerEntry(**dict(row)) for row in rows]
+            return self._entries(conn)
+
+    @staticmethod
+    def _entries(conn: sqlite3.Connection) -> list[LedgerEntry]:
+        return [LedgerEntry(**dict(row)) for row in conn.execute(
+            "SELECT * FROM custody_events ORDER BY seq")]
 
     def append_node(
         self,
@@ -164,9 +181,10 @@ class CustodyLedger:
     ) -> LedgerEntry:
         """Append a signed `ProvenanceNode` to the hash-chained SQLite custody ledger."""
         resolved_event_id = event_id or str(uuid.uuid4())
-        resolved_ts = (
-            timestamp_utc if timestamp_utc is not None else datetime.now(timezone.utc).isoformat()
-        )
+        stamp = datetime.now(timezone.utc) if timestamp_utc is None else datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00"))
+        if stamp.utcoffset() != timezone.utc.utcoffset(stamp):
+            raise ValueError("Custody timestamp must be UTC")
+        resolved_ts = stamp.isoformat(timespec="microseconds").replace("+00:00", "Z")
         raw_node_json = canonicalize(node.model_dump(mode="json")).decode("utf-8")
 
         with self._connect() as conn:
@@ -180,6 +198,8 @@ class CustodyLedger:
                 ).fetchone()
                 max_sqlite_seq = int(seq_row["seq"]) if seq_row is not None else 0
 
+                if max_sqlite_seq != (last_row["seq"] if last_row else 0):
+                    raise ValueError("Ledger sequence high-water mark disagrees with last row")
                 if last_row is None:
                     prev_entry_hash = GENESIS_PREV_HASH
                     next_seq = max_sqlite_seq + 1
@@ -217,13 +237,13 @@ class CustodyLedger:
                         raw_node_json,
                     ),
                 )
+                if next_seq % self.sth_interval == 0:
+                    self._checkpoint(conn, signing_key)
                 conn.execute("COMMIT;")
             except Exception:
                 conn.execute("ROLLBACK;")
                 raise
 
-        if next_seq % self.sth_interval == 0:
-            self.create_signed_tree_head(signing_key)
 
         return LedgerEntry(
             seq=next_seq,
@@ -239,29 +259,44 @@ class CustodyLedger:
 
     def list_signed_tree_heads(self) -> list[dict[str, object]]:
         with self._connect() as conn:
-            rows = conn.execute("SELECT sth_json, consistency_proof_json FROM signed_tree_heads ORDER BY tree_size").fetchall()
-        return [{"sth": json.loads(row[0]), "consistency_proof": json.loads(row[1])} for row in rows]
+            return self._heads(conn)
+
+    @staticmethod
+    def _heads(conn: sqlite3.Connection) -> list[dict]:
+        records = []
+        for size, raw, proof in conn.execute("SELECT tree_size, sth_json, consistency_proof_json FROM signed_tree_heads ORDER BY tree_size"):
+            head = SignedTreeHead.model_validate(strict_json_loads(raw))
+            transition = strict_json_loads(proof)
+            if head.tree_size != size or not isinstance(transition, list):
+                raise ValueError("Invalid stored checkpoint metadata")
+            records.append({"sth": head.model_dump(mode="json"), "consistency_proof": transition})
+        return records
 
     def create_signed_tree_head(self, signing_key: Ed25519PrivateKey) -> SignedTreeHead | None:
         """Sign the current ledger root and persist a consistency proof from the prior STH."""
-        entries = self.list_entries()
-        if not entries:
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            head = self._checkpoint(conn, signing_key)
+            conn.commit()
+            return head
+
+    @staticmethod
+    def _checkpoint(conn: sqlite3.Connection, signing_key: Ed25519PrivateKey) -> SignedTreeHead | None:
+        leaves = [row[0].encode("ascii") for row in conn.execute("SELECT entry_hash FROM custody_events ORDER BY seq")]
+        if not leaves:
             return None
-        leaves = [entry.entry_hash.encode("ascii") for entry in entries]
         tree = MerkleTree(leaves)
-        prior_records = self.list_signed_tree_heads()
-        prior = prior_records[-1] if prior_records else None
-        prior_sth = SignedTreeHead.model_validate(prior["sth"]) if prior else None
+        prior = conn.execute("SELECT sth_json FROM signed_tree_heads ORDER BY tree_size DESC LIMIT 1").fetchone()
+        prior_sth = SignedTreeHead.model_validate(strict_json_loads(prior[0])) if prior else None
         if prior_sth is not None and prior_sth.tree_size == tree.size:
             return prior_sth
         proof = generate_consistency_proof(leaves, prior_sth.tree_size, tree.size) if prior_sth else []
         timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         sth = sign_tree_head(tree.size, tree.root_hex, timestamp, signing_key)
-        with self._connect() as conn:
-            conn.execute(
-                "INSERT OR REPLACE INTO signed_tree_heads(tree_size, sth_json, consistency_proof_json) VALUES (?, ?, ?)",
-                (tree.size, sth.model_dump_json(), json.dumps(proof, separators=(",", ":"))),
-            )
+        conn.execute(
+            "INSERT INTO signed_tree_heads(tree_size, sth_json, consistency_proof_json) VALUES (?, ?, ?)",
+            (tree.size, sth.model_dump_json(), json.dumps(proof, separators=(",", ":"))),
+        )
         return sth
 
     def finalize(self, signing_key: Ed25519PrivateKey) -> SignedTreeHead | None:
@@ -275,7 +310,14 @@ class CustodyLedger:
         node_public_keys: dict[str, Ed25519PublicKey] | None = None,
     ) -> LedgerVerificationResult:
         """Walk every row from genesis and pinpoint the exact `seq` on any tamper or gap."""
-        entries = self.list_entries()
+        try:
+            with self._connect() as conn:
+                conn.execute("BEGIN")
+                entries = self._entries(conn)
+                sth_records = self._heads(conn)
+        except (TypeError, ValueError, sqlite3.DatabaseError) as exc:
+            issue = LedgerTamperIssue(seq=0, event_id="ledger", node_hash=GENESIS_PREV_HASH, reason=str(exc))
+            return LedgerVerificationResult(verified=False, event_count=0, issues=[issue])
         issues: list[LedgerTamperIssue] = []
 
         expected_seq = 1
@@ -306,7 +348,7 @@ class CustodyLedger:
                     )
                 )
 
-            if not hmac.compare_digest(entry.prev_entry_hash, expected_prev_hash):
+            if entry.prev_entry_hash != expected_prev_hash:
                 issues.append(
                     LedgerTamperIssue(
                         seq=entry.seq,
@@ -339,7 +381,7 @@ class CustodyLedger:
                     )
                 )
             else:
-                if not hmac.compare_digest(recomputed, entry.entry_hash):
+                if recomputed != entry.entry_hash:
                     issues.append(
                         LedgerTamperIssue(
                             seq=entry.seq,
@@ -365,7 +407,7 @@ class CustodyLedger:
 
             # Verify embedded raw_node_json integrity.
             try:
-                parsed_node = ProvenanceNode.model_validate_json(entry.raw_node_json)
+                parsed_node = ProvenanceNode.model_validate(strict_json_loads(entry.raw_node_json))
             except Exception as exc:
                 issues.append(
                     LedgerTamperIssue(
@@ -376,7 +418,7 @@ class CustodyLedger:
                     )
                 )
             else:
-                if not hmac.compare_digest(parsed_node.node_hash, entry.node_hash):
+                if parsed_node.node_hash != entry.node_hash:
                     issues.append(
                         LedgerTamperIssue(
                             seq=entry.seq,
@@ -403,7 +445,7 @@ class CustodyLedger:
                             reason="Embedded node failed JCS content hash recomputation",
                         )
                     )
-                elif parsed_node.key_id in node_keys_map and not parsed_node.verify_signature(
+                elif parsed_node.key_id not in node_keys_map or not parsed_node.verify_signature(
                     node_keys_map[parsed_node.key_id]
                 ):
                     issues.append(
@@ -418,7 +460,6 @@ class CustodyLedger:
             expected_prev_hash = entry.entry_hash
             expected_seq = entry.seq + 1
 
-        sth_records = self.list_signed_tree_heads()
         prior_sth: SignedTreeHead | None = None
         for record in sth_records:
             try:
@@ -429,6 +470,8 @@ class CustodyLedger:
                 proof = record["consistency_proof"]
                 if sth.tree_size != len(prefix) or sth_key is None or not verify_tree_head(sth, sth_key, root):
                     raise ValueError("STH signature, size, key or root verification failed")
+                if prior_sth is None and proof:
+                    raise ValueError("Unexpected first checkpoint proof")
                 if prior_sth is not None and not verify_consistency_proof(prior_sth.root_hash, prior_sth.tree_size, sth.root_hash, sth.tree_size, proof):
                     raise ValueError("STH consistency proof verification failed")
                 prior_sth = sth

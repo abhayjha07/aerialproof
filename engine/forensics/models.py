@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Any, Literal
 
 import numpy as np
+from engine.forensics.c2pa_ingest import C2PAAssertion
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -232,6 +233,7 @@ class ImageForensicsReport(BaseModel):
     """Unified Milestone 2 forensic inspection report for an evidence frame."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    c2pa: C2PAAssertion | None = None
 
     frame_id: str | None = None
     container: ContainerAnalysisResult

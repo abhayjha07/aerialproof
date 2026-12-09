@@ -592,3 +592,77 @@ def test_deterministic_bundle_multi_actor_and_immutability(tmp_path: Path) -> No
     res_inc = verify_bundle(incomplete)
     assert res_inc.verified is False
     assert res_inc.status == "INVALID"
+
+
+def test_independent_custody_writers(tmp_path: Path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    dag, _, (private, public) = _build_full_mission_dag()
+    node = dag.topological_order()[0]
+    path = tmp_path / "concurrent.db"
+    ledger = CustodyLedger(path, sth_interval=100)
+    barrier = Barrier(8)
+
+    def write(worker: int) -> None:
+        writer = CustodyLedger(path, sth_interval=100)
+        barrier.wait(timeout=15)
+        for i in range(200):
+            writer.append_node(node, private, event_id=f"{worker}-{i}")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(write, range(8)))
+    entries = ledger.list_entries()
+    assert [entry.seq for entry in entries] == list(range(1, 1601))
+    assert [entry.prev_entry_hash for entry in entries] == [GENESIS_PREV_HASH] + [e.entry_hash for e in entries[:-1]]
+    assert [r["sth"]["tree_size"] for r in ledger.list_signed_tree_heads()] == list(range(100, 1601, 100))
+    assert ledger.get_pragmas()["synchronous"] == 2
+    assert ledger.verify_chain(public).verified
+
+
+def test_custody_legacy_and_rollback(tmp_path: Path, monkeypatch) -> None:
+    existing = tmp_path / "legacy.db"
+    with sqlite3.connect(existing) as conn:
+        conn.execute("CREATE TABLE custody_events(seq INTEGER PRIMARY KEY)")
+    with pytest.raises(ValueError, match="legacy"):
+        CustodyLedger(existing)
+    dag, _, (private, public) = _build_full_mission_dag()
+    node = dag.topological_order()[0]
+    ledger = CustodyLedger(tmp_path / "new.db", sth_interval=1)
+    def fail(*args):
+        raise ValueError("checkpoint failure")
+    with monkeypatch.context() as ctx:
+        ctx.setattr(ledger, "_checkpoint", fail)
+        with pytest.raises(ValueError, match="checkpoint"):
+            ledger.append_node(node, private)
+    assert ledger.list_entries() == []
+    assert ledger.append_node(node, private).seq == 1
+    assert ledger.verify_chain(public).verified
+
+
+def test_strict_dag_deserialization():
+    dag, nodes, _ = _build_full_mission_dag()
+    assert len(ProvenanceDAG.from_nodes(dag.nodes)) == len(dag)
+    with pytest.raises(DuplicateNodeError):
+        ProvenanceDAG.from_nodes([nodes["raw"], nodes["raw"]])
+    with pytest.raises(MissingParentError):
+        ProvenanceDAG.from_nodes([nodes["forensic"]])
+    with pytest.raises(ValueError, match="node_hash"):
+        ProvenanceDAG.from_nodes([tamper_node_payload(nodes["raw"],"filename","other")])
+
+
+def test_v2_event_framing(tmp_path):
+    import hashlib
+    import struct
+    from engine.crypto.jcs import canonicalize
+
+    dag, _, (private, _) = _build_full_mission_dag()
+    node = dag.topological_order()[0]
+    entry = CustodyLedger(tmp_path/"ledger").append_node(node, private, event_id="observer-α",
+                                                        timestamp_utc="2026-01-01T10:00:00+00:00")
+    stamp = b"2026-01-01T10:00:00.000000Z"
+    payload = canonicalize({"event_id":"observer-α", "version":2, "node_type":str(node.node_type),
+                            "node_hash":node.node_hash, "raw_node_json":entry.raw_node_json})
+    encoded = (struct.pack(">Q32sQ",32,bytes(32),len(payload)) + payload
+               + struct.pack(">QQ",1,len(stamp)) + stamp)
+    assert entry.entry_hash == hashlib.sha256(encoded).hexdigest()

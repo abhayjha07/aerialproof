@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import Lightfall from './components/backgrounds/Lightfall';
 
@@ -18,6 +18,15 @@ beforeAll(() => {
       disconnect() {}
     };
   }
+});
+
+beforeEach(() => {
+  const measure = Element.prototype.getBoundingClientRect;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return this.classList.contains('recharts-responsive-container')
+      ? new DOMRect(0, 0, 640, 320)
+      : measure.call(this);
+  });
 });
 
 afterEach(() => {

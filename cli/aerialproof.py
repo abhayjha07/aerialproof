@@ -10,6 +10,7 @@ def build_parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("verify", help="Verify an .aproof bundle offline")
     verify.add_argument("bundle")
     verify.add_argument("--pubkey")
+    verify.add_argument("--tsa-ca")
     verify.add_argument("--json", action="store_true", dest="json_output")
     serve = commands.add_parser("serve", help="Run the local FastAPI assurance engine")
     serve.add_argument("--host", default="127.0.0.1")
@@ -27,6 +28,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         forwarded = [args.bundle]
         if args.pubkey:
             forwarded.extend(["--pubkey", args.pubkey])
+        if args.tsa_ca:
+            forwarded.extend(["--tsa-ca", args.tsa_ca])
         if args.json_output:
             forwarded.append("--json")
         return verify_main(forwarded)

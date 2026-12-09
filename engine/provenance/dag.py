@@ -121,29 +121,25 @@ class ProvenanceDAG:
 
     def _detect_cycle_nodes(self) -> list[str]:
         """Return sorted node hashes participating in or reachable along a cycle."""
-        # 0 = unvisited, 1 = visiting (on stack), 2 = visited
-        state: dict[str, int] = {h: 0 for h in self._nodes}
+        state: dict[str, int] = {}
         cycle_members: set[str] = set()
-
-        def dfs(current: str, path: list[str]) -> None:
-            state[current] = 1
-            path.append(current)
-            node = self._nodes[current]
-            for parent in node.parent_hashes:
-                if parent not in self._nodes:
-                    continue
-                if state[parent] == 1:
-                    idx = path.index(parent)
-                    cycle_members.update(path[idx:])
-                elif state[parent] == 0:
-                    dfs(parent, path)
-            path.pop()
-            state[current] = 2
-
-        for node_hash in sorted(self._nodes):
-            if state[node_hash] == 0:
-                dfs(node_hash, [])
-
+        for start in sorted(self._nodes):
+            if state.get(start):
+                continue
+            path = [start]
+            stack = [iter(self._nodes[start].parent_hashes)]
+            state[start] = 1
+            while stack:
+                parent = next(stack[-1], None)
+                if parent is None:
+                    stack.pop()
+                    state[path.pop()] = 2
+                elif state.get(parent) == 1:
+                    cycle_members.update(path[path.index(parent):])
+                elif parent in self._nodes and not state.get(parent):
+                    state[parent] = 1
+                    path.append(parent)
+                    stack.append(iter(self._nodes[parent].parent_hashes))
         return sorted(cycle_members)
 
     def _would_create_cycle(self, candidate: ProvenanceNode) -> bool:
@@ -202,12 +198,7 @@ class ProvenanceDAG:
         dag = cls()
         for node in nodes:
             if node.node_hash in dag._nodes:
-                existing = dag._nodes[node.node_hash]
-                if existing.model_dump() != node.model_dump():
-                    raise DuplicateNodeError(
-                        f"Conflicting node already registered for node_hash={node.node_hash}"
-                    )
-                continue
+                raise DuplicateNodeError(f"Duplicate or conflicting node_hash={node.node_hash}")
             dag._nodes[node.node_hash] = node
             dag._insertion_order.append(node.node_hash)
 
@@ -221,6 +212,9 @@ class ProvenanceDAG:
                         raise MissingParentError(
                             f"Node {node.node_hash} references missing parent {parent_hash}"
                         )
+            for node in dag.nodes:
+                if not node.verify_hash():
+                    raise ProvenanceError(f"Invalid node_hash for {node.node_hash}")
         return dag
 
     def trace_lineage(self, node_hash: str) -> list[ProvenanceNode]:

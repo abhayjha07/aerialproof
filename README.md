@@ -10,7 +10,7 @@ AerialProof is a defense- and humanitarian-grade telemetry, imagery, dataset, ON
 
 | Claim | Test / File Proving It | Known Limit |
 |---|---|---|
-| `.aproof` edits are checked against content hashes, signatures, and Merkle proofs | [`engine/crypto/bundle.py`](engine/crypto/bundle.py), [`tests/test_crypto.py`](tests/test_crypto.py), [`tests/test_provenance.py`](tests/test_provenance.py) | Local custody has no external timestamp anchor; see [Threat Model](docs/THREAT_MODEL.md). |
+| `.aproof` edits are checked against content hashes, signatures, and Merkle proofs | [`engine/crypto/bundle.py`](engine/crypto/bundle.py), [`tests/test_crypto.py`](tests/test_crypto.py), [`tests/test_provenance.py`](tests/test_provenance.py) | The demo has no external timestamp anchor; see [Threat Model](docs/THREAT_MODEL.md). |
 | `engine/` stays free of web framework imports | [`tests/test_api.py`](tests/test_api.py), [`engine/`](engine/) | Does not make the full API or deployment air-gapped. |
 | Five assurance axes and scope limitations are returned by policy evaluation | [`engine/policy/evaluator.py`](engine/policy/evaluator.py), [`tests/test_policy.py`](tests/test_policy.py) | Policy statuses are software evidence assessments, not operational certification. |
 | Statistical image, dataset, and contributor signals are computed | [`engine/forensics/`](engine/forensics/), [`engine/dataset/`](engine/dataset/), [`tests/test_forensics.py`](tests/test_forensics.py), [`tests/test_dataset.py`](tests/test_dataset.py) | Heuristics depend on reference data and active thresholds; they are not guaranteed against adaptive inputs. |
@@ -158,3 +158,9 @@ It compares image and model SHA-256/BLAKE3 values, JPEG marker offsets, ONNX gra
 - **Pre-Capture Analog Gap:** Digital signatures and container integrity bind data from sensor capture onward; physical staging, optical spoofing, or sensor fabrication prior to signing cannot be ruled out cryptographically.
 - **Domain Assumptions:** OOD, MMD², and PSI baseline gates assume reference calibration datasets reflect valid operational operating conditions.
 - **Synthetic Harness Scope:** Precision, recall, and latency metrics reported in the built-in benchmark come from AerialProof's seeded synthetic FloodNet-style evaluation suite.
+
+### Phase 1B evidence formats
+
+Version 2 bundles bind every payload path, byte length, SHA-256 and BLAKE3 to the signed manifest. Provide an independently trusted signer PEM to establish signer identity and `--tsa-ca CA.pem` to verify an optional embedded timestamp offline. The checked-in public key is demo-only and is regenerated with the demo. See [verification policy and migration](docs/THREAT_MODEL.md), [bundle verifier](engine/crypto/bundle.py), [archive tests](tests/test_bundle_fuzz.py), and [offline timestamp tests](tests/test_anchoring.py).
+
+JPEG ingestion records embedded C2PA indicators and reader results in the signed forensic audit. Missing credentials annotate the provenance assessment without changing its score. See [reader policy](engine/forensics/c2pa_ingest.py) and [integration tests](tests/test_c2pa_ingest.py).

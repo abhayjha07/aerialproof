@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         dest="json_output",
         help="Output the structured verification report as JSON.",
     )
+    parser.add_argument("--tsa-ca", type=Path, help="Trusted timestamp CA PEM for offline verification")
     return parser
 
 
@@ -46,6 +47,7 @@ def format_report_text(report: BundleVerificationReport) -> str:
         f"Bundle Signature: {'PASS' if report.bundle_signature_valid else 'FAIL'}",
         f"DAG Integrity:    {'PASS' if report.dag_integrity_valid else 'FAIL'}",
         f"Merkle Proofs:    {'PASS' if report.merkle_proofs_valid else 'FAIL'}",
+        f"Timestamp anchor: {report.anchor_status}",
         f"Node Count:       {report.node_count}",
     ]
 
@@ -70,7 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    report = verify_bundle(args.bundle, trusted_pubkey_path=args.pubkey)
+    report = verify_bundle(args.bundle, trusted_pubkey_path=args.pubkey, tsa_ca=args.tsa_ca)
     if args.json_output:
         print(report.model_dump_json(indent=2))
     else:

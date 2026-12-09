@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
+from engine.forensics.c2pa_ingest import C2PAAssertion
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from engine.crypto.hashing import DualDigest
@@ -58,6 +59,7 @@ class ForensicAudit(BaseModel):
     """Stage 2 payload: image forensics, metadata, and flight kinematics verification."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    c2pa: C2PAAssertion | None = None
 
     artifact_hash: str
     exif_valid: bool

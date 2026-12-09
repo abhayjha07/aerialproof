@@ -35,6 +35,35 @@ describe('safe client-side .aproof verification',()=>{
       expect(result.reasons.length).toBeGreaterThan(0);
     }
   });
+  it('reports optional RFC 3161 evidence separately from bundle verification',async()=>{
+    const timestamped=new Uint8Array(readFileSync(path.resolve(__dirname,'../../../tests/vectors/anchored_test.aproof')));
+    expect(await verifyUploadedBundle(timestamped)).toMatchObject({verified:true,anchor_status:'anchor present, not verified offline'});
+    expect(await verifyUploadedBundle(demo)).toMatchObject({verified:true,anchor_status:'absent'});
+    const zip=await JSZip.loadAsync(timestamped);
+    zip.remove('anchors/sth_anchor.json');
+    expect((await verifyUploadedBundle(await zip.generateAsync({type:'uint8array'}))).verified).toBe(false);
+  });
+  it('rejects a BOM-prefixed archive name even when its payload is authentic', async () => {
+    const zip = await JSZip.loadAsync(demo);
+    const payload = await zip.file('manifest.json')!.async('uint8array');
+    zip.remove('manifest.json');
+    zip.file('___manifest.json', payload);
+    const bytes = await zip.generateAsync({ type: 'uint8array' });
+    const placeholder = new TextEncoder().encode('___manifest.json');
+    const matches = [];
+    for (let i = 0; i < bytes.length; i++) {
+      if (bytes[i] === placeholder[0] && placeholder.every((value, j) => bytes[i+j] === value)) matches.push(i);
+    }
+    expect(matches).toHaveLength(2);
+    for (const offset of matches) bytes.set([0xef, 0xbb, 0xbf], offset);
+    expect((await verifyUploadedBundle(bytes)).status).toBe('REJECTED_UNSAFE_ARCHIVE');
+  });
+  it('rejects altered payload bytes even with a matching ZIP CRC',async()=>{
+    const zip=await JSZip.loadAsync(demo);
+    const original=await zip.file('public_key.pem')!.async('string');
+    zip.file('public_key.pem', original+'\n');
+    expect((await verifyUploadedBundle(await zip.generateAsync({type:'uint8array'}))).reasons.join(' ')).toMatch(/digest mismatch/);
+  });
   it('honors entry-count, entry-size and total-size limits',async()=>{
     expect((await verifyUploadedBundle(demo,{maxEntries:4})).status).toBe('REJECTED_UNSAFE_ARCHIVE');
     expect((await verifyUploadedBundle(demo,{maxEntryBytes:100})).status).toBe('REJECTED_UNSAFE_ARCHIVE');

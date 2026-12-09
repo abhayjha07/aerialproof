@@ -173,6 +173,7 @@ export interface RiskSummary {
 }
 
 export interface ImageForensicsReport {
+  c2pa?: {status: "validated" | "invalid" | "absent" | "present_unvalidated"; detail: string} | null;
   frame_id: string | null;
   container: ContainerAnalysisResult;
   spatial_tampering: SpatialTamperingResult | null;
@@ -473,6 +474,7 @@ export interface BundleVerificationFailure {
 }
 
 export interface BundleVerificationReport {
+  anchor_status?: string;
   status: 'VERIFIED' | 'TAMPERED' | 'INVALID';
   verified: boolean;
   bundle_path: string;

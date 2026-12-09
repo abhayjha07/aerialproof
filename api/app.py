@@ -226,7 +226,7 @@ def create_app(storage_dir: Path | None = None) -> FastAPI:
                 bundle_path.write_bytes(raw)
                 report = verify_bundle(bundle_path)
                 nodes: list[dict[str, object]] = []
-                if report.status in {"VERIFIED", "TAMPERED"}:
+                if report.verified:
                     try:
                         with zipfile.ZipFile(bundle_path) as archive:
                             nodes = json.loads(archive.read("dag_nodes.json").decode("utf-8"))

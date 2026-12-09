@@ -25,6 +25,7 @@ build/
 *.egg-info/
 *.aproof
 !web/public/demo/*.aproof
+!tests/vectors/anchored_test.aproof
 
 # Frontend build & dependencies
 web/node_modules/

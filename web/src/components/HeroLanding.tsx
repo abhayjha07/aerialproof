@@ -242,7 +242,7 @@ export function HeroLanding({
 
               <div className="ws-inset rounded p-3">
                 <div className="text-[10px] font-medium uppercase tracking-wider text-[#8194A5]">
-                  SQLite WAL Ledger
+                  Signed custody ledger
                 </div>
                 <div
                   className={`mt-1 font-mono-tech text-xl font-semibold ${
