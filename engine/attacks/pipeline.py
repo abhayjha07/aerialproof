@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import io
+import tempfile
 import time
 import uuid
 from collections.abc import Sequence
@@ -608,10 +609,54 @@ class MissionRunner:
         resolved_mission_id = mission_id or f"msn-{uuid.uuid4().hex[:12]}"
         mission_dir = self._workspace_dir / resolved_mission_id
         mission_dir.mkdir(parents=True, exist_ok=True)
+        if any(mission_dir.iterdir()):
+            raise FileExistsError(f"Mission workspace already used: {mission_dir}")
+        # Claim the workspace even if two callers reach it before either writes.
+        with (mission_dir / ".mission-started").open("xb"):
+            pass
 
+        with tempfile.TemporaryDirectory(prefix=".bundle-", dir=mission_dir, ignore_cleanup_errors=True) as pending:
+            staged_bundle = Path(pending) / "bundle.pending"
+            artifact = self._run_mission(
+                mission_dir=mission_dir,
+                staged_bundle=staged_bundle,
+                resolved_mission_id=resolved_mission_id,
+                mission_name=mission_name,
+                seed=seed,
+                enabled_attacks=enabled_attacks,
+                samples_per_class=samples_per_class,
+                real_images_dir=real_images_dir,
+            )
+            # The public filename is the completion boundary for the mission run.
+            staged_bundle.replace(artifact.bundle_path)
+            return artifact
+
+    def _run_mission(
+        self,
+        *,
+        mission_dir: Path,
+        staged_bundle: Path,
+        resolved_mission_id: str,
+        mission_name: str,
+        seed: int,
+        enabled_attacks: Sequence[str],
+        samples_per_class: int,
+        real_images_dir: Path | None,
+    ) -> MissionRunArtifact:
         active_attacks = list(dict.fromkeys(enabled_attacks))
         timings: dict[str, float] = {}
         use_real = real_images_dir is not None
+
+        t_s1 = time.perf_counter()
+        priv_key, pub_key = generate_keypair()
+        pub_pem_bytes = public_key_to_pem(pub_key)
+        public_key_path = mission_dir / "public_key.pem"
+        public_key_path.write_bytes(pub_pem_bytes)
+        ledger_path = mission_dir / "custody.db"
+        ledger = CustodyLedger(ledger_path)
+        dag = ProvenanceDAG()
+        source_nodes: dict[str, ProvenanceNode] = {}
+        receipt_seconds = time.perf_counter() - t_s1
 
         rng = np.random.default_rng(seed)
         ref_samples: list[DatasetSample] = []
@@ -620,7 +665,6 @@ class MissionRunner:
         unavailable_reason = "The analytical model has a synthetic stress fixture and no independent labeled evaluation corpus."
         t0 = datetime(2026, 12, 8, 10, 0, 0, tzinfo=timezone.utc)
         cand_records: list[dict[str, Any]] = []
-        source_payloads: dict[str, RawArtifact] = {}
         seq_idx = 0
 
         if use_real:
@@ -658,20 +702,30 @@ class MissionRunner:
             mission_ood_paths = ood_files[:3] if "ood_injection" in active_attacks else []
             original_bytes: dict[Path, bytes] = {}
             source_ids: dict[Path, str] = {}
+            intake_started = time.perf_counter()
             for path in (*input_paths, *mission_ood_paths):
                 raw = path.read_bytes()
                 digest = hash_bytes(raw)
+                if digest.sha256 not in source_nodes:
+                    source_node = create_signed_node(
+                        NodeType.RAW_ARTIFACT,
+                        RawArtifact(
+                            artifact_id=f"source:{resolved_mission_id}:{digest.sha256}",
+                            filename=path.name,
+                            media_type="image/jpeg",
+                            byte_size=len(raw),
+                            digest=digest,
+                            capture_platform="unknown",
+                        ),
+                        priv_key,
+                        actor_id="mission-ingest",
+                    )
+                    ledger.append_node(source_node, priv_key)
+                    dag.add_node(source_node)
+                    source_nodes[digest.sha256] = source_node
                 original_bytes[path] = raw
                 source_ids[path] = digest.sha256
-                if digest.sha256 not in source_payloads:
-                    source_payloads[digest.sha256] = RawArtifact(
-                        artifact_id=f"source-{digest.sha256}",
-                        filename=path.name,
-                        media_type="image/jpeg",
-                        byte_size=len(raw),
-                        digest=digest,
-                        capture_platform="unknown",
-                    )
+            receipt_seconds += time.perf_counter() - intake_started
             assignments, unavailable_reason = partition_model_sources(
                 ((source_ids[path], label) for label, paths in source_paths.items() for path in paths),
                 MISSION_CLASSES,
@@ -1099,23 +1153,9 @@ class MissionRunner:
             )
 
         # ------------------------------------------------------------------
-        # STAGE 1: Ingestion & Custody Setup (Keys, DAG, SQLite WAL Ledger)
+        # STAGE 1: Register the model and mission frames after source receipt
         # ------------------------------------------------------------------
         t_s1 = time.perf_counter()
-        priv_key, pub_key = generate_keypair()
-        pub_pem_bytes = public_key_to_pem(pub_key)
-        (mission_dir / "public_key.pem").write_bytes(pub_pem_bytes)
-        ledger_path = mission_dir / "custody.db"
-        ledger = CustodyLedger(ledger_path)
-        dag = ProvenanceDAG()
-
-        source_nodes: dict[str, ProvenanceNode] = {}
-        for digest, payload in source_payloads.items():
-            node = create_signed_node(NodeType.RAW_ARTIFACT, payload, priv_key, actor_id="mission-ingest")
-            dag.add_node(node)
-            ledger.append_node(node, priv_key)
-            source_nodes[digest] = node
-
         model_file_digest = hash_file(active_onnx_path)
         model_reg_node = create_signed_node(
             NodeType.MODEL_REGISTRATION,
@@ -1161,7 +1201,7 @@ class MissionRunner:
             dag.add_node(n_raw)
             ledger.append_node(n_raw, priv_key)
             raw_nodes[rec["sample_id"]] = n_raw
-        timings["stage1_ingestion_custody"] = (time.perf_counter() - t_s1) * 1000.0
+        timings["stage1_ingestion_custody"] = (receipt_seconds + time.perf_counter() - t_s1) * 1000.0
 
         # ------------------------------------------------------------------
         # STAGE 2: Image Forensics & Kinematics
@@ -1476,17 +1516,19 @@ class MissionRunner:
         export_bundle(
             dag,
             priv_key,
-            bundle_path,
+            staged_bundle,
             custody_tree_heads=ledger.list_signed_tree_heads(),
             custody_leaf_hashes=[entry.entry_hash for entry in ledger.list_entries()],
         )
 
         if "post_hoc_report_tamper" in active_attacks:
-            tampered_bundle_path = mission_dir / "mission_tampered.aproof"
-            inject_post_hoc_report_tamper_attack(bundle_path, tampered_bundle_path)
-            tampered_bundle_path.replace(bundle_path)
+            tampered_bundle_path = staged_bundle.with_name("tampered.pending")
+            inject_post_hoc_report_tamper_attack(staged_bundle, tampered_bundle_path)
+            tampered_bundle_path.replace(staged_bundle)
 
-        bundle_verif = verify_bundle(bundle_path, trusted_pubkey_path=mission_dir / "public_key.pem")
+        bundle_verif = verify_bundle(staged_bundle, trusted_pubkey_path=public_key_path).model_copy(
+            update={"bundle_path": str(bundle_path)}
+        )
         ledger_verif = ledger.verify_chain(pub_key)
         timings["stage5_bundle_custody"] = (time.perf_counter() - t_s5) * 1000.0
 

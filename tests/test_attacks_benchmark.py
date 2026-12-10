@@ -6,8 +6,10 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile
 
+import pytest
 from blake3 import blake3
 
+from api.store import MissionStore
 from engine.attacks import pipeline
 from engine.attacks.benchmark import _SAMPLE_SIGNALS, _score_images, run_adversarial_benchmark
 from engine.attacks.pipeline import MissionRunner
@@ -15,6 +17,7 @@ from engine.crypto.bundle import verify_bundle
 from engine.crypto.signing import load_public_key_pem
 from engine.policy.models import EvidenceConfidenceMap
 from engine.provenance.ledger import CustodyLedger
+from engine.provenance.models import ProvenanceNode
 
 
 def test_mission_runner_clean_baseline_and_all_attacks(tmp_path: Path) -> None:
@@ -49,13 +52,42 @@ def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_pa
     source = sources / "urban_01_ontario_interchange.jpg"
     raw = source.read_bytes()
     digest = {"sha256": hashlib.sha256(raw).hexdigest(), "blake3": blake3(raw).hexdigest()}
+    mission_root = tmp_path / "missions"
+    mission_dir = mission_root / "receipt-order"
+
+    def persisted_source() -> ProvenanceNode:
+        ledger = CustodyLedger(mission_dir / "custody.db")
+        key = load_public_key_pem((mission_dir / "public_key.pem").read_bytes())
+        assert ledger.verify_chain(key).verified
+        receipts = [ProvenanceNode.model_validate_json(event.raw_node_json) for event in ledger.list_entries()]
+        assert len(receipts) == 11
+        assert all(node.actor_id == "mission-ingest" for node in receipts)
+        receipt = next(node for node in receipts if node.payload["filename"] == source.name)
+        assert receipt.verify_signature(key)
+        assert receipt.payload["digest"] == digest
+        assert not (mission_dir / "mission.aproof").exists()
+        return receipt
 
     load_rgb = pipeline._load_rgb_640x480
+    checked_at_decode: list[str] = []
+
     def replace_source_after_read(received: bytes):
+        if not checked_at_decode:
+            checked_at_decode.append(persisted_source().node_hash)
         if received == raw:
             shutil.copyfile(sources / "urban_02_belleville_interchange.jpg", source)
         return load_rgb(received)
+
     monkeypatch.setattr(pipeline, "_load_rgb_640x480", replace_source_after_read)
+
+    fit_model = pipeline.train_real_aerial_floodnet_onnx
+    checked_at_fit: list[str] = []
+
+    def observe_fit(*args, **kwargs):
+        checked_at_fit.append(persisted_source().node_hash)
+        return fit_model(*args, **kwargs)
+
+    monkeypatch.setattr(pipeline, "train_real_aerial_floodnet_onnx", observe_fit)
 
     analyzed: dict[str, bytes] = {}
     analyze_image = pipeline.ForensicsEngine.analyze_image
@@ -64,7 +96,7 @@ def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_pa
         return analyze_image(engine, data, frame_id=frame_id, **kwargs)
     monkeypatch.setattr(pipeline.ForensicsEngine, "analyze_image", observe_analysis)
 
-    mission = MissionRunner(tmp_path / "missions").run_mission(real_images_dir=sources)
+    mission = MissionRunner(mission_root).run_mission(mission_id=mission_dir.name, real_images_dir=sources)
     bundle = Path(mission.bundle_path)
     assert verify_bundle(bundle, trusted_pubkey_path=bundle.with_name("public_key.pem")).verified
     with ZipFile(bundle) as archive:
@@ -77,6 +109,7 @@ def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_pa
     assert source_node["payload"]["byte_size"] == len(raw)
     assert source_node["payload"]["digest"] == digest
     assert source.read_bytes() != raw
+    assert checked_at_decode == checked_at_fit == [source_node["node_hash"]]
 
     by_id = {node["payload"]["artifact_id"]: node for node in nodes if node["node_type"] == "RawArtifact"}
     original_frame, crop = by_id["smp-006"], by_id["smp-008"]
@@ -96,6 +129,48 @@ def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_pa
     source_event = events[source_node["node_hash"]]
     assert json.loads(source_event.raw_node_json) == source_node
     assert source_event.seq < events[crop["node_hash"]].seq
+
+
+@pytest.mark.parametrize("failure_stage", ["fit", "policy"])
+def test_failed_real_mission_retains_receipts_without_publishing_bundle(tmp_path, monkeypatch, failure_stage):
+    sources = Path(__file__).resolve().parents[1] / "assets/demo_uav"
+    store = MissionStore(tmp_path, max_missions=1)
+
+    def fail_downstream(*args, **kwargs):
+        (mission_dir,) = (tmp_path / "missions").iterdir()
+        assert not (mission_dir / "mission.aproof").exists()
+        if failure_stage == "policy":
+            assert len(list(mission_dir.glob(".bundle-*/bundle.pending"))) == 1
+        raise RuntimeError(f"fixture {failure_stage} failed")
+
+    if failure_stage == "fit":
+        monkeypatch.setattr(pipeline, "train_real_aerial_floodnet_onnx", fail_downstream)
+    else:
+        monkeypatch.setattr(store._runner._policy_engine, "evaluate_mission", fail_downstream)
+    with pytest.raises(RuntimeError, match=f"fixture {failure_stage} failed"):
+        store.run_demo_mission(real_images_dir=sources)
+
+    (mission_dir,) = (tmp_path / "missions").iterdir()
+    assert not (mission_dir / "mission.aproof").exists()
+    assert not list(mission_dir.glob(".bundle-*"))
+    assert store.list_missions() == []
+    with pytest.raises(KeyError, match="Unknown mission_id"):
+        store.get_bundle_bytes(mission_dir.name)
+
+    ledger = CustodyLedger(mission_dir / "custody.db")
+    key = load_public_key_pem((mission_dir / "public_key.pem").read_bytes())
+    assert ledger.verify_chain(key).verified
+    nodes = [ProvenanceNode.model_validate_json(event.raw_node_json) for event in ledger.list_entries()]
+    assert any(node.node_type == "FinalReport" for node in nodes) == (failure_stage == "policy")
+    receipt = next(node for node in nodes if node.actor_id == "mission-ingest")
+    raw = (sources / receipt.payload["filename"]).read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    assert receipt.payload["artifact_id"] == f"source:{mission_dir.name}:{sha256}"
+    assert receipt.payload["digest"] == {"sha256": sha256, "blake3": blake3(raw).hexdigest()}
+    assert receipt.verify_signature(key)
+    with pytest.raises(FileExistsError, match="workspace already used"):
+        MissionRunner(mission_dir.parent).run_mission(mission_id=mission_dir.name, real_images_dir=sources)
+    assert ledger.verify_chain(key).event_count == len(nodes)
 
 
 def test_adversarial_benchmark_split_suites_and_markdown_table(tmp_path: Path) -> None:

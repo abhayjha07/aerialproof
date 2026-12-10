@@ -116,7 +116,10 @@ class MissionStore:
                 self._creating -= 1
         except BaseException:
             try:
-                if mission_dir is not None:
+                # A local real-image run may have committed receipts before failing.
+                if mission_dir is not None and (
+                    real_images_dir is None or not (mission_dir / "custody.db").is_file()
+                ):
                     shutil.rmtree(mission_dir)
             finally:
                 with self._lock:
