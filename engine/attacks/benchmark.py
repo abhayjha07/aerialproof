@@ -21,7 +21,7 @@ from engine.crypto.bundle import verify_bundle
 from engine.policy.models import EvidenceConfidenceMap
 
 _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
-    ("splice", "Stage 2: Spatial ELA / SRM", "sample"),
+    ("splice", "Stage 2: Spatial ELA", "sample"),
     ("trailing_bytes", "Stage 2: JPEG EOI Container", "sample"),
     ("telemetry_spoof", "Stage 2: UAV Kinematics", "sample"),
     ("near_dup_flood", "Stage 2: BK-Tree pHash + Trust", "sample"),
@@ -34,7 +34,7 @@ _ATTACK_SPECS: tuple[tuple[str, str, str], ...] = (
 # Only the policy gates tied to the labeled condition earn detector credit.
 # Dataset shift is batch-wide and contributor quarantine is contributor-wide.
 _SAMPLE_SIGNALS = {
-    "splice": ("RG_ELA_SPLICE_RESIDUAL", "RG_SRM_NOISE_RESIDUAL"),
+    "splice": ("RG_ELA_SPLICE_RESIDUAL",),
     "trailing_bytes": ("HG_TRAILING_EOI_PAYLOAD",),
     "telemetry_spoof": ("HG_KINEMATIC_VIOLATION", "RG_VERTICAL_SPEED_ANOMALY"),
     "near_dup_flood": ("RG_NEAR_DUPLICATE_CLUSTER",),

@@ -13,6 +13,7 @@ from engine.dataset.models import (
     ShiftReport,
 )
 from engine.forensics.models import FlagSeverity, ImageForensicsReport
+from engine.forensics.spatial import ela_risk_component
 from engine.model_audit.models import ModelAuditReport
 from engine.policy.loader import load_policy
 from engine.policy.models import (
@@ -136,7 +137,7 @@ class PolicyEngine:
                     reasons.append(
                         f"ELA block max/median={sp.ela.ela_block_max_to_median_ratio:.2f} >= threshold {t.ela_ratio_review:.2f}"
                     )
-                    penalty += min(0.45, 0.20 + 0.10 * sp.anomaly_score)
+                    penalty += 0.20 + 0.10 * ela_risk_component(sp.ela)
                 if (
                     sp.srm.noise_inconsistency_ratio >= t.srm_ratio_review
                     or abs(sp.srm.residual_excess_kurtosis) >= t.srm_kurtosis_review

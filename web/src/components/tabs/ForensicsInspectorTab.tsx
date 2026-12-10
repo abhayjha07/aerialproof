@@ -2,7 +2,7 @@ import { Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { imageDataUri } from '../../lib/imageDataUri';
 import type { AuditDecision, MissionSampleOverview, SampleDetailResponse } from '../../types/aerialproof';
-import { ImageFindings, reviewFlags } from '../ImageFindings';
+import { ImageFindings, reviewFlags, srmAdvisories } from '../ImageFindings';
 import { SplitCurtainViewer } from '../SplitCurtainViewer';
 import { AXIS_LABELS, AXIS_ORDER } from '../StatusBadges';
 
@@ -117,7 +117,7 @@ export function ForensicsInspectorTab({
             </div>
           </section>
         </section>
-        <ImageFindings key={activeSample.sample_id} review={review} checked={checked} unavailable={unavailable} credential={credential} reviewFirst />
+        <ImageFindings key={activeSample.sample_id} review={review} advisories={srmAdvisories(f)} checked={checked} unavailable={unavailable} credential={credential} reviewFirst />
       </div>
 
       <details className="space-y-4 border-b border-white/10 pb-4">
@@ -207,20 +207,14 @@ export function ForensicsInspectorTab({
                   {f.spatial_tampering.ela.max_error.toFixed(4)} (Q{f.spatial_tampering.ela.quality})
                 </dd>
                 <dt className="text-[#8194A5]">SRM Noise Inconsistency</dt>
-                <dd
-                  className={
-                    f.spatial_tampering.srm.noise_inconsistency_ratio >= 6
-                      ? 'font-bold text-[#E6A74B]'
-                      : 'text-[#DCEAF2]'
-                  }
-                >
+                <dd className="text-[#DCEAF2]">
                   {f.spatial_tampering.srm.noise_inconsistency_ratio.toFixed(3)}×
                 </dd>
                 <dt className="text-[#8194A5]">SRM Excess Kurtosis</dt>
                 <dd className="text-[#DCEAF2]">
                   {f.spatial_tampering.srm.residual_excess_kurtosis.toFixed(3)}
                 </dd>
-                <dt className="text-[#8194A5]">Spatial Anomaly Score</dt>
+                <dt className="text-[#8194A5]">Combined spatial diagnostic score</dt>
                 <dd className="text-[#13C8E8]">
                   {f.spatial_tampering.anomaly_score.toFixed(4)}
                 </dd>

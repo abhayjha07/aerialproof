@@ -16,6 +16,9 @@ class FlagSeverity(StrEnum):
     CRITICAL = "CRITICAL"
 
 
+SRM_ADVISORY_CODES = frozenset({"SRM_NOISE_INCONSISTENCY", "SRM_KURTOSIS_ANOMALY"})
+
+
 class ForensicFlag(BaseModel):
     """Structured forensic finding with quantitative evidence metrics."""
 

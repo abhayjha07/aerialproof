@@ -177,6 +177,11 @@ def compute_srm_noise(
     )
 
 
+def ela_risk_component(ela: ELAResult) -> float:
+    """Preserve the previous ELA contribution while keeping SRM out of verdicts."""
+    return 0.45 * min(1.0, max(0.0, (ela.ela_block_max_to_median_ratio - 1.5) / 10.0))
+
+
 def analyze_spatial(
     image_rgb: np.ndarray,
     *,
@@ -231,10 +236,10 @@ def analyze_spatial(
         flags.append(
             ForensicFlag(
                 code="SRM_NOISE_INCONSISTENCY",
-                severity=FlagSeverity.CRITICAL,
+                severity=FlagSeverity.INFO,
                 layer="spatial",
                 message=(
-                    f"Severe block-to-block SRM noise variance inconsistency "
+                    f"High block-to-block SRM noise variance inconsistency "
                     f"(ratio={srm.noise_inconsistency_ratio:.2f})"
                 ),
                 metrics={
@@ -249,7 +254,7 @@ def analyze_spatial(
         flags.append(
             ForensicFlag(
                 code="SRM_NOISE_INCONSISTENCY",
-                severity=FlagSeverity.WARNING,
+                severity=FlagSeverity.INFO,
                 layer="spatial",
                 message=(
                     f"Elevated SRM block noise variance inconsistency "
@@ -266,7 +271,7 @@ def analyze_spatial(
         flags.append(
             ForensicFlag(
                 code="SRM_KURTOSIS_ANOMALY",
-                severity=FlagSeverity.WARNING,
+                severity=FlagSeverity.INFO,
                 layer="spatial",
                 message=(
                     f"Heavy-tailed SRM noise residual excess kurtosis "
@@ -276,12 +281,11 @@ def analyze_spatial(
             )
         )
 
-    # Smooth bounded [0, 1] spatial anomaly score derived strictly from measured signals.
-    ela_component = min(1.0, max(0.0, (ela.ela_block_max_to_median_ratio - 1.5) / 10.0))
+    # This combined diagnostic stays available alongside the overlays.
     srm_component = min(1.0, max(0.0, (srm.noise_inconsistency_ratio - 1.5) / 18.0))
     kurt_component = min(1.0, max(0.0, abs(srm.residual_excess_kurtosis) / 25.0))
     anomaly_score = round(
-        float(min(1.0, 0.45 * ela_component + 0.40 * srm_component + 0.15 * kurt_component)),
+        float(min(1.0, ela_risk_component(ela) + 0.40 * srm_component + 0.15 * kurt_component)),
         6,
     )
 

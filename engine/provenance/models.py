@@ -69,6 +69,7 @@ class ForensicAudit(BaseModel):
     shadow_azimuth_error_deg: float | None = None
     verdict: Literal["PASS", "WARN", "FAIL"]
     findings: list[str] = Field(default_factory=list)
+    advisory_findings: list[str] = Field(default_factory=list)
 
 
 class PreprocessTransform(BaseModel):
@@ -147,6 +148,8 @@ class FinalReport(BaseModel):
     mission_id: str
     overall_verdict: Literal["VERIFIED", "REVIEW_REQUIRED", "REJECTED"]
     summary: str
+    policy_version: str | None = None
+    policy_digest: str | None = None
     confidence_axes: dict[str, float] = Field(default_factory=dict)
     evidence_node_hashes: list[str] = Field(default_factory=list)
 

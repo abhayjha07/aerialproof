@@ -40,8 +40,8 @@ from engine.dataset.auditor import DatasetAuditConfig, DatasetAuditor
 from engine.dataset.floodnet import _render_synthetic_class_tile
 from engine.dataset.models import DatasetSample
 from engine.forensics.analyzer import ForensicsConfig, ForensicsEngine
-from engine.forensics.models import DroneTelemetryFrame, ImageForensicsReport
-from engine.forensics.spatial import _SRM_KV_KERNEL, extract_luminance
+from engine.forensics.models import SRM_ADVISORY_CODES, DroneTelemetryFrame, ImageForensicsReport
+from engine.forensics.spatial import _SRM_KV_KERNEL, ela_risk_component, extract_luminance
 from engine.model_audit.auditor import ModelAuditConfig, ModelAuditor
 from engine.model_audit.calibration import fit_temperature, softmax_logits
 from engine.model_audit.canary import (
@@ -1184,7 +1184,7 @@ class MissionRunner:
                     artifact_hash=n_raw.node_hash,
                     exif_valid=not f_rep.container.metadata_dimension_mismatch,
                     ela_score=(
-                        f_rep.spatial_tampering.anomaly_score
+                        ela_risk_component(f_rep.spatial_tampering.ela)
                         if f_rep.spatial_tampering is not None
                         else 1.0
                     ),
@@ -1196,7 +1196,8 @@ class MissionRunner:
                         f_rep.kinematics.valid if f_rep.kinematics is not None else True
                     ),
                     verdict=verdict,
-                    findings=[fl.code for fl in f_rep.flags],
+                    findings=[fl.code for fl in f_rep.flags if fl.code not in SRM_ADVISORY_CODES],
+                    advisory_findings=[fl.code for fl in f_rep.flags if fl.code in SRM_ADVISORY_CODES],
                 ),
                 priv_key,
                 actor_id="forensics-engine",
@@ -1428,6 +1429,8 @@ class MissionRunner:
                 mission_id=resolved_mission_id,
                 overall_verdict="VERIFIED" if not active_attacks else "REVIEW_REQUIRED",
                 summary=f"AerialProof mission {mission_name} executed with {len(cand_records)} samples.",
+                policy_version=self._policy_engine.policy.policy_version,
+                policy_digest=self._policy_engine.policy_digest,
                 evidence_node_hashes=[model_reg_node.node_hash, n_review.node_hash],
             ),
             priv_key,

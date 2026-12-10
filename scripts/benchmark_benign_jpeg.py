@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from engine.crypto.jcs import strict_json_loads
 from engine.forensics.analyzer import ForensicsEngine
-from engine.forensics.models import FlagSeverity
+from engine.forensics.models import SRM_ADVISORY_CODES, FlagSeverity
 from engine.policy.evaluator import PolicyEngine, SamplePolicyInput
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,6 +213,10 @@ def _inspect(raw: bytes, sample_id: str, engine: ForensicsEngine, policy: Policy
             "jpeg_trailing_data": (
                 any(flag.code == TRAILING_FLAG for flag in report.flags)
                 if container.is_jpeg and container.eoi_offset is not None else None
+            ),
+            "srm_hint": (
+                any(flag.code in SRM_ADVISORY_CODES for flag in report.flags)
+                if by_layer["spatial"] else None
             ),
             "other_forensic_review": any(other_checks.values()),
             **other_checks,

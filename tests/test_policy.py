@@ -2,14 +2,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from engine.crypto.bundle import BundleVerificationReport
 from engine.dataset.models import ContributorTrustProfile, LabelAuditItem, SampleOODScore
+from engine.forensics import spatial
+from engine.forensics.analyzer import ForensicsEngine
 from engine.forensics.models import (
+    SRM_ADVISORY_CODES,
     ContainerAnalysisResult,
+    FlagSeverity,
     ImageForensicsReport,
     KinematicsAuditResult,
     PatchQualityResult,
@@ -304,6 +309,63 @@ def test_policy_five_axis_gating_and_triage_ranking() -> None:
         "external timestamp anchoring",
     ]
     assert all(limit in limitation_text for limit in required_limitations)
+
+
+@pytest.mark.parametrize(
+    ("ela_ratio", "footer", "expected", "expected_gate"),
+    [
+        (1.0, b"", "VERIFIED_FOR_REVIEW", None),
+        (9.0, b"", "MANUAL_REVIEW_REQUIRED", "RG_ELA_SPLICE_RESIDUAL"),
+        (1.0, b"fixture bytes after JPEG EOI", "INSUFFICIENT_EVIDENCE", "HG_TRAILING_EOI_PAYLOAD"),
+    ],
+)
+def test_default_srm_hint_preserves_independent_decisions_and_scores(
+    monkeypatch, ela_ratio, footer, expected, expected_gate,
+):
+    source = Path(__file__).resolve().parents[1] / "assets/demo_uav/flood_01_nc_107.jpg"
+    raw = source.read_bytes() + footer
+    original_ela = spatial.compute_ela
+    original_srm = spatial.compute_srm_noise
+    srm_ratio, kurtosis = 1.0, 0.0
+
+    def measured_ela(*args, **kwargs):
+        return original_ela(*args, **kwargs).model_copy(
+            update={"ela_block_max_to_median_ratio": ela_ratio}
+        )
+
+    def measured_srm(*args, **kwargs):
+        return original_srm(*args, **kwargs).model_copy(update={
+            "noise_inconsistency_ratio": srm_ratio,
+            "residual_excess_kurtosis": kurtosis,
+        })
+
+    monkeypatch.setattr(spatial, "compute_ela", measured_ela)
+    monkeypatch.setattr(spatial, "compute_srm_noise", measured_srm)
+    forensics = ForensicsEngine()
+    baseline = forensics.analyze_image(raw, frame_id="sample", register_hash=False)
+    srm_ratio, kurtosis = 35.0, 30.0
+    with_hint = forensics.analyze_image(raw, frame_id="sample", register_hash=False)
+    assert with_hint.spatial_tampering.anomaly_score > baseline.spatial_tampering.anomaly_score
+    assert {f.code: f.severity for f in with_hint.flags if f.code in SRM_ADVISORY_CODES} == {
+        code: FlagSeverity.INFO for code in SRM_ADVISORY_CODES
+    }
+    assert with_hint.risk_summary.model_dump(exclude={"info_flag_count"}) == (
+        baseline.risk_summary.model_dump(exclude={"info_flag_count"})
+    )
+    if footer:
+        assert with_hint.container.trailing_bytes_count == len(footer)
+        assert with_hint.risk_summary.verdict == "FAIL"
+
+    policy = PolicyEngine()
+    control, observed = [
+        policy.evaluate_mission([SamplePolicyInput("sample", "local", forensics=report)])
+        for report in (baseline, with_hint)
+    ]
+    assert observed.sample_maps == control.sample_maps
+    assert observed.triage_queue == control.triage_queue
+    result = observed.sample_maps[0]
+    assert result.decision == expected
+    assert result.review_triggers + result.hard_gate_failures == ([expected_gate] if expected_gate else [])
 
 
 def test_phase0_repository_hygiene_and_threat_model() -> None:

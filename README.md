@@ -41,7 +41,9 @@ Single-file image uploads run in one of three engines (`engine_source` in [LiveI
 | **C2PA / Content Credentials** | Unavailable (`C2PA · Credential check unavailable`) | JPEG APP11 JUMBF marker scan only (`absent`/`present_unvalidated`/`invalid`) | JPEG APP11 scan + optional `c2pa-python` trust validation (`AERIALPROOF_C2PA_CA`) |
 | **Flight telemetry kinematics** | Unavailable on single-file uploads | Unavailable on single-file uploads | Unavailable on single-file uploads (mission pipeline only) |
 
-ELA and SRM outputs are manual review aids that highlight compression differences and noise patterns; neither establishes how or when an image was edited. Expected differences across engines arise from JPEG encoder implementations (browser Canvas vs. WASM `libjpeg` vs. native `libjpeg-turbo`), browser `<= 1024px` preprocessing downscaling vs. full-resolution Python analysis, `exifr` vs. Pillow EXIF tag formatting, and OpenCV vs. SciPy boundary kernels. In addition, the upload summary `patch_sharpness.p90` picks the discrete rank `floor(0.9 * (N - 1))` across patches, whereas `forensics.patch_quality.p90_laplacian_var` uses linear interpolation (`np.percentile(..., 90)`).
+ELA and SRM outputs are manual review aids that highlight compression differences and noise patterns. They cannot establish how or when an image was edited. With default policy 1.1.0, SRM findings are advisory and have no effect on review decisions or triage scores. [Policy and benchmark evidence](docs/evaluation/benign-jpeg.md)
+
+Expected differences across engines arise from JPEG encoder implementations (browser Canvas vs. WASM `libjpeg` vs. native `libjpeg-turbo`), browser `<= 1024px` preprocessing downscaling vs. full-resolution Python analysis, `exifr` vs. Pillow EXIF tag formatting, and OpenCV vs. SciPy boundary kernels. In addition, the upload summary `patch_sharpness.p90` picks the discrete rank `floor(0.9 * (N - 1))` across patches, whereas `forensics.patch_quality.p90_laplacian_var` uses linear interpolation (`np.percentile(..., 90)`).
 
 ### B. Python CLI
 

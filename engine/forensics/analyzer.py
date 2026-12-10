@@ -28,7 +28,7 @@ from engine.forensics.perceptual import (
     format_hash_hex,
 )
 from engine.forensics.quality import analyze_patch_quality
-from engine.forensics.spatial import analyze_spatial
+from engine.forensics.spatial import analyze_spatial, ela_risk_component
 
 
 class ForensicsConfig(BaseModel):
@@ -83,7 +83,7 @@ def _compute_risk_summary(
         score += 0.20
 
     if spatial is not None:
-        score += 0.45 * spatial.anomaly_score
+        score += 0.45 * ela_risk_component(spatial.ela)
 
     if quality is not None and quality.flags:
         score += 0.15 * len(quality.flags)

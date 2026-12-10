@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from engine.attacks.benchmark import _score_images, run_adversarial_benchmark
+from engine.attacks.benchmark import _SAMPLE_SIGNALS, _score_images, run_adversarial_benchmark
 from engine.attacks.pipeline import MissionRunner
 from engine.policy.models import EvidenceConfidenceMap
 
@@ -110,6 +110,15 @@ def test_unavailable_attribution_and_zero_denominators() -> None:
     detector, policy = _score_images([], ("RG_OOD_BORDERLINE",))
     for matrix in (detector, policy):
         assert matrix.precision is matrix.recall is matrix.f1 is None
+
+
+def test_splice_attribution_excludes_srm_even_if_a_policy_escalated() -> None:
+    detector, policy = _score_images([
+        (True, _policy_map("RG_SRM_NOISE_RESIDUAL")),
+        (True, _policy_map("RG_SRM_NOISE_RESIDUAL", "RG_ELA_SPLICE_RESIDUAL")),
+    ], _SAMPLE_SIGNALS["splice"])
+    assert detector.true_positives == detector.false_negatives == 1
+    assert policy.true_positives == 2
 
 
 def _write_offline_real_corpus_fixture(root: Path) -> Path:

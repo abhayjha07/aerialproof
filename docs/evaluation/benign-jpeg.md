@@ -41,23 +41,39 @@ Use `published_jpeg` for a published or normalized copy. The origin category rec
 - **Half-size resize + Q95 export** floors both dimensions to half size, with a one-pixel minimum, using Lanczos. It exports once at Q95 with the same encoder settings. **Half-size resize + Q80 recompression** uses the same resize and a Q80 export. Their matching unresized comparisons are the Q95 and Q80 rows. All transformations were generated locally with Pillow.
 - **Header metadata removal** strips pre-scan APP1 (EXIF/XMP), APP13 and COM segments. It preserves the compressed scans, other segments, and any bytes after the JPEG ending. This is a scoped header edit. A source with none of those segments yields identical bytes.
 - **Trailing data** counts the parser's `JPEG_TRAILING_BYTES` flag on files with an identified JPEG end marker. **Other forensic review** counts any other WARNING or CRITICAL forensic flag that ran. Per-layer coverage in the JSON identifies skipped analyses. **Policy escalation** counts either `MANUAL_REVIEW_REQUIRED` or `INSUFFICIENT_EVIDENCE`. The JSON preserves the decision, emitted gates and their reasons. Expected digest changes are recorded separately from forensic and policy outcomes.
+- **SRM hints** count files with either reported SRM flag when spatial analysis ran, regardless of severity. A file with both flags counts once. Policy 1.1.0 records these flags as INFO and excludes SRM from review decisions, axis penalties and forensic triage scores. The raw metrics, overlays, and ratio thresholds of 6 and 15 and absolute excess kurtosis threshold of 12 are unchanged. [Spatial checks](../../engine/forensics/spatial.py) · [Policy regression tests](../../tests/test_policy.py)
 - Reference-index near-duplication, telemetry and flight checks, dataset shift, OOD, label and contributor checks, model audit, bundle, DAG and custody are unavailable in this scope. The C2PA test is a marker check. Leave `AERIALPROOF_C2PA_CA` unset. Every variant is paired to its own untouched control by source SHA-256. An unavailable result on either side stays unavailable in the paired comparison.
 
-## Observed results
+## Before and after default policy 1.1.0
 
-Ran on macOS 27.2.1 arm64 with Python 3.14.3, Pillow 13.0.0 with libjpeg-turbo 3.2.0, and OpenCV 5.1.0.95. Policy digest `ad5b28c096132051aa369fcce3f960d5e1d91d789a48b4ff1d9f4ecd98a740d8`. Two local runs produced identical JSON with SHA-256 `89fe1924fa864c273f1a67ae6059694737d8dcea96df08bfa8297f60b7966b34`.
+This diagnostic cohort motivated the policy change. Both runs used macOS 27.2.1 arm64, Python 3.14.3, Pillow 13.0.0 with libjpeg-turbo 3.2.0, and OpenCV 5.1.0.95. Every original and variant had the same file digest across runs. To reproduce the baseline, run the same command from checkout `8db240b` and count rows whose `forensic_flags` contain either SRM code. The current JSON reports that count directly under `checks.srm_hint`.
 
-| Source category | Transformation | Trailing flag / checked | Other review flags / checked | Policy escalations / checked | Paired policy introduced / removed |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Published JPEG | Untouched | 0/11 | 0/11 | 0/11 | Control |
-| Published JPEG | Half-size resize + Q95 export | 0/11 | 2/11 | 2/11 | 2 / 0 |
-| Published JPEG | Recompress Q60 | 0/11 | 5/11 | 5/11 | 5 / 0 |
-| Published JPEG | Recompress Q80 | 0/11 | 0/11 | 0/11 | 0 / 0 |
-| Published JPEG | Recompress Q95 | 0/11 | 0/11 | 0/11 | 0 / 0 |
-| Published JPEG | Remove header metadata | 0/11 | 0/11 | 0/11 | 0 / 0 |
-| Published JPEG | Half-size resize + Q80 recompression | 0/11 | 2/11 | 2/11 | 2 / 0 |
-| Documented camera original | No inputs | Unavailable | Unavailable | Unavailable | Unavailable |
+| Published JPEG transformation | SRM hints before → after | Trailing-data flags before → after | Policy escalations before → after |
+| --- | ---: | ---: | ---: |
+| Untouched | 0/11 → 0/11 | 0/11 → 0/11 | 0/11 → 0/11 |
+| Half-size resize + Q95 export | 2/11 → 2/11 | 0/11 → 0/11 | 2/11 → 0/11 |
+| Recompress Q60 | 5/11 → 5/11 | 0/11 → 0/11 | 5/11 → 0/11 |
+| Recompress Q80 | 0/11 → 0/11 | 0/11 → 0/11 | 0/11 → 0/11 |
+| Recompress Q95 | 0/11 → 0/11 | 0/11 → 0/11 | 0/11 → 0/11 |
+| Remove header metadata | 0/11 → 0/11 | 0/11 → 0/11 | 0/11 → 0/11 |
+| Half-size resize + Q80 recompression | 2/11 → 2/11 | 0/11 → 0/11 | 2/11 → 0/11 |
+| All 66 derived variants | 9/66 → 9/66 | 0/66 → 0/66 | 9/66 → 0/66 |
 
-There were **11 input JPEGs and 66 derived variants**. Trailing data triggered on **0/77** checked files. The nine review decisions were all manual reviews and all introduced `SRM_NOISE_INCONSISTENCY` and its policy gate `RG_SRM_NOISE_RESIDUAL`. They occurred across six source JPEGs. For example, recompressing `flood_01_nc_107.jpg` at Q60 gave a noise ratio of 6.66 against the unchanged 6.00 threshold. The half-size Q80 edit of `water_02_palm_coast.jpg` reached 15.19, a CRITICAL forensic flag that still produced a manual-review policy decision.
+All nine baseline escalations were manual reviews caused solely by `RG_SRM_NOISE_RESIDUAL`, across six of the 11 sources. Each was introduced by an edit relative to its untouched control. Under 1.1.0 no edit introduced or removed an escalation. For example, Q60 recompression of `flood_01_nc_107.jpg` still measured 6.66 and the half-size Q80 edit of `water_02_palm_coast.jpg` still measured 15.19. Both now appear as advisory hints.
+
+The baseline policy digest was `ad5b28c096132051aa369fcce3f960d5e1d91d789a48b4ff1d9f4ecd98a740d8` and the rerun matched the previous report SHA-256 `89fe1924fa864c273f1a67ae6059694737d8dcea96df08bfa8297f60b7966b34`. Policy 1.1.0 has digest `b6977315097c1344a2978d23aa49a5728e77a8ba9777c3c7de4025dbbb6a9922` and produced report SHA-256 `dce188cdb76aca39b85e5f89b8adb37b4e7979a64433fcabed61cc1acccc16fb`.
 
 All 11 source JPEGs lacked EXIF, and the metadata-removal operation preserved identical bytes on every source. It supplies no evidence on the effect of removing metadata from EXIF-bearing images. No independently documented camera originals entered this run. Scene and flight independence are unestablished, and repeated variants share the source JPEG. Intervals are **Unavailable**. These descriptive rates apply to the tested files and settings.
+
+## Signed reports and fixture comparison
+
+New mission bundles record SRM advisory codes separately in the signed [ForensicAudit](../../engine/provenance/models.py). Its forensic verdict excludes SRM, and its `ela_score` now records the weighted ELA component. The legacy `prnu_consistent` field records a comparison with the SRM noise-ratio threshold. It provides no sensor identity evidence and has no effect on the decision. The signed FinalReport records the policy version and digest. Detailed sample policy decisions remain in the mission snapshot. The bundle verifier checks the original signed payloads for previous bundles, without rescoring them under the new default. [Signed report generation](../../engine/attacks/pipeline.py) · [Release consistency test](../../tests/test_release_artifacts.py)
+
+The [splice scorer](../../engine/attacks/benchmark.py) now credits only `RG_ELA_SPLICE_RESIDUAL`. In the single-seed synthetic benchmark (42), the splice detector and policy each flagged 1/1 positive and 0/11 negatives before and after. In the three-seed curated benchmark (42, 43, 44), the splice detector flagged 3/3 positives and 0/33 negatives both times. Policy escalation stayed at 3/3 positives and 33/33 negatives because other gates could still fire. The remaining scenario counts, clean escalation totals and deterministic integrity checks were unchanged in both fixture reports. [Shipped multi-seed report](../../web/public/demo/evaluation_report.json)
+
+```sh
+.venv/bin/python -m api.export_static_snapshot --output /tmp/aerialproof-srm-demo
+.venv/bin/python -m cli.aerialproof evaluate --fixture curated --out /tmp/aerialproof-srm-fixture.json
+```
+
+An image with only an SRM hint now needs a reviewer to open the advisory or overlay without a policy prompt. These runs cannot establish how often that happens with genuinely altered images. Performance on independent photos and threshold calibration remain open.

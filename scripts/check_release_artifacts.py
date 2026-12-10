@@ -16,6 +16,7 @@ from api.demo_release import (
     release_source_digests,
 )
 from engine.crypto.bundle import verify_bundle
+from engine.crypto.jcs import canonicalize
 from scripts.build_pyodide_assets import (
     BUNDLE_NAME,
     PROTOBUF_VERSION,
@@ -47,12 +48,19 @@ def check_demo(demo_dir: Path, source_dir: Path) -> str:
 
     dag = snapshot["dag"]
     summary, detail = snapshot["mission_summary"], snapshot["mission_detail"]
-    final_ids = [node["payload"]["mission_id"] for node in nodes if node["node_type"] == "FinalReport"]
+    final_reports = [node["payload"] for node in nodes if node["node_type"] == "FinalReport"]
     mission_id = summary["mission_id"]
-    if not mission_id or final_ids != [mission_id] or any(
+    if not mission_id or [report["mission_id"] for report in final_reports] != [mission_id] or any(
         record["mission_id"] != mission_id for record in (detail, dag)
     ):
         raise ValueError("Snapshot mission ID differs from the signed FinalReport")
+    final_report = final_reports[0]
+    signed_policy = (final_report.get("policy_version"), final_report.get("policy_digest"))
+    if signed_policy != (None, None):
+        policy = snapshot["policy"]
+        digest = hashlib.sha256(canonicalize(policy)).hexdigest()
+        if signed_policy != (policy["policy_version"], digest) or snapshot["policy_digest"] != digest:
+            raise ValueError("Snapshot policy metadata differs from the signed FinalReport")
     for record in (summary, detail):
         if (record["mission_name"], record["seed"], record["enabled_attacks"]) != (
             DEMO_MISSION_NAME, RELEASE_SEED, list(DEMO_ATTACKS)

@@ -7,14 +7,18 @@ const CREDENTIAL_LABELS = {
   validated: 'Validated under the configured trust policy',
 } as const;
 
+const SRM_CODES = new Set(['SRM_NOISE_INCONSISTENCY', 'SRM_KURTOSIS_ANOMALY']);
+
 export function ImageFindings({
   review,
+  advisories = [],
   checked,
   unavailable,
   credential,
   reviewFirst = false,
 }: {
   review: string[];
+  advisories?: string[];
   checked: string[];
   unavailable: string[];
   credential?: ImageForensicsReport['c2pa'];
@@ -59,6 +63,13 @@ export function ImageFindings({
           </>
         )}
       </div>
+      {advisories.length > 0 && (
+        <div className="border-t border-white/10 pt-3">
+          <h3 className="mb-1 font-semibold">SRM advisory</h3>
+          <FindingList items={advisories} />
+          <p className="mt-1 text-xs text-[#A9B8C5]">Use the noise residual overlay to inspect these patterns. The default policy does not escalate on these hints.</p>
+        </div>
+      )}
       <div className="border-t border-white/10 pt-3">
         <h3 className="mb-1 font-semibold">Checked</h3>
         <FindingList items={checked} />
@@ -90,4 +101,10 @@ export function reviewFlags(
 ) {
   return [...report.flags.filter(({ severity }) => severity === 'CRITICAL'), ...report.flags.filter(({ severity }) => severity === 'WARNING')]
     .map(describe);
+}
+
+export function srmAdvisories(report: ImageForensicsReport) {
+  return report.flags
+    .filter(({ code, severity }) => severity === 'INFO' && SRM_CODES.has(code))
+    .map(({ message }) => message);
 }

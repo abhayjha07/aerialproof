@@ -21,6 +21,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const demoBundleBytes = new Uint8Array(
   readFileSync(path.resolve(__dirname, '../../../public/demo/demo_mission.aproof')),
 );
+// The shipped bundle exercises real signature and Merkle verification for 100 nodes.
+const bundleVerificationWait = { timeout: 5_000 };
 
 const fakeImage={engine_source:'browser_local',filename:'scene.jpg',format:'JPEG',sha256:'a'.repeat(64),blake3:'b'.repeat(64),width:32,height:24,rgb_data_url:'data:image/jpeg;base64,AA==',ela_data_url:'data:image/png;base64,AA==',srm_data_url:'data:image/png;base64,AA==',ela_label:'Approximate browser ELA (browser JPEG encoder differs from Pillow)',ela_block_max_to_median_ratio:1,srm_noise_inconsistency_ratio:1,patch_sharpness:{p90:12,p50:5,sharp_fraction:0.1},exif:null,exif_status:'absent',container:{format:'JPEG',segments:[],eoi_offset:8,total_bytes:10,trailing_bytes_count:0,accounted_trailing_ranges:[],unaccounted_trailing_ranges:[],dqt_tables:[]},limitations:[]} as LiveImageInspectionResult;
 const fakeOnnx={status:'INSPECTED',sha256:'c'.repeat(64),blake3:'d'.repeat(64),byte_size:42,ir_version:8,opset_imports:{'ai.onnx':13},op_histogram:{Add:1},initializers:[{name:'bias',dtype:1,shape:[2]}],inputs:[{name:'x',dtype:1,shape:[1,2]}],outputs:[{name:'y',dtype:1,shape:[1,2]}],external_data_status:'SELF_CONTAINED',inference:{status:'SKIPPED',reason:'non-image input',input_signatures:[],output_signatures:[]}} as OnnxBrowserInspection;
@@ -106,7 +108,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('http://localhost:8000/api/model-audit/upload'));
   });
 
-  it('displays accurate browser verification results for a valid sample bundle and early rejection', async () => {
+  it('displays accurate browser verification results for a valid sample bundle and early rejection', { timeout: 15_000 }, async () => {
     render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
 
     const validFile = new File([demoBundleBytes], 'demo_mission.aproof', { type: 'application/zip' });
@@ -117,7 +119,7 @@ describe('Live Inspect Tier 2 controls',()=>{
       target: { files: [validFile] },
     });
 
-    expect(await screen.findByText('Bundle integrity verified')).toBeTruthy();
+    expect(await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait)).toBeTruthy();
     expect(screen.getByText('absent')).toBeTruthy();
     expect(screen.getByText('100/100')).toBeTruthy();
     expect(screen.getAllByText('100 verified')).toHaveLength(2);
@@ -247,7 +249,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     );
   });
 
-  it('displays embedded signer warning, trusted key match and mismatch in browser upload', async () => {
+  it('displays embedded signer warning, trusted key match and mismatch in browser upload', { timeout: 15_000 }, async () => {
     const demoPem = readFileSync(path.resolve(__dirname, '../../../public/demo/public_key.pem'), 'utf8');
     const expectedDemoFp = (await parseEd25519SpkiPem(demoPem)).fingerprint;
     render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} intent="bundle" />);
@@ -260,7 +262,7 @@ describe('Live Inspect Tier 2 controls',()=>{
       target: { files: [validFile] },
     });
 
-    expect(await screen.findByText('Bundle integrity verified')).toBeTruthy();
+    expect(await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait)).toBeTruthy();
     const trustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
     expect(within(trustCard).getByText('Signer identity unconfirmed')).toBeTruthy();
     expect(within(trustCard).getByText('Embedded in bundle')).toBeTruthy();
@@ -279,7 +281,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), {
       target: { files: [validFile] },
     });
-    expect(await screen.findByText('Bundle integrity verified')).toBeTruthy();
+    expect(await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait)).toBeTruthy();
     const matchedTrustCard = screen.getByRole('heading', { name: 'Signer & Trust' }).parentElement!;
     expect(within(matchedTrustCard).getByText('Matched supplied trusted key')).toBeTruthy();
     expect(within(matchedTrustCard).getByText('Trusted key fingerprint')).toBeTruthy();

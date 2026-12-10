@@ -1,4 +1,4 @@
-policy_version: "1.0.0"
+policy_version: "1.1.0"
 policy_name: "aerialproof-tamper-evident-default"
 audit_status_notice: "Software Assurance Audit Status Only — NOT an operational intelligence certification or flight safety clearance."
 
@@ -46,7 +46,6 @@ hard_gates:
 review_gates:
   - RG_JPEG_DQT_ANOMALY
   - RG_ELA_SPLICE_RESIDUAL
-  - RG_SRM_NOISE_RESIDUAL
   - RG_NEAR_DUPLICATE_CLUSTER
   - RG_OOD_BORDERLINE
   - RG_DATASET_SHIFT
@@ -63,6 +62,7 @@ review_gates:
   - RG_SENSITIVITY_PROBE_FLAGGED
 
 known_limitations:
+  - "SRM residuals are advisory visual diagnostics. They do not contribute to the default policy decision or forensic triage score."
   - "No hardware root-of-trust or camera TEE attestation is performed; signatures begin at software ingestion."
   - "The system cannot defeat a malicious insider holding the active Ed25519 signing key at ingestion."
   - "The system does not reliably detect diffusion or GAN generative inpainting."

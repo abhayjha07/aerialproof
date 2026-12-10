@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { ShieldCheck, UploadCloud } from 'lucide-react';
 import { SplitCurtainViewer } from '../SplitCurtainViewer';
-import { ImageFindings, reviewFlags } from '../ImageFindings';
+import { ImageFindings, reviewFlags, srmAdvisories } from '../ImageFindings';
 import { type LiveImageInspectionResult } from '../../lib/browserForensics';
 import { formatKeyIdFingerprint } from '../../lib/cryptoVerify';
 import {
@@ -434,7 +434,7 @@ function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedbac
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <SplitCurtainViewer liveImage={image} />
-        <ImageFindings review={review} checked={checked} unavailable={unavailable} credential={credential} />
+        <ImageFindings review={review} advisories={forensics ? srmAdvisories(forensics) : []} checked={checked} unavailable={unavailable} credential={credential} />
       </div>
       <div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

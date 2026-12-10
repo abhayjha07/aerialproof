@@ -88,8 +88,10 @@ def test_groups_variants_by_source_and_preserves_unavailable_checks(tmp_path, mo
     resized = next(r for r in result["rows"] if r["source_sha256"] == baseline.sha256
                    and r["transform"] == "resize_half_export_q95")
     assert resized["checks"]["spatial_review"] is None
+    assert resized["checks"]["srm_hint"] is None
     assert resized["checks"]["quality_review"] is None
     assert resized["paired_to_control"]["checks"]["spatial_review"] == "unavailable"
+    assert resized["paired_to_control"]["checks"]["srm_hint"] == "unavailable"
     assert resized["checks"]["jpeg_trailing_data"] is False
     extra_rows = [r for r in result["rows"] if r["source_sha256"] == extra.sha256]
     assert extra_rows[0]["checks"]["jpeg_trailing_data"] is True

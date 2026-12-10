@@ -44,7 +44,7 @@ function deriveHudTag(row: MissionSampleOverview, detail?: SampleDetailResponse)
   if (detail?.label_audit_item?.suspected_flip || row.attack_tag === 'label_flip') {
     return { label: 'LABEL FLIP', tone: 'amber' };
   }
-  if (codes.has('SRM_NOISE_INCONSISTENCY')) {
+  if (detail?.confidence_map.review_triggers.includes('RG_SRM_NOISE_RESIDUAL')) {
     return { label: 'SRM NOISE', tone: 'amber' };
   }
   return {
