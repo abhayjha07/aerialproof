@@ -185,7 +185,7 @@ describe('workspace API discovery and status fallback', () => {
     const workspace = await loadWorkspaceMission(await discoverWorkspaceConnection());
     expect(workspace.snapshotLoadChecks).toEqual({
       status: 'passed',
-      nodesChecked: 100,
+      nodesChecked: snap.dag.nodes.length,
       reason: null,
     });
 

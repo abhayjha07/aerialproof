@@ -1,10 +1,20 @@
 from __future__ import annotations
 
+import hashlib
+import json
+import shutil
 from pathlib import Path
+from zipfile import ZipFile
 
+from blake3 import blake3
+
+from engine.attacks import pipeline
 from engine.attacks.benchmark import _SAMPLE_SIGNALS, _score_images, run_adversarial_benchmark
 from engine.attacks.pipeline import MissionRunner
+from engine.crypto.bundle import verify_bundle
+from engine.crypto.signing import load_public_key_pem
 from engine.policy.models import EvidenceConfidenceMap
+from engine.provenance.ledger import CustodyLedger
 
 
 def test_mission_runner_clean_baseline_and_all_attacks(tmp_path: Path) -> None:
@@ -31,6 +41,61 @@ def test_mission_runner_clean_baseline_and_all_attacks(tmp_path: Path) -> None:
     assert multi_art.policy_report.decision_counts["INSUFFICIENT_EVIDENCE"] >= 5
     assert multi_art.policy_report.decision_counts["MANUAL_REVIEW_REQUIRED"] >= 1
     assert "contrib-flipper" in multi_art.policy_report.quarantined_contributors
+
+
+def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_path, monkeypatch) -> None:
+    sources = tmp_path / "sources"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "assets/demo_uav", sources)
+    source = sources / "urban_01_ontario_interchange.jpg"
+    raw = source.read_bytes()
+    digest = {"sha256": hashlib.sha256(raw).hexdigest(), "blake3": blake3(raw).hexdigest()}
+
+    load_rgb = pipeline._load_rgb_640x480
+    def replace_source_after_read(received: bytes):
+        if received == raw:
+            shutil.copyfile(sources / "urban_02_belleville_interchange.jpg", source)
+        return load_rgb(received)
+    monkeypatch.setattr(pipeline, "_load_rgb_640x480", replace_source_after_read)
+
+    analyzed: dict[str, bytes] = {}
+    analyze_image = pipeline.ForensicsEngine.analyze_image
+    def observe_analysis(engine, data, *, frame_id, **kwargs):
+        analyzed[frame_id] = data
+        return analyze_image(engine, data, frame_id=frame_id, **kwargs)
+    monkeypatch.setattr(pipeline.ForensicsEngine, "analyze_image", observe_analysis)
+
+    mission = MissionRunner(tmp_path / "missions").run_mission(real_images_dir=sources)
+    bundle = Path(mission.bundle_path)
+    assert verify_bundle(bundle, trusted_pubkey_path=bundle.with_name("public_key.pem")).verified
+    with ZipFile(bundle) as archive:
+        nodes = json.loads(archive.read("dag_nodes.json"))
+    source_node = next(node for node in nodes if (
+        node["node_type"] == "RawArtifact" and node["payload"]["filename"] == source.name
+    ))
+    assert source_node["actor_id"] == "mission-ingest"
+    assert source_node["parent_hashes"] == []
+    assert source_node["payload"]["byte_size"] == len(raw)
+    assert source_node["payload"]["digest"] == digest
+    assert source.read_bytes() != raw
+
+    by_id = {node["payload"]["artifact_id"]: node for node in nodes if node["node_type"] == "RawArtifact"}
+    original_frame, crop = by_id["smp-006"], by_id["smp-008"]
+    assert analyzed["smp-006"] == raw
+    assert original_frame["payload"]["digest"] == digest
+    crop_bytes = analyzed["smp-008"]
+    assert crop["payload"]["digest"] == {
+        "sha256": hashlib.sha256(crop_bytes).hexdigest(), "blake3": blake3(crop_bytes).hexdigest(),
+    }
+    assert crop["payload"]["digest"] != digest
+    for frame in (original_frame, crop):
+        assert frame["parent_hashes"] == [source_node["node_hash"]]
+
+    ledger = CustodyLedger(Path(mission.ledger_db_path))
+    assert ledger.verify_chain(load_public_key_pem(mission.public_key_pem)).verified
+    events = {event.node_hash: event for event in ledger.list_entries()}
+    source_event = events[source_node["node_hash"]]
+    assert json.loads(source_event.raw_node_json) == source_node
+    assert source_event.seq < events[crop["node_hash"]].seq
 
 
 def test_adversarial_benchmark_split_suites_and_markdown_table(tmp_path: Path) -> None:
@@ -307,7 +372,6 @@ def test_ap06_mission_routes_original_source_groups(tmp_path, monkeypatch) -> No
     import onnxruntime as ort
     from PIL import Image
 
-    from engine.attacks import pipeline
     from engine.model_audit.source_split import partition_model_sources
 
     corpus = _write_offline_real_corpus_fixture(tmp_path / "corpus")
@@ -369,7 +433,7 @@ def test_ap06_mission_routes_original_source_groups(tmp_path, monkeypatch) -> No
             for label, paths in files.items() for candidate in paths
             if assignments[pipeline.hash_file(candidate).sha256] == split
         ]
-        images = np.stack([cv2.resize(pipeline._load_rgb_640x480(candidate), (64, 64), interpolation=cv2.INTER_AREA)
+        images = np.stack([cv2.resize(pipeline._load_rgb_640x480(candidate.read_bytes()), (64, 64), interpolation=cv2.INTER_AREA)
                            for _, candidate in entries])
         logits = session.run(None, {preprocess.input_name: pipeline.apply_preprocess(images, preprocess)})[0]
         if split == "calibration":
@@ -386,8 +450,6 @@ def test_ap06_mission_routes_original_source_groups(tmp_path, monkeypatch) -> No
 
 def test_ap06_small_corpus_has_no_held_out_metrics(tmp_path, monkeypatch) -> None:
     from collections import Counter
-
-    from engine.attacks import pipeline
 
     corpus = _write_offline_real_corpus_fixture(tmp_path / "corpus")
     train = pipeline.train_real_aerial_floodnet_onnx

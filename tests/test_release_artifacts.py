@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 import pytest
 
+from api.demo_release import check_signed_source_inventory, release_source_digests
 from api.export_static_snapshot import DEFAULT_REAL_IMAGES_DIR, export_release_snapshot
 from engine.forensics.models import SRM_ADVISORY_CODES
 from scripts.build_pyodide_assets import ROOT, engine_sources
@@ -45,6 +46,17 @@ def test_demo_detects_a_changed_aerial_source(tmp_path: Path) -> None:
     shutil.copyfile(sources / "water_02_palm_coast.jpg", original)
     with pytest.raises(ValueError, match="training originals"):
         check_demo(PUBLIC / "demo", sources)
+
+
+def test_release_source_inventory_rejects_missing_frame_parent() -> None:
+    with ZipFile(PUBLIC / "demo/demo_mission.aproof") as archive:
+        nodes = json.loads(archive.read("dag_nodes.json"))
+    digests = release_source_digests(DEFAULT_REAL_IMAGES_DIR)
+    check_signed_source_inventory(nodes, digests)
+    crop = next(node for node in nodes if node["payload"].get("artifact_id") == "smp-008")
+    crop["parent_hashes"] = []
+    with pytest.raises(ValueError, match="missing a link to an original"):
+        check_signed_source_inventory(nodes, digests)
 
 
 def test_shipped_bundle_signs_advisories_separately_and_binds_policy_metadata(tmp_path: Path) -> None:

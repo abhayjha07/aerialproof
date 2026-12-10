@@ -21,7 +21,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const demoBundleBytes = new Uint8Array(
   readFileSync(path.resolve(__dirname, '../../../public/demo/demo_mission.aproof')),
 );
-// The shipped bundle exercises real signature and Merkle verification for 100 nodes.
+const demoSnapshot = JSON.parse(readFileSync(path.resolve(__dirname, '../../../public/demo/demo_snapshot.json'), 'utf8'));
+// The shipped bundle exercises real signature and Merkle verification for every demo node.
 const bundleVerificationWait = { timeout: 5_000 };
 
 const fakeImage={engine_source:'browser_local',filename:'scene.jpg',format:'JPEG',sha256:'a'.repeat(64),blake3:'b'.repeat(64),width:32,height:24,rgb_data_url:'data:image/jpeg;base64,AA==',ela_data_url:'data:image/png;base64,AA==',srm_data_url:'data:image/png;base64,AA==',ela_label:'Approximate browser ELA (browser JPEG encoder differs from Pillow)',ela_block_max_to_median_ratio:1,srm_noise_inconsistency_ratio:1,patch_sharpness:{p90:12,p50:5,sharp_fraction:0.1},exif:null,exif_status:'absent',container:{format:'JPEG',segments:[],eoi_offset:8,total_bytes:10,trailing_bytes_count:0,accounted_trailing_ranges:[],unaccounted_trailing_ranges:[],dqt_tables:[]},limitations:[]} as LiveImageInspectionResult;
@@ -55,8 +56,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     expect(screen.getByRole('alert').textContent).toContain('Your file will be uploaded');expect(screen.getByLabelText('Remote engine URL')).toBeTruthy();
   });
   it('puts a failed credential in the uploaded image review summary', async () => {
-    const snapshot = JSON.parse(readFileSync(path.resolve(__dirname, '../../../public/demo/demo_snapshot.json'), 'utf8'));
-    const forensics = snapshot.samples['smp-000'].forensics;
+    const forensics = demoSnapshot.samples['smp-000'].forensics;
     mocks.inspectImage.mockResolvedValue({
       ...fakeImage,
       forensics: {
@@ -121,8 +121,9 @@ describe('Live Inspect Tier 2 controls',()=>{
 
     expect(await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait)).toBeTruthy();
     expect(screen.getByText('absent')).toBeTruthy();
-    expect(screen.getByText('100/100')).toBeTruthy();
-    expect(screen.getAllByText('100 verified')).toHaveLength(2);
+    const nodeCount = demoSnapshot.dag.nodes.length;
+    expect(screen.getByText(`${nodeCount}/${nodeCount}`)).toBeTruthy();
+    expect(screen.getAllByText(`${nodeCount} verified`)).toHaveLength(2);
     expect(screen.getAllByText('PASS').length).toBeGreaterThanOrEqual(2);
 
     const badBytes = new TextEncoder().encode('not-a-zip');

@@ -108,6 +108,25 @@ describe('TacticalFlightMap (Tab 1 Flight-Path & Spoof Vector Plot)', () => {
 });
 
 describe('Sample image inspection', () => {
+  it('displays the derived frame digest when an original is present in the lineage', () => {
+    const snapshot = loadSnapshot();
+    const sample = snapshot.samples['smp-008']!;
+    const frame = sample.lineage_nodes.find(node => node.payload.artifact_id === sample.sample_id)!;
+    const source = sample.lineage_nodes.find(node => node.node_hash === frame.parent_hashes[0])!;
+    const frameDigest = (frame.payload.digest as { sha256: string }).sha256;
+    const sourceDigest = (source.payload.digest as { sha256: string }).sha256;
+    expect(frameDigest).not.toBe(sourceDigest);
+
+    render(<ForensicsInspectorTab
+      samplesOverview={snapshot.mission_detail.samples_overview}
+      samplesById={snapshot.samples}
+      selectedSampleId={sample.sample_id}
+      onSelectSample={vi.fn()}
+    />);
+    expect(screen.getByText(frameDigest)).toBeTruthy();
+    expect(screen.queryByText(sourceDigest)).toBeNull();
+  });
+
   it('identifies the sample and preserves keyboard comparison across the image layers', () => {
     const snap = loadSnapshot();
     const spliceOverview = snap.mission_detail.samples_overview.find((s) => s.attack_tag === 'splice');

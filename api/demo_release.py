@@ -60,10 +60,21 @@ def check_signed_source_inventory(nodes: list[dict[str, Any]], source_digests: d
     if observed != expected:
         raise ValueError("Signed training originals differ from the release aerial inputs")
 
-    raw_artifacts = {
-        node["payload"]["artifact_id"]: node["payload"]["digest"]["sha256"]
-        for node in nodes if node["node_type"] == "RawArtifact"
-    }
+    raw_nodes = [node for node in nodes if node["node_type"] == "RawArtifact"]
+    source_nodes = [node for node in raw_nodes if node["actor_id"] == "mission-ingest"]
+    sources = {node["payload"]["filename"]: node for node in source_nodes}
+    if (len(source_nodes) != len(source_digests)
+            or {name: node["payload"]["digest"]["sha256"] for name, node in sources.items()} != source_digests
+            or any(node["parent_hashes"] for node in source_nodes)):
+        raise ValueError("Signed mission originals differ from the release inputs")
+    source_hashes = {node["node_hash"] for node in source_nodes}
+    frames = {node["payload"]["artifact_id"]: node for node in raw_nodes if node["node_hash"] not in source_hashes}
+    if any(not node["parent_hashes"] or set(node["parent_hashes"]) - source_hashes for node in frames.values()):
+        raise ValueError("Signed mission frame is missing a link to an original")
+
     expected_ood = {f"smp-ood-{i:02d}": source_digests[name] for i, name in enumerate(OOD_ORIGINALS)}
-    if {name: digest for name, digest in raw_artifacts.items() if name.startswith("smp-ood-")} != expected_ood:
+    if {name: node["payload"]["digest"]["sha256"] for name, node in frames.items() if name.startswith("smp-ood-")} != expected_ood:
         raise ValueError("Signed OOD artifact digests differ from the release inputs")
+    for i, name in enumerate(OOD_ORIGINALS):
+        if frames[f"smp-ood-{i:02d}"]["parent_hashes"] != [sources[name]["node_hash"]]:
+            raise ValueError("Signed OOD artifact points to a different original")

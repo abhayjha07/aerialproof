@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import tempfile
@@ -188,12 +189,15 @@ def test_forensics_upload_valid_trailing_oversized_and_corrupt_files(tmp_path: P
     valid = client.post("/api/forensics/upload", files={"file": ("sample.jpg", jpeg, "image/jpeg")})
     assert valid.status_code == 200
     assert valid.json()["engine_source"] == "local_python_fastapi"
-    assert len(valid.json()["sha256"]) == 64
+    assert valid.json()["sha256"] == hashlib.sha256(jpeg).hexdigest()
     assert valid.json()["rgb_data_url"].startswith("data:image/jpeg;base64,")
 
     trailing = client.post("/api/forensics/upload", files={"file": ("trailing.jpg", jpeg + b"TAIL", "image/jpeg")})
     assert trailing.status_code == 200
     assert trailing.json()["container"]["trailing_bytes_count"] == 4
+    assert trailing.json()["sha256"] == hashlib.sha256(jpeg + b"TAIL").hexdigest()
+    assert not list((tmp_path / "upload_store").rglob("*.db"))
+    assert not list((tmp_path / "upload_store").rglob("*.aproof"))
 
     monkeypatch.setattr(api_module, "MAX_UPLOAD_BYTES", 64)
     oversized = client.post("/api/forensics/upload", files={"file": ("large.jpg", b"x" * 65, "image/jpeg")})
@@ -208,23 +212,24 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
     client = TestClient(app)
     valid_path = Path(__file__).resolve().parents[1] / "web/public/demo/demo_mission.aproof"
     valid_bytes = valid_path.read_bytes()
+    node_count = len(json.loads(valid_path.with_name("demo_snapshot.json").read_bytes())["dag"]["nodes"])
     before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
     valid = client.post("/api/bundles/verify-upload", files={"file": ("valid.aproof", valid_bytes, "application/zip")})
     assert valid.status_code == 200
     valid_report = valid.json()["report"]
     assert valid_report["status"] == "VERIFIED"
     assert valid_report["anchor_status"] == "absent"
-    assert valid_report["hashes_verified"] == 100
-    assert valid_report["signatures_verified"] == 100
-    assert valid_report["merkle_proofs_verified"] == 100
-    assert valid_report["merkle_proofs_total"] == 100
+    assert valid_report["hashes_verified"] == node_count
+    assert valid_report["signatures_verified"] == node_count
+    assert valid_report["merkle_proofs_verified"] == node_count
+    assert valid_report["merkle_proofs_total"] == node_count
     assert valid_report["checks"]["timestamp_anchor"] == "unavailable"
     assert valid_report["signer_key_source"] == "embedded"
     assert valid_report["signer_trust_status"] == "signer_identity_unconfirmed"
     assert valid_report["signer_trust_label"] == "Signer identity unconfirmed"
     assert valid_report["signer_fingerprint"].startswith("sha256:")
     assert valid_report["trusted_key_fingerprint"] is None
-    assert len(valid.json()["nodes"]) == 100
+    assert len(valid.json()["nodes"]) == node_count
 
     tampered_path = tmp_path / "tampered.aproof"
     with zipfile.ZipFile(io.BytesIO(valid_bytes), "r") as source, zipfile.ZipFile(tampered_path, "w") as target:
@@ -239,9 +244,9 @@ def test_bundle_verify_upload_valid_and_tampered_and_cleans_temp_dir(tmp_path: P
     assert tampered.status_code == 200
     tampered_report = tampered.json()["report"]
     assert tampered_report["status"] == "TAMPERED"
-    assert tampered_report["hashes_verified"] == 99
-    assert tampered_report["signatures_verified"] == 100
-    assert tampered_report["merkle_proofs_verified"] == 99
+    assert tampered_report["hashes_verified"] == node_count - 1
+    assert tampered_report["signatures_verified"] == node_count
+    assert tampered_report["merkle_proofs_verified"] == node_count - 1
     assert tampered_report["checks"]["node_hashes"] == "fail"
     assert tampered_report["checks"]["node_signatures"] == "pass"
 

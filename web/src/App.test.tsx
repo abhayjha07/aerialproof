@@ -342,6 +342,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
 describe('AP-02 and AP-03 mission verdict provenance and session bundle checks', () => {
   it('distinguishes recorded export verdict and on-load DAG check before running Verify sample bundle', async () => {
     const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
+    const nodeCount = JSON.parse(snapshotText).dag.nodes.length;
     const bundleBytes = readFileSync(DEMO_BUNDLE_PATH);
     const demoPem = readFileSync(DEMO_PUBKEY_PATH, 'utf-8');
     const expectedDemoFp = (await parseEd25519SpkiPem(demoPem)).fingerprint;
@@ -373,11 +374,11 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     expect(screen.queryByText('Bundle integrity verified')).toBeNull();
     expect(within(provSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
     expect(within(provSection).getByText('PASSED ON LOAD')).toBeTruthy();
-    expect(within(provSection).getByText(/Checked 100 loaded nodes/)).toBeTruthy();
+    expect(within(provSection).getByText(new RegExp(`Checked ${nodeCount} loaded nodes`))).toBeTruthy();
 
     fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
 
-    expect(await within(provSection).findByText('VERIFIED THIS SESSION · MATCHED')).toBeTruthy();
+    expect(await within(provSection).findByText('VERIFIED THIS SESSION · MATCHED', {}, { timeout: 5_000 })).toBeTruthy();
     expect(screen.getByText('Verified this session')).toBeTruthy();
     expect(within(provSection).getByText(/Embedded in bundle/)).toBeTruthy();
     expect(within(provSection).getByText('Signer identity unconfirmed')).toBeTruthy();

@@ -181,22 +181,24 @@ function duplicateCentralEntry(bytes:Uint8Array,name:string){
 
 describe('safe client-side .aproof verification',()=>{
   it('verifies the checked-in demo bundle and the bundle manifest signature',async()=>{
+    const snapshot = JSON.parse(readFileSync(path.resolve(__dirname, '../../public/demo/demo_snapshot.json'), 'utf8'));
+    const nodeCount = snapshot.dag.nodes.length;
     const result=await verifyUploadedBundle(demo);
     expect(result.status).toBe('VERIFIED');
     expect(result.verified).toBe(true);
     expect(result.zip_safety_checks_passed).toBe(true);
     expect(result.bundle_signature_valid).toBe(true);
-    expect(result.hashes_verified).toBe(100);
-    expect(result.signatures_verified).toBe(100);
-    expect(result.merkle_proofs_verified).toBe(100);
-    expect(result.merkle_proofs_total).toBe(100);
+    expect(result.hashes_verified).toBe(nodeCount);
+    expect(result.signatures_verified).toBe(nodeCount);
+    expect(result.merkle_proofs_verified).toBe(nodeCount);
+    expect(result.merkle_proofs_total).toBe(nodeCount);
     expect(result.anchor_status).toBe('absent');
     expect(result.checks.archive_safety).toBe('pass');
     expect(result.checks.bundle_signature).toBe('pass');
     expect(result.checks.dag_integrity).toBe('pass');
     expect(result.checks.merkle_proofs).toBe('pass');
     expect(result.checks.timestamp_anchor).toBe('unavailable');
-    expect(result.nodes).toHaveLength(100);
+    expect(result.nodes).toHaveLength(nodeCount);
   });
   it('returns structured failures for traversal, extra, duplicate, ratio-bomb and garbage archives',async()=>{
     const traversal=(await JSZip.loadAsync(demo)).file('../traversal.txt','bad');

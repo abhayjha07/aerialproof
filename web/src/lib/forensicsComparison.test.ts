@@ -34,7 +34,8 @@ describe('AP-21 cross-path comparison on attributed local JPEG fixtures', () => 
     for (const node of snapshot.dag.nodes) {
       if (node.node_type !== 'RawArtifact') continue;
       const digest = node.payload.digest as { sha256?: string; blake3?: string } | undefined;
-      if (digest?.sha256 && digest?.blake3 && typeof node.payload.artifact_id === 'string') {
+      if (digest?.sha256 && digest?.blake3 &&
+          typeof node.payload.artifact_id === 'string' && snapshot.samples[node.payload.artifact_id]) {
         rawArtifactDigestsBySha.set(digest.sha256, {
           sha256: digest.sha256,
           blake3: digest.blake3,

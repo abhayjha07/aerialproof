@@ -321,8 +321,8 @@ def _build_visual_maps(
     )
 
 
-def _load_rgb_640x480(path: Path) -> np.ndarray:
-    with Image.open(path) as im:
+def _load_rgb_640x480(raw: bytes) -> np.ndarray:
+    with Image.open(io.BytesIO(raw)) as im:
         rgb = im.convert("RGB")
         if rgb.size != (640, 480):
             rgb = rgb.resize((640, 480), Image.Resampling.LANCZOS)
@@ -620,6 +620,7 @@ class MissionRunner:
         unavailable_reason = "The analytical model has a synthetic stress fixture and no independent labeled evaluation corpus."
         t0 = datetime(2026, 12, 8, 10, 0, 0, tzinfo=timezone.utc)
         cand_records: list[dict[str, Any]] = []
+        source_payloads: dict[str, RawArtifact] = {}
         seq_idx = 0
 
         if use_real:
@@ -653,7 +654,24 @@ class MissionRunner:
                     path for path in sorted(img_dir.glob(f"{prefix}_*.jpg"))
                     if path not in candidate_pool[label]
                 )
-            source_ids = {path: hash_file(path).sha256 for paths in source_paths.values() for path in paths}
+            input_paths = dict.fromkeys(path for paths in source_paths.values() for path in paths)
+            mission_ood_paths = ood_files[:3] if "ood_injection" in active_attacks else []
+            original_bytes: dict[Path, bytes] = {}
+            source_ids: dict[Path, str] = {}
+            for path in (*input_paths, *mission_ood_paths):
+                raw = path.read_bytes()
+                digest = hash_bytes(raw)
+                original_bytes[path] = raw
+                source_ids[path] = digest.sha256
+                if digest.sha256 not in source_payloads:
+                    source_payloads[digest.sha256] = RawArtifact(
+                        artifact_id=f"source-{digest.sha256}",
+                        filename=path.name,
+                        media_type="image/jpeg",
+                        byte_size=len(raw),
+                        digest=digest,
+                        capture_platform="unknown",
+                    )
             assignments, unavailable_reason = partition_model_sources(
                 ((source_ids[path], label) for label, paths in source_paths.items() for path in paths),
                 MISSION_CLASSES,
@@ -666,7 +684,7 @@ class MissionRunner:
             for c_idx, cls_name in enumerate(MISSION_CLASSES):
                 for path in source_paths[cls_name]:
                     source_id = source_ids[path]
-                    original_rgb[path] = rgb = _load_rgb_640x480(path)
+                    original_rgb[path] = rgb = _load_rgb_640x480(original_bytes[path])
                     if source_id in seen_sources:
                         continue
                     seen_sources.add(source_id)
@@ -713,7 +731,8 @@ class MissionRunner:
                     ] or [
                         (path, False) for path in source_paths[label] if assignments[source_ids[path]] == "train"
                     ]
-            donor_tile = original_rgb[candidate_views["Building-non-flooded"][0][0]]
+            donor_path = candidate_views["Building-non-flooded"][0][0]
+            donor_tile = original_rgb[donor_path]
 
             corridor_cfg: dict[str, tuple[float, float, float, float]] = {
                 "uav-01": (34.0460, -117.2620, 0.0018, 0.0016),
@@ -731,7 +750,7 @@ class MissionRunner:
                         y0, y1, x0, x1 = road_crop
                         tile = cv2.resize(tile[y0:y1, x0:x1], (640, 480), interpolation=cv2.INTER_LANCZOS4)
                     jpg_bytes = (
-                        path.read_bytes() if not is_road_crop and k < len(pool)
+                        original_bytes[path] if not is_road_crop and k < len(pool)
                         else _encode_clean_jpeg_bytes(tile, quality=90)
                     )
 
@@ -873,6 +892,7 @@ class MissionRunner:
                 target["bytes"] = inject_realistic_splice_attack(
                     target["rgb"], donor_tile, seed=seed + 11, reencode_quality=90
                 )
+                target["donor_source_sha256"] = source_ids[donor_path]
             else:
                 target = cand_records[1]
                 target["bytes"] = inject_splice_attack(
@@ -895,7 +915,8 @@ class MissionRunner:
                 cand_records[-1],
             )
             if use_real:
-                spoof_raw = original_rgb[candidate_views["Road-non-flooded"][0][0]]
+                spoof_path = candidate_views["Road-non-flooded"][0][0]
+                spoof_raw = original_rgb[spoof_path]
                 spoof_rgb = cv2.resize(
                     np.fliplr(spoof_raw[40:440, 40:600]),
                     (640, 480),
@@ -928,7 +949,7 @@ class MissionRunner:
                     "is_clean_water": False,
                     "is_attacked": True,
                     "attack_tag": "telemetry_spoof",
-                    "source_file_sha256": None,
+                    "source_file_sha256": source_ids[spoof_path] if use_real else None,
                 }
             )
 
@@ -969,9 +990,8 @@ class MissionRunner:
 
         if "ood_injection" in active_attacks:
             if use_real:
-                ood_paths = sorted(Path(real_images_dir).glob("ood_*.jpg"))[:3]
-                ood_bytes_list = [p.read_bytes() for p in ood_paths]
-                ood_hashes = [hash_file(p).sha256 for p in ood_paths]
+                ood_bytes_list = [original_bytes[p] for p in mission_ood_paths]
+                ood_hashes = [source_ids[p] for p in mission_ood_paths]
             else:
                 ood_bytes_list = inject_ood_samples(count=3, size=128, seed=seed + 55)
                 ood_hashes = [None for _ in ood_bytes_list]
@@ -1089,6 +1109,13 @@ class MissionRunner:
         ledger = CustodyLedger(ledger_path)
         dag = ProvenanceDAG()
 
+        source_nodes: dict[str, ProvenanceNode] = {}
+        for digest, payload in source_payloads.items():
+            node = create_signed_node(NodeType.RAW_ARTIFACT, payload, priv_key, actor_id="mission-ingest")
+            dag.add_node(node)
+            ledger.append_node(node, priv_key)
+            source_nodes[digest] = node
+
         model_file_digest = hash_file(active_onnx_path)
         model_reg_node = create_signed_node(
             NodeType.MODEL_REGISTRATION,
@@ -1113,6 +1140,8 @@ class MissionRunner:
         raw_nodes: dict[str, ProvenanceNode] = {}
         for rec in cand_records:
             raw_digest = hash_bytes(rec["bytes"])
+            source_refs = (rec.get("source_file_sha256"), rec.get("donor_source_sha256"))
+            source_parent_hashes = [source_nodes[sha].node_hash for sha in dict.fromkeys(source_refs) if sha is not None]
             n_raw = create_signed_node(
                 NodeType.RAW_ARTIFACT,
                 RawArtifact(
@@ -1126,6 +1155,7 @@ class MissionRunner:
                 ),
                 priv_key,
                 actor_id=rec["uav_id"],
+                parent_hashes=source_parent_hashes,
                 timestamp_utc=rec["telemetry"].timestamp_utc,
             )
             dag.add_node(n_raw)

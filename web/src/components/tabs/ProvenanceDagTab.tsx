@@ -187,7 +187,7 @@ export function ProvenanceDagTab({
       for (const n of activeDag.nodes) {
         if (coreTypes.has(n.node_type)) {
           include.add(n.node_hash);
-        } else if (n.node_type === 'RawArtifact' && sampleRawCount < 3) {
+        } else if (n.node_type === 'RawArtifact' && n.actor_id !== 'mission-ingest' && sampleRawCount < 3) {
           sampleRawCount += 1;
           const downStack = [n.node_hash];
           while (downStack.length > 0) {
@@ -196,6 +196,7 @@ export function ProvenanceDagTab({
             include.add(h);
             for (const c of traceDown.get(h) ?? []) downStack.push(c);
           }
+          for (const parent of n.parent_hashes) addLineage(parent);
         }
         if (failedSet.has(n.node_hash) || downstreamSet.has(n.node_hash) || n.node_hash === selectedNodeHash) {
           addLineage(n.node_hash);

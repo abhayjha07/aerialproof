@@ -77,8 +77,9 @@ export function ForensicsInspectorTab({
     ...(!f.perceptual_hashes ? ['Perceptual hashes'] : []),
     ...(!f.kinematics ? ['Flight checks'] : []),
   ];
-  const rawDigest = activeSample.lineage_nodes.find(({ node_type }) => node_type === 'RawArtifact')
-    ?.payload.digest as { sha256?: string; blake3?: string } | undefined;
+  const rawDigest = activeSample.lineage_nodes.find(({ node_type, payload }) =>
+    node_type === 'RawArtifact' && payload.artifact_id === activeSample.sample_id
+  )?.payload.digest as { sha256?: string; blake3?: string } | undefined;
 
   return (
     <div className="min-w-0 space-y-6">
