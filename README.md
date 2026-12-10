@@ -306,6 +306,7 @@ Install the [Python development dependencies](#ci-and-release-assets) on the hos
 docker build -t aerialproof:local .
 docker run -d --rm --name aerialproof-smoke -p 127.0.0.1:8000:8000 aerialproof:local
 docker exec aerialproof-smoke id -u
+docker exec aerialproof-smoke openssl version
 curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health
 docker stop aerialproof-smoke
 ```
@@ -318,7 +319,7 @@ docker run --rm --network none \
   aerialproof-verify /demo/demo_mission.aproof --pubkey /demo/public_key.pem --json
 ```
 
-For a separate RFC 3161 smoke check, create an ephemeral fixture with the existing test generator. The command prints a temporary directory containing only the anchored bundle and the public test CA. Generate a fresh fixture for each session because its certificates are short-lived.
+For a separate RFC 3161 smoke check, create an ephemeral fixture with the existing test generator. The command prints a temporary directory containing only the anchored bundle, its public key, and the public test CA. Generate a fresh fixture for each session because its certificates are short-lived.
 
 ```sh
 TSA_FIXTURE_DIR="$(.venv/bin/python - <<'PYFIXTURE'
@@ -326,6 +327,7 @@ import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
+from zipfile import ZipFile
 
 sys.path.insert(0, "tests")
 from test_anchoring import make_local_timestamp_bundle
@@ -335,6 +337,8 @@ with TemporaryDirectory() as directory:
     bundle, ca, _, _ = make_local_timestamp_bundle(Path(directory))
     shutil.copy2(bundle, output / "anchored.aproof")
     shutil.copy2(ca, output / "ca.pem")
+    with ZipFile(bundle) as archive:
+        (output / "public_key.pem").write_bytes(archive.read("public_key.pem"))
 # The container has a different UID. Expose only these public fixtures.
 for fixture in output.iterdir():
     fixture.chmod(0o644)
@@ -344,10 +348,28 @@ PYFIXTURE
 )"
 docker run --rm --network none \
   --mount "type=bind,src=$TSA_FIXTURE_DIR,dst=/fixture,readonly" aerialproof:local \
-  aerialproof-verify /fixture/anchored.aproof --tsa-ca /fixture/ca.pem --json
+  aerialproof-verify /fixture/anchored.aproof --pubkey /fixture/public_key.pem --tsa-ca /fixture/ca.pem --json
+docker run --rm --network none \
+  --mount "type=bind,src=$TSA_FIXTURE_DIR,dst=/fixture,readonly" aerialproof:local \
+  aerialproof-verify /fixture/anchored.aproof --pubkey /fixture/public_key.pem --json
 ```
 
-Expect `anchor_status: VERIFIED_OFFLINE`. Repeat without `--tsa-ca /fixture/ca.pem` to check the unverified state. The test CA is for this fixture only. The verification containers have networking disabled.
+Expect `anchor_status: VERIFIED_OFFLINE` with the test CA and `anchor present, not verified offline` without it. Both CLI containers have networking disabled.
+
+To check that the API passes its configured CA to the verifier, use a separate loopback-only smoke container with the same read-only mount.
+
+```sh
+docker run -d --rm --name aerialproof-tsa-smoke -p 127.0.0.1:8000:8000 \
+  --mount "type=bind,src=$TSA_FIXTURE_DIR,dst=/fixture,readonly" \
+  -e AERIALPROOF_TSA_CA=/fixture/ca.pem aerialproof:local
+curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health
+curl --fail --silent --show-error \
+  -F "file=@$TSA_FIXTURE_DIR/anchored.aproof;type=application/zip" \
+  http://127.0.0.1:8000/api/bundles/verify-upload
+docker stop aerialproof-tsa-smoke
+```
+
+Expect health to report `timestamp_verification.runtime_available` and `timestamp_verification.trusted_ca_configured` both `true`. The upload result should report `report.anchor_status: VERIFIED_OFFLINE` and `report.checks.timestamp_anchor: pass`.
 
 The Pyodide parity harness distinguishes native adapter checks from real WASM execution:
 

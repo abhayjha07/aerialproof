@@ -12,7 +12,7 @@ This document summarizes what is **Implemented**, **Experimental**, **Planned**,
 | **Client-side Pyodide engine (`0.27.7`)** | **Experimental / Chrome JPEG path verified** | The production Web Worker ran JPEG analysis with the configured CDN runtime in Chrome. Blocking the runtime loader preserved the native result, and retry completed in a replacement worker. Node WASM parity is covered separately by [the Node harness](../scripts/check_pyodide_parity.py). [Chrome verification](#chrome-pyodide-verification) |
 | **C2PA / Content Credentials (`c2pa-python`)** | **Experimental / Native test credentials verified** | The optional SDK verified locally generated signed JPEGs with an explicit test CA. Engine, API, and Chrome results distinguished trusted, untrusted, invalid, and absent credentials. Browser-native/Pyodide checks retain marker-level coverage. [Native SDK verification](#native-c2pa-verification) |
 | **Statistical & patch-probing diagnostics** | **Experimental** | ELA, SRM, OOD, contributor-risk, perturbation, and SVD/patch-sensitivity checks produce empirical diagnostic metrics and manual review aids; they do not formally certify authenticity, Sybil resistance, or backdoor absence. |
-| **Docker container smoke tests** | **Awaiting verification** | [Dockerfile](../Dockerfile) dependency alignment and OpenSSL availability checks (`AP-15`) and smoke commands are documented in [README.md](../README.md#local-container-smoke-checks), but local Docker build/run checks remain unexecuted. |
+| **Docker container smoke tests** | **Awaiting verification** | AP-15 is blocked on this host because the Docker client is unavailable. [Container verification record](#ap-15-container-verification) |
 | **Hosted GitHub Actions CI** | **Awaiting verification** | [ci.yml](../.github/workflows/ci.yml) defines offline Linux Python (`3.11`, `3.14`), Node (`22.0.0`, `26`), and shipped-artifact jobs, but hosted workflow runs on GitHub remain unverified from local execution. |
 
 ## Chrome Pyodide verification
@@ -62,6 +62,14 @@ PYTHONPATH=/tmp/aerialproof-c2pa-sdk .venv/bin/python -m pytest -q -s \
 ```
 
 This verification establishes trust only to the configured ephemeral CA and confirms the signed manifest binds the fixture's asset bytes. Camera credentials, public trust-list interoperability and revocation checks remain unverified.
+
+## AP-15 container verification
+
+On December 10, 2026, the host was macOS 27.2.1 on arm64. `command -v docker` found no executable. Both `docker version` and `docker context show` returned `zsh:1: command not found: docker`. The usual local Docker install paths and daemon sockets were absent, so daemon availability could not be verified.
+
+The pending build tag is `aerialproof:local`, using the [Dockerfile's](../Dockerfile) `python:3.11-slim-trixie` base. No image or container platform was observed. The build, default UID, container OpenSSL and health checks, shipped bundle verification, and RFC 3161 CLI and API checks all remain open. The [local container commands](../README.md#local-container-smoke-checks) cover the documented build, pinned-key sample verification, offline timestamp verification with and without the test CA, and the API upload using `AERIALPROOF_TSA_CA`.
+
+The README fixture preparation command ran on the host and produced exactly `anchored.aproof`, `public_key.pem`, and `ca.pem`. The host command `.venv/bin/python -B -m scripts.check_release_artifacts` passed. It verified the shipped demo with its key and matched the Pyodide archive digest and 53 engine files.
 
 ## Completed Audit Milestones & Open Backlog
 
