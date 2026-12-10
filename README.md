@@ -196,6 +196,8 @@ Run the versioned multi-seed offline evaluation protocol across predefined seeds
 
 The local fixture uses file hashes to collapse repeated originals. Independent flights or scenes require separate evidence. The [external holdout workflow](docs/evaluation/AP-19.md#score-an-approved-external-holdout) scores reviewed local images with a frozen ONNX model. The candidate manifest has zero accepted images, so external results remain unavailable.
 
+The [benign JPEG benchmark](docs/evaluation/benign-jpeg.md) measures forensic signals and review decisions on the attributed JPEGs and fixed local edits, with an optional manifest for additional permissioned photos.
+
 ## CI and release assets
 
 [GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The Python and frontend jobs test both the minimum and newer runtimes. The shipped-artifacts job uses Python 3.11.
