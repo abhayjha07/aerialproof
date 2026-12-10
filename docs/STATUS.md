@@ -103,6 +103,31 @@ The macOS fallback ran the workflow commands with Python 3.14.3, OpenSSL 4.0.3 a
 - **Frontend.** Typecheck, 82 Vitest tests, the explicit six-test crypto interoperability run and production build passed with outbound access denied.
 - **Shipped artifacts.** The sample returned `VERIFIED` with the supplied key and `anchor_status: absent`. Release consistency verified the sample and matched all 53 Pyodide engine files with outbound access denied.
 
+## Clean-checkout acceptance
+
+On December 10, 2026, acceptance started from `0994ac1ff8aca693f6e50b16a161937539a2a42f` on macOS 27.2.1 arm64. A Git archive supplied the isolated tree. The README installs used a new virtual environment and a new `node_modules`, with Python 3.14.3, Node 26.6.0, npm 11.18.0 and Vite 6.4.6. Playwright drove installed Chrome 158.0.8127.108 in headless mode at 1440×900 and 320×800. The production preview used the checked-in sample without a local API server.
+
+```sh
+# From the source repository
+acceptance_dir="$(mktemp -d)"
+git archive 0994ac1 | tar -x -C "$acceptance_dir"
+cd "$acceptance_dir"
+python3 -m venv .venv
+.venv/bin/python -m pip install -c requirements/constraints.txt .
+.venv/bin/aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
+.venv/bin/python -B -m scripts.check_release_artifacts
+(cd web && npm ci && npm run build)
+cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
+```
+
+Use the commit containing this record in the archive command to reproduce the fixed layout.
+
+- **Image inspection.** **Inspect image** ran the browser-native engine on [the attributed Ontario interchange JPEG](../assets/demo_uav/urban_01_ontario_interchange.jpg). The displayed digest matched the local SHA-256 `e31c3fcfb26d566b36d90be8d067f14e588fa82b24a5494eab51757408899168`.
+- **Bundle verification.** **Load sample bundle** displayed **Bundle integrity verified** with **Signer identity unconfirmed**. Supplying the checked-in PEM and reloading displayed **Matched supplied trusted key** with the same integrity verdict. A disposable ZIP copy with the first hex digit of `bundle.sig` changed was rejected as `TAMPERED` with signature verification failed. The isolated Python CLI also rejected that fixture with exit 1. The shipped sample passed the pinned-key CLI check with 100 nodes and an absent timestamp anchor.
+- **Benchmark & Policy.** Chrome made no `evaluation_report.json` request at startup or when the sample mission first opened. Selecting the tab fetched it once and displayed seeds 42, 43 and 44. The splice detector showed TP/FP/FN/TN of 3/0/0/33 and precision, recall and F1 of 1.000. Policy escalation showed 3/33/0/0 and rates of 0.083, 1.000 and 0.154. Counts, displayed rounding and denominators matched the [shipped JSON](../web/public/demo/evaluation_report.json). The splice interval and held-out predictive metrics displayed **Unavailable** alongside numeric zero counts.
+- **Layout.** The benchmark caveat and action initially widened the document to 357px at a 320px viewport. After allowing them to wrap, both viewports passed again. At 320px, the document stayed at 320px and wide tables could still be scrolled within their panels.
+- **Checks and scope.** Frontend typecheck, 82 Vitest tests and the production build passed after the layout change in the isolated tree. Release consistency passed and matched 53 packaged Pyodide engine files. Browser ONNX analysis remains open because the checkout has no tracked ONNX fixture. Docker, local Linux and GitHub-hosted CI, and independent external evaluation retain their existing open status.
+
 ## Completed Audit Milestones & Open Backlog
 
 ### Recently Completed (Phase 1B & Frontend Hardening)

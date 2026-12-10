@@ -315,12 +315,12 @@ export function BenchmarkPolicyTab({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {multiSeedReport !== null ? (
             <button
               type="button"
               onClick={() => setViewSelection(showMultiSeed ? 'single' : 'multi')}
-              className="inline-flex h-8 flex-none items-center rounded border border-white/15 bg-[#05090E] px-3 font-mono-tech text-xs text-[#DCEAF2] hover:border-[#13C8E8]/50"
+              className="inline-flex min-h-8 max-w-full flex-none items-center rounded border border-white/15 bg-[#05090E] px-3 py-1 text-left font-mono-tech text-xs text-[#DCEAF2] hover:border-[#13C8E8]/50"
             >
               {showMultiSeed
                 ? `Show single-seed (seed=${benchmark.seed})`
@@ -341,13 +341,13 @@ export function BenchmarkPolicyTab({
                 ? 'Execute fresh single-seed benchmark on live Python engine'
                 : 'Live benchmark re-execution requires a connected FastAPI backend'
             }
-            className={`inline-flex h-8 flex-none items-center gap-1.5 rounded border px-3 font-mono-tech text-xs font-medium ${
+            className={`inline-flex min-h-8 max-w-full flex-none items-center gap-1.5 rounded border px-3 py-1 text-left font-mono-tech text-xs font-medium ${
               mode === 'LIVE ENGINE'
                 ? 'border-[#13C8E8]/55 bg-[#13C8E8]/15 text-[#DCEAF2] hover:bg-[#13C8E8]/25'
                 : 'cursor-not-allowed border-[rgba(220,234,242,0.08)] bg-[#05090E] text-[#8194A5]'
             }`}
           >
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5 shrink-0" />
             {busyAction === 'run-benchmark'
               ? 'Benchmarking…'
               : mode === 'LIVE ENGINE'
@@ -582,7 +582,7 @@ export function BenchmarkPolicyTab({
             <p className="text-xs text-[#A9B8C5]">
               <strong>Aggregation:</strong> {multiSeedReport.aggregation_note}
             </p>
-            <ul className="list-disc space-y-1 pl-4 text-xs text-[#8194A5]">
+            <ul className="list-disc space-y-1 pl-4 text-xs text-[#8194A5] [overflow-wrap:anywhere]">
               {multiSeedReport.limitations.map((lim, i) => (
                 <li key={i}>{lim}</li>
               ))}
