@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "dataset": "AerialProof curated demo development inputs",
+  "version": "f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69",
+  "source": "web/public/demo/demo_mission.aproof signed ModelRegistration and assets/demo_uav JPEGs",
+  "license": "Per-image terms in assets/demo_uav/ATTRIBUTION.md",
+  "attribution": "Per-image source links and photographer credits in assets/demo_uav/ATTRIBUTION.md",
+  "samples": [
+    {
+      "path": "flood_01_nc_107.jpg",
+      "sha256": "282f11cc2ad36e1fb5215b4bfee6f54b3d7ca38aa018453dad5ebfdc9f390306",
+      "label": "Grass",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "flood_02_nc_1.jpg",
+      "sha256": "7cd344b87877859b132812ae120fe7ad3f3bec2d1b6cecd6ee94918f68b02fcc",
+      "label": "Grass",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "flood_03_nc_397.jpg",
+      "sha256": "804382a3760936ff0a4f7f40a14355be4c2976b470ae6c8343ac1aae4af87596",
+      "label": "Grass",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "flood_04_tennessee_43941.jpg",
+      "sha256": "74ba905cb4a822aaa75c40d51923f0c0484f47eaba38c9c76ec8e5211c79442e",
+      "label": "Building-non-flooded",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "urban_01_ontario_interchange.jpg",
+      "sha256": "e31c3fcfb26d566b36d90be8d067f14e588fa82b24a5494eab51757408899168",
+      "label": "Road-non-flooded",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "urban_02_belleville_interchange.jpg",
+      "sha256": "53317f41f7fe0295e1f82c17938bf68e730242a6676fe9eca03539d2439349a7",
+      "label": "Road-non-flooded",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "0702b5c4ce7b3ff57b0b952aa9f647c40bffdec77a790207b536e0d287eb5e19",
+      "label": "Building-non-flooded",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "urban_04_scotts_valley_park.jpg",
+      "sha256": "402c40c1290fc68f7a6fc6bd577f2661ce28ba4c81c21b317b1eaf616357c69c",
+      "label": "Building-non-flooded",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "water_01_ocean_drone.jpg",
+      "sha256": "1086de31791be46fc509ac1926487868f990010c9dd2cfb5c4c55d4c432e0b6e",
+      "label": "Water",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "water_02_palm_coast.jpg",
+      "sha256": "3ad1b3340c658fee76d165dc1a5abbbc043f06147c7092e490fc69e86025ceb1",
+      "label": "Water",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    },
+    {
+      "path": "water_03_taupo_waikato.jpg",
+      "sha256": "54fae6cc58b1161ab710861395a7c820b2054fc195e34af3e2d70474860410e0",
+      "label": "Water",
+      "split": "train",
+      "group": "aerialproof-curated-demo",
+      "group_evidence": "The signed record identifies the parent JPEG. Capture groups are unresolved, so the curated development corpus uses one conservative group.",
+      "label_evidence": "Recorded fit label in the signed model registration. This is a training label from the demo fixture."
+    }
+  ],
+  "exclusions": {
+    "non-aerial OOD fixtures used only for mission diagnostics": 3
+  }
+}
