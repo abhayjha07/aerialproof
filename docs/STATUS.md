@@ -36,7 +36,7 @@ cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
 
 Open the preview in Chrome, choose **Inspect image**, select the fixture and click **Run Full Engine (Pyodide)**. Open **Metadata and check details** to compare the digest. To reproduce retry with Playwright, create a new context, route `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs` to `route.abort('internetdisconnected')`, and repeat the file selection and engine action. Once **Retry Pyodide for flood_01_nc_107.jpg** appears, remove the route with `context.unroute` and click retry without reselecting the file. Check the context's network events for the worker, WASM, local engine ZIP and request methods.
 
-Typecheck, all 81 Vitest tests, the production build and release consistency passed. This browser check covered one JPEG and a loader interruption in Chrome. Browser ONNX analysis and other browsers remain outside the verified cases.
+Typecheck, all 81 Vitest tests, the production build and release consistency passed. This browser check covered one JPEG and a loader interruption in Chrome. The [ONNX verification](#chrome-onnx-verification) was performed separately.
 
 ## Native C2PA verification
 
@@ -126,7 +126,26 @@ Use the commit containing this record in the archive command to reproduce the fi
 - **Bundle verification.** **Load sample bundle** displayed **Bundle integrity verified** with **Signer identity unconfirmed**. Supplying the checked-in PEM and reloading displayed **Matched supplied trusted key** with the same integrity verdict. A disposable ZIP copy with the first hex digit of `bundle.sig` changed was rejected as `TAMPERED` with signature verification failed. The isolated Python CLI also rejected that fixture with exit 1. The shipped sample passed the pinned-key CLI check with 100 nodes and an absent timestamp anchor.
 - **Benchmark & Policy.** Chrome made no `evaluation_report.json` request at startup or when the sample mission first opened. Selecting the tab fetched it once and displayed seeds 42, 43 and 44. The splice detector showed TP/FP/FN/TN of 3/0/0/33 and precision, recall and F1 of 1.000. Policy escalation showed 3/33/0/0 and rates of 0.083, 1.000 and 0.154. Counts, displayed rounding and denominators matched the [shipped JSON](../web/public/demo/evaluation_report.json). The splice interval and held-out predictive metrics displayed **Unavailable** alongside numeric zero counts.
 - **Layout.** The benchmark caveat and action initially widened the document to 357px at a 320px viewport. After allowing them to wrap, both viewports passed again. At 320px, the document stayed at 320px and wide tables could still be scrolled within their panels.
-- **Checks and scope.** Frontend typecheck, 82 Vitest tests and the production build passed after the layout change in the isolated tree. Release consistency passed and matched 53 packaged Pyodide engine files. Browser ONNX analysis remains open because the checkout has no tracked ONNX fixture. Docker, local Linux and GitHub-hosted CI, and independent external evaluation retain their existing open status.
+- **Checks and scope.** Frontend typecheck, 82 Vitest tests and the production build passed after the layout change in the isolated tree. Release consistency passed and matched 53 packaged Pyodide engine files. The acceptance pass deferred ONNX to the [generated-fixture verification](#chrome-onnx-verification). Docker, local Linux and GitHub-hosted CI, and independent external evaluation retain their existing open status.
+
+## Chrome ONNX verification
+
+On December 10, 2026, Playwright drove installed Chrome 158.0.8127.108 in headless mode on macOS arm64 against a Vite 6.4.6 production build from Node 26.6.0. Python 3.14.3 and ONNX 1.23.2 generated the fixtures. The generator reuses the Node parity harness's Add model. It creates two self-contained IR 8, opset 13 models with one float32 NCHW input `[1, 3, 4, 5]`. The only change is the broadcast bias from 0.25 to 0.5. Two generator invocations produced identical bytes and reference digests.
+
+```sh
+fixture_dir="$(mktemp -d)"
+.venv/bin/python scripts/check_pyodide_parity.py --write-browser-fixtures "$fixture_dir"
+(cd web && npm run typecheck && npm run test && npm run build)
+.venv/bin/python -m pytest -q tests/test_model_audit.py tests/test_pyodide_parity.py
+.venv/bin/python -B -m scripts.check_release_artifacts
+cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
+```
+
+Open the preview, enter the workspace through **Explore a sample mission**, then open **File inspection**. Select `empty.onnx` with **Choose file**. Chrome displayed an error asking for a non-empty model. Selecting `changed.onnx` next cleared the error and completed the browser-native structural audit. The UI showed one Add operator and the expected SHA-256 `e154f9f26198d957ccad2634ddb0c48d589e1eab496044ab53962332f17ed962`. The BLAKE3 matched the generator. **ONNX Runtime Web 1.31.1** ran the WASM canary with repeat max Δ 0 and reported three perturbation results.
+
+Select `baseline.onnx` through **Choose Baseline .onnx**, then choose **Deep AST + Weight Merkle (Pyodide)**. The real Pyodide 0.27.7 Web Worker returned the graph AST and weight digests matching the generator's native Python output. Chrome displayed **graph MATCH · weights CHANGED**. ONNX Runtime Web's WASM and the packaged engine ZIP loaded from the preview server. Pyodide's WASM and packages loaded from the configured jsDelivr CDN. The network trace contained only GET requests, including the API health probe, with no model upload or request body.
+
+Frontend typecheck, all 83 Vitest tests, production build, 13 affected Python tests and release consistency passed. This verifies the local browser paths with a self-contained fixture. It leaves API model uploads and other browsers outside this pass.
 
 ## Completed Audit Milestones & Open Backlog
 

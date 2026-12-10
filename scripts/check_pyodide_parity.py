@@ -20,20 +20,47 @@ from engine.model_audit.identity import inspect_onnx_model
 from scripts.build_pyodide_assets import build_assets
 
 
-def _make_fixture_model(path: Path) -> None:
-    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, 2])
-    y = helper.make_tensor_value_info("y", TensorProto.FLOAT, [1, 2])
-    bias = numpy_helper.from_array(np.array([0.25, -0.5], dtype=np.float32), name="bias")
+def _make_fixture_model(
+    path: Path,
+    shape: tuple[int, ...] = (1, 2),
+    bias_values: tuple[float, ...] = (0.25, -0.5),
+) -> None:
+    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, shape)
+    y = helper.make_tensor_value_info("y", TensorProto.FLOAT, shape)
+    bias = numpy_helper.from_array(np.array(bias_values, dtype=np.float32), name="bias")
     graph = helper.make_graph([helper.make_node("Add", ["x", "bias"], ["y"])], "tiny-parity", [x], [y], [bias])
     model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
     model.ir_version = 8
     onnx.save(model, path)
 
 
+def _write_browser_fixtures(output: Path) -> None:
+    output.mkdir(parents=True, exist_ok=True)
+    reports = {}
+    for filename, bias in (("baseline.onnx", 0.25), ("changed.onnx", 0.5)):
+        path = output / filename
+        _make_fixture_model(path, shape=(1, 3, 4, 5), bias_values=(bias,))
+        onnx.checker.check_model(str(path))
+        identity = inspect_onnx_model(path)
+        reports[filename] = {
+            "sha256": identity.file_sha256,
+            "blake3": identity.file_blake3,
+            "graph_ast_digest": identity.graph_ast_digest,
+            "weights_merkle_or_digest": identity.weights_merkle_or_digest,
+        }
+    (output / "empty.onnx").write_bytes(b"")
+    print(json.dumps(reports, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run native and real Node/Pyodide parity vectors")
     parser.add_argument("--runtime-dir", type=Path, default=Path("/tmp/aerialproof-node-pyodide/node_modules/pyodide"))
+    parser.add_argument("--write-browser-fixtures", type=Path, metavar="DIR",
+                        help="Generate small image-input ONNX fixtures and print their expected digests, without running parity.")
     args = parser.parse_args()
+    if args.write_browser_fixtures is not None:
+        _write_browser_fixtures(args.write_browser_fixtures)
+        return
     if not (args.runtime_dir / "pyodide.mjs").is_file():
         raise SystemExit(f"Pyodide npm runtime not found at {args.runtime_dir}; install pyodide@0.27.7 there first")
     output = ROOT / "web/public/pyodide"

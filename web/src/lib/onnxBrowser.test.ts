@@ -30,4 +30,12 @@ describe('bounded ONNX protobuf pre-scan',()=>{
   it('returns structured malformed-protobuf failures without throwing',async()=>{
     await expect(inspectOnnxModel(new Uint8Array([0x0a,0xff,0xff]))).resolves.toMatchObject({ok:false,code:'MALFORMED_PROTOBUF'});
   });
+  it('explains how to recover after selecting an empty model', async () => {
+    await expect(inspectOnnxModel(new Uint8Array())).resolves.toEqual({
+      ok: false,
+      code: 'MALFORMED_PROTOBUF',
+      reason: 'The ONNX file is empty. Choose a non-empty .onnx model.',
+    });
+    await expect(inspectOnnxModel(tinyOnnx())).resolves.toMatchObject({ok: true});
+  });
 });

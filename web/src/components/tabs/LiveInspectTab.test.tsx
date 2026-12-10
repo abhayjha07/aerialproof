@@ -76,6 +76,8 @@ describe('Live Inspect Tier 2 controls',()=>{
     mocks.inspectOnnx.mockResolvedValue({ok:true,result:fakeOnnx});render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null}/>);
     const file=new File(['model'], 'tiny.onnx',{type:'application/octet-stream'});fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'),{target:{files:[file]}});
     expect(await screen.findByText('ONNX Structural Audit')).toBeTruthy();expect(screen.getByText('Deep AST + Weight Merkle (Pyodide)')).toBeTruthy();
+    expect(screen.getByText('Browser (native structural audit)')).toBeTruthy();
+    expect(screen.getByText(/ONNX Runtime Web/)).toBeTruthy();
     expect(mocks.inspectOnnx).toHaveBeenCalledWith(file);
   });
 

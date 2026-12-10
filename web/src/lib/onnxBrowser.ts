@@ -113,6 +113,9 @@ export async function inspectOnnxModel(input:File|ArrayBuffer|Uint8Array):Promis
     const declaredSize=input instanceof Uint8Array?input.byteLength:input instanceof ArrayBuffer?input.byteLength:input.size;
     if(declaredSize>MAX_ONNX_BYTES)throw new OnnxInspectionError('FILE_TOO_LARGE',`ONNX file exceeds ${MAX_ONNX_BYTES} bytes.`);
     const bytes=input instanceof Uint8Array?input:input instanceof ArrayBuffer?new Uint8Array(input):new Uint8Array(await input.arrayBuffer());
+    if (bytes.byteLength === 0) {
+      throw new OnnxInspectionError('MALFORMED_PROTOBUF', 'The ONNX file is empty. Choose a non-empty .onnx model.');
+    }
     const scan=prescan(bytes);const hashInput=bytes.slice();const sha=await crypto.subtle.digest('SHA-256',hashInput.buffer as ArrayBuffer);const sha256=[...new Uint8Array(sha)].map(v=>v.toString(16).padStart(2,'0')).join('');const b3=await blake3(bytes);
     const inference=await runCanary(bytes,scan);
     return {ok:true,result:{status:'INSPECTED',sha256,blake3:b3,byte_size:bytes.length,...scan,external_data_status:'SELF_CONTAINED',inference}};
