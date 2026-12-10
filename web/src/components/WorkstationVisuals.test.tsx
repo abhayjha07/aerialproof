@@ -125,10 +125,14 @@ describe('Sample image inspection', () => {
 
     expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
     expect(screen.queryByRole('slider')).toBeNull();
-    expect(screen.getByRole('button', { name: new RegExp(spliceSample.sample_id), pressed: true }).textContent).toContain('Selected');
+    expect(screen.getByRole('button', { name: spliceSample.sample_id, pressed: true })).toBeTruthy();
     expect(screen.getByText('C2PA · No credential found')).toBeTruthy();
+    const split = screen.getByRole<HTMLButtonElement>('button', { name: 'Split' });
+    expect(split.disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
+    expect(split.disabled).toBe(false);
+    expect(split.getAttribute('aria-pressed')).toBe('true');
     const slider = screen.getByTestId('split-curtain-handle');
     expect(slider.getAttribute('aria-valuenow')).toBe('50');
 

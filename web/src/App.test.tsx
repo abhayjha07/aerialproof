@@ -422,6 +422,11 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     expect(screen.getByRole('heading', { name: /Risk-Prioritized Human Triage Queue/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /Image Forensics/i }));
     expect(await screen.findByRole('heading', { name: 'Mission images' })).toBeTruthy();
+    const missionActions = screen.getByText('Mission actions').closest('details')!;
+    expect(missionActions.open).toBe(false);
+    fireEvent.click(screen.getByText('Mission actions'));
+    expect(missionActions.open).toBe(true);
+    expect(within(missionActions).getByRole('link', { name: 'Download bundle' })).toBeTruthy();
   });
 
   it('clears session bundle verification on mission switch and ignores late responses from the previous mission', async () => {

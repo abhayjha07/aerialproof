@@ -12,11 +12,13 @@ export function ImageFindings({
   checked,
   unavailable,
   credential,
+  reviewFirst = false,
 }: {
   review: string[];
   checked: string[];
   unavailable: string[];
   credential?: ImageForensicsReport['c2pa'];
+  reviewFirst?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const moreId = useId();
@@ -25,12 +27,13 @@ export function ImageFindings({
   const initialCount = failedCredential ? 3 : 4;
   const remaining = findings.slice(initialCount);
   const unavailableChecks = credential ? unavailable : ['C2PA · Credential check unavailable', ...unavailable];
+  const ReviewHeading = reviewFirst ? 'h2' : 'h3';
 
   return (
     <aside aria-label="Image findings" className="min-w-0 space-y-4 rounded-lg border border-white/10 bg-[#0B1016] p-4 text-sm [overflow-wrap:anywhere]">
       <div>
-        <h2 className="font-display text-lg font-semibold">Findings</h2>
-        <h3 className={`mb-1 mt-3 text-sm font-semibold ${failedCredential || findings.length ? 'text-[#E6A74B]' : 'text-[#DCEAF2]'}`}>Needs review</h3>
+        {!reviewFirst && <h2 className="font-display text-lg font-semibold">Findings</h2>}
+        <ReviewHeading className={`mb-2 font-semibold ${reviewFirst ? 'font-display text-base' : 'mt-3 text-sm'} ${failedCredential || findings.length ? 'text-[#E6A74B]' : 'text-[#DCEAF2]'}`}>Needs review</ReviewHeading>
         {failedCredential && (
           <div className="mb-2 rounded border border-[#E35D5B]/40 p-2">
             <p className="font-semibold text-[#E35D5B]">C2PA · Credential check failed</p>
@@ -81,7 +84,10 @@ function FindingList({ items, id, hidden }: { items: string[]; id?: string; hidd
   return <ul id={id} hidden={hidden} className="list-disc space-y-1 pl-4 text-[#A9B8C5]">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 }
 
-export function reviewFlags(report: ImageForensicsReport) {
+export function reviewFlags(
+  report: ImageForensicsReport,
+  describe: (flag: ImageForensicsReport['flags'][number]) => string = ({ message }) => message,
+) {
   return [...report.flags.filter(({ severity }) => severity === 'CRITICAL'), ...report.flags.filter(({ severity }) => severity === 'WARNING')]
-    .map(({ message }) => message);
+    .map(describe);
 }

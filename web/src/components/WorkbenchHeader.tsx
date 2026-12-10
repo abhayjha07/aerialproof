@@ -42,7 +42,55 @@ export function WorkbenchHeader({
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const live = workspace?.mode === 'LIVE ENGINE';
   const missionView = activeTab !== 'live-inspect';
+  const forensicsView = activeTab === 'forensics';
   const title = titleOverride ?? WORKBENCH_TABS.find((tab) => tab.id === activeTab)?.label;
+  const missionActions = missionView && workspace ? (
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      {live && (
+        <>
+          <select
+            aria-label="Sample mission"
+            value={workspace.currentMissionId}
+            onChange={(event) => onSelectMission(event.target.value)}
+            className={`${control} max-w-full sm:max-w-56`}
+          >
+            {workspace.missions.map((mission) => (
+              <option key={mission.mission_id} value={mission.mission_id}>{mission.mission_name}</option>
+            ))}
+          </select>
+          <div className="flex max-w-full flex-wrap gap-2">
+            <select
+              aria-label="Mission scenario preset"
+              value={presetChoice}
+              onChange={(event) => setPresetChoice(event.target.value as MissionPreset)}
+              className={`${control} max-w-full`}
+            >
+              <option value="multi">Six evidence attacks</option>
+              <option value="clean">Clean baseline</option>
+              <option value="model_swap">Silent model swap</option>
+            </select>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={() => onRunPresetMission(presetChoice)}
+              className={`${control} inline-flex items-center gap-1.5 disabled:opacity-50`}
+            >
+              <Play className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
+              {busyAction === 'run-mission' ? 'Running…' : 'Run scenario'}
+            </button>
+          </div>
+        </>
+      )}
+      <a
+        href={workspace.bundleDownloadUrl}
+        download={`${workspace.currentMissionId}.aproof`}
+        className={`${control} inline-flex items-center gap-2`}
+      >
+        <Download className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
+        Download bundle
+      </a>
+    </div>
+  ) : null;
 
   return (
     <>
@@ -108,60 +156,19 @@ export function WorkbenchHeader({
         </div>
       </header>
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 py-5 sm:py-6">
+        <div className={`flex flex-wrap items-end justify-between border-b border-white/10 ${forensicsView ? 'gap-2 py-2.5' : 'gap-4 py-5 sm:py-6'}`}>
           <div className="min-w-0">
             {missionView && workspace && (
-              <p className="mb-1 text-sm text-[#A9B8C5]">Sample mission <span aria-hidden="true">·</span> Simulated telemetry</p>
+              <p className="mb-1 text-sm text-[#A9B8C5]">Sample mission{!forensicsView && <> <span aria-hidden="true">·</span> Simulated telemetry</>}</p>
             )}
-            <h1 id="workspace-title" tabIndex={-1} className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
+            <h1 id="workspace-title" tabIndex={-1} className={`font-display font-bold ${forensicsView ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}`}>{title}</h1>
           </div>
-          {missionView && workspace && (
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              {live && (
-                <>
-                  <select
-                    aria-label="Sample mission"
-                    value={workspace.currentMissionId}
-                    onChange={(event) => onSelectMission(event.target.value)}
-                    className={`${control} max-w-full sm:max-w-56`}
-                  >
-                    {workspace.missions.map((mission) => (
-                      <option key={mission.mission_id} value={mission.mission_id}>{mission.mission_name}</option>
-                    ))}
-                  </select>
-                  <div className="flex max-w-full flex-wrap gap-2">
-                    <select
-                      aria-label="Mission scenario preset"
-                      value={presetChoice}
-                      onChange={(event) => setPresetChoice(event.target.value as MissionPreset)}
-                      className={`${control} max-w-full`}
-                    >
-                      <option value="multi">Six evidence attacks</option>
-                      <option value="clean">Clean baseline</option>
-                      <option value="model_swap">Silent model swap</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={busyAction !== null}
-                      onClick={() => onRunPresetMission(presetChoice)}
-                      className={`${control} inline-flex items-center gap-1.5 disabled:opacity-50`}
-                    >
-                      <Play className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
-                      {busyAction === 'run-mission' ? 'Running…' : 'Run scenario'}
-                    </button>
-                  </div>
-                </>
-              )}
-              <a
-                href={workspace.bundleDownloadUrl}
-                download={`${workspace.currentMissionId}.aproof`}
-                className={`${control} inline-flex items-center gap-2`}
-              >
-                <Download className="h-4 w-4 text-[#13C8E8]" aria-hidden="true" />
-                Download bundle
-              </a>
-            </div>
-          )}
+          {missionActions && (forensicsView ? (
+            <details className="min-w-0 max-w-full">
+              <summary className="w-fit cursor-pointer rounded-md px-2 py-2 text-sm text-[#A9B8C5] hover:bg-white/5">Mission actions</summary>
+              <div className="mt-2">{missionActions}</div>
+            </details>
+          ) : missionActions)}
         </div>
       </div>
     </>

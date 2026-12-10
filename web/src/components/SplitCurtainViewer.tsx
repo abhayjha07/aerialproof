@@ -19,6 +19,7 @@ const COMPARISONS = [
 ] as const;
 
 const modeButton = 'min-h-10 rounded-md px-2.5 text-sm font-medium transition-colors aria-pressed:bg-[#13C8E8]/12 aria-pressed:text-[#83E8F8] hover:bg-white/5 disabled:opacity-50';
+const sampleModeButton = 'rounded-md px-2 text-xs font-medium transition-colors aria-pressed:bg-[#13C8E8]/12 aria-pressed:text-[#83E8F8] hover:bg-white/5 disabled:opacity-50 min-h-9 sm:text-sm';
 
 type ViewerProps = (
   | { sample: SampleDetailResponse; liveImage?: never }
@@ -55,6 +56,13 @@ export function SplitCurtainViewer({ sample, liveImage, initialSplitPct = 50 }: 
   const blend = comparing && layout === 'blend';
   const roundedSplit = Math.round(split);
   const splitText = `${roundedSplit}% original, ${100 - roundedSplit}% ${label}`;
+  const sampleWidth = sample?.forensics.container.width;
+  const sampleHeight = sample?.forensics.container.height;
+  const sampleRatio = sampleWidth && sampleHeight ? sampleWidth / sampleHeight : 16 / 10;
+  const sampleFit = sample ? {
+    aspectRatio: String(sampleRatio),
+    width: `min(100%, ${sampleWidth ? sampleWidth * 2 : 640}px, calc(min(40svh, 360px) * ${sampleRatio}))`,
+  } : undefined;
 
   const moveDivider = (event: React.PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -84,11 +92,39 @@ export function SplitCurtainViewer({ sample, liveImage, initialSplitPct = 50 }: 
     event.preventDefault();
   };
 
+  const layerControls = (
+    <div role="group" aria-label="Image layer" className={`flex flex-wrap items-center gap-1 ${sample ? '' : 'border-b border-white/10 pb-2'}`}>
+      {LAYERS.map(({ id, label: text }) => (
+        <button key={id} type="button" className={sample ? sampleModeButton : modeButton} aria-label={sample ? text : undefined} aria-pressed={activeLayer === id} disabled={!available(id)} onClick={() => setLayer(id)}>
+          {sample && id !== 'original' ? <><span className="sm:hidden">{id.toUpperCase()}</span><span className="hidden sm:inline">{text}</span></> : text}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <section aria-label="Image viewer" className="min-w-0 space-y-3">
+      {sample && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-white/10 pb-2">
+          {layerControls}
+          <div className="flex flex-wrap items-center gap-1">
+            <div role="group" aria-label="Comparison layout" className="flex flex-wrap items-center gap-1">
+              {COMPARISONS.map(({ id, label: text }) => (
+                <button key={id} type="button" className={sampleModeButton} disabled={!comparing} aria-pressed={comparing && layout === id} onClick={() => setComparison(id)}>{text}</button>
+              ))}
+            </div>
+            <button type="button" className={sampleModeButton} aria-label="Simulated telemetry overlay" aria-pressed={showTelemetry} onClick={() => setShowTelemetry((value) => !value)}>
+              <span className="sm:hidden">Telemetry</span><span className="hidden sm:inline">Simulated telemetry overlay</span>
+            </button>
+          </div>
+        </div>
+      )}
       <div
         data-testid="split-curtain-stage"
-        className={`relative isolate aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#05090E] ring-1 ring-white/10 lg:max-h-[min(62vh,720px)] ${
+        style={sampleFit}
+        className={`relative isolate overflow-hidden rounded-lg bg-[#05090E] ring-1 ring-white/10 ${
+          sample ? 'mx-auto' : 'aspect-[16/10] w-full lg:max-h-[min(62vh,720px)]'
+        } ${
           splitView ? 'cursor-ew-resize select-none touch-pan-y' : ''
         }`}
         onPointerDown={(event) => {
@@ -166,29 +202,9 @@ export function SplitCurtainViewer({ sample, liveImage, initialSplitPct = 50 }: 
         )}
       </div>
 
-      <div role="group" aria-label="Image layer" className="flex flex-wrap items-center gap-1 border-b border-white/10 pb-2">
-        {LAYERS.map(({ id, label: text }) => (
-          <button key={id} type="button" className={modeButton} aria-pressed={activeLayer === id} disabled={!available(id)} onClick={() => setLayer(id)}>
-            {text}
-          </button>
-        ))}
-      </div>
+      {!sample && layerControls}
 
       <div className="space-y-2">
-        {sample && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            {comparing && (
-              <div role="group" aria-label="Comparison layout" className="flex flex-wrap items-center gap-1">
-                {COMPARISONS.map(({ id, label: text }) => (
-                  <button key={id} type="button" className={modeButton} aria-pressed={layout === id} onClick={() => setComparison(id)}>{text}</button>
-                ))}
-              </div>
-            )}
-            <button type="button" className={modeButton} aria-pressed={showTelemetry} onClick={() => setShowTelemetry((value) => !value)}>
-              Simulated telemetry overlay
-            </button>
-          </div>
-        )}
         {(blend || (splitView && !sample)) && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#A9B8C5]">
             <label htmlFor={controlId}>{blend ? 'Overlay opacity' : 'Comparison split'}</label>

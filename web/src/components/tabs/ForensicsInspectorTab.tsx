@@ -53,14 +53,19 @@ export function ForensicsInspectorTab({
 
   const f = activeSample.forensics;
   const decision = activeSample.confidence_map.decision;
-  const flags = reviewFlags(f);
+  const flags = reviewFlags(f, ({ code, message }) => code === 'JPEG_TRAILING_BYTES'
+    ? 'The file contains extra data after the JPEG ends. Check the original file to see whether the extra data was expected.'
+    : message);
+  const scenario = activeSample.attack_tag === 'trailing_bytes'
+    ? 'Extra data after JPEG ending'
+    : activeSample.attack_tag?.replaceAll('_', ' ');
   const review = [
-    ...(decision === 'VERIFIED_FOR_REVIEW' ? [] : [decisionLabels[decision]]),
     ...flags,
+    ...(decision === 'VERIFIED_FOR_REVIEW' ? [] : [decisionLabels[decision]]),
   ];
   const checked = [
     'Image container',
-    ...(f.spatial_tampering ? ['ELA and SRM overlays'] : []),
+    ...(f.spatial_tampering ? ['ELA and SRM review aids'] : []),
     ...(f.patch_quality ? ['Patch quality and exposure'] : []),
     ...(f.perceptual_hashes ? ['Perceptual hashes and near-duplicates'] : []),
     ...(f.kinematics ? ['Flight checks on simulated telemetry'] : []),
@@ -77,46 +82,48 @@ export function ForensicsInspectorTab({
 
   return (
     <div className="min-w-0 space-y-6">
-      <div>
-        <h2 className="font-display [overflow-wrap:anywhere] text-xl font-semibold">{activeSample.sample_id}</h2>
-        <p className="mt-1 text-sm text-[#A9B8C5]">
-          {f.container.format_detected ?? 'Image'} · {f.container.width ?? '—'} × {f.container.height ?? '—'}
-          {' · '}{activeSample.predicted_label}
-        </p>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+        <section aria-label="Selected frame" className="min-w-0 space-y-3 rounded-lg border border-white/10 bg-[#0B1016] p-3 sm:p-4">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="font-display text-lg font-semibold [overflow-wrap:anywhere]">{activeSample.sample_id}</h2>
+            <p className="text-sm text-[#A9B8C5]">
+              {f.container.format_detected ?? 'Image'} · {f.container.width ?? '—'} × {f.container.height ?? '—'}
+              {' · '}{activeSample.label ?? activeSample.predicted_label}
+            </p>
+          </div>
+          {scenario && <p className="text-xs text-[#A9B8C5]">Injected scenario · {scenario}</p>}
+          <SplitCurtainViewer sample={activeSample} />
+          <section aria-label="Sample mission filmstrip" className="min-w-0 border-t border-white/10 pt-2">
+            <h3 className="font-display text-sm font-semibold">Mission images</h3>
+            <div ref={filmstripRef} className="flex gap-2 overflow-x-auto px-1 py-1.5">
+              {orderedSamples.map((sample) => {
+                const selected = sample.sample_id === activeSample.sample_id;
+                return (
+                  <button
+                    key={sample.sample_id}
+                    ref={selected ? selectedRef : undefined}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onSelectSample(sample.sample_id)}
+                    className="w-24 shrink-0 overflow-hidden rounded-md border border-white/15 bg-[#080D14] text-left hover:border-[#13C8E8]/50 aria-pressed:border-[#13C8E8] aria-pressed:bg-[#13C8E8]/12 aria-pressed:text-[#83E8F8]"
+                  >
+                    <img src={imageDataUri(sample.thumbnail_rgb_b64)} alt="" className="h-11 w-full object-cover" loading="lazy" />
+                    <span className="block truncate px-1.5 py-1 font-mono-tech text-[11px] font-medium">
+                      {sample.sample_id}{selected && <span aria-hidden="true" className="ml-1 text-[#13C8E8]">✓</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </section>
+        <ImageFindings key={activeSample.sample_id} review={review} checked={checked} unavailable={unavailable} credential={credential} reviewFirst />
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
-        <SplitCurtainViewer sample={activeSample} />
-        <ImageFindings key={activeSample.sample_id} review={review} checked={checked} unavailable={unavailable} credential={credential} />
-      </div>
-
-      <section aria-label="Sample mission filmstrip" className="min-w-0 border-y border-white/10 py-4">
-        <h2 className="mb-2 font-display text-base font-semibold">Mission images</h2>
-        <div ref={filmstripRef} className="flex gap-2 overflow-x-auto px-1 py-1">
-          {orderedSamples.map((sample) => {
-            const selected = sample.sample_id === activeSample.sample_id;
-            return (
-              <button
-                key={sample.sample_id}
-                ref={selected ? selectedRef : undefined}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onSelectSample(sample.sample_id)}
-                className="w-[8rem] shrink-0 overflow-hidden rounded-md border border-white/10 bg-[#0B1016] text-left hover:border-[#13C8E8]/50 aria-pressed:border-[#13C8E8] aria-pressed:bg-[#13C8E8]/10"
-              >
-                <img src={imageDataUri(sample.thumbnail_rgb_b64)} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" />
-                <span className="block truncate px-2 pt-1.5 font-mono-tech text-xs font-semibold">{sample.sample_id}</span>
-                <span className="block px-2 pb-1.5 text-xs text-[#A9B8C5]">{selected ? 'Selected' : decisionLabels[sample.decision]}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
 
       <details className="space-y-4 border-b border-white/10 pb-4">
         <summary className="w-fit cursor-pointer font-display text-base font-semibold">Metadata and check details</summary>
         <div className="space-y-2 text-sm text-[#A9B8C5] [overflow-wrap:anywhere]">
-          <p>Contributor {activeSample.contributor_id} · Source label {activeSample.label ?? 'Unavailable'}</p>
-          {activeSample.attack_tag && <p>Injected scenario · {activeSample.attack_tag}</p>}
+          <p>Contributor {activeSample.contributor_id} · Source label {activeSample.label ?? 'Unavailable'} · Predicted class {activeSample.predicted_label}</p>
           {rawDigest?.sha256 && <p>SHA-256 <code className="font-mono-tech text-xs">{rawDigest.sha256}</code></p>}
           {rawDigest?.blake3 && <p>BLAKE3 <code className="font-mono-tech text-xs">{rawDigest.blake3}</code></p>}
           {credential && <p>C2PA check · {credential.detail}</p>}
