@@ -271,6 +271,14 @@ def test_model_audit_upload_valid_external_malformed_and_cleans_temp_dir(tmp_pat
     valid_bytes = model.SerializeToString()
     before = set(Path(tempfile.gettempdir()).glob("aerialproof-upload-*"))
 
+    for graphless in (b"", onnx.ModelProto(ir_version=8).SerializeToString()):
+        empty = client.post("/api/model-audit/upload", files={"file": ("empty.onnx", graphless, "application/octet-stream")})
+        assert empty.status_code == 422
+        assert empty.json()["detail"] == {
+            "code": "INVALID_ONNX",
+            "reason": "The ONNX file is empty or has no model graph. Choose a valid .onnx model.",
+        }
+
     valid = client.post("/api/model-audit/upload", files={"file": ("tiny.onnx", valid_bytes, "application/octet-stream")})
     assert valid.status_code == 200
     assert valid.json()["identity"]["op_histogram"] == {"Add": 1}

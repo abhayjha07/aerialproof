@@ -50,6 +50,8 @@ def test_pyodide_asset_builder_writes_reproducible_manifest_and_portable_proto(t
 
 def test_native_and_pure_protobuf_model_identity_parity(tmp_path: Path, monkeypatch) -> None:
     model_path = tmp_path / "tiny.onnx"
+    empty_path = tmp_path / "empty.onnx"
+    empty_path.write_bytes(b"")
     _make_model(model_path)
     native = inspect_onnx_model(model_path)
     manifest = build_assets(tmp_path / "bundle")
@@ -58,6 +60,8 @@ def test_native_and_pure_protobuf_model_identity_parity(tmp_path: Path, monkeypa
         sys.modules.pop("onnx_ml_pb2", None)
         importlib.invalidate_caches()
         portable = inspect_onnx_model(model_path, blake3_hex=native.file_blake3, force_portable=True)
+        with pytest.raises(ValueError, match="Choose a valid .onnx model"):
+            inspect_onnx_model(empty_path, blake3_hex=hash_bytes(b"").blake3, force_portable=True)
     finally:
         sys.path.pop(0)
         sys.modules.pop("onnx_ml_pb2", None)

@@ -145,7 +145,39 @@ Open the preview, enter the workspace through **Explore a sample mission**, then
 
 Select `baseline.onnx` through **Choose Baseline .onnx**, then choose **Deep AST + Weight Merkle (Pyodide)**. The real Pyodide 0.27.7 Web Worker returned the graph AST and weight digests matching the generator's native Python output. Chrome displayed **graph MATCH · weights CHANGED**. ONNX Runtime Web's WASM and the packaged engine ZIP loaded from the preview server. Pyodide's WASM and packages loaded from the configured jsDelivr CDN. The network trace contained only GET requests, including the API health probe, with no model upload or request body.
 
-Frontend typecheck, all 83 Vitest tests, production build, 13 affected Python tests and release consistency passed. This verifies the local browser paths with a self-contained fixture. It leaves API model uploads and other browsers outside this pass.
+Frontend typecheck, all 83 Vitest tests, production build, 13 affected Python tests and release consistency passed. This verifies the in-browser paths with a self-contained fixture. The local API workflow was checked separately.
+
+## Local Python server ONNX verification
+
+On December 10, 2026, Chrome 158.0.8127.108 used the production preview on macOS arm64. The loopback API ran Python 3.14.3, ONNX 1.23.2, FastAPI 0.165.2 and Uvicorn 0.56.0. The frontend build used Node 26.6.0 and Vite 6.4.6.
+
+Generate the same three fixtures used in the browser ONNX pass. From the repository root, run:
+
+```sh
+fixture_dir="$(mktemp -d)"
+.venv/bin/python scripts/check_pyodide_parity.py --write-browser-fixtures "$fixture_dir"
+.venv/bin/python -m pytest -q tests/test_api.py tests/test_model_audit.py tests/test_pyodide_parity.py
+.venv/bin/python scripts/build_pyodide_assets.py
+.venv/bin/python -B -m scripts.check_release_artifacts
+(cd web && npm run typecheck && npm run test && npm run build)
+```
+
+Start the server and preview in separate terminals from the repository root.
+
+```sh
+AERIALPROOF_CORS_ORIGINS=http://127.0.0.1:19241 \
+  .venv/bin/uvicorn api.app:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+```sh
+cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
+```
+
+In Chrome, choose **Inspect image**, open **Analysis engine**, select **Local Python**, and use the file picker. All three uploads were multipart POSTs to `http://127.0.0.1:8000/api/model-audit/upload`. The initial implementation displayed a successful identity for the empty file. After the fix, `empty.onnx` returned HTTP 422 with `INVALID_ONNX` and an actionable error. Selecting `changed.onnx` next cleared the error and displayed **Local Python server**.
+
+Separate uploads of `changed.onnx` and `baseline.onnx` returned HTTP 200. Both API and UI showed SHA-256, BLAKE3, graph AST digest and weight digest matching native Python. The graph digest was identical and the weight digests differed. Native Python's comparison identified `bias` as the sole changed initializer. The server upload handles structural identity for one file at a time. Baseline comparison and canary execution are outside this server upload path.
+
+All 23 affected Python tests, frontend typecheck, 84 Vitest tests, production build and release consistency passed. The Pyodide archive was rebuilt for the shared graph check. Remote upload behavior was covered by the existing opt-in tests.
 
 ## Completed Audit Milestones & Open Backlog
 

@@ -81,6 +81,31 @@ describe('Live Inspect Tier 2 controls',()=>{
     expect(mocks.inspectOnnx).toHaveBeenCalledWith(file);
   });
 
+  it('recovers after an invalid server ONNX upload and labels the returned identity', async () => {
+    const reason = 'The ONNX file is empty or has no model graph. Choose a valid .onnx model.';
+    const identity = {
+      file_sha256: '1'.repeat(64),
+      file_blake3: '2'.repeat(64),
+      graph_ast_digest: '3'.repeat(64),
+      weights_merkle_or_digest: '4'.repeat(64),
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ detail: { code: 'INVALID_ONNX', reason } }), { status: 422 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ identity })));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<LiveInspectTab mode="LIVE ENGINE" apiBaseUrl="http://localhost:8000" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Local Python' }));
+    upload('empty.onnx', new Uint8Array());
+    expect((await screen.findByRole('alert')).textContent).toContain(reason);
+    expect(screen.queryByRole('heading', { name: 'Model Identity' })).toBeNull();
+
+    upload('valid.onnx');
+    expect(await screen.findByText('Local Python server')).toBeTruthy();
+    for (const digest of Object.values(identity)) expect(screen.getByText(digest)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('http://localhost:8000/api/model-audit/upload'));
+  });
+
   it('displays accurate browser verification results for a valid sample bundle and early rejection', async () => {
     render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null} />);
 

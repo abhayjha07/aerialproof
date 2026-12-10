@@ -297,6 +297,8 @@ def inspect_onnx_model(
     else:
         model = portable_model_proto()
         model.ParseFromString(path.read_bytes())
+    if not model.HasField("graph"):
+        raise ValueError("The ONNX file is empty or has no model graph. Choose a valid .onnx model.")
     _assert_no_external_data(model)
 
     opset_imports = {
