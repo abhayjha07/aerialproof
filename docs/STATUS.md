@@ -13,7 +13,7 @@ This document summarizes what is **Implemented**, **Experimental**, **Planned**,
 | **C2PA / Content Credentials (`c2pa-python`)** | **Experimental / Native test credentials verified** | The optional SDK verified locally generated signed JPEGs with an explicit test CA. Engine, API, and Chrome results distinguished trusted, untrusted, invalid, and absent credentials. Browser-native/Pyodide checks retain marker-level coverage. [Native SDK verification](#native-c2pa-verification) |
 | **Statistical & patch-probing diagnostics** | **Experimental** | ELA, SRM, OOD, contributor-risk, perturbation, and SVD/patch-sensitivity checks produce empirical diagnostic metrics and manual review aids; they do not formally certify authenticity, Sybil resistance, or backdoor absence. |
 | **Docker container smoke tests** | **Awaiting verification** | AP-15 is blocked on this host because the Docker client is unavailable. [Container verification record](#ap-15-container-verification) |
-| **Hosted GitHub Actions CI** | **Awaiting verification** | [ci.yml](../.github/workflows/ci.yml) defines offline Linux Python (`3.11`, `3.14`), Node (`22.0.0`, `26`), and shipped-artifact jobs, but hosted workflow runs on GitHub remain unverified from local execution. |
+| **Hosted GitHub Actions CI** | **Awaiting verification** | The Python, frontend and release commands were exercised on macOS. The hosted jobs and Linux network namespace remain open. [CI verification record](#ci-verification-record) |
 
 ## Chrome Pyodide verification
 
@@ -70,6 +70,38 @@ On December 10, 2026, the host was macOS 27.2.1 on arm64. `command -v docker` fo
 The pending build tag is `aerialproof:local`, using the [Dockerfile's](../Dockerfile) `python:3.11-slim-trixie` base. No image or container platform was observed. The build, default UID, container OpenSSL and health checks, shipped bundle verification, and RFC 3161 CLI and API checks all remain open. The [local container commands](../README.md#local-container-smoke-checks) cover the documented build, pinned-key sample verification, offline timestamp verification with and without the test CA, and the API upload using `AERIALPROOF_TSA_CA`.
 
 The README fixture preparation command ran on the host and produced exactly `anchored.aproof`, `public_key.pem`, and `ca.pem`. The host command `.venv/bin/python -B -m scripts.check_release_artifacts` passed. It verified the shipped demo with its key and matched the Pyodide archive digest and 53 engine files.
+
+## CI verification record
+
+On December 10, 2026, the clean checkout was at `34e5728df4290d1063509a199b747a1afbede5d9` on `main`. `git remote -v` returned no remotes. GitHub's public repository-name and exact commit searches both returned zero matches. The repository's hosted location and run URL remain unknown. A private or unindexed run could still exist. No GitHub state was changed.
+
+[The workflow](../.github/workflows/ci.yml) installs dependencies before running the Python 3.11 and 3.14 matrix, Node 22.0.0 and 26 matrix, and Python 3.11 shipped-artifact job through `sudo unshare --net`. All three wrapper blocks passed `bash -n`. This host is macOS 27.2.1 arm64 and had no available Linux runner, VM, or container runtime. The Linux wrapper and all five Linux job instances remain unverified.
+
+With the repository slug and read access, query the exact commit and then inspect its job logs.
+
+```sh
+gh run list --repo OWNER/REPO --workflow ci.yml \
+  --commit 34e5728df4290d1063509a199b747a1afbede5d9 \
+  --json databaseId,url,headSha,status,conclusion
+gh run view RUN_ID --repo OWNER/REPO --json headSha,url,jobs
+gh run view RUN_ID --repo OWNER/REPO --log
+```
+
+For a local reproduction on Ubuntu 24.04, select each matrix runtime and run the matching dependency setup and offline step from the workflow. First check that the same wrapper removes the default route and that the test process receives a network-unreachable error. The following probe uses a documentation-range IP.
+
+```sh
+sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+  env "PATH=$PATH" "HOME=$HOME" bash -eu -c '
+    test -z "$(ip route show default)"
+    python -c "import errno, socket; s = socket.socket(); s.settimeout(2); assert s.connect_ex((\"192.0.2.1\", 443)) == errno.ENETUNREACH"
+  '
+```
+
+The macOS fallback ran the workflow commands with Python 3.14.3, OpenSSL 4.0.3 and Node 26.6.0 after dependency setup. It used `/usr/bin/sandbox-exec -p '(version 1) (allow default) (deny network-outbound)'`. A socket probe under that profile was denied with `EPERM`. A separate fresh checkout copy installed the frontend lockfile successfully using `npm ci --offline --no-audit --no-fund`.
+
+- **Python.** The full suite finished with 131 passed and one skip for the optional C2PA SDK. The explicit five-test crypto interoperability run passed. Both ran with outbound access denied.
+- **Frontend.** Typecheck, 82 Vitest tests, the explicit six-test crypto interoperability run and production build passed with outbound access denied.
+- **Shipped artifacts.** The sample returned `VERIFIED` with the supplied key and `anchor_status: absent`. Release consistency verified the sample and matched all 53 Pyodide engine files with outbound access denied.
 
 ## Completed Audit Milestones & Open Backlog
 
