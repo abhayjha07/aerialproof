@@ -39,11 +39,15 @@ describe('sample credential findings', () => {
   it.each([
     [sample.forensics.c2pa, 'No credential found'],
     [undefined, 'Credential check unavailable'],
-    [{ status: 'present_unvalidated', detail: 'Embedded JUMBF indicator only' }, 'Marker detected without validation'],
+    [{ status: 'present_unvalidated', detail: 'Embedded JUMBF indicator only' }, 'Credential detected · validation or trust incomplete'],
+    [{ status: 'present_unvalidated', detail: 'SDK did not establish signer trust' }, 'Credential detected · validation or trust incomplete'],
     [{ status: 'validated', detail: 'SDK verified embedded active manifest under configured trust policy' }, 'Validated under the configured trust policy'],
   ] as const)('shows the reported credential outcome without adding a review flag', (credential, label) => {
     const findings = renderSample(credential);
     expect(findings.getByText(`C2PA · ${label}`)).toBeTruthy();
+    if (credential?.status === 'present_unvalidated') {
+      expect(findings.getByText(credential.detail)).toBeTruthy();
+    }
     expect(findings.getByText(/No review flags/)).toBeTruthy();
     expect(findings.queryByText(/Credential check failed/)).toBeNull();
   });

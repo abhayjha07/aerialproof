@@ -60,17 +60,21 @@ def inspect_c2pa(data: bytes) -> C2PAAssertion:
         anchors = Path(trust).read_text("ascii")
         if "-----BEGIN CERTIFICATE-----" not in anchors:
             return pending
-        context = Context.from_dict({
+        with Context.from_dict({
             "verify": {"verify_after_reading": True, "verify_cert_anchors": True,
                        "remote_manifest_fetch": False, "ocsp_fetch": False},
             "trust": {"trust_anchors": anchors},
-        })
-        with Reader("image/jpeg", io.BytesIO(data), context=context) as reader:
+        }) as context, Reader("image/jpeg", io.BytesIO(data), context=context) as reader:
             state = reader.get_validation_state()
             if state == "Trusted" and reader.is_embedded() and reader.get_active_manifest():
                 return C2PAAssertion(status="validated", detail="SDK verified embedded active manifest under configured trust policy")
             if state == "Invalid":
                 return C2PAAssertion(status="invalid", detail="C2PA reader reported invalid manifest")
+            if state == "Valid" and reader.is_embedded() and reader.get_active_manifest():
+                return C2PAAssertion(
+                    status="present_unvalidated",
+                    detail="SDK validated the embedded manifest, but did not establish signer trust under the configured policy",
+                )
     except Exception:
         return C2PAAssertion(status="present_unvalidated", detail="C2PA reader could not establish validation")
     return pending

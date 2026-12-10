@@ -1,4 +1,5 @@
 import sys
+from contextlib import nullcontext
 from types import SimpleNamespace
 from engine.forensics.c2pa_ingest import inspect_c2pa
 
@@ -26,10 +27,14 @@ def test_sdk_adapter_with_explicit_reader_double(tmp_path,monkeypatch):
     cert = tmp_path/"trust"
     cert.write_text("-----BEGIN CERTIFICATE-----")
     monkeypatch.setenv("AERIALPROOF_C2PA_CA",str(cert))
-    monkeypatch.setitem(sys.modules,"c2pa",SimpleNamespace(Reader=Reader,Context=SimpleNamespace(from_dict=dict)))
+    monkeypatch.setitem(sys.modules,"c2pa",SimpleNamespace(Reader=Reader,Context=SimpleNamespace(from_dict=nullcontext)))
     assert inspect_c2pa(jpeg).status == "validated"
     monkeypatch.setattr(Reader,"get_validation_state",lambda self:"Invalid")
     assert inspect_c2pa(jpeg).status == "invalid"
+    monkeypatch.setattr(Reader, "get_validation_state", lambda self: "Valid")
+    assertion = inspect_c2pa(jpeg)
+    assert assertion.status == "present_unvalidated"
+    assert "did not establish signer trust" in assertion.detail
 
 
 def test_demo_absence_is_signed_and_annotated():

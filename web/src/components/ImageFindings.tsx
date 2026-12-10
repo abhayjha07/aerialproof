@@ -3,7 +3,7 @@ import type { ImageForensicsReport } from '../types/aerialproof';
 
 const CREDENTIAL_LABELS = {
   absent: 'No credential found',
-  present_unvalidated: 'Marker detected without validation',
+  present_unvalidated: 'Credential detected · validation or trust incomplete',
   validated: 'Validated under the configured trust policy',
 } as const;
 
@@ -62,6 +62,7 @@ export function ImageFindings({
         {credential && credential.status !== 'invalid' && (
           <p className="mt-2 text-[#A9B8C5]">C2PA · {CREDENTIAL_LABELS[credential.status]}</p>
         )}
+        {credential?.status === 'present_unvalidated' && <p className="text-[#A9B8C5]">{credential.detail}</p>}
       </div>
       {unavailableChecks.length > 0 && (
         <div className="border-t border-white/10 pt-3">

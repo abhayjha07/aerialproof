@@ -10,7 +10,7 @@ This document summarizes what is **Implemented**, **Experimental**, **Planned**,
 | **Forensics, dataset audit, model audit, policy & benchmark** | **Implemented** | Container/EOI/DQT parser, ELA & SRM noise residuals, patch sharpness/exposure, pHash/dHash + BK-Tree, UAV kinematics, Mahalanobis/k-NN OOD & MMD²/PSI shift, Confident Learning label audit, Beta-Binomial contributor trust, ONNX AST/weight Merkle identity & diff, canary/calibration/perturbation/sensitivity suites, canonical `TrainingCorpusInventory` (`AP-04`), `scoring_version: 2` benchmark attribution (`AP-05`), and bounded FastAPI retention/capacity (`AP-17`). |
 | **Frontend workbench (`web/`)** | **Implemented** | React/TypeScript workbench with Hero landing (`Lightfall` WebGL 2 + static CSS fallback), 5-axis mission triage (`API connected` vs. `Static mode` status `AP-07`), recorded vs. on-load DAG vs. session bundle verification separation (`AP-02`), explicit signer trust & unsupported multi-actor profile notice (`AP-03`), CSI split-curtain RGB/ELA/SRM viewer, Provenance DAG & tamper lab, live upload inspector (`useLiveInspection` request/cancellation owner `AP-20`), accurate check attribution (`AP-01`, `AP-11`, `AP-21`), AP-08/AP-09 recovery, and AP-10/AP-18 keyboard/accessibility updates. |
 | **Client-side Pyodide engine (`0.27.7`)** | **Experimental / Chrome JPEG path verified** | The production Web Worker ran JPEG analysis with the configured CDN runtime in Chrome. Blocking the runtime loader preserved the native result, and retry completed in a replacement worker. Node WASM parity is covered separately by [the Node harness](../scripts/check_pyodide_parity.py). [Chrome verification](#chrome-pyodide-verification) |
-| **C2PA / Content Credentials (`c2pa-python`)** | **Experimental / Awaiting Verification** | JPEG APP11 JUMBF marker scanning runs in pure Python/Pyodide (`absent` / `present_unvalidated` / `invalid`). Optional SDK trust validation (`AERIALPROOF_C2PA_CA`) is implemented in [c2pa_ingest.py](../engine/forensics/c2pa_ingest.py), but [test_c2pa_ingest.py](../tests/test_c2pa_ingest.py) uses an explicit reader double; **real C2PA SDK validation against signed camera/credential fixtures remains awaiting verification**. |
+| **C2PA / Content Credentials (`c2pa-python`)** | **Experimental / Native test credentials verified** | The optional SDK verified locally generated signed JPEGs with an explicit test CA. Engine, API, and Chrome results distinguished trusted, untrusted, invalid, and absent credentials. Browser-native/Pyodide checks retain marker-level coverage. [Native SDK verification](#native-c2pa-verification) |
 | **Statistical & patch-probing diagnostics** | **Experimental** | ELA, SRM, OOD, contributor-risk, perturbation, and SVD/patch-sensitivity checks produce empirical diagnostic metrics and manual review aids; they do not formally certify authenticity, Sybil resistance, or backdoor absence. |
 | **Docker container smoke tests** | **Awaiting verification** | [Dockerfile](../Dockerfile) dependency alignment and OpenSSL availability checks (`AP-15`) and smoke commands are documented in [README.md](../README.md#local-container-smoke-checks), but local Docker build/run checks remain unexecuted. |
 | **Hosted GitHub Actions CI** | **Awaiting verification** | [ci.yml](../.github/workflows/ci.yml) defines offline Linux Python (`3.11`, `3.14`), Node (`22.0.0`, `26`), and shipped-artifact jobs, but hosted workflow runs on GitHub remain unverified from local execution. |
@@ -37,6 +37,31 @@ cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
 Open the preview in Chrome, choose **Inspect image**, select the fixture and click **Run Full Engine (Pyodide)**. Open **Metadata and check details** to compare the digest. To reproduce retry with Playwright, create a new context, route `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs` to `route.abort('internetdisconnected')`, and repeat the file selection and engine action. Once **Retry Pyodide for flood_01_nc_107.jpg** appears, remove the route with `context.unroute` and click retry without reselecting the file. Check the context's network events for the worker, WASM, local engine ZIP and request methods.
 
 Typecheck, all 81 Vitest tests, the production build and release consistency passed. This browser check covered one JPEG and a loader interruption in Chrome. Browser ONNX analysis and other browsers remain outside the verified cases.
+
+## Native C2PA verification
+
+On December 10, 2026, the native integration ran on macOS arm64 with Python 3.14.3, `c2pa-python 0.39.1` and native SDK `0.92.4`. The test creates a JPEG, an ephemeral ES256 leaf and test CA, and an unrelated test CA. It signs with the SDK and creates a known bad fixture by changing one byte in a signed JPEG comment while preserving JPEG decoding. Verification runs after reading with certificate-anchor checks enabled. Remote manifest fetching, OCSP fetching and signing timestamps were disabled or omitted. The anchor is supplied only to the test process through `AERIALPROOF_C2PA_CA`. The fixture generator and its keys stay outside production trust configuration. [SDK API](https://contentauth.github.io/c2pa-python/api/c2pa/c2pa/index.html) · [Integration test](../tests/test_c2pa_native.py)
+
+- **Signed, matching CA.** The SDK returned `Trusted`, with `claimSignature.validated`, `assertion.dataHash.match` and `signingCredential.trusted`. The engine and API returned `validated`. Chrome showed **Validated under the configured trust policy**.
+- **Same signed bytes, unrelated CA.** The SDK returned `Valid`, with a valid signature and matching asset binding but `signingCredential.untrusted`. AerialProof kept `present_unvalidated` and displayed that the manifest passed validation but signer trust was not established.
+- **Changed JPEG comment, matching CA.** The SDK returned `Invalid` and `assertion.dataHash.mismatch`, even though the signature and credential checks succeeded. The API returned `invalid`. Chrome displayed **Credential check failed** in **Needs review**.
+- **Unsigned JPEG.** The SDK reported no manifest. The API returned `absent` and Chrome displayed **No credential found** without a credential-failure flag.
+
+The real API responses were observed in Google Chrome `158.0.8127.108` using the production preview's **Local Python** engine. SHA-256 of the JPEGs from that browser run:
+
+- Signed: `d1be89f3291f06f0f74bd740479abc3d525c6db84340f57f9ce5850bc726d9dc`
+- Changed binding: `67eb1cc17c589b8fd73be241b21dcd654464a1c94fb57af97be8b9a856b59155`
+- Unsigned: `25e9d53d4320fbb878d5f80dcf7b648f74e462b618ca82b1f60be5feea5c1d21`
+
+Reproduce the engine and local API checks from the repository root. The setup command fetches the optional wheel. The test itself generates and validates fixtures offline, prints the run's SHA-256 values and skips when the optional SDK is absent. Signed fixture digests vary as the keys and manifest identifiers are generated afresh.
+
+```sh
+.venv/bin/python -m pip install --no-deps --target /tmp/aerialproof-c2pa-sdk c2pa-python==0.39.1
+PYTHONPATH=/tmp/aerialproof-c2pa-sdk .venv/bin/python -m pytest -q -s \
+  tests/test_c2pa_native.py tests/test_c2pa_ingest.py tests/test_api.py -k 'c2pa or forensics_upload'
+```
+
+This verification establishes trust only to the configured ephemeral CA and confirms the signed manifest binds the fixture's asset bytes. Camera credentials, public trust-list interoperability and revocation checks remain unverified.
 
 ## Completed Audit Milestones & Open Backlog
 
