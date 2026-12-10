@@ -9,11 +9,34 @@ This document summarizes what is **Implemented**, **Experimental**, **Planned**,
 | **Cryptographic core & Phase 1A/1B ledger/bundle hardening** | **Implemented** | Dual SHA-256/BLAKE3, strict RFC 8785 JCS, Ed25519 domain separation (`aerialproof/v1/<context>\0`), `key_manifest.json` delegated actors, canonical `sha256-spki-der-hex` key fingerprints, `.aproof` v2 manifest/ZIP bounds, SQLite WAL `custody_events` v2 binary framing (`1,600`-event 8-writer concurrency test), RFC 6962 proofs/STHs, offline OpenSSL RFC 3161 TSA verification, and Python–TypeScript interop vectors. ([test_provenance.py](../tests/test_provenance.py), [test_anchoring.py](../tests/test_anchoring.py), [test_crypto_interop_vectors.py](../tests/test_crypto_interop_vectors.py)) |
 | **Forensics, dataset audit, model audit, policy & benchmark** | **Implemented** | Container/EOI/DQT parser, ELA & SRM noise residuals, patch sharpness/exposure, pHash/dHash + BK-Tree, UAV kinematics, Mahalanobis/k-NN OOD & MMD²/PSI shift, Confident Learning label audit, Beta-Binomial contributor trust, ONNX AST/weight Merkle identity & diff, canary/calibration/perturbation/sensitivity suites, canonical `TrainingCorpusInventory` (`AP-04`), `scoring_version: 2` benchmark attribution (`AP-05`), and bounded FastAPI retention/capacity (`AP-17`). |
 | **Frontend workbench (`web/`)** | **Implemented** | React/TypeScript workbench with Hero landing (`Lightfall` WebGL 2 + static CSS fallback), 5-axis mission triage (`API connected` vs. `Static mode` status `AP-07`), recorded vs. on-load DAG vs. session bundle verification separation (`AP-02`), explicit signer trust & unsupported multi-actor profile notice (`AP-03`), CSI split-curtain RGB/ELA/SRM viewer, Provenance DAG & tamper lab, live upload inspector (`useLiveInspection` request/cancellation owner `AP-20`), accurate check attribution (`AP-01`, `AP-11`, `AP-21`), AP-08/AP-09 recovery, and AP-10/AP-18 keyboard/accessibility updates. |
-| **Client-side Pyodide engine (`0.27.7`)** | **Experimental / Mixed Verification** | Packaged engine zip & manifest consistency verified locally; error/cancellation recovery tested with `FakeWorker` doubles; **real Pyodide `0.27.7` WASM parity executed in Node** (`scripts/check_pyodide_parity.py --runtime-dir ...`). **Loading and running `pyodideWorker.ts` inside Chrome against the remote CDN remains awaiting verification.** |
+| **Client-side Pyodide engine (`0.27.7`)** | **Experimental / Chrome JPEG path verified** | The production Web Worker ran JPEG analysis with the configured CDN runtime in Chrome. Blocking the runtime loader preserved the native result, and retry completed in a replacement worker. Node WASM parity is covered separately by [the Node harness](../scripts/check_pyodide_parity.py). [Chrome verification](#chrome-pyodide-verification) |
 | **C2PA / Content Credentials (`c2pa-python`)** | **Experimental / Awaiting Verification** | JPEG APP11 JUMBF marker scanning runs in pure Python/Pyodide (`absent` / `present_unvalidated` / `invalid`). Optional SDK trust validation (`AERIALPROOF_C2PA_CA`) is implemented in [c2pa_ingest.py](../engine/forensics/c2pa_ingest.py), but [test_c2pa_ingest.py](../tests/test_c2pa_ingest.py) uses an explicit reader double; **real C2PA SDK validation against signed camera/credential fixtures remains awaiting verification**. |
 | **Statistical & patch-probing diagnostics** | **Experimental** | ELA, SRM, OOD, contributor-risk, perturbation, and SVD/patch-sensitivity checks produce empirical diagnostic metrics and manual review aids; they do not formally certify authenticity, Sybil resistance, or backdoor absence. |
 | **Docker container smoke tests** | **Awaiting verification** | [Dockerfile](../Dockerfile) dependency alignment and OpenSSL availability checks (`AP-15`) and smoke commands are documented in [README.md](../README.md#local-container-smoke-checks), but local Docker build/run checks remain unexecuted. |
 | **Hosted GitHub Actions CI** | **Awaiting verification** | [ci.yml](../.github/workflows/ci.yml) defines offline Linux Python (`3.11`, `3.14`), Node (`22.0.0`, `26`), and shipped-artifact jobs, but hosted workflow runs on GitHub remain unverified from local execution. |
+
+## Chrome Pyodide verification
+
+On December 10, 2026, Playwright drove installed Google Chrome `158.0.8127.108` in headless mode on macOS arm64. Vite Preview served the production frontend at `http://127.0.0.1:19241/`. In **Inspect image**, the file picker loaded [the attributed JPEG](../assets/demo_uav/flood_01_nc_107.jpg) and displayed native browser results. **Run Full Engine (Pyodide)** loaded the built module worker, Pyodide `0.27.7` and its WASM and packages from jsDelivr, and the engine manifest and ZIP from the preview server. After the Python analysis stage, the result identified its engine as **Python in browser (Pyodide)**. Its displayed SHA-256 matched `shasum` in both runs.
+
+```text
+282f11cc2ad36e1fb5215b4bfee6f54b3d7ca38aa018453dad5ebfdc9f390306
+```
+
+In a fresh browser context, a Playwright route aborted the first `pyodide.mjs` request with `net::ERR_INTERNET_DISCONNECTED`. The app displayed the load error and the native result stayed visible. After the route was removed, **Retry Pyodide for flood_01_nc_107.jpg** created a new worker, loaded the real CDN runtime and completed for the same file. The captured requests were all GETs. The API health probe failed with connection refused and there was no request to the analysis upload endpoint.
+
+To reproduce from the repository root with project dependencies installed, run:
+
+```sh
+shasum -a 256 assets/demo_uav/flood_01_nc_107.jpg
+(cd web && npm run typecheck && npm run test && npm run build)
+.venv/bin/python -B -m scripts.check_release_artifacts
+cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort
+```
+
+Open the preview in Chrome, choose **Inspect image**, select the fixture and click **Run Full Engine (Pyodide)**. Open **Metadata and check details** to compare the digest. To reproduce retry with Playwright, create a new context, route `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs` to `route.abort('internetdisconnected')`, and repeat the file selection and engine action. Once **Retry Pyodide for flood_01_nc_107.jpg** appears, remove the route with `context.unroute` and click retry without reselecting the file. Check the context's network events for the worker, WASM, local engine ZIP and request methods.
+
+Typecheck, all 81 Vitest tests, the production build and release consistency passed. This browser check covered one JPEG and a loader interruption in Chrome. Browser ONNX analysis and other browsers remain outside the verified cases.
 
 ## Completed Audit Milestones & Open Backlog
 
