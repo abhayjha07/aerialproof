@@ -111,6 +111,43 @@ The macOS fallback ran the workflow commands with Python 3.14.3, OpenSSL 4.0.3 a
 
 ## Clean-checkout acceptance
 
+### Local v1 acceptance
+
+On December 11, 2026, the clean `main` checkout at `fed3a88459421d02efbad2ffe832ba457335b06b` was archived to a temporary directory. Setup used a new virtual environment and a new `node_modules`. The host was macOS 27.2.1 arm64 with Python 3.14.3, pip 25.3, pytest 9.2.0, OpenSSL 4.0.3, Node 26.6.0, npm 11.18.0, Vitest 4.1.12 and Vite 6.4.6. Playwright Core 1.65.2 drove Chrome 158.0.8127.108 at 1440×900 and 320×800.
+
+The install steps were:
+
+```sh
+acceptance_dir="$(mktemp -d)"
+git archive fed3a88459421d02efbad2ffe832ba457335b06b | tar -x -C "$acceptance_dir"
+cd "$acceptance_dir"
+python3 -m venv .venv
+.venv/bin/python -m pip install -c requirements/constraints.txt .
+.venv/bin/python -m pip install -c requirements/constraints.txt '.[dev]'
+(cd web && npm ci --no-audit --no-fund)
+```
+
+The first pip attempt could not resolve the package index inside the workspace sandbox. Both documented installs succeeded with setup access, and `.venv/bin/python -m pip check` reported no broken requirements. After setup the Python and frontend checks below used the macOS profile `(version 1) (allow default) (deny network-outbound)` via `/usr/bin/sandbox-exec -p`. A Node socket probe to the documentation-range address `192.0.2.1:443` failed with `EPERM`. Chrome preview and its separate API scenario used loopback.
+
+```sh
+.venv/bin/python -m pytest -v -rs
+.venv/bin/python -m pytest -v tests/test_crypto_interop_vectors.py
+(cd web && npm run typecheck && npm run test && npm run test -- src/lib/cryptoInterop.test.ts && npm run build)
+.venv/bin/python -B -m scripts.check_release_artifacts
+(cd web && npm run preview -- --host 127.0.0.1 --port 19241 --strictPort)
+```
+
+- **Python.** The full suite finished in 255.73 seconds with 162 passed and one skip. `test_native_signed_jpegs_through_engine_and_api` skipped because the optional `c2pa` SDK was absent from the fresh environment. The explicit five-test Python crypto suite passed. The full run also passed the original-byte ingestion and real ONNX Runtime feed regressions.
+- **Frontend and Chrome.** Typecheck, 94 Vitest tests (13 files), the explicit six-test TypeScript crypto suite and the production build passed. At both widths, the [README walkthrough](../README.md#90-second-walkthrough) inspected the Ontario interchange JPEG and matched its independently computed SHA-256 `e31c3fcfb26d566b36d90be8d067f14e588fa82b24a5494eab51757408899168`. The sample bundle reported integrity verified and signer identity unconfirmed with its embedded key. Supplying the sample PEM and reloading reported a matched trusted key. The prior acceptance fixture with one changed `bundle.sig` hex digit was rejected as `TAMPERED`. The static mission showed the trailing-JPEG integrity finding on `smp-002` and the frame-specific ELA finding on `smp-005`.
+- **Batch review and layout.** A separate loopback API seeded `MissionStore.run_demo_mission(seed=42, enabled_attacks=["splice"], real_images_dir=Path("assets/demo_uav"))` through `create_app(cors_origins=["http://127.0.0.1:19241"])` and served it on `127.0.0.1:8000`. In Chrome, one mission notice covered 12/12 frames. The comparison frame `smp-000` showed Batch review, and `smp-005` showed both batch review and ELA. At both widths, the tested screens stayed within the viewport and wide tables scrolled within their panels.
+- **Benchmark.** Opening the tab fetched the shipped multi-seed JSON once. The splice detector reported TP/FP/FN/TN of 3/0/0/33, and policy escalation reported 3/33/0/0. The splice interval and held-out predictive metrics displayed **Unavailable** alongside numeric zero counts. At 320px the benchmark table could be scrolled horizontally within its own panel.
+- **CLI and release evidence.** The [sample command](../README.md#b-python-cli) returned `VERIFIED`, a matched key, 114 nodes, and `anchor_status: absent`. The invalid fixture exited 1 as `TAMPERED`. The [custody example](../README.md#retained-custody-checkpoint-walkthrough-disposable-ledger) matched the extended ledger through sequence 2 (exit 0), with `prefix_root_and_genesis_only` identity binding. It rejected the one-event snapshot as `LEDGER_SHORTER_THAN_CHECKPOINT` (exit 1). The two [external trust policy commands](THREAT_MODEL.md#offline-signer-lifecycle-policy) accepted the sample's pinned fingerprint. Adding the same fingerprint to the revocation list returned `UNTRUSTED` (exit 1) while its signature and DAG checks passed.
+- **Release consistency.** The verifier matched the signed bundle and exported snapshot for mission `msn-gw7j7drm`, checked the source inventory and frame links, and matched the Pyodide manifest digest and all 55 engine files. The verified DAG contained 14 original-byte receipts and 24 inference records linked to signed preprocessing entries with distinct batch rows for the same `[24, 3, 64, 64]` feed digest. This verifies the signed commitments and links. The shipped archive carries no runtime tensor bytes for independent recomputation.
+
+The tested workflows exposed no release blocker requiring a code or artifact change. Docker smoke tests, local Linux and hosted GitHub Actions verification, and independent classifier accuracy remain open. The source repository has no project-wide license. The owner must decide the reuse terms before presenting the source as open source. [Sample image terms](../assets/demo_uav/ATTRIBUTION.md)
+
+### Earlier clean-checkout run
+
 On December 10, 2026, acceptance started from `0994ac1ff8aca693f6e50b16a161937539a2a42f` on macOS 27.2.1 arm64. A Git archive supplied the isolated tree. The README installs used a new virtual environment and a new `node_modules`, with Python 3.14.3, Node 26.6.0, npm 11.18.0 and Vite 6.4.6. Playwright drove installed Chrome 158.0.8127.108 in headless mode at 1440×900 and 320×800. The production preview used the checked-in sample without a local API server.
 
 ```sh
