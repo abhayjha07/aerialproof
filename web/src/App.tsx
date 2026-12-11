@@ -259,13 +259,13 @@ export function App() {
           setUploadIntent(intent);
           handleEnterWorkspace('live-inspect');
         }}
-        onExploreMission={() => handleEnterWorkspace('triage')}
+        onExploreMission={(tab = 'triage') => handleEnterWorkspace(tab)}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#05090E] text-[#DCEAF2]">
+    <div className="evidence-workspace min-h-screen bg-[#05090E] text-[#DCEAF2]" data-workspace-section={activeTab}>
       <WorkbenchHeader
         workspace={workspace}
         connection={connection}

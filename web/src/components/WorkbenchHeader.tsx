@@ -1,5 +1,5 @@
 import { Activity, Cpu, Download, FileSearch, GitBranch, Map, Play, ShieldCheck, TableProperties } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ActiveWorkspaceData, WorkspaceConnection } from '../lib/dataClient';
 
 const WORKBENCH_TABS = [
@@ -40,6 +40,29 @@ export function WorkbenchHeader({
 }) {
   const [presetChoice, setPresetChoice] = useState<MissionPreset>('multi');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    const tab = tabRefs.current[WORKBENCH_TABS.findIndex(({ id }) => id === activeTab)];
+    const indicator = indicatorRef.current;
+    if (!list || !tab || !indicator) return;
+    const positionIndicator = () => {
+      const bounds = tab.getBoundingClientRect();
+      const parent = list.getBoundingClientRect();
+      if (bounds.width === 0) return;
+      indicator.style.transform = `translate(${bounds.left - parent.left}px, ${bounds.top - parent.top}px)`;
+      indicator.style.width = `${bounds.width}px`;
+      indicator.style.height = `${bounds.height}px`;
+      list.dataset.hasIndicator = 'true';
+    };
+    positionIndicator();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(positionIndicator);
+    observer.observe(list);
+    for (const item of tabRefs.current) if (item) observer.observe(item);
+    return () => observer.disconnect();
+  }, [activeTab]);
   const live = workspace?.mode === 'LIVE ENGINE';
   const missionView = activeTab !== 'live-inspect';
   const forensicsView = activeTab === 'forensics';
@@ -110,7 +133,8 @@ export function WorkbenchHeader({
           </div>
 
           <nav aria-label="Evidence workspace">
-            <div role="tablist" aria-label="Workbench sections" className="flex flex-wrap gap-x-1 gap-y-0.5">
+            <div ref={tabListRef} role="tablist" aria-label="Workbench sections" className="workspace-tabs relative flex flex-wrap gap-1 pb-2">
+              <span ref={indicatorRef} aria-hidden="true" className="workspace-tab-indicator" />
               {WORKBENCH_TABS.map(({ id, label, icon: Icon }, idx) => {
                 const selected = activeTab === id;
                 return (
@@ -140,11 +164,7 @@ export function WorkbenchHeader({
                       onSelectTab(WORKBENCH_TABS[next]!.id);
                       tabRefs.current[next]?.focus();
                     }}
-                    className={`flex min-h-10 items-center gap-1.5 rounded-t-md border-b-2 px-2.5 text-xs font-semibold sm:px-3 sm:text-sm ${
-                      selected
-                        ? 'border-[#13C8E8] bg-[#13C8E8]/10 text-[#83E8F8]'
-                        : 'border-transparent text-[#A9B8C5] hover:bg-white/5 hover:text-[#EDF3F8]'
-                    }`}
+                    className="workspace-tab flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold sm:px-3 sm:text-sm"
                   >
                     <Icon className="hidden h-4 w-4 sm:inline-block" aria-hidden="true" />
                     {label}

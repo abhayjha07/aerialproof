@@ -146,7 +146,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
       {/* Identity + Canary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="ws-panel ws-corner-ticks rounded-lg p-4 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#DCEAF2]">
               <Cpu className="h-4 w-4 text-[#13C8E8]" />
               ONNX Graph AST, Weights &amp; Preprocess Fingerprint
@@ -168,7 +168,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             ].map((row) => (
               <div
                 key={row.label}
-                className="ws-inset flex items-center justify-between gap-2 rounded-md px-3 py-2"
+                className="ws-inset flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md px-3 py-2"
               >
                 <span className="font-mono-tech text-[11px] text-[#8194A5]">{row.label}</span>
                 <TruncatedHash value={row.val} chars={10} label={row.label} />

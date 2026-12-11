@@ -247,3 +247,46 @@ input[type="range"].forensic-slider::-moz-range-thumb {
   outline: 2px solid var(--accent-cyan);
   outline-offset: 3px;
 }
+
+/* Section accents color the work surface. Status colors retain their own tokens. */
+.evidence-workspace { --section-accent: #83d9f2; --section-surface: #0c1622; }
+.evidence-workspace[data-workspace-section="forensics"] { --section-accent: #9cc8f1; --section-surface: #111e2d; }
+.evidence-workspace[data-workspace-section="provenance"] { --section-accent: #b4bbff; --section-surface: #191e37; }
+.evidence-workspace[data-workspace-section="model"] { --section-accent: #d7b7fa; --section-surface: #241b34; }
+.evidence-workspace[data-workspace-section="benchmark"] { --section-accent: #8adbd1; --section-surface: #11282c; }
+
+.evidence-workspace #workspace-title { color: var(--section-accent); }
+.evidence-workspace :is(.ws-panel, .ws-panel-accent, section[aria-label="Selected frame"]) {
+  background-color: var(--section-surface);
+  border-color: color-mix(in srgb, var(--section-accent) 22%, transparent);
+}
+.evidence-workspace :is(.ws-panel, .ws-panel-accent) > h2,
+.evidence-workspace section[aria-label="Selected frame"] h2 { color: var(--section-accent); }
+.evidence-workspace [aria-label="Image viewer"] button[aria-pressed="true"],
+.evidence-workspace [aria-label="Sample mission filmstrip"] button[aria-pressed="true"],
+.evidence-workspace[data-workspace-section="provenance"] [role="tabpanel"] button[aria-pressed="true"] {
+  background-color: color-mix(in srgb, var(--section-accent) 15%, var(--section-surface));
+  border-color: var(--section-accent);
+  color: var(--section-accent);
+}
+
+.workspace-tab-indicator {
+  display: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--section-accent) 52%, transparent);
+  border-radius: 100vw;
+  background: color-mix(in srgb, var(--section-accent) 16%, #101826);
+  transition: transform 260ms cubic-bezier(.2,.7,.25,1), width 260ms ease;
+}
+.workspace-tabs[data-has-indicator] .workspace-tab-indicator { display: block; }
+.workspace-tab { z-index: 1; color: #a9b8c5; }
+.workspace-tab:hover { background: #ffffff0c; color: #edf3f8; }
+.workspace-tab[aria-selected="true"] { color: var(--section-accent); font-weight: 700; }
+.workspace-tabs:not([data-has-indicator]) .workspace-tab[aria-selected="true"] { background: var(--section-surface); }
+.workspace-tabs .workspace-tab[aria-selected="true"]::after { border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-tab-indicator { transition: none; }
+}
