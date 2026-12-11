@@ -195,6 +195,17 @@ export async function loadMissionBundleFromLiveApi(
 }
 
 export async function discoverWorkspaceConnection(signal?: AbortSignal): Promise<WorkspaceConnection> {
+  if (import.meta.env.VITE_STATIC_SITE === 'true') {
+    return {
+      mode: 'STATIC DEMO',
+      apiBaseUrl: null,
+      apiStatus: 'static',
+      attemptedApiUrl: null,
+      apiFallbackReason: null,
+      apiFallbackNotice: null,
+    };
+  }
+
   const configuredApiUrl = resolveConfiguredApiBaseUrl();
   const apiBaseUrl = configuredApiUrl ?? DEFAULT_API_URL;
   const previousLiveUrl = readPreviousLiveApiUrl();

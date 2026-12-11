@@ -4,6 +4,8 @@ AerialProof is a workbench for inspecting aerial imagery and verifying signed ev
 
 Signing starts with the bytes the mission software receives. The project's signatures establish integrity from that boundary. Camera origin, capture time and what happened in the scene require independent evidence. [Workspace preview](#workspace-preview) · [Threat model](docs/THREAT_MODEL.md) · [Project status](docs/STATUS.md)
 
+**Live Demo** is pending GitHub Pages publication. The [browser Quick Start](#a-browser-workspace) runs the same static workflows locally.
+
 ## Quick Start
 
 ### A. Browser workspace

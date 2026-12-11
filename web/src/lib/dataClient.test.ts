@@ -28,6 +28,22 @@ afterEach(() => {
 });
 
 describe('workspace API discovery and status fallback', () => {
+  it('skips API discovery and mission requests on a static site until a mission opens', async () => {
+    vi.stubEnv('VITE_STATIC_SITE', 'true');
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8999');
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8')),
+    );
+
+    const connection = await discoverWorkspaceConnection();
+    expect(connection).toMatchObject({ mode: 'STATIC DEMO', apiBaseUrl: null, apiStatus: 'static' });
+    expect(fetch).not.toHaveBeenCalled();
+
+    const workspace = await loadWorkspaceMission(connection);
+    expect(workspace.mode).toBe('STATIC DEMO');
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('./demo/demo_snapshot.json', expect.anything());
+  });
+
   it('stays in quiet static mode when no API URL is configured and localhost:8000 is down', async () => {
     const snapshotText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
     vi.stubEnv('VITE_API_URL', '');
