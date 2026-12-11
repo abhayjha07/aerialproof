@@ -47,7 +47,9 @@ export type BundleCheckName =
   | 'merkle_proofs'
   | 'timestamp_anchor';
 
-export type BundleCheckMap = Record<BundleCheckName, VerificationCheckStatus>;
+export type BundleCheckMap = Record<BundleCheckName, VerificationCheckStatus> & {
+  signer_trust_policy?: VerificationCheckStatus;
+};
 
 export interface UnsupportedSigningProfileInfo {
   profile: 'multi_actor';
@@ -61,6 +63,7 @@ export interface BundleUploadVerificationResult {
     | 'VERIFIED'
     | 'TAMPERED'
     | 'INVALID'
+    | 'UNTRUSTED'
     | 'REJECTED_UNSAFE_ARCHIVE'
     | 'UNSUPPORTED_SIGNING_PROFILE';
   verified: boolean;
@@ -123,6 +126,10 @@ const DEFAULT_TRUST_LABELS: Record<SignerTrustStatus, string> = {
   signer_identity_unconfirmed: 'Signer identity unconfirmed',
   signature_failed: 'Signature verification failed',
   key_invalid: 'Invalid signing key',
+  policy_accepted: 'Accepted by external signer trust policy',
+  policy_not_allowlisted: 'Bundle signer is outside the external allowlist',
+  policy_key_revoked: 'Revoked signing key rejected by external policy',
+  policy_invalid: 'Invalid external signer trust policy',
   not_checked: 'Not checked',
   unavailable: 'Unavailable (verifier did not report signer trust check)',
 };
@@ -369,16 +376,11 @@ export function mapApiBundleUploadResponse(
     signed_tree_head: signedTreeHead,
     merkle_proofs: merkleProofs,
     timestamp_anchor: timestampAnchor,
+    ...(providedChecks?.signer_trust_policy ? { signer_trust_policy: providedChecks.signer_trust_policy } : {}),
   };
 
   const uiStatus: BundleUploadVerificationResult['status'] =
-    r.status === 'VERIFIED'
-      ? 'VERIFIED'
-      : r.status === 'INVALID'
-        ? archiveSafety === 'fail'
-          ? 'REJECTED_UNSAFE_ARCHIVE'
-          : 'INVALID'
-        : 'TAMPERED';
+    r.status === 'INVALID' && archiveSafety === 'fail' ? 'REJECTED_UNSAFE_ARCHIVE' : r.status;
 
   const signerKeyId = r.signer_key_id ?? null;
   const signerFingerprint = r.signer_fingerprint ?? tryFormatKeyIdFingerprint(signerKeyId);

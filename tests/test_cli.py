@@ -8,7 +8,7 @@ from pathlib import Path
 
 from engine.crypto.bundle import export_bundle
 from engine.crypto.hashing import hash_bytes
-from engine.crypto.signing import generate_keypair, public_key_to_pem
+from engine.crypto.signing import format_key_fingerprint, generate_keypair, load_public_key_pem, public_key_to_pem
 from engine.provenance.dag import ProvenanceDAG
 from engine.provenance.models import (
     ForensicAudit,
@@ -18,7 +18,8 @@ from engine.provenance.models import (
 )
 
 
-def _create_sample_bundle(tmp_path: Path) -> tuple[Path, Path, str]:
+def _create_sample_bundle(tmp_path: Path, *, created_at_utc: str | None = None) -> tuple[Path, Path, str]:
+    tmp_path.mkdir(parents=True, exist_ok=True)
     priv, pub = generate_keypair()
     raw_bytes = b"UAV-FRAME-SAMPLE"
     digest = hash_bytes(raw_bytes)
@@ -34,6 +35,7 @@ def _create_sample_bundle(tmp_path: Path) -> tuple[Path, Path, str]:
         ),
         priv,
         actor_id="uav-01",
+        timestamp_utc=created_at_utc,
     )
     dag.add_node(n_raw)
 
@@ -50,13 +52,14 @@ def _create_sample_bundle(tmp_path: Path) -> tuple[Path, Path, str]:
         priv,
         actor_id="forensics-01",
         parent_hashes=[n_raw.node_hash],
+        timestamp_utc=created_at_utc,
     )
     dag.add_node(n_audit)
 
     bundle_path = tmp_path / "sample.aproof"
     pubkey_path = tmp_path / "trusted.pem"
     pubkey_path.write_bytes(public_key_to_pem(pub))
-    export_bundle(dag, priv, bundle_path)
+    export_bundle(dag, priv, bundle_path, created_at_utc=created_at_utc)
     return bundle_path, pubkey_path, n_audit.node_hash
 
 
@@ -237,6 +240,78 @@ def test_cli_reports_signer_fingerprint_key_source_and_trust_outcomes(tmp_path: 
     assert "Key Source:       Supplied trusted key (--pubkey)" in proc_mismatch.stdout
     assert "Trust Outcome:    Trusted key mismatch" in proc_mismatch.stdout
     assert "Supplied Key:     sha256:" in proc_mismatch.stdout
+
+
+def test_cli_trust_policy_rotates_signers_without_changing_signature_verdict(tmp_path: Path) -> None:
+    older, older_pem, _ = _create_sample_bundle(tmp_path / "old", created_at_utc="2020-01-01T00:00:00Z")
+    replacement, replacement_pem, _ = _create_sample_bundle(tmp_path / "replacement")
+    old_fp, replacement_fp = (
+        format_key_fingerprint(load_public_key_pem(pem.read_bytes()))
+        for pem in (older_pem, replacement_pem)
+    )
+    policy = tmp_path / "trust.json"
+
+    def write_policy(accepted, revoked):
+        policy.write_text(json.dumps({
+            "schema_version": 1, "accepted_fingerprints": accepted, "revoked_fingerprints": revoked,
+        }), encoding="utf-8")
+
+    def verify(bundle, *args, command=None, json_output=True):
+        proc = subprocess.run(
+            [*(command or [_installed_cli_executable()]), str(bundle), "--trust-policy", str(policy),
+             *args, *(["--json"] if json_output else [])],
+            capture_output=True, text=True, check=False,
+        )
+        return proc.returncode, json.loads(proc.stdout) if json_output else proc.stdout
+
+    write_policy([old_fp, replacement_fp], [])
+    commands = (
+        [_installed_cli_executable()],
+        [str(Path(sys.executable).parent / "aerialproof"), "verify"],
+    )
+    for bundle, command in zip((older, replacement), commands, strict=True):
+        code, report = verify(bundle, command=command)
+        assert code == 0
+        assert report["signer_trust_status"] == "policy_accepted"
+        assert report["checks"]["signer_trust_policy"] == "pass"
+
+    # An authenticated, backdated bundle remains revoked even if the policy
+    # still lists its key as accepted and the caller pins that same key.
+    write_policy([old_fp, replacement_fp], [old_fp])
+    code, report = verify(older, "--pubkey", str(older_pem))
+    assert code == 1 and report["status"] == "UNTRUSTED" and not report["verified"]
+    assert report["signer_trust_status"] == "policy_key_revoked"
+    assert report["bundle_signature_valid"] and report["dag_integrity_valid"] and report["merkle_proofs_valid"]
+    assert report["checks"]["signer_trust_policy"] == "fail"
+    assert report["checks"]["bundle_signature"] == "pass"
+    assert report["failures"][0]["layer"] == "trust"
+    assert old_fp in report["failures"][0]["reason"]
+    assert verify(replacement, "--pubkey", str(replacement_pem))[0] == 0
+    code, human = verify(older, json_output=False)
+    assert code == 1
+    assert "Revoked signing key rejected" in human and "Bundle Signature: PASS" in human
+
+    code, report = verify(replacement, "--pubkey", str(older_pem))
+    assert code == 1 and report["signer_trust_status"] == "trusted_key_mismatch"
+    assert report["trusted_key_fingerprint"] == old_fp
+    assert report["bundle_signature_valid"]
+    write_policy([old_fp], [])
+    code, report = verify(replacement)
+    assert code == 1 and report["signer_trust_status"] == "policy_not_allowlisted"
+    assert report["bundle_signature_valid"]
+    # A malformed explicit policy never falls back to default verification.
+    policy.write_text('{"schema_version": 9}', encoding="utf-8")
+    code, report = verify(replacement)
+    assert code == 1 and report["signer_trust_status"] == "policy_invalid"
+    assert report["checks"]["signer_trust_policy"] == "fail"
+    assert report["checks"]["bundle_signature"] == "not_run"
+
+    no_policy = subprocess.run(
+        [_installed_cli_executable(), str(older), "--pubkey", str(older_pem), "--json"],
+        capture_output=True, text=True, check=False,
+    )
+    assert no_policy.returncode == 0
+    assert "signer_trust_policy" not in json.loads(no_policy.stdout)["checks"]
 
 
 def test_cli_ledger_checkpoint_and_verify_workflows(tmp_path: Path) -> None:

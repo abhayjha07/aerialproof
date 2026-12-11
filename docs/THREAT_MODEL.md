@@ -55,7 +55,33 @@ The signed manifest requires schema_version 2.0. Its entries cover every decompr
 
 The archive profile permits only the specified ASCII names and stored or raw DEFLATE records. Limits are 50 members, 25 MiB per member, 50 MiB total, 100:1 expansion, and 64 KiB central directory. Local headers must match the directory. Encryption, descriptors, ZIP64, extra fields, archive comments, links and path aliases are unsupported.
 
-The optional anchors/sth_anchor.json holds a base64 DER TimeStampResp and SHA-256 imprint of the UTF-8 JCS encoding of the complete latest custody SignedTreeHead (including signature), or the final DAG head for a bundle without custody history. Supply the response via the exporter's timestamp_response callback. Verification uses local OpenSSL ts and cms commands. The native verifier checks granted status, SHA-256 imprint, CMS signature and, with an explicit CA PEM, the TSA purpose and strict X.509 path at generation time and current time. The supported trusted-verification profile uses whole-second GMT generation times. Revocation and historical trust-list changes are outside this policy. The browser checks the signed inventory and reports timestamp presence without authenticating the TSA. Retain the verified timestamp and head separately to detect replacement of local evidence.
+The optional anchors/sth_anchor.json holds a base64 DER TimeStampResp and SHA-256 imprint of the UTF-8 JCS encoding of the complete latest custody SignedTreeHead (including signature), or the final DAG head for a bundle without custody history. Supply the response via the exporter's timestamp_response callback. Verification uses local OpenSSL ts and cms commands. The native verifier checks granted status, SHA-256 imprint, CMS signature and, with an explicit CA PEM, the TSA purpose and strict X.509 path at generation time and current time. The supported trusted-verification profile uses whole-second GMT generation times. The timestamp verifier excludes X.509 certificate revocation and historical CA trust-list tracking. The browser checks the signed inventory and reports timestamp presence without authenticating the TSA. Retain the verified timestamp and head separately to detect replacement of local evidence.
+
+## Offline signer lifecycle policy
+
+The bundle's signed `KeyManifest` binds each authorized public key to validity windows and status. Its existing checks evaluate recorded signing times for the manifest, DAG nodes, and signed tree heads. `successor_key_id` is signed metadata and does not establish trust in the successor. The manifest authority comes from the bundle signer, with an independent PEM pin when supplied. [KeyManifest checks](../engine/crypto/key_manifest.py)
+
+The relying verifier or their security operator maintains a separate UTF-8 JSON policy, distributes it through a trusted channel, and supplies it with `--trust-policy`. Keep that file current and protect it against unauthorized changes and rollback. The verifier reads the supplied file on each invocation and never adopts a bundle-supplied policy. The file is limited to 64 KiB, with at most 256 unique canonical `sha256:<64 lowercase hex digits>` fingerprints in each list. Both lists are required. An empty allowlist accepts no signer. Overlap across the lists is allowed and revocation takes precedence.
+
+```json
+{
+  "schema_version": 1,
+  "accepted_fingerprints": ["sha256:1111111111111111111111111111111111111111111111111111111111111111"],
+  "revoked_fingerprints": []
+}
+```
+
+Use independently authenticated fingerprints in place of the example. During rotation, add the authenticated replacement fingerprint to the allowlist. Revoke the old fingerprint to reject its bundles. The allowlist applies to the bundle signer. Authenticated `KeyManifest` delegations still authorize node signers, and a revoked key used to sign either the bundle or any node causes rejection. An unused manifest entry does not count as a signature. When a PEM is also supplied, it is an additional required pin on the bundle signer.
+
+External revocation is unconditional in version 1. Neither the claimed signing time nor an independently verified RFC 3161 token can create a historical exception. The accepted/revoked decision is a check against the operator's current file. There is no network lookup, distribution service, expiry or freshness guarantee. Browser verification and the upload API do not apply this external policy. [Policy parser](../engine/crypto/trust_policy.py) · [Bundle verifier](../engine/crypto/bundle.py)
+
+With an external policy, a cryptographically valid bundle can report `UNTRUSTED` with passing integrity checks and a distinct trust failure. Malformed policies fail closed as `INVALID` before inspecting the archive. Omitting the policy preserves the existing embedded-key and PEM-pin behavior and leaves older bundle formats subject to the same compatibility rules. [Rotation regression](../tests/test_cli.py) · [Timestamp regression](../tests/test_anchoring.py)
+
+```sh
+.venv/bin/aerialproof-verify evidence.aproof --trust-policy /trusted/signer-policy.json --json
+.venv/bin/aerialproof verify evidence.aproof --trust-policy /trusted/signer-policy.json --pubkey /trusted/signer.pem
+.venv/bin/python -m pytest -q tests/test_cli.py::test_cli_trust_policy_rotates_signers_without_changing_signature_verdict
+```
 
 ## Image provenance
 

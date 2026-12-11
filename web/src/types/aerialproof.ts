@@ -485,6 +485,10 @@ export type SignerTrustStatus =
   | 'signer_identity_unconfirmed'
   | 'signature_failed'
   | 'key_invalid'
+  | 'policy_accepted'
+  | 'policy_not_allowlisted'
+  | 'policy_key_revoked'
+  | 'policy_invalid'
   | 'not_checked'
   | 'unavailable';
 
@@ -498,10 +502,11 @@ export interface BundleVerificationChecks {
   signed_tree_head?: VerificationCheckStatus;
   merkle_proofs?: VerificationCheckStatus;
   timestamp_anchor?: VerificationCheckStatus;
+  signer_trust_policy?: VerificationCheckStatus;
 }
 
 export interface BundleVerificationFailure {
-  layer: 'archive' | 'signature' | 'dag' | 'merkle';
+  layer: 'archive' | 'signature' | 'dag' | 'merkle' | 'trust';
   reason: string;
   node_hash: string | null;
   proof_index: number | null;
@@ -509,7 +514,7 @@ export interface BundleVerificationFailure {
 
 export interface BundleVerificationReport {
   anchor_status?: string;
-  status: 'VERIFIED' | 'TAMPERED' | 'INVALID';
+  status: 'VERIFIED' | 'TAMPERED' | 'INVALID' | 'UNTRUSTED';
   verified: boolean;
   bundle_path: string;
   bundle_id: string | null;

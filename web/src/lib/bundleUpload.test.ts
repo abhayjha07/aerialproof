@@ -423,6 +423,35 @@ describe('safe client-side .aproof verification',()=>{
     expect(explicitEmbedded.signer_trust_label).toBe('Signer identity unconfirmed');
   });
 
+  it('preserves a shared policy rejection and successful integrity checks', () => {
+    const result = mapApiBundleUploadResponse({
+      report: {
+        status: 'UNTRUSTED',
+        verified: false,
+        bundle_path: 'upload.aproof',
+        bundle_id: 'revoked-signer',
+        signer_key_id: 'a'.repeat(64),
+        merkle_root: 'b'.repeat(64),
+        node_count: 1,
+        bundle_signature_valid: true,
+        dag_integrity_valid: true,
+        merkle_proofs_valid: true,
+        signer_key_source: 'embedded',
+        signer_trust_status: 'policy_key_revoked',
+        checks: { bundle_signature: 'pass', signer_trust_policy: 'fail' },
+        failed_node_hashes: [],
+        failed_proof_indices: [],
+        failures: [{ layer: 'trust', reason: 'Revoked signer', node_hash: null, proof_index: null }],
+      },
+      nodes: [],
+    });
+    expect(result.status).toBe('UNTRUSTED');
+    expect(result.verified).toBe(false);
+    expect(result.checks.bundle_signature).toBe('pass');
+    expect(result.checks.signer_trust_policy).toBe('fail');
+    expect(result.signer_trust_label).toBe('Revoked signing key rejected by external policy');
+  });
+
   it('recognizes authenticated multi-actor bundles as UNSUPPORTED_SIGNING_PROFILE while keeping rogue or malformed bundles distinct', async () => {
     const validMultiActor = await buildSignedMultiActorBundle();
     const unsupported = await verifyUploadedBundle(validMultiActor);

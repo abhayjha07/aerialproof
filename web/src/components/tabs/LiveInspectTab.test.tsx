@@ -120,6 +120,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     });
 
     expect(await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait)).toBeTruthy();
+    expect(screen.getByText('Not applied. Use the offline CLI.')).toBeTruthy();
     expect(screen.getByText('absent')).toBeTruthy();
     const nodeCount = demoSnapshot.dag.nodes.length;
     expect(screen.getByText(`${nodeCount}/${nodeCount}`)).toBeTruthy();

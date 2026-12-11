@@ -1,5 +1,6 @@
 """Real offline timestamp fixture. The private test CA exists only in tmp_path."""
 import hashlib
+import json
 import subprocess
 import zipfile
 
@@ -7,6 +8,7 @@ import pytest
 
 from engine.crypto.anchoring import ANCHOR_PATH, UNTRUSTED, encode_anchor, sth_bytes, verify_anchor
 from engine.crypto.bundle import export_bundle, verify_bundle
+from engine.crypto.signing import format_key_fingerprint
 from test_provenance import _build_full_mission_dag
 
 
@@ -50,6 +52,17 @@ def test_offline_timestamp_chain(tmp_path):
     report = verify_bundle(path, tsa_ca=ca_path)
     assert report.verified and report.anchor_status == "VERIFIED_OFFLINE", report.failures
     assert report.checks["timestamp_anchor"] == "pass"
+
+    fingerprint = format_key_fingerprint(head.key_id)
+    policy = tmp_path / "trust.json"
+    policy.write_text(json.dumps({
+        "schema_version": 1, "accepted_fingerprints": [fingerprint],
+        "revoked_fingerprints": [fingerprint],
+    }), encoding="utf-8")
+    revoked = verify_bundle(path, tsa_ca=ca_path, trust_policy_path=policy)
+    assert revoked.status == "UNTRUSTED" and revoked.signer_trust_status == "policy_key_revoked"
+    assert revoked.bundle_signature_valid and revoked.anchor_status == "VERIFIED_OFFLINE"
+    assert not revoked.verified
     wrong_cert = verify_bundle(path, tsa_ca=tmp_path/"tsa.pem")
     assert not wrong_cert.verified and wrong_cert.anchor_status == "invalid"
     assert wrong_cert.checks["timestamp_anchor"] == "fail"

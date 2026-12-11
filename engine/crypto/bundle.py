@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
@@ -43,6 +44,7 @@ from engine.crypto.signing import (
     sign_bytes,
     verify_signature,
 )
+from engine.crypto.trust_policy import SignerTrustPolicy, load_signer_trust_policy
 from engine.provenance.dag import ProvenanceDAG
 from engine.provenance.models import ProvenanceNode
 
@@ -175,6 +177,10 @@ SignerTrustStatus = Literal[
     "signer_identity_unconfirmed",
     "signature_failed",
     "key_invalid",
+    "policy_accepted",
+    "policy_not_allowlisted",
+    "policy_key_revoked",
+    "policy_invalid",
     "not_checked",
     "unavailable",
 ]
@@ -266,7 +272,7 @@ class BundleVerificationFailure(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    layer: Literal["archive", "signature", "dag", "merkle"]
+    layer: Literal["archive", "signature", "dag", "merkle", "trust"]
     reason: str
     node_hash: str | None = None
     proof_index: int | None = None
@@ -277,7 +283,7 @@ class BundleVerificationReport(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    status: Literal["VERIFIED", "TAMPERED", "INVALID"]
+    status: Literal["VERIFIED", "TAMPERED", "INVALID", "UNTRUSTED"]
     verified: bool
     bundle_path: str
     anchor_status: str = ANCHOR_NOT_CHECKED
@@ -303,6 +309,59 @@ class BundleVerificationReport(BaseModel):
     failed_node_hashes: list[str] = Field(default_factory=list)
     failed_proof_indices: list[int] = Field(default_factory=list)
     failures: list[BundleVerificationFailure] = Field(default_factory=list)
+
+
+def _policy_rejection(
+    report: BundleVerificationReport, outcome: SignerTrustStatus, label: str, reason: str,
+) -> BundleVerificationReport:
+    return report.model_copy(update={
+        "status": "UNTRUSTED",
+        "verified": False,
+        "signer_trust_status": outcome,
+        "signer_trust_label": label,
+        "checks": {**report.checks, "signer_trust_policy": "fail"},
+        "failures": [BundleVerificationFailure(layer="trust", reason=reason)],
+    })
+
+
+def _apply_signer_trust_policy(
+    report: BundleVerificationReport,
+    policy: SignerTrustPolicy,
+    signing_key_ids: set[str],
+    trusted_pubkey_path: Path | None,
+) -> BundleVerificationReport:
+    # Only authenticated, actually used signing keys participate in revocation.
+    used_fingerprints = {format_key_fingerprint(key_id) for key_id in signing_key_ids}
+    revoked = sorted(used_fingerprints.intersection(policy.revoked_fingerprints))
+    if revoked:
+        return _policy_rejection(
+            report, "policy_key_revoked", "Revoked signing key rejected by external policy",
+            f"Revoked signing fingerprints: {', '.join(revoked)}",
+        )
+    if report.signer_fingerprint not in policy.accepted_fingerprints:
+        return _policy_rejection(
+            report, "policy_not_allowlisted", "Bundle signer is outside the external allowlist",
+            f"Bundle signer {report.signer_fingerprint} is outside accepted_fingerprints",
+        )
+    if trusted_pubkey_path is not None:
+        try:
+            fingerprint = format_key_fingerprint(load_public_key_pem(trusted_pubkey_path.read_bytes()))
+        except (OSError, ValueError, TypeError, UnsupportedAlgorithm) as exc:
+            return _policy_rejection(
+                report, "key_invalid", "Failed to load supplied trusted key",
+                f"Failed to load trusted public key {trusted_pubkey_path}: {exc}",
+            )
+        report = report.model_copy(update={"trusted_key_fingerprint": fingerprint})
+        if fingerprint != report.signer_fingerprint:
+            return _policy_rejection(
+                report, "trusted_key_mismatch", "Trusted key mismatch",
+                "Bundle signer does not match the separately supplied trusted public key",
+            )
+    return report.model_copy(update={
+        "signer_trust_status": "policy_accepted",
+        "signer_trust_label": "Accepted by external signer trust policy",
+        "checks": {**report.checks, "signer_trust_policy": "pass"},
+    })
 
 
 def _write_deterministic_zip_entry(zf: zipfile.ZipFile, name: str, data: bytes) -> None:
@@ -430,11 +489,34 @@ def verify_bundle(
     bundle_path: Path,
     trusted_pubkey_path: Path | None = None,
     *, tsa_ca: Path | None = None,
+    trust_policy_path: Path | None = None,
 ) -> BundleVerificationReport:
     """Offline tamper-evident integrity verification of an `.aproof` archive."""
     path = Path(bundle_path)
     failures: list[BundleVerificationFailure] = []
     checks = _initial_checks()
+    policy = None
+    if trust_policy_path is not None:
+        try:
+            policy = load_signer_trust_policy(Path(trust_policy_path))
+        except (OSError, ValueError, RecursionError) as exc:
+            checks["signer_trust_policy"] = "fail"
+            return BundleVerificationReport(
+                status="INVALID",
+                verified=False,
+                bundle_path=str(path),
+                signer_key_source="not_checked",
+                signer_trust_status="policy_invalid",
+                signer_trust_label="Invalid external signer trust policy",
+                checks=checks,
+                failures=[BundleVerificationFailure(
+                    layer="trust", reason=f"Cannot load trust policy {trust_policy_path}: {exc}",
+                )],
+            )
+        checks["signer_trust_policy"] = "not_run"
+    # Keep legacy PEM-only behavior. Policy requests check signatures first with
+    # the embedded key, then enforce the external policy and any required pin.
+    signature_pin_path = trusted_pubkey_path if policy is None else None
 
     if not path.is_file():
         checks["archive_safety"] = "fail"
@@ -545,15 +627,15 @@ def verify_bundle(
             )
         )
 
-    if trusted_pubkey_path is not None:
+    if signature_pin_path is not None:
         try:
-            trusted_pub_key = load_public_key_pem(Path(trusted_pubkey_path).read_bytes())
+            trusted_pub_key = load_public_key_pem(Path(signature_pin_path).read_bytes())
             trusted_key_id = compute_key_id(trusted_pub_key)
         except Exception as exc:
             failures.append(
                 BundleVerificationFailure(
                     layer="signature",
-                    reason=f"Failed to load trusted public key {trusted_pubkey_path}: {exc}",
+                    reason=f"Failed to load trusted public key {signature_pin_path}: {exc}",
                 )
             )
             signer_fp, trusted_fp, key_source, trust_status, trust_label = _resolve_signer_trust(
@@ -648,7 +730,7 @@ def verify_bundle(
         embedded_key_id=embedded_key_id,
         trusted_key_id=trusted_key_id,
         manifest_signer_id=manifest.signer_key_id if manifest is not None else None,
-        has_trusted_input=trusted_pubkey_path is not None,
+        has_trusted_input=signature_pin_path is not None,
         bundle_sig_valid=bundle_sig_valid,
     )
 
@@ -1003,7 +1085,7 @@ def verify_bundle(
     else:
         status = "TAMPERED"
 
-    return BundleVerificationReport(
+    report = BundleVerificationReport(
         status=status,
         anchor_status=anchor_status,
         verified=overall_verified,
@@ -1031,3 +1113,9 @@ def verify_bundle(
         failed_proof_indices=failed_proof_indices,
         failures=failures,
     )
+    if policy is not None and report.verified:
+        return _apply_signer_trust_policy(
+            report, policy, {manifest.signer_key_id, *(node.key_id for node in nodes)},
+            Path(trusted_pubkey_path) if trusted_pubkey_path is not None else None,
+        )
+    return report

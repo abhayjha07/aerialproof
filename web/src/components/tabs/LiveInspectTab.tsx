@@ -320,6 +320,9 @@ export function LiveInspectTab({
                 ],
                 ['Key source', formatSignerKeySource(bundle.signer_key_source)],
                 ['Trust outcome', bundle.signer_trust_label],
+                ['External signer policy', bundle.checks.signer_trust_policy
+                  ? formatCheckStatus(bundle.checks.signer_trust_policy)
+                  : 'Not applied. Use the offline CLI.'],
                 ...(bundle.trusted_key_fingerprint
                   ? [['Trusted key fingerprint', bundle.trusted_key_fingerprint] as [string, string]]
                   : []),
@@ -502,12 +505,16 @@ function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedbac
 function trustStatusBadgeClass(status: SignerTrustStatus): string {
   switch (status) {
     case 'trusted_key_matched':
+    case 'policy_accepted':
       return 'border-[#18C29C]/40 bg-[#18C29C]/10 text-[#18C29C]';
     case 'signer_identity_unconfirmed':
       return 'border-[#E6A74B]/40 bg-[#E6A74B]/10 text-[#E6A74B]';
     case 'trusted_key_mismatch':
     case 'signature_failed':
     case 'key_invalid':
+    case 'policy_not_allowlisted':
+    case 'policy_key_revoked':
+    case 'policy_invalid':
       return 'border-[#E35D5B]/40 bg-[#E35D5B]/10 text-[#E35D5B]';
     case 'not_checked':
     case 'unavailable':

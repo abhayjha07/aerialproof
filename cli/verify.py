@@ -13,6 +13,11 @@ def build_parser() -> argparse.ArgumentParser:
         prog="aerialproof-verify",
         description="Offline tamper-evident evidence integrity forensic verifier for AerialProof (.aproof) evidence bundles.",
     )
+    configure_verify_parser(parser)
+    return parser
+
+
+def configure_verify_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "bundle",
         type=Path,
@@ -31,7 +36,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output the structured verification report as JSON.",
     )
     parser.add_argument("--tsa-ca", type=Path, help="Trusted timestamp CA PEM for offline verification")
-    return parser
+    parser.add_argument(
+        "--trust-policy",
+        type=Path,
+        help="Verifier-supplied JSON allowlist and revocation policy; runs offline.",
+    )
 
 
 def _format_check_state(report: BundleVerificationReport, key: str, legacy_valid: bool) -> str:
@@ -87,6 +96,8 @@ def format_report_text(report: BundleVerificationReport) -> str:
     ]
     if report.trusted_key_fingerprint is not None:
         lines.append(f"Supplied Key:     {report.trusted_key_fingerprint}")
+    if "signer_trust_policy" in report.checks:
+        lines.append(f"Signer Policy:    {_format_check_state(report, 'signer_trust_policy', False)}")
     lines.extend([
         f"Merkle Root:      {report.merkle_root or 'N/A'}",
         f"Archive Safety:   {_format_check_state(report, 'archive_safety', report.status != 'INVALID')}",
@@ -116,11 +127,15 @@ def format_report_text(report: BundleVerificationReport) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entrypoint returning exit code 0 on VERIFIED, 1 on TAMPERED or INVALID."""
+    """CLI entrypoint returning exit code 0 only when verification succeeds."""
     parser = build_parser()
-    args = parser.parse_args(list(argv) if argv is not None else None)
+    return run_verify_args(parser.parse_args(list(argv) if argv is not None else None))
 
-    report = verify_bundle(args.bundle, trusted_pubkey_path=args.pubkey, tsa_ca=args.tsa_ca)
+
+def run_verify_args(args: argparse.Namespace) -> int:
+    report = verify_bundle(
+        args.bundle, trusted_pubkey_path=args.pubkey, tsa_ca=args.tsa_ca, trust_policy_path=args.trust_policy,
+    )
     if args.json_output:
         print(report.model_dump_json(indent=2))
     else:
