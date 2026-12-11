@@ -65,6 +65,8 @@ This verification establishes trust only to the configured ephemeral CA and conf
 
 ## AP-15 container verification
 
+On December 11, 2026, the clean `main` checkout at `a9c8edde617111123087d03c68dd2cfcaa18b8f8` was checked on macOS 27.2.1 arm64. `command -v docker` found no client and `docker version` exited 127. No socket was found at `/var/run/docker.sock` or the checked Docker Desktop, Colima, and OrbStack paths. Neither `DOCKER_HOST` nor `DOCKER_CONTEXT` was set. No image was built or started. Container UID, OpenSSL, health, sample verification, both RFC 3161 CLI outcomes, and API use of `AERIALPROOF_TSA_CA` remain unverified. The shortest rerun is to use an existing Docker-enabled host, confirm that `docker version` shows both client and server, then run the [README smoke checks](../README.md#local-container-smoke-checks) from the checkout.
+
 On December 10, 2026, the host was macOS 27.2.1 on arm64. `command -v docker` found no executable. Both `docker version` and `docker context show` returned `zsh:1: command not found: docker`. The usual local Docker install paths and daemon sockets were absent, so daemon availability could not be verified.
 
 The pending build tag is `aerialproof:local`, using the [Dockerfile's](../Dockerfile) `python:3.11-slim-trixie` base. No image or container platform was observed. The build, default UID, container OpenSSL and health checks, shipped bundle verification, and RFC 3161 CLI and API checks all remain open. The [local container commands](../README.md#local-container-smoke-checks) cover the documented build, pinned-key sample verification, offline timestamp verification with and without the test CA, and the API upload using `AERIALPROOF_TSA_CA`.
@@ -72,6 +74,10 @@ The pending build tag is `aerialproof:local`, using the [Dockerfile's](../Docker
 The README fixture preparation command ran on the host and produced exactly `anchored.aproof`, `public_key.pem`, and `ca.pem`. The host command `.venv/bin/python -B -m scripts.check_release_artifacts` passed. It verified the shipped demo with its key and matched the Pyodide archive digest and 53 engine files.
 
 ## CI verification record
+
+On December 11, 2026, the clean `main` checkout at `a9c8edde617111123087d03c68dd2cfcaa18b8f8` had no Git remotes or remote-tracking refs. GitHub's public commit search for that SHA returned zero matches. There was no known run URL or repository slug to use for log access. A private or unindexed run remains possible. [GitHub commit query](https://api.github.com/search/commits?q=a9c8edde617111123087d03c68dd2cfcaa18b8f8)
+
+No configured Linux runner or local VM was available. On the macOS host, `unshare --net true` exited 127 because `unshare` was unavailable. Both the outer command and inner shell body of each of the three current workflow wrappers passed `bash -n`. Linux dependency setup, outbound isolation, both Python entries (3.11 and 3.14), both Node entries (22.0.0 and 26), and the Python 3.11 shipped-artifact job remain unverified. The workflow, Dockerfile, and Python constraints matched the earlier `34e5728` checkout, whose macOS results are retained below. No new runtime versions or job logs were observed.
 
 On December 10, 2026, the clean checkout was at `34e5728df4290d1063509a199b747a1afbede5d9` on `main`. `git remote -v` returned no remotes. GitHub's public repository-name and exact commit searches both returned zero matches. The repository's hosted location and run URL remain unknown. A private or unindexed run could still exist. No GitHub state was changed.
 
@@ -81,7 +87,7 @@ With the repository slug and read access, query the exact commit and then inspec
 
 ```sh
 gh run list --repo OWNER/REPO --workflow ci.yml \
-  --commit 34e5728df4290d1063509a199b747a1afbede5d9 \
+  --commit a9c8edde617111123087d03c68dd2cfcaa18b8f8 \
   --json databaseId,url,headSha,status,conclusion
 gh run view RUN_ID --repo OWNER/REPO --json headSha,url,jobs
 gh run view RUN_ID --repo OWNER/REPO --log
