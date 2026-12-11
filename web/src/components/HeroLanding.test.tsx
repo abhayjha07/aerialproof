@@ -12,6 +12,12 @@ it('keeps the preview interactive and opens the existing workflows only on actio
   const compare = screen.getByRole('slider', { name: 'Original / ELA comparison' });
   fireEvent.change(compare, { target: { value: '73' } });
   expect(compare.getAttribute('aria-valuetext')).toBe('73% original, 27% ELA');
+  fireEvent.change(compare, { target: { value: '0' } });
+  expect(screen.queryByText('Original', { exact: true })).toBeNull();
+  expect(screen.getByText('ELA', { exact: true })).toBeTruthy();
+  fireEvent.change(compare, { target: { value: '100' } });
+  expect(screen.getByText('Original', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('ELA', { exact: true })).toBeNull();
   expect(screen.getByText('Recorded sample preview')).toBeTruthy();
   expect(open).not.toHaveBeenCalled();
   expect(explore).not.toHaveBeenCalled();

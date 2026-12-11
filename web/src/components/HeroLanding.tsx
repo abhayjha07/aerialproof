@@ -27,8 +27,8 @@ function PreviewComparison() {
         <img src={previewPath + 'preview-rgb.webp'} alt="Sample aerial JPEG before applying the ELA overlay" width={640} height={480} loading="lazy" />
         <img src={previewPath + 'preview-ela.webp'} alt="" width={640} height={480} loading="lazy" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
         <span className="landing-compare-divider" style={{ left: `${split}%` }} aria-hidden="true" />
-        <span className="landing-compare-label">Original</span>
-        <span className="landing-compare-label">ELA</span>
+        {split >= 25 && <span className="landing-compare-label">Original</span>}
+        {split <= 75 && <span className="landing-compare-label landing-compare-label-ela">ELA</span>}
       </div>
       <label className="landing-range">
         <span>Original / ELA comparison</span>
@@ -102,6 +102,9 @@ export function HeroLanding({ onOpenUpload, onExploreMission }: {
               <a className="landing-text-link" href="#sample-mission" onClick={event => { event.preventDefault(); onExploreMission(); }}>
                 Explore a sample mission <ArrowRight size={16} aria-hidden="true" />
               </a>
+              <div className="landing-scroll">
+                <a href="#workflow"><span><ArrowDown size={15} aria-hidden="true" /></span> Follow the evidence workflow</a>
+              </div>
             </div>
             <figure className="landing-hero-photo">
               <div className="landing-hero-frame">
@@ -116,9 +119,6 @@ export function HeroLanding({ onOpenUpload, onExploreMission }: {
                 <span><a href="https://commons.wikimedia.org/wiki/File:Aerial_View_of_Interchange_Between_Ontario_Highways_401,_403,_and_410.jpg">Coolcaesar</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cropped</span>
               </figcaption>
             </figure>
-          </div>
-          <div className="landing-shell landing-scroll">
-            <a href="#workflow"><span><ArrowDown size={15} aria-hidden="true" /></span> Follow the evidence workflow</a>
           </div>
         </section>
 

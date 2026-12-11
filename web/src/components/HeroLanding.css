@@ -25,18 +25,19 @@
   pointer-events: none;
   inset: -22% -16% -12% -15%;
   background:
-    radial-gradient(ellipse at 77% 41%, #523aab73 0%, transparent 46%),
-    radial-gradient(ellipse at 60% 55%, #126e9e66 0%, transparent 46%);
-  animation: landing-aurora 17s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 77% 41%, #523aab73 0%, transparent 44%),
+    radial-gradient(ellipse at 66% 56%, #126e9e5c 0%, transparent 43%);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 59%);
+  animation: landing-aurora 22s ease-in-out infinite alternate;
   animation-play-state: paused;
 }
 .landing-hero {
-  min-height: clamp(520px, 77svh, 750px);
+  min-height: clamp(510px, 73svh, 720px);
   display: grid;
   grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5.5rem);
-  padding-block: 3.5rem 2rem;
+  padding-block: 2.65rem;
 }
 .landing-hero-copy { position: relative; }
 .landing-hero h1 { max-width: 13ch; font-size: clamp(2.65rem, 5.35vw, 5.3rem); line-height: .99; font-weight: 700; letter-spacing: -.062em; }
@@ -53,23 +54,24 @@
 .landing-text-link svg, .landing-button svg { flex: none; }
 
 .landing-hero-photo { min-width: 0; border: 1px solid #a3bfe348; border-radius: 1rem; overflow: hidden; background: #101827; box-shadow: 0 1.4rem 4.5rem #050a1570; }
-.landing-hero-frame { position: relative; aspect-ratio: 1.30; overflow: hidden; background: #151f33; }
+.landing-hero-frame { position: relative; aspect-ratio: 1.42; overflow: hidden; background: #151f33; }
 .landing-hero-frame img {
   width: 100%; height: 100%; object-fit: cover;
-  animation: landing-photo 19s ease-in-out infinite alternate; animation-play-state: paused;
+  animation: landing-photo 23s ease-in-out infinite alternate; animation-play-state: paused;
 }
 .landing-opening[data-motion="playing"] :is(.landing-glow, .landing-hero-frame img) { animation-play-state: running; }
 .landing-motion-control { position: absolute; bottom: .75rem; right: .75rem; display: grid; place-items: center; width: 44px; height: 44px; background: #0b1223e8; border: 1px solid #b8cde281; border-radius: 50%; }
 .landing-hero-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .72rem .9rem; color: var(--landing-muted); font-size: .75rem; }
 .landing-hero-photo a { text-decoration: underline; text-underline-offset: .15rem; }
-.landing-scroll { padding-bottom: 1.15rem; }
-.landing-scroll a { display: inline-flex; align-items: center; gap: .6rem; font-size: .84rem; color: var(--landing-blue); min-height: 44px; }
+.landing-scroll { width: fit-content; margin-top: .4rem; }
+.landing-scroll a { display: inline-flex; align-items: center; gap: .6rem; font-size: .84rem; font-weight: 500; color: var(--landing-muted); min-height: 44px; }
 .landing-scroll span { display: grid; place-items: center; height: 30px; width: 30px; border-radius: 50%; border: 1px solid var(--landing-line); }
+.landing-scroll a:hover { color: var(--landing-blue); }
 .landing-scroll a:hover span { background: #233550; }
-@keyframes landing-photo { from { transform: scale(1.025) translate(-.45%, .25%); } to { transform: scale(1.115) translate(2%, -1.55%); } }
-@keyframes landing-aurora { from { transform: translate(-2%, 1%) scale(.96); opacity: .70; } to { transform: translate(3%, -4%) scale(1.10); opacity: 1; } }
+@keyframes landing-photo { from { transform: scale(1.02) translate(-.4%, .25%); } to { transform: scale(1.075) translate(1.15%, -.85%); } }
+@keyframes landing-aurora { from { transform: translate(-1%, 1%) scale(.98); opacity: .76; } to { transform: translate(2%, -2%) scale(1.06); opacity: 1; } }
 
-.landing-story { padding-top: clamp(2.4rem, 6vw, 5rem); }
+.landing-story { padding-top: clamp(2rem, 4vw, 3.75rem); }
 .landing-story-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .7rem 1.5rem; margin-bottom: 1.5rem; }
 .landing-story-heading h2, .landing-showcase h2 { font-size: clamp(1.9rem, 3.5vw, 3.12rem); font-weight: 700; line-height: 1.08; letter-spacing: -.045em; }
 .landing-story-heading nav { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -100,7 +102,7 @@
 .landing-compare-stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .landing-compare-divider { position: absolute; inset-block: 0; width: 2px; background: #eef6ff; box-shadow: 0 0 5px #010509; }
 .landing-compare-label { position: absolute; top: .55rem; left: .55rem; padding: .22rem .45rem; border-radius: .25rem; background: #0a1225e8; font-size: .74rem; }
-.landing-compare-label:last-child { left: auto; right: .55rem; }
+.landing-compare-label-ela { left: auto; right: .55rem; }
 .landing-range { width: min(100%, 475px); margin: .6rem auto 0; display: grid; font-size: .83rem; color: #e3effb; }
 .landing-range input { width: 100%; height: 2rem; accent-color: #83daff; cursor: ew-resize; }
 .landing-compare figcaption { width: min(100%, 475px); margin-inline: auto; color: var(--landing-muted); font-size: .74rem; }
@@ -141,16 +143,15 @@
   .landing-gallery a:is(:hover,:focus-visible) img { filter: grayscale(0); }
 }
 @media (min-width: 900px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
-  .landing-scene::after { content: ""; display: block; height: clamp(4.5rem, 13vh, 7.5rem); }
-  .landing-scene-card { position: sticky; top: clamp(1rem, 5vh, 3rem); }
+  .landing-scene::after { content: ""; display: block; height: clamp(2.5rem, 7vh, 4.25rem); }
+  .landing-scene-card { position: sticky; top: clamp(1rem, 4vh, 2.5rem); }
 }
 @media (max-width: 899px) {
   .landing-shell { width: min(690px, calc(100% - 2.5rem)); }
   .landing-hero, .landing-scene-card { grid-template-columns: minmax(0,1fr); }
-  .landing-hero { min-height: auto; gap: 1.4rem; padding-block: 2rem 1rem; }
-  .landing-glow { inset: 20% -28% -15% 8%; }
+  .landing-hero { min-height: auto; gap: 1.1rem; padding-block: 2rem 1.25rem; }
+  .landing-glow { inset: 20% -28% -15% 5%; mask-image: none; }
   .landing-hero h1 { max-width: 16ch; }
-  .landing-scroll { padding-bottom: .45rem; }
 }
 @media (max-width: 520px) {
   .landing-shell { width: calc(100% - 2rem); }
