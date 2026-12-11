@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "dataset": "USDA NAIP AP-19 subject chips",
+  "version": "naip-ap19.v1 (2024–2025 acquisitions, frozen 2026-12-11)",
+  "source": "https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery",
+  "license": "Public domain. https://www.fpacbc.usda.gov/geospatial-services/customer-services",
+  "attribution": "USDA National Agriculture Imagery Program (NAIP), USDA FPAC Business Center Geospatial Enterprise Operations.",
+  "samples": [
+    {
+      "path": "century-harbor-ca.png",
+      "sha256": "4e4d518c7a8e6b27a91db1bdfbffc6ad07370bcafb51a75de62ae85660a29814",
+      "label": "Road-non-flooded",
+      "split": "evaluation",
+      "group": "naip-scene/century-harbor-ca",
+      "group_evidence": "Century Boulevard near Interstate 110, Los Angeles, California. USDA NAIP tile m_3311806_se_11_060_20240506 dated 2024-05-06; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "A marked public roadway occupies most of the crop. No visible inundation."
+    },
+    {
+      "path": "dan-ryan-il.png",
+      "sha256": "136c9af0d201618a62e38bd48f77a26e032efe2d86191cfcf848a2e13a3b092f",
+      "label": "Road-non-flooded",
+      "split": "evaluation",
+      "group": "naip-scene/dan-ryan-il",
+      "group_evidence": "Dan Ryan Expressway, Chicago, Illinois. USDA NAIP tile m_4108711_ne_16_060_20250803 dated 2025-08-03; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Marked expressway lanes and vehicles dominate the crop. No visible inundation."
+    },
+    {
+      "path": "lake-champlain-ny.png",
+      "sha256": "798615c7b766209a7d87a0f81b1894e6c5afab81f374e643c1504d1f97cc7aef",
+      "label": "Water",
+      "split": "evaluation",
+      "group": "naip-scene/lake-champlain-ny",
+      "group_evidence": "Lake Champlain, New York. USDA NAIP tile m_4407338_nw_18_060_20240702 dated 2024-07-02; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "path": "lake-mendota-wi.png",
+      "sha256": "1f0134770d9a63dd7583a5c031dbf714a04fbc16f051df4af28d4c657c385200",
+      "label": "Water",
+      "split": "evaluation",
+      "group": "naip-scene/lake-mendota-wi",
+      "group_evidence": "Lake Mendota, Wisconsin. USDA NAIP tile m_4308961_ne_16_060_20241009 dated 2024-10-09; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "path": "lake-tahoe-ca.png",
+      "sha256": "a36aae3847366535e701aa06f3aaa8c50d72f759687f38be1bc9c118f0d913e9",
+      "label": "Water",
+      "split": "evaluation",
+      "group": "naip-scene/lake-tahoe-ca",
+      "group_evidence": "Lake Tahoe, California. USDA NAIP tile m_3912064_nw_10_060_20240812 dated 2024-08-12; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "path": "mass-pike-ma.png",
+      "sha256": "bdad642e1388a020dc9ef3a1ec728ccce2859481715cad258b2fe0ecfecba0f9",
+      "label": "Road-non-flooded",
+      "split": "evaluation",
+      "group": "naip-scene/mass-pike-ma",
+      "group_evidence": "Massachusetts Turnpike, Boston, Massachusetts. USDA NAIP tile m_4207148_nw_19_060_20250802 dated 2025-08-02; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Marked turnpike lanes and vehicles dominate the crop. No visible inundation."
+    },
+    {
+      "path": "moda-center-or.png",
+      "sha256": "6061636210ebaa650c27fb35ba6c5c5e4eb5d04a463be3961fb04690ecba6746",
+      "label": "Building-non-flooded",
+      "split": "evaluation",
+      "group": "naip-scene/moda-center-or",
+      "group_evidence": "Moda Center, Portland, Oregon. USDA NAIP tile m_4512227_se_10_060_20240708 dated 2024-07-08; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Arena roof dominates the crop, with its edge visible. No visible inundation."
+    },
+    {
+      "path": "national-mall-dc.png",
+      "sha256": "218efbe6c262160a6f768a81e4a802c88520daf2a28f65e1e34fd1045acd8d14",
+      "label": "Grass",
+      "split": "evaluation",
+      "group": "naip-scene/national-mall-dc",
+      "group_evidence": "National Mall, Washington, DC. USDA NAIP tile m_3807708_se_18_030_20250826 dated 2025-08-26; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "The crop is within a central lawn panel. Site evidence: https://home.nps.gov/nama/learn/nature/mall-turf.htm"
+    },
+    {
+      "path": "polo-field-ca.png",
+      "sha256": "511ddc6905e0a90602ea9a1261b2f19aead08ae684eeec5cf311ed98981b97fe",
+      "label": "Grass",
+      "split": "evaluation",
+      "group": "naip-scene/polo-field-ca",
+      "group_evidence": "Golden Gate Park Polo Field, San Francisco, California. USDA NAIP tile m_3712213_sw_10_060_20240529 dated 2024-05-29; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "The crop lies on the grassy playing surface, away from the track and most of the adjacent temporary covering. Site evidence: https://recpark.sf.gov/Facilities/Facility/Details/Polo-Field-419"
+    },
+    {
+      "path": "ppg-arena-pa.png",
+      "sha256": "0d64286980eff55246ea4b0cf633fe6ebacad640bf06a5b1250c35b6f770f74a",
+      "label": "Building-non-flooded",
+      "split": "evaluation",
+      "group": "naip-scene/ppg-arena-pa",
+      "group_evidence": "PPG Paints Arena, Pittsburgh, Pennsylvania. USDA NAIP tile m_4007933_NW_18_60_20240530 dated 2024-05-30; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Bright arena roof and its edge dominate the crop. No visible inundation."
+    },
+    {
+      "path": "sheep-meadow-ny.png",
+      "sha256": "399b8929d6ebcc5eacd1be4110fc4e0b4dadd1393a70de4112db4c5e2bc76896",
+      "label": "Grass",
+      "split": "evaluation",
+      "group": "naip-scene/sheep-meadow-ny",
+      "group_evidence": "Sheep Meadow, New York City, New York. USDA NAIP tile m_4007309_sw_18_060_20240913 dated 2024-09-13; one crop from this distinct scene and parent tile. See naip-ap19.v1.sources.json for catalog query and crop.",
+      "label_evidence": "Mowed lawn dominates the crop. Site evidence: https://www.centralparknyc.org/locations/sheep-meadow"
+    }
+  ],
+  "exclusions": {
+    "No visible catalog raster with a quarter-quadrangle ID at the query center": 2,
+    "Vegetated roof is visually ambiguous between buildings and grass": 1,
+    "Reservoir falls outside this cohort’s natural-lake Water mapping": 1
+  }
+}

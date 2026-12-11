@@ -1,0 +1,403 @@
+{
+  "protocol_version": "ap19.holdout.v1",
+  "status": "scored",
+  "approval_sha256": "f0f9479ac974e4c1ac79909826fc47a896864171f89db1bd7a7b41fe32548efd",
+  "holdout_manifest_sha256": "cd2bafc1e575471dbb274317b85e156b521b108a870f7f7fb2c2998c829ddaa2",
+  "frozen_config_sha256": "f3dd21aaa2e9487deb9d3815272a762236962bdc5c7d6c8e2643b4d5cdafd7bc",
+  "model_sha256": "f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69",
+  "preprocessing_sha256": "9ad738fd793a191347f5ff99bb5a13d17aaf88e27ac83aadc26f01a0109bf468",
+  "development_manifest_sha256": "5e97dc32201e3585bc0437c69bed6b009e9308c455e01c692a2305b9ccadbb4c",
+  "policy_digest": "b6977315097c1344a2978d23aa49a5728e77a8ba9777c3c7de4025dbbb6a9922",
+  "dataset": {
+    "schema_version": 1,
+    "dataset": "USDA NAIP AP-19 subject chips",
+    "version": "naip-ap19.v1 (2024\u20132025 acquisitions, frozen 2026-12-11)",
+    "source": "https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery",
+    "license": "Public domain. https://www.fpacbc.usda.gov/geospatial-services/customer-services",
+    "attribution": "USDA National Agriculture Imagery Program (NAIP), USDA FPAC Business Center Geospatial Enterprise Operations."
+  },
+  "model_provenance": "Exact release-seed replay from the repository development JPEGs only, verified against the pinned signed registration and shipped preprocessing digest. No calibration inputs.",
+  "classes": [
+    "Building-non-flooded",
+    "Grass",
+    "Road-non-flooded",
+    "Water"
+  ],
+  "preprocessing": {
+    "input_name": "images",
+    "target_width": 64,
+    "target_height": 64,
+    "channel_order": "RGB",
+    "mean": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "interpolation": "bilinear",
+    "scale_factor": 0.00392156862745098,
+    "layout": "NCHW"
+  },
+  "policy": {
+    "applied_to_scores": false,
+    "configuration": {
+      "policy_version": "1.1.0",
+      "policy_name": "aerialproof-tamper-evident-default",
+      "audit_status_notice": "Software Assurance Audit Status Only \u2014 NOT an operational intelligence certification or flight safety clearance.",
+      "thresholds": {
+        "ela_ratio_review": 4.0,
+        "srm_ratio_review": 6.0,
+        "srm_kurtosis_review": 12.0,
+        "ood_review_score": 2.5,
+        "ood_hard_score": 12.0,
+        "psi_shift_review": 0.25,
+        "blur_p90_laplacian_min": 50.0,
+        "max_exposure_clip_fraction": 0.25,
+        "min_luminance_entropy_bits": 2.0,
+        "max_horiz_speed_mps": 35.0,
+        "max_vert_speed_mps": 15.0,
+        "max_jump_meters": 2500.0,
+        "label_quality_review_min": 0.35,
+        "contributor_quarantine_threshold": 0.35,
+        "canary_tolerance": 0.0001,
+        "ece_review_max": 0.1,
+        "stability_review_min": 0.7,
+        "patch_flip_rate_review": 0.35,
+        "target_hijack_review": 0.75,
+        "spectral_outlier_review": 4.0,
+        "triage_weight_entropy": 0.2,
+        "triage_weight_ood": 0.3,
+        "triage_weight_forensic": 0.3,
+        "triage_weight_contributor": 0.2
+      },
+      "hard_gates": [
+        "HG_CONTAINER_DECODE_FAILURE",
+        "HG_TRAILING_EOI_PAYLOAD",
+        "HG_KINEMATIC_VIOLATION",
+        "HG_SEVERE_OOD_OUTLIER",
+        "HG_MODEL_IDENTITY_DRIFT",
+        "HG_CANARY_DIVERGENCE",
+        "HG_BUNDLE_TAMPERED",
+        "HG_DAG_VERIFICATION_FAILED",
+        "HG_LEDGER_CHAIN_BROKEN"
+      ],
+      "review_gates": [
+        "RG_JPEG_DQT_ANOMALY",
+        "RG_ELA_SPLICE_RESIDUAL",
+        "RG_NEAR_DUPLICATE_CLUSTER",
+        "RG_OOD_BORDERLINE",
+        "RG_DATASET_SHIFT",
+        "RG_METADATA_DIMENSION_MISMATCH",
+        "RG_VERTICAL_SPEED_ANOMALY",
+        "RG_LABEL_FLIP_SUSPECTED",
+        "RG_CONTRIBUTOR_QUARANTINED",
+        "RG_GLOBAL_BLUR",
+        "RG_EXPOSURE_CLIPPING",
+        "RG_LOW_LUMINANCE_ENTROPY",
+        "RG_PREPROCESS_SPEC_DRIFT",
+        "RG_POOR_CALIBRATION_ECE",
+        "RG_PERTURBATION_INSTABILITY",
+        "RG_SENSITIVITY_PROBE_FLAGGED"
+      ],
+      "known_limitations": [
+        "SRM residuals are advisory visual diagnostics. They do not contribute to the default policy decision or forensic triage score.",
+        "No hardware root-of-trust or camera TEE attestation is performed; signatures begin at software ingestion.",
+        "The system cannot defeat a malicious insider holding the active Ed25519 signing key at ingestion.",
+        "The system does not reliably detect diffusion or GAN generative inpainting.",
+        "Patch-sensitivity and spectral probes are heuristics and do NOT formally prove that a model is benign or backdoor-free.",
+        "A local SQLite custody ledger alone cannot detect tail truncation or full-chain rewrite by a key holder without external timestamp anchoring; independent retention of trusted checkpoints is required.",
+        "Cryptographic custody and container checks cannot detect physical staging, optical spoofing, or falsification occurring prior to digital sensor capture.",
+        "Policy output is a software evidence assurance status and does NOT certify tactical accuracy, mission safety, or operational intelligence readiness.",
+        "Statistical OOD and distribution-shift gates assume reference samples represent valid mission operating domains."
+      ]
+    }
+  },
+  "counts": {
+    "train": {
+      "images": 11,
+      "groups": 1,
+      "by_group": {
+        "aerialproof-curated-demo": {
+          "images": 11,
+          "by_class": {
+            "Building-non-flooded": 3,
+            "Grass": 3,
+            "Road-non-flooded": 2,
+            "Water": 3
+          }
+        }
+      },
+      "by_class": {
+        "Building-non-flooded": {
+          "images": 3,
+          "groups": 1
+        },
+        "Grass": {
+          "images": 3,
+          "groups": 1
+        },
+        "Road-non-flooded": {
+          "images": 2,
+          "groups": 1
+        },
+        "Water": {
+          "images": 3,
+          "groups": 1
+        }
+      }
+    },
+    "calibration": {
+      "images": 0,
+      "groups": 0,
+      "by_group": {},
+      "by_class": {
+        "Building-non-flooded": {
+          "images": 0,
+          "groups": 0
+        },
+        "Grass": {
+          "images": 0,
+          "groups": 0
+        },
+        "Road-non-flooded": {
+          "images": 0,
+          "groups": 0
+        },
+        "Water": {
+          "images": 0,
+          "groups": 0
+        }
+      }
+    },
+    "evaluation": {
+      "images": 11,
+      "groups": 11,
+      "by_group": {
+        "naip-scene/century-harbor-ca": {
+          "images": 1,
+          "by_class": {
+            "Road-non-flooded": 1
+          }
+        },
+        "naip-scene/dan-ryan-il": {
+          "images": 1,
+          "by_class": {
+            "Road-non-flooded": 1
+          }
+        },
+        "naip-scene/lake-champlain-ny": {
+          "images": 1,
+          "by_class": {
+            "Water": 1
+          }
+        },
+        "naip-scene/lake-mendota-wi": {
+          "images": 1,
+          "by_class": {
+            "Water": 1
+          }
+        },
+        "naip-scene/lake-tahoe-ca": {
+          "images": 1,
+          "by_class": {
+            "Water": 1
+          }
+        },
+        "naip-scene/mass-pike-ma": {
+          "images": 1,
+          "by_class": {
+            "Road-non-flooded": 1
+          }
+        },
+        "naip-scene/moda-center-or": {
+          "images": 1,
+          "by_class": {
+            "Building-non-flooded": 1
+          }
+        },
+        "naip-scene/national-mall-dc": {
+          "images": 1,
+          "by_class": {
+            "Grass": 1
+          }
+        },
+        "naip-scene/polo-field-ca": {
+          "images": 1,
+          "by_class": {
+            "Grass": 1
+          }
+        },
+        "naip-scene/ppg-arena-pa": {
+          "images": 1,
+          "by_class": {
+            "Building-non-flooded": 1
+          }
+        },
+        "naip-scene/sheep-meadow-ny": {
+          "images": 1,
+          "by_class": {
+            "Grass": 1
+          }
+        }
+      },
+      "by_class": {
+        "Building-non-flooded": {
+          "images": 2,
+          "groups": 2
+        },
+        "Grass": {
+          "images": 3,
+          "groups": 3
+        },
+        "Road-non-flooded": {
+          "images": 3,
+          "groups": 3
+        },
+        "Water": {
+          "images": 3,
+          "groups": 3
+        }
+      }
+    }
+  },
+  "exclusions": {
+    "No visible catalog raster with a quarter-quadrangle ID at the query center": 2,
+    "Vegetated roof is visually ambiguous between buildings and grass": 1,
+    "Reservoir falls outside this cohort\u2019s natural-lake Water mapping": 1
+  },
+  "overlap": {
+    "development_images_checked": 11,
+    "exact_and_perceptual_matches": [],
+    "phash_review_distance": 6,
+    "scope": "Candidate inputs and the frozen producer-supplied development inventory",
+    "limits": "File hashes and pHash can miss crops, changed viewpoints and some re-encodings. Group identities, label evidence and inventory completeness rely on the supplied provenance."
+  },
+  "metrics": {
+    "interpretation": "Descriptive image-level classification on the supplied cohort",
+    "decision_rule": "Argmax in frozen class order using CPU inference. No calibration or thresholds applied.",
+    "overall": {
+      "correct": 6,
+      "images": 11,
+      "accuracy": 0.5454545454545454
+    },
+    "by_class": {
+      "Building-non-flooded": {
+        "correct": 2,
+        "images": 2,
+        "accuracy": 1.0
+      },
+      "Grass": {
+        "correct": 0,
+        "images": 3,
+        "accuracy": 0.0
+      },
+      "Road-non-flooded": {
+        "correct": 2,
+        "images": 3,
+        "accuracy": 0.6666666666666666
+      },
+      "Water": {
+        "correct": 2,
+        "images": 3,
+        "accuracy": 0.6666666666666666
+      }
+    },
+    "by_group": {
+      "naip-scene/century-harbor-ca": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/dan-ryan-il": {
+        "correct": 0,
+        "images": 1,
+        "accuracy": 0.0
+      },
+      "naip-scene/lake-champlain-ny": {
+        "correct": 0,
+        "images": 1,
+        "accuracy": 0.0
+      },
+      "naip-scene/lake-mendota-wi": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/lake-tahoe-ca": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/mass-pike-ma": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/moda-center-or": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/national-mall-dc": {
+        "correct": 0,
+        "images": 1,
+        "accuracy": 0.0
+      },
+      "naip-scene/polo-field-ca": {
+        "correct": 0,
+        "images": 1,
+        "accuracy": 0.0
+      },
+      "naip-scene/ppg-arena-pa": {
+        "correct": 1,
+        "images": 1,
+        "accuracy": 1.0
+      },
+      "naip-scene/sheep-meadow-ny": {
+        "correct": 0,
+        "images": 1,
+        "accuracy": 0.0
+      }
+    },
+    "confusion": {
+      "Building-non-flooded": {
+        "Building-non-flooded": 2,
+        "Grass": 0,
+        "Road-non-flooded": 0,
+        "Water": 0
+      },
+      "Grass": {
+        "Building-non-flooded": 0,
+        "Grass": 0,
+        "Road-non-flooded": 0,
+        "Water": 3
+      },
+      "Road-non-flooded": {
+        "Building-non-flooded": 1,
+        "Grass": 0,
+        "Road-non-flooded": 2,
+        "Water": 0
+      },
+      "Water": {
+        "Building-non-flooded": 0,
+        "Grass": 1,
+        "Road-non-flooded": 0,
+        "Water": 2
+      }
+    },
+    "uncertainty": {
+      "available": false,
+      "reason": "The manifest does not specify a validated sampling design across independent groups."
+    },
+    "calibration_metrics": null,
+    "attack_detector_metrics": null
+  },
+  "runtime": {
+    "onnxruntime": "1.32.0",
+    "provider": "CPUExecutionProvider"
+  }
+}

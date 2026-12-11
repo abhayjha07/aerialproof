@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "acquired_utc_date": "2026-12-11",
+  "attribution": "USDA National Agriculture Imagery Program (NAIP), USDA FPAC Business Center Geospatial Enterprise Operations.",
+  "imagery_metadata": "https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery",
+  "reuse_terms": "https://www.fpacbc.usda.gov/geospatial-services/customer-services",
+  "image_service": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer",
+  "subjects": [
+    {
+      "id": "ppg-arena-pa",
+      "proposed_label": "Building-non-flooded",
+      "query_lon_lat": [
+        -79.9897,
+        40.4395
+      ],
+      "tile": {
+        "name": "m_4007933_NW_18_60_20240530",
+        "object_id": 149024,
+        "quarter_quadrangle": "4007933NW60",
+        "catalog_state": "PA",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-05-30"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-79.9897%2C+%22y%22%3A+40.4395%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-79.991116352%2C40.438691520%2C-79.988283648%2C40.440308480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B149024%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "ppg-arena-pa.jpg",
+      "context_sha256": "2dd4211eb9477ef4a86a86b5fca6818e4f78c0bcca5a9d3e48dee7f7ea5d31f4",
+      "crop_xyxy": [
+        146,
+        168,
+        274,
+        264
+      ],
+      "scene": "PPG Paints Arena, Pittsburgh, Pennsylvania",
+      "group": "naip-scene/ppg-arena-pa",
+      "label_evidence": "Bright arena roof and its edge dominate the crop. No visible inundation."
+    },
+    {
+      "id": "climate-pledge-arena-wa",
+      "proposed_label": "Building-non-flooded",
+      "query_lon_lat": [
+        -122.3541,
+        47.622
+      ],
+      "exclusion": "No visible catalog raster with a quarter-quadrangle ID at the query center"
+    },
+    {
+      "id": "moda-center-or",
+      "proposed_label": "Building-non-flooded",
+      "query_lon_lat": [
+        -122.6668,
+        45.5316
+      ],
+      "tile": {
+        "name": "m_4512227_se_10_060_20240708",
+        "object_id": 140001,
+        "quarter_quadrangle": "4512227SE060",
+        "catalog_state": "OR",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-07-08"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-122.6668%2C+%22y%22%3A+45.5316%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-122.668338828%2C45.530791520%2C-122.665261172%2C45.532408480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B140001%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "moda-center-or.jpg",
+      "context_sha256": "5f759ff9a57729732993f2d673de41b485ec2165ae6c898f7ce1c77678f39019",
+      "crop_xyxy": [
+        113,
+        152,
+        241,
+        248
+      ],
+      "scene": "Moda Center, Portland, Oregon",
+      "group": "naip-scene/moda-center-or",
+      "label_evidence": "Arena roof dominates the crop, with its edge visible. No visible inundation."
+    },
+    {
+      "id": "sheep-meadow-ny",
+      "proposed_label": "Grass",
+      "query_lon_lat": [
+        -73.9745,
+        40.7718
+      ],
+      "tile": {
+        "name": "m_4007309_sw_18_060_20240913",
+        "object_id": 130907,
+        "quarter_quadrangle": "4007309SW060",
+        "catalog_state": "NY",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-09-13"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-73.9745%2C+%22y%22%3A+40.7718%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-73.975923412%2C40.770991520%2C-73.973076588%2C40.772608480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B130907%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "sheep-meadow-ny.jpg",
+      "context_sha256": "d0cc0f2d76b5cb812ca09b610406b2d4ac1199ba1958d58c1b527c39be0448bd",
+      "crop_xyxy": [
+        256,
+        192,
+        384,
+        288
+      ],
+      "scene": "Sheep Meadow, New York City, New York",
+      "group": "naip-scene/sheep-meadow-ny",
+      "label_evidence": "Mowed lawn dominates the crop. Site evidence: https://www.centralparknyc.org/locations/sheep-meadow"
+    },
+    {
+      "id": "national-mall-dc",
+      "proposed_label": "Grass",
+      "query_lon_lat": [
+        -77.02867,
+        38.88952
+      ],
+      "tile": {
+        "name": "m_3807708_se_18_030_20250826",
+        "object_id": 187567,
+        "quarter_quadrangle": "3807708SE030",
+        "catalog_state": "VA",
+        "catalog_year": 2025,
+        "catalog_date_utc": "2025-08-26"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-77.02867%2C+%22y%22%3A+38.88952%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-77.030054933%2C38.888711520%2C-77.027285067%2C38.890328480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B187567%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "national-mall-dc.jpg",
+      "context_sha256": "c3bbe5829d0ab61612d7ccd0b50e634819b94c3bb4531a81d72b91ad628a9508",
+      "crop_xyxy": [
+        256,
+        192,
+        384,
+        288
+      ],
+      "scene": "National Mall, Washington, DC",
+      "group": "naip-scene/national-mall-dc",
+      "label_evidence": "The crop is within a central lawn panel. Site evidence: https://home.nps.gov/nama/learn/nature/mall-turf.htm"
+    },
+    {
+      "id": "polo-field-ca",
+      "proposed_label": "Grass",
+      "query_lon_lat": [
+        -122.4951,
+        37.76725
+      ],
+      "tile": {
+        "name": "m_3712213_sw_10_060_20240529",
+        "object_id": 11935,
+        "quarter_quadrangle": "3712213SW060",
+        "catalog_state": "CA",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-05-29"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-122.4951%2C+%22y%22%3A+37.76725%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-122.496463651%2C37.766441520%2C-122.493736349%2C37.768058480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B11935%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "polo-field-ca.jpg",
+      "context_sha256": "1001758f43079c317c3f7bee360bea774bba68cc2ab583ddddf120dbc7ff398f",
+      "crop_xyxy": [
+        504,
+        172,
+        632,
+        268
+      ],
+      "scene": "Golden Gate Park Polo Field, San Francisco, California",
+      "group": "naip-scene/polo-field-ca",
+      "label_evidence": "The crop lies on the grassy playing surface, away from the track and most of the adjacent temporary covering. Site evidence: https://recpark.sf.gov/Facilities/Facility/Details/Polo-Field-419"
+    },
+    {
+      "id": "dan-ryan-il",
+      "proposed_label": "Road-non-flooded",
+      "query_lon_lat": [
+        -87.6316,
+        41.84291
+      ],
+      "tile": {
+        "name": "m_4108711_ne_16_060_20250803",
+        "object_id": 39489,
+        "quarter_quadrangle": "4108711NE060",
+        "catalog_state": "IL",
+        "catalog_year": 2025,
+        "catalog_date_utc": "2025-08-03"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-87.6316%2C+%22y%22%3A+41.84291%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-87.633046990%2C41.842101520%2C-87.630153010%2C41.843718480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B39489%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "dan-ryan-il.jpg",
+      "context_sha256": "d61aad04c316096f1a9655abdefe910e50d09bf11bb746ffea94f885ab79fc99",
+      "crop_xyxy": [
+        356,
+        184,
+        484,
+        280
+      ],
+      "scene": "Dan Ryan Expressway, Chicago, Illinois",
+      "group": "naip-scene/dan-ryan-il",
+      "label_evidence": "Marked expressway lanes and vehicles dominate the crop. No visible inundation."
+    },
+    {
+      "id": "mass-pike-ma",
+      "proposed_label": "Road-non-flooded",
+      "query_lon_lat": [
+        -71.09712,
+        42.3476
+      ],
+      "tile": {
+        "name": "m_4207148_nw_19_060_20250802",
+        "object_id": 58208,
+        "quarter_quadrangle": "4207148NW060",
+        "catalog_state": "MA",
+        "catalog_year": 2025,
+        "catalog_date_utc": "2025-08-02"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-71.09712%2C+%22y%22%3A+42.3476%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-71.098578550%2C42.346791520%2C-71.095661450%2C42.348408480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B58208%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "mass-pike-ma.jpg",
+      "context_sha256": "15e703166434f43d3b275a20b81125b58938f31207f40014022a4a38b885f965",
+      "crop_xyxy": [
+        256,
+        150,
+        384,
+        246
+      ],
+      "scene": "Massachusetts Turnpike, Boston, Massachusetts",
+      "group": "naip-scene/mass-pike-ma",
+      "label_evidence": "Marked turnpike lanes and vehicles dominate the crop. No visible inundation."
+    },
+    {
+      "id": "century-harbor-ca",
+      "proposed_label": "Road-non-flooded",
+      "query_lon_lat": [
+        -118.2826,
+        33.9305
+      ],
+      "tile": {
+        "name": "m_3311806_se_11_060_20240506",
+        "object_id": 17490,
+        "quarter_quadrangle": "3311806SE060",
+        "catalog_state": "CA",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-05-06"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-118.2826%2C+%22y%22%3A+33.9305%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-118.283899209%2C33.929691520%2C-118.281300791%2C33.931308480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B17490%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "century-harbor-ca.jpg",
+      "context_sha256": "c59ed1e7331e08a316fa8093b32185a2edf8807ab2814a4301e75dab2145e594",
+      "crop_xyxy": [
+        246,
+        188,
+        374,
+        284
+      ],
+      "scene": "Century Boulevard near Interstate 110, Los Angeles, California",
+      "group": "naip-scene/century-harbor-ca",
+      "label_evidence": "A marked public roadway occupies most of the crop. No visible inundation."
+    },
+    {
+      "id": "beltway-md",
+      "proposed_label": "Road-non-flooded",
+      "query_lon_lat": [
+        -77.04631,
+        39.015
+      ],
+      "exclusion": "No visible catalog raster with a quarter-quadrangle ID at the query center"
+    },
+    {
+      "id": "lake-mendota-wi",
+      "proposed_label": "Water",
+      "query_lon_lat": [
+        -89.432,
+        43.117
+      ],
+      "tile": {
+        "name": "m_4308961_ne_16_060_20241009",
+        "object_id": 194439,
+        "quarter_quadrangle": "4308961NE060",
+        "catalog_state": "WI",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-10-09"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-89.432%2C+%22y%22%3A+43.117%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-89.433476758%2C43.116191520%2C-89.430523242%2C43.117808480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B194439%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "lake-mendota-wi.jpg",
+      "context_sha256": "6297c5ad65d796a617a6a12099ccc776423dd682fafceabbf6efa5671e83f9fe",
+      "crop_xyxy": [
+        256,
+        192,
+        384,
+        288
+      ],
+      "scene": "Lake Mendota, Wisconsin",
+      "group": "naip-scene/lake-mendota-wi",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "id": "lake-champlain-ny",
+      "proposed_label": "Water",
+      "query_lon_lat": [
+        -73.3306,
+        44.485
+      ],
+      "tile": {
+        "name": "m_4407338_nw_18_060_20240702",
+        "object_id": 127696,
+        "quarter_quadrangle": "4407338NW060",
+        "catalog_state": "NY",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-07-02"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-73.3306%2C+%22y%22%3A+44.485%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-73.332110965%2C44.484191520%2C-73.329089035%2C44.485808480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B127696%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "lake-champlain-ny.jpg",
+      "context_sha256": "bab8a50f59021ecefea3a0afefd257c73001627b8196d10b05155ebf3fd462b6",
+      "crop_xyxy": [
+        256,
+        192,
+        384,
+        288
+      ],
+      "scene": "Lake Champlain, New York",
+      "group": "naip-scene/lake-champlain-ny",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "id": "lake-tahoe-ca",
+      "proposed_label": "Water",
+      "query_lon_lat": [
+        -120.114,
+        39.106
+      ],
+      "tile": {
+        "name": "m_3912064_nw_10_060_20240812",
+        "object_id": 10515,
+        "quarter_quadrangle": "3912064NW060",
+        "catalog_state": "CA",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-08-12"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-120.114%2C+%22y%22%3A+39.106%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-120.115389176%2C39.105191520%2C-120.112610824%2C39.106808480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B10515%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "lake-tahoe-ca.jpg",
+      "context_sha256": "9a08b19f9185fd9683c4469a9242d3d3ebed6938b79259a3ea2ecc38eb629f02",
+      "crop_xyxy": [
+        256,
+        192,
+        384,
+        288
+      ],
+      "scene": "Lake Tahoe, California",
+      "group": "naip-scene/lake-tahoe-ca",
+      "label_evidence": "Coordinates fall over open lake water. No shore or built structure intersects the crop."
+    },
+    {
+      "id": "lake-mead-nv",
+      "proposed_label": "Water",
+      "query_lon_lat": [
+        -114.727,
+        36.1137
+      ],
+      "tile": {
+        "name": "m_3611459_nw_11_060_20240519",
+        "object_id": 126391,
+        "quarter_quadrangle": "3611459NW060",
+        "catalog_state": "NV",
+        "catalog_year": 2024,
+        "catalog_date_utc": "2024-05-19"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-114.727%2C+%22y%22%3A+36.1137%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-114.728334375%2C36.112891520%2C-114.725665625%2C36.114508480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B126391%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "lake-mead-nv.jpg",
+      "context_sha256": "c2f0a0e891a66c6d82146143eb20cd3bf49da61a80a27363fb04da66c3613b7e",
+      "exclusion": "Reservoir falls outside this cohort’s natural-lake Water mapping"
+    },
+    {
+      "id": "target-center-mn",
+      "proposed_label": "Building-non-flooded",
+      "query_lon_lat": [
+        -93.276,
+        44.9795
+      ],
+      "tile": {
+        "name": "m_4409306_ne_15_060_20250706",
+        "object_id": 72462,
+        "quarter_quadrangle": "4409306NE060",
+        "catalog_state": "MN",
+        "catalog_year": 2025,
+        "catalog_date_utc": "2025-07-06"
+      },
+      "catalog_query": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/identify?f=json&geometry=%7B%22x%22%3A+-93.276%2C+%22y%22%3A+44.9795%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=true&maxItemCount=4",
+      "export_url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage?f=image&bbox=-93.277523939%2C44.978691520%2C-93.274476061%2C44.980308480&bboxSR=4326&imageSR=4326&size=640%2C480&format=jpg&compressionQuality=95&bandIds=0%2C1%2C2&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B72462%5D%7D&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false",
+      "context_filename": "target-center-mn.jpg",
+      "context_sha256": "ca8bba8f905cdddb65305f1f68ba47bdb0e8b4d5e51151b1feef4d895010d63e",
+      "exclusion": "Vegetated roof is visually ambiguous between buildings and grass"
+    }
+  ]
+}
