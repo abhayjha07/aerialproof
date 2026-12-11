@@ -97,10 +97,12 @@ function FindingList({ items, id, hidden }: { items: string[]; id?: string; hidd
 
 export function reviewFlags(
   report: ImageForensicsReport,
-  describe: (flag: ImageForensicsReport['flags'][number]) => string = ({ message }) => message,
+  describe?: (flag: ImageForensicsReport['flags'][number]) => string | undefined,
 ) {
   return [...report.flags.filter(({ severity }) => severity === 'CRITICAL'), ...report.flags.filter(({ severity }) => severity === 'WARNING')]
-    .map(describe);
+    .map(flag => describe?.(flag) ?? (flag.code === 'ELA_SPLICE_ANOMALY'
+      ? 'ELA found uneven JPEG recompression error. Ordinary re-encoding can trigger this warning. Compare with the original if available.'
+      : flag.message));
 }
 
 export function srmAdvisories(report: ImageForensicsReport) {

@@ -38,6 +38,26 @@ Each set of six edits is paired with its own untouched file by input SHA-256. Th
 - **Morro Bay** · Q80 recompression introduced an ELA warning and manual review. The sole policy trigger was `RG_ELA_SPLICE_RESIDUAL` at the max/median threshold of 4.00 (reported to two decimals). The other five edits kept ELA and escalation clear, including the half-size Q80 edit. Both SRM advisories stayed present. Header stripping removed readable EXIF with no review change.
 - **Mount St. Helens** · ELA and escalation stayed clear for all six edits. Both SRM advisories stayed present. Header stripping returned identical bytes.
 
+### Morro Bay ELA follow-up
+
+The investigation used the frozen manifest and policy on `628ee12`. The encoder generated the same Q80 bytes as the first run, with SHA-256 `ee064985326480307f5e8e0a9a1d9fde9ece79ced6a9840ef71fd135e5092742`. ELA decodes each input, recompresses it at Q90, and divides the largest cell maximum error by the median of the 8×8 grid's cell maxima. The ratio describes how concentrated the error is. [Measurement](../../engine/forensics/spatial.py) · [Policy rule](../../engine/policy/evaluator.py)
+
+- **Untouched** · ELA ratio `1.4042552906552723` (maximum `22.0`, median cell maximum `15.666666984558105`). No ELA warning, policy trigger, or review reason. Decision `VERIFIED_FOR_REVIEW`.
+- **Q80** · ELA ratio exactly `4.0` (maximum `14.0`, median cell maximum `3.5`). `ELA_SPLICE_ANOMALY` at WARNING fired at the inclusive cutoff. The only policy trigger was `RG_ELA_SPLICE_RESIDUAL`, with reason `ELA block max/median=4.00 >= threshold 4.00`. Decision `MANUAL_REVIEW_REQUIRED`. No hard gate fired.
+
+The Q80 edit lowered the median cell maximum more than the largest error, so the ratio rose even as the largest and mean errors fell. The threshold comparison used the full value. This was a benign example of the documented review rule firing, with no measurement or policy implementation defect found. The UI now calls the filmstrip signal **ELA review** and explains in the findings that ordinary re-encoding can trigger it. The technical details retain the original finding code, score and policy reason. [Reviewer wording](../../web/src/components/ImageFindings.tsx) · [Filmstrip](../../web/src/components/EvidenceFilmstrip.tsx)
+
+The existing synthetic splice (seed 42) scored `15.499999061226873`. The existing curated splice (seeds 42, 43 and 44) scored `4.124999877065424`, `4.249999754130847` and exactly `4.0`. All triggered ELA review. In the curated run, batch shift also escalated all frames. The benign Q80 edit and the curated seed 44 splice have the same ratio. A higher threshold or an exclusive cutoff would remove ELA credit for that splice along with the benign warning. Overall escalation would still be driven by dataset shift in that fixture. These local examples cannot support a threshold change or an accuracy estimate. The trade-off is keeping review sensitivity for the seeded splice while accepting that benign re-encoding can prompt the same review.
+
+Before → after, the ELA flags and overall escalations were identical:
+
+- **Independent benign cohort** · ELA and policy each stayed at **0/4 → 0/4** controls and **1/24 → 1/24** variants. The Q80 group accounted for **1/4 → 1/4** for each measure.
+- **Repository benign diagnostic cohort** · ELA and policy each stayed at **0/11 → 0/11** controls and **0/66 → 0/66** variants.
+- **Synthetic splice, seed 42** · ELA and policy each stayed at **1/1 → 1/1** injected and **0/11 → 0/11** other frames.
+- **Curated splice, seeds 42–44** · ELA stayed at **3/3 → 3/3** injected and **0/33 → 0/33** other frames. Policy stayed at **3/3 → 3/3** injected and **33/33 → 33/33** other frames.
+
+The before/after benign report and per-frame splice measurements matched exactly. SRM advisories and deterministic integrity rules were unchanged. Use the [benchmark command below](#reproduce) for the full benign cohort. For unrounded measurements, pass the `morro-bay.jpg` bytes through `scripts.benchmark_benign_jpeg.variants`, pass `untouched` and `recompress_q80` through `ForensicsEngine.analyze_image(..., register_hash=False)`, and read `spatial_tampering.ela.ela_block_max_to_median_ratio`. Evaluate each report with `PolicyEngine.evaluate_sample` and no mission context. To reproduce the splice comparison, use `MissionRunner.run_mission(enabled_attacks=("splice",), seed=42)` for synthetic inputs and repeat for seeds 42–44 with `real_images_dir=Path("assets/demo_uav")` for curated inputs. Read the same ratio and join against `policy_report.sample_maps` by sample ID.
+
 ### Comparison with the diagnostic cohort
 
 The same run reproduced the earlier cohort's post-policy-change counts. Its 11 untouched controls had zero flags across all four measures. Among 66 derived variants there were **0/66 trailing-data flags, 0/66 ELA review flags, 9/66 SRM advisories and 0/66 escalations**. The separate USGS cohort had SRM advisories on all four controls, and one Q80 edit introduced an ELA escalation. Header removal changed bytes on two USGS inputs, compared with none of the 11 diagnostic inputs. The earlier **9/66** historical escalations were under the prior, SRM-gating policy. [Diagnostic benchmark and prior policy](benign-jpeg.md)

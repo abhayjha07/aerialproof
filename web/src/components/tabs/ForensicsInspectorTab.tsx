@@ -53,9 +53,9 @@ export function ForensicsInspectorTab({
 
   const f = activeSample.forensics;
   const decision = activeSample.confidence_map.decision;
-  const flags = reviewFlags(f, ({ code, message }) => code === 'JPEG_TRAILING_BYTES'
+  const flags = reviewFlags(f, ({ code }) => code === 'JPEG_TRAILING_BYTES'
     ? 'The file contains extra data after the JPEG ends. Check the original file to see whether the extra data was expected.'
-    : message);
+    : undefined);
   const scenario = activeSample.attack_tag === 'trailing_bytes'
     ? 'Extra data after JPEG ending'
     : activeSample.attack_tag?.replaceAll('_', ' ');

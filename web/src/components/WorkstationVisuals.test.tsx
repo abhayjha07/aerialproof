@@ -46,6 +46,11 @@ describe('EvidenceFilmstrip (Tab 1 Aerial Gallery)', () => {
 
     const grid = screen.getByTestId('evidence-filmstrip-grid');
     expect(grid.querySelectorAll('button').length).toBe(samples.length);
+    const flaggedByEla = samples.find(sample => snap.samples[sample.sample_id]?.forensics.flags.some(
+      flag => flag.code === 'ELA_SPLICE_ANOMALY',
+    ))!;
+    expect(screen.getByRole('button', { name: new RegExp(`Inspect ${flaggedByEla.sample_id} .*ELA REVIEW`) })).toBeTruthy();
+    expect(screen.queryByText('SPLICE ELA')).toBeNull();
 
     // Every rendered real photo thumbnail uses JPEG or PNG data URI
     const imgs = grid.querySelectorAll('img');
@@ -145,6 +150,7 @@ describe('Sample image inspection', () => {
     expect(screen.getByRole('button', { name: 'Original', pressed: true })).toBeTruthy();
     expect(screen.queryByRole('slider')).toBeNull();
     expect(screen.getByRole('button', { name: spliceSample.sample_id, pressed: true })).toBeTruthy();
+    expect(screen.getByText(/Ordinary re-encoding can trigger this warning/)).toBeTruthy();
     expect(screen.getByText('C2PA · No credential found')).toBeTruthy();
     const split = screen.getByRole<HTMLButtonElement>('button', { name: 'Split' });
     expect(split.disabled).toBe(true);

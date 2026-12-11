@@ -33,7 +33,7 @@ function deriveHudTag(row: MissionSampleOverview, detail?: SampleDetailResponse)
     return { label: 'SPOOF JUMP', tone: 'critical' };
   }
   if (codes.has('ELA_SPLICE_ANOMALY')) {
-    return { label: 'SPLICE ELA', tone: 'critical' };
+    return { label: 'ELA REVIEW', tone: 'amber' };
   }
   if (codes.has('NEAR_DUPLICATE_FOUND') || row.attack_tag === 'near_dup_flood') {
     return { label: 'NEAR-DUP', tone: 'amber' };
