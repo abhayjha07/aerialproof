@@ -1,0 +1,52 @@
+{
+  "protocol": "benign-jpeg.v1",
+  "baseline_commit": "1ccbc2b1f9268cdc255e4d0ad3f28b6c9ca35140",
+  "manifest_sha256": "a1e60afbf055756c32c33086fe7910068020b69bd4b4803eeb3ec0faa91b6866",
+  "benchmark_sha256": "97621b89cdaff529b1d0c9f525220f2e2d906865afc1bfff7aafdd7c56b2d907",
+  "policy_sha256": "b6977315097c1344a2978d23aa49a5728e77a8ba9777c3c7de4025dbbb6a9922",
+  "forensics_config_sha256": "f61f97186dc731003f11aceec73265559234af2ea96fefa65eac115f6dc90be9",
+  "transforms_sha256": "39fbce976073822e7d0013b751f3493cb2843fae0fedc6a1456f690ba7e64f6a",
+  "files": [
+    {
+      "path": "images/kilauea-2021.jpg",
+      "download_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/multimediaFile-3441.jpg",
+      "group": "kilauea-summit-overflight-2021-11-16-am",
+      "group_evidence": "USGS documents the scene, date, aircraft type and morning overflight. No sortie number is published."
+    },
+    {
+      "path": "images/knik-river-bridge.jpg",
+      "download_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/Knik_bridge_aerial.jpg",
+      "group": "knik-river-bridge",
+      "group_evidence": "USGS identifies a specific bridge scene. Capture date and flight ID are unreported."
+    },
+    {
+      "path": "images/morro-bay.jpg",
+      "download_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/MorroBay_byLaneyWhite_03222019.JPG",
+      "group": "morro-bay-seabird-survey",
+      "group_evidence": "USGS identifies Morro Bay and the aerial survey program. Sortie ID is unreported."
+    },
+    {
+      "path": "images/st-helens-1980.jpg",
+      "download_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/1980%20Mt%20St%20Helens%20WA%20Post%20Eruption%20Crater%20Aircraft%20%28E-575-99BN%29-resize.jpg",
+      "group": "mount-st-helens-post-eruption-1980",
+      "group_evidence": "USGS identifies frame E-575-99BN and the post-eruption crater. Exact flight date and ID are unreported."
+    }
+  ],
+  "screen": {
+    "exact_or_perceptual_matches": 0,
+    "phash_review_distance": 6,
+    "minimum_distance_between_accepted_files": 24,
+    "nearest_reference_distances_in_manifest_order": [26, 24, 22, 24],
+    "reference_jpegs": 22,
+    "reference_inventory": "The 14 demo JPEGs, the landing JPEG, the tracked adaptive contact sheet, and the six locally reproduced adaptive example JPEGs from adaptive-jpeg.v1."
+  },
+  "exclusions": {
+    "Kennicott Glacier": "The publisher's original asset exceeded the 20 MB acquisition cap.",
+    "lower Colorado River": "Pillow identified the published download as a multi-picture MPO container.",
+    "Kilauea overflight July 2018": "Same summit/caldera scene as the selected 2021 photograph.",
+    "Mount St. Helens gallery view circa 1982": "Same volcano scene as the selected 1980 frame. The gallery's aerial title and the Harry's Ridge asset name leave the capture platform uncertain.",
+    "Channel Islands aerial survey": "The source attributes this to the same photographer and California coastal survey program as Morro Bay, with no evidence to resolve flight overlap.",
+    "Izembek Lagoon": "The direct original-asset link could not be verified from the media page.",
+    "NOAA Hurricane Ian imagery": "The publisher describes the distributed product as a tiled mosaic of multiple frames."
+  }
+}

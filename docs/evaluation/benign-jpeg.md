@@ -2,6 +2,8 @@
 
 Protocol `benign-jpeg.v1` measures review signals and decisions on attributed JPEGs and fixed local edits. It uses the default [Python forensics engine](../../engine/forensics/analyzer.py) and [sample policy](../../engine/policy/evaluator.py) with their existing thresholds. The benchmark supplies only single-image inputs and is separate from the AP-19 dashboard and external holdout. [Benchmark command](../../scripts/benchmark_benign_jpeg.py) · [Offline tests](../../tests/test_benign_jpeg_benchmark.py)
 
+The same protocol was run on four separately sourced USGS aerial JPEGs. [Independent benign JPEG evaluation](independent-benign-jpeg.md)
+
 ## Reproduce
 
 From the repository root with the Python development environment installed:
@@ -76,4 +78,4 @@ The [splice scorer](../../engine/attacks/benchmark.py) now credits only `RG_ELA_
 .venv/bin/python -m cli.aerialproof evaluate --fixture curated --out /tmp/aerialproof-srm-fixture.json
 ```
 
-An image with only an SRM hint now needs a reviewer to open the advisory or overlay without a policy prompt. These runs cannot establish how often that happens with genuinely altered images. Performance on independent photos and threshold calibration remain open.
+An image with only an SRM hint now needs a reviewer to open the advisory or overlay without a policy prompt. These runs cannot establish how often that happens with genuinely altered images. Independent manipulation-detection performance and threshold calibration remain open.

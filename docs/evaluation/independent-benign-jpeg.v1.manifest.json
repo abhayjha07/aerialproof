@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "photos": [
+    {
+      "path": "images/kilauea-2021.jpg",
+      "sha256": "1b8f58f2b2617be0fceb7d07ecef8b7e3143e7355ae4c6f0c328d4040b375b00",
+      "source": "https://www.usgs.gov/media/images/aerial-view-eastern-half-kilauea-summit-caldera",
+      "attribution": "N. Deligne, U.S. Geological Survey Hawaiian Volcano Observatory",
+      "permission": "Public Domain, as stated in the USGS media record",
+      "source_category": "published_jpeg",
+      "origin_evidence": "USGS credits Deligne and identifies the November 16, 2021 morning helicopter overflight of the Kīlauea summit. The published file has no confirmed camera-to-upload history."
+    },
+    {
+      "path": "images/knik-river-bridge.jpg",
+      "sha256": "a4a80176d53026ab6206d5b3257dea43b21e2e1150ec0e4b7f3ae04ea16ae206",
+      "source": "https://www.usgs.gov/media/images/knik-river-bridge-aerial-view",
+      "attribution": "U.S. Geological Survey Alaska Science Center",
+      "permission": "Public Domain, as stated in the USGS media record",
+      "source_category": "published_jpeg",
+      "origin_evidence": "The USGS gallery identifies the Knik River bridge aerial scene and dates the media entry April 22, 2019. It supplies no capture date or flight ID."
+    },
+    {
+      "path": "images/morro-bay.jpg",
+      "sha256": "7a49273239d11ed2b188305a92e93b1d032600dcbe0ecee664b89ccd6ae86666",
+      "source": "https://www.usgs.gov/media/images/morro-bay-air",
+      "attribution": "Laura White, U.S. Geological Survey Western Ecological Research Center",
+      "permission": "Public Domain, as stated in the USGS media record",
+      "source_category": "published_jpeg",
+      "origin_evidence": "USGS credits White and describes passing Morro Bay during its California coastal aerial photographic survey. The gallery date is March 22, 2019. The specific flight and pre-upload processing are undocumented."
+    },
+    {
+      "path": "images/st-helens-1980.jpg",
+      "sha256": "3e909f91611710d5eb376271216a69a7851b37c8abecbcae4fe611274e5ac573",
+      "source": "https://www.usgs.gov/media/images/1980-mount-st-helens-wa-post-eruption-crater-aircraft-e-575-99bn",
+      "attribution": "U.S. Geological Survey EROS History Project, frame E-575-99BN",
+      "permission": "Public Domain, as stated in the USGS media record",
+      "source_category": "published_jpeg",
+      "origin_evidence": "USGS identifies the aircraft photograph as a view of Mount St. Helens shortly after the May 18, 1980 eruption. Its published JPEG is labeled as a resize in the asset filename. Flight date and scan/export history are unrecorded."
+    }
+  ]
+}
