@@ -69,6 +69,7 @@ from engine.provenance.models import (
     RawArtifact,
     create_signed_node,
 )
+from engine.provenance.tensor_binding import TensorBinding, hash_inference_feed
 from engine.provenance.training_provenance import (
     TrainingInputSampleRecord,
     TrainingProvenanceRecord,
@@ -1220,7 +1221,7 @@ class MissionRunner:
         )
         all_telemetry = [rec["telemetry"] for rec in cand_records]
         forensic_reports: dict[str, ImageForensicsReport] = {}
-        prep_nodes: dict[str, ProvenanceNode] = {}
+        forensic_nodes: dict[str, ProvenanceNode] = {}
         visuals_by_id: dict[str, SampleVisualMaps] = {}
 
         for rec_idx, rec in enumerate(cand_records):
@@ -1276,23 +1277,7 @@ class MissionRunner:
             dag.add_node(n_for)
             ledger.append_node(n_for, priv_key)
 
-            raw_d = hash_bytes(rec["bytes"])
-            n_prep = create_signed_node(
-                NodeType.PREPROCESS_TRANSFORM,
-                PreprocessTransform(
-                    operation="resize_rgb_64_norm",
-                    parameters=preprocess.model_dump(mode="json"),
-                    input_digest=raw_d,
-                    output_digest=raw_d,
-                    deterministic=True,
-                ),
-                priv_key,
-                actor_id="preprocess-pipeline",
-                parent_hashes=[n_for.node_hash],
-            )
-            dag.add_node(n_prep)
-            ledger.append_node(n_prep, priv_key)
-            prep_nodes[s_id] = n_prep
+            forensic_nodes[s_id] = n_for
         timings["stage2_forensics_kinematics"] = (time.perf_counter() - t_s2) * 1000.0
 
         # ------------------------------------------------------------------
@@ -1312,10 +1297,11 @@ class MissionRunner:
             ],
             axis=0,
         )
-        tensor_in = apply_preprocess(cand_rgb_batch, preprocess)
-        cand_logits = np.asarray(
-            active_sess.run(None, {preprocess.input_name: tensor_in})[0], dtype=np.float64
+        candidate_feed = {preprocess.input_name: apply_preprocess(cand_rgb_batch, preprocess)}
+        tensor_encoding, tensor_digest = hash_inference_feed(
+            candidate_feed, layouts={preprocess.input_name: preprocess.layout},
         )
+        cand_logits = np.asarray(active_sess.run(None, candidate_feed)[0], dtype=np.float64)
         cand_probs = softmax_logits(cand_logits, temperature=1.0)
 
         def audit_inputs(samples: Sequence[DatasetSample]) -> tuple[np.ndarray, np.ndarray]:
@@ -1451,9 +1437,31 @@ class MissionRunner:
         t_s5 = time.perf_counter()
         infer_nodes: dict[str, ProvenanceNode] = {}
         review_hashes: list[str] = []
+        prep_parameters = {
+            **preprocess.model_dump(mode="json"),
+            "input_representation": "mission_rgb_uint8_hwc_c_order",
+            "input_shape": list(cand_rgb_batch.shape[1:]),
+            "view_resize": {"width": 64, "height": 64, "interpolation": "area"},
+        }
 
         for idx, rec in enumerate(cand_records):
             s_id = rec["sample_id"]
+            n_prep = create_signed_node(
+                NodeType.PREPROCESS_TRANSFORM,
+                PreprocessTransform(
+                    operation="preprocess_mission_rgb_batch",
+                    parameters=prep_parameters,
+                    input_digest=hash_bytes(cand_rgb_batch[idx].tobytes(order="C")),
+                    output_digest=tensor_digest,
+                    tensor_binding=TensorBinding(encoding=tensor_encoding, batch_index=idx),
+                ),
+                priv_key,
+                actor_id="preprocess-pipeline",
+                parent_hashes=[forensic_nodes[s_id].node_hash],
+            )
+            dag.add_node(n_prep)
+            ledger.append_node(n_prep, priv_key)
+
             probs_row = cand_probs[idx]
             pred_cls = MISSION_CLASSES[int(np.argmax(probs_row))]
             conf_val = float(np.max(probs_row))
@@ -1463,13 +1471,13 @@ class MissionRunner:
                     inference_id=f"inf-{s_id}",
                     model_id="aerialproof-floodnet-cnn",
                     model_registration_hash=model_reg_node.node_hash,
-                    input_artifact_hash=prep_nodes[s_id].node_hash,
+                    input_artifact_hash=n_prep.node_hash,
                     detections=[{"label": pred_cls, "confidence": round(conf_val, 6)}],
                     confidence_summary=conf_val,
                 ),
                 priv_key,
                 actor_id="inference-worker",
-                parent_hashes=[prep_nodes[s_id].node_hash, n_model_audit.node_hash],
+                parent_hashes=[n_prep.node_hash, n_model_audit.node_hash],
             )
             dag.add_node(n_inf)
             ledger.append_node(n_inf, priv_key)

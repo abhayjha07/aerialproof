@@ -1,6 +1,6 @@
 {
   "bundle_filename": "aerialproof_pyodide.zip",
-  "bundle_sha256": "6b50cd151956902a21375a5e3c4b1458194e3fe81c376125d09501a8a4576b9f",
+  "bundle_sha256": "3998c1348161fc04359af8f9b5b2ad87e8c9eb0ecada821db6b7db61ef1bb839",
   "contains": [
     "engine/ Python source and JSON data",
     "pure-Python onnx_ml_pb2.py"

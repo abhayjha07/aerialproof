@@ -574,6 +574,13 @@ export function ProvenanceDagTab({
 
               <div>
                 <div className="mb-1 text-[10px] uppercase text-[#8194A5]">Canonical Payload</div>
+                {selectedNode.node_type === 'PreprocessTransform' && (
+                  <p className="mb-2 text-xs text-[#A9B8C5]">
+                    {selectedNode.payload.tensor_binding
+                      ? 'The tensor digest is a signed declaration. Checking the digest independently requires the exact runtime inputs.'
+                      : 'This preprocessing record lacks a runtime tensor binding.'}
+                  </p>
+                )}
                 <pre className="ws-inset max-h-56 overflow-auto rounded-md p-2.5 text-[11px] text-[#DCEAF2]">
                   {JSON.stringify(selectedNode.payload, null, 2)}
                 </pre>

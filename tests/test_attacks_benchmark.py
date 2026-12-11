@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -129,6 +130,77 @@ def test_mission_binds_exact_source_bytes_and_links_the_derived_road_crop(tmp_pa
     source_event = events[source_node["node_hash"]]
     assert json.loads(source_event.raw_node_json) == source_node
     assert source_event.seq < events[crop["node_hash"]].seq
+
+
+def test_signed_candidate_tensor_matches_the_real_onnx_runtime_feed(tmp_path, monkeypatch):
+    sources = Path(__file__).resolve().parents[1] / "assets/demo_uav"
+    apply_preprocess = pipeline.apply_preprocess
+    runtime_run = pipeline.ort.InferenceSession.run
+    prepared = []
+    captured = []
+
+    def watch_preprocess(images, spec):
+        tensor = apply_preprocess(images, spec)
+        if images.shape[0] == 12:  # 4 classes × 3 mission frames; training has 120 views.
+            prepared.append((images, tensor))
+        return tensor
+
+    def watch_run(session, output_names, input_feed, run_options=None):
+        for name, tensor in input_feed.items():
+            if any(tensor is prepared_tensor for _, prepared_tensor in prepared):
+                assert len(input_feed) == 1
+                assert tensor.flags.c_contiguous
+                captured.append((name, tensor.shape, tensor.tobytes(order="C")))
+        return runtime_run(session, output_names, input_feed, run_options)
+
+    monkeypatch.setattr(pipeline, "apply_preprocess", watch_preprocess)
+    monkeypatch.setattr(pipeline.ort.InferenceSession, "run", watch_run)
+    mission = MissionRunner(tmp_path).run_mission(real_images_dir=sources, enabled_attacks=("splice",))
+    [(rgb_batch, _)] = prepared
+    [(name, shape, tensor_bytes)] = captured
+    assert shape == (12, 3, 64, 64)
+
+    # Independent v1 encoder for this ASCII/integer header and the captured bytes.
+    encoding = {
+        "version": "aerialproof.onnx-feed/v1",
+        "memory_order": "C",
+        "inputs": [{
+            "name": name, "dtype": "float32", "byte_order": sys.byteorder,
+            "shape": list(shape), "layout": "NCHW",
+        }],
+    }
+    header = json.dumps(encoding, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    wire = len(header).to_bytes(8, "big") + header + tensor_bytes
+    digest = {"sha256": hashlib.sha256(wire).hexdigest(), "blake3": blake3(wire).hexdigest()}
+
+    bundle = Path(mission.bundle_path)
+    assert verify_bundle(bundle, trusted_pubkey_path=bundle.with_name("public_key.pem")).verified
+    with ZipFile(bundle) as archive:
+        nodes = json.loads(archive.read("dag_nodes.json"))
+    by_hash = {node["node_hash"]: node for node in nodes}
+    for index, sample in enumerate(mission.samples):
+        inference = by_hash[sample.inference_node_hash]
+        preproc = by_hash[inference["payload"]["input_artifact_hash"]]
+        assert preproc["node_hash"] in inference["parent_hashes"]
+        assert preproc["payload"]["output_digest"] == digest
+        assert preproc["payload"]["tensor_binding"] == {"encoding": encoding, "batch_index": index}
+        rgb = rgb_batch[index].tobytes(order="C")
+        assert preproc["payload"]["input_digest"] == {
+            "sha256": hashlib.sha256(rgb).hexdigest(), "blake3": blake3(rgb).hexdigest(),
+        }
+        assert preproc["payload"]["parameters"]["layout"] == "NCHW"
+        model = by_hash[inference["payload"]["model_registration_hash"]]
+        assert model["node_type"] == "ModelRegistration"
+        assert any(model["node_hash"] in by_hash[parent]["parent_hashes"] for parent in inference["parent_hashes"])
+        forensic = by_hash[preproc["parent_hashes"][0]]
+        assert forensic["parent_hashes"] == [sample.raw_artifact_node_hash]
+
+    crop = next(sample for sample in mission.samples if sample.sample_id == "smp-008")
+    frame = by_hash[crop.raw_artifact_node_hash]
+    [origin] = [by_hash[parent] for parent in frame["parent_hashes"]]
+    raw = (sources / "urban_01_ontario_interchange.jpg").read_bytes()
+    assert origin["payload"]["digest"]["sha256"] == hashlib.sha256(raw).hexdigest()
+    assert frame["payload"]["digest"] != origin["payload"]["digest"]
 
 
 @pytest.mark.parametrize("failure_stage", ["fit", "policy"])

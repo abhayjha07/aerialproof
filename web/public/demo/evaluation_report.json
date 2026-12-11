@@ -629,7 +629,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7146.56
+          "latency_ms": 7547.52
         },
         {
           "attack_name": "telemetry_spoof",
@@ -658,7 +658,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7316.59
+          "latency_ms": 6929.19
         },
         {
           "attack_name": "near_dup_flood",
@@ -686,7 +686,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7534.36
+          "latency_ms": 7241.16
         },
         {
           "attack_name": "ood_injection",
@@ -715,7 +715,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7657.87
+          "latency_ms": 7164.37
         },
         {
           "attack_name": "label_flip",
@@ -743,7 +743,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7859.9
+          "latency_ms": 7445.82
         }
       ],
       "deterministic_checks": [
@@ -771,7 +771,7 @@
             "clean_total": 11
           },
           "batch_shift_detected": true,
-          "latency_ms": 7213.71
+          "latency_ms": 6785.85
         },
         {
           "attack_name": "silent_model_swap",
@@ -787,7 +787,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 7249.17
+          "latency_ms": 7134.73
         },
         {
           "attack_name": "post_hoc_report_tamper",
@@ -803,7 +803,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 7017.54
+          "latency_ms": 7128.74
         },
         {
           "attack_name": "telemetry_hash_tamper",
@@ -819,45 +819,45 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 7060.67
+          "latency_ms": 6990.12
         }
       ],
       "stage_latencies": [
         {
           "stage_name": "stage1_ingestion_custody",
-          "p50_ms": 30.07,
-          "p95_ms": 34.11,
-          "mean_ms": 30.19
+          "p50_ms": 27.52,
+          "p95_ms": 33.44,
+          "mean_ms": 28.79
         },
         {
           "stage_name": "stage2_forensics_kinematics",
-          "p50_ms": 915.28,
-          "p95_ms": 1176.28,
-          "mean_ms": 963.54
+          "p50_ms": 894.95,
+          "p95_ms": 1091.32,
+          "mean_ms": 914.98
         },
         {
           "stage_name": "stage3_dataset_ood_trust",
-          "p50_ms": 5497.15,
-          "p95_ms": 6236.49,
-          "mean_ms": 5611.83
+          "p50_ms": 5401.99,
+          "p95_ms": 5747.81,
+          "mean_ms": 5425.41
         },
         {
           "stage_name": "stage4_model_audit",
-          "p50_ms": 407.75,
-          "p95_ms": 725.05,
-          "mean_ms": 470.25
+          "p50_ms": 378.29,
+          "p95_ms": 408.98,
+          "mean_ms": 384.26
         },
         {
           "stage_name": "stage5_bundle_custody",
-          "p50_ms": 63.02,
-          "p95_ms": 78.41,
-          "mean_ms": 65.85
+          "p50_ms": 76.02,
+          "p95_ms": 86.46,
+          "mean_ms": 77.42
         },
         {
           "stage_name": "stage6_policy_engine",
-          "p50_ms": 0.31,
-          "p95_ms": 0.45,
-          "mean_ms": 0.33
+          "p50_ms": 0.3,
+          "p95_ms": 0.35,
+          "mean_ms": 0.3
         }
       ]
     },
@@ -932,7 +932,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 6894.42
+          "latency_ms": 6786.57
         },
         {
           "attack_name": "telemetry_spoof",
@@ -961,7 +961,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7046.53
+          "latency_ms": 6867.8
         },
         {
           "attack_name": "near_dup_flood",
@@ -989,7 +989,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7176.37
+          "latency_ms": 7113.54
         },
         {
           "attack_name": "ood_injection",
@@ -1018,7 +1018,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7137.24
+          "latency_ms": 7227.06
         },
         {
           "attack_name": "label_flip",
@@ -1046,7 +1046,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7358.26
+          "latency_ms": 7426.97
         }
       ],
       "deterministic_checks": [
@@ -1074,7 +1074,7 @@
             "clean_total": 11
           },
           "batch_shift_detected": true,
-          "latency_ms": 7041.91
+          "latency_ms": 6763.33
         },
         {
           "attack_name": "silent_model_swap",
@@ -1090,7 +1090,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6807.66
+          "latency_ms": 7000.09
         },
         {
           "attack_name": "post_hoc_report_tamper",
@@ -1106,7 +1106,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6823.19
+          "latency_ms": 6903.37
         },
         {
           "attack_name": "telemetry_hash_tamper",
@@ -1122,45 +1122,45 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6812.74
+          "latency_ms": 6827.07
         }
       ],
       "stage_latencies": [
         {
           "stage_name": "stage1_ingestion_custody",
-          "p50_ms": 27.01,
-          "p95_ms": 30.37,
-          "mean_ms": 27.56
+          "p50_ms": 26.05,
+          "p95_ms": 31.38,
+          "mean_ms": 27.5
         },
         {
           "stage_name": "stage2_forensics_kinematics",
-          "p50_ms": 822.09,
-          "p95_ms": 1095.54,
-          "mean_ms": 899.43
+          "p50_ms": 806.54,
+          "p95_ms": 1087.52,
+          "mean_ms": 885.2
         },
         {
           "stage_name": "stage3_dataset_ood_trust",
-          "p50_ms": 5269.57,
-          "p95_ms": 5382.57,
-          "mean_ms": 5259.25
+          "p50_ms": 5227.24,
+          "p95_ms": 5397.86,
+          "mean_ms": 5253.26
         },
         {
           "stage_name": "stage4_model_audit",
-          "p50_ms": 376.97,
-          "p95_ms": 391.47,
-          "mean_ms": 377.96
+          "p50_ms": 370.99,
+          "p95_ms": 382.73,
+          "mean_ms": 370.08
         },
         {
           "stage_name": "stage5_bundle_custody",
-          "p50_ms": 61.22,
-          "p95_ms": 69.97,
-          "mean_ms": 62.58
+          "p50_ms": 72.54,
+          "p95_ms": 97.15,
+          "mean_ms": 78.65
         },
         {
           "stage_name": "stage6_policy_engine",
           "p50_ms": 0.29,
-          "p95_ms": 0.35,
-          "mean_ms": 0.3
+          "p95_ms": 0.34,
+          "mean_ms": 0.29
         }
       ]
     },
@@ -1235,7 +1235,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 6794.91
+          "latency_ms": 7149.23
         },
         {
           "attack_name": "telemetry_spoof",
@@ -1264,7 +1264,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7064.1
+          "latency_ms": 7546.93
         },
         {
           "attack_name": "near_dup_flood",
@@ -1292,7 +1292,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": true,
-          "latency_ms": 7329.07
+          "latency_ms": 7646.79
         },
         {
           "attack_name": "ood_injection",
@@ -1321,7 +1321,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7164.33
+          "latency_ms": 7540.25
         },
         {
           "attack_name": "label_flip",
@@ -1349,7 +1349,7 @@
           },
           "integrity_check": null,
           "batch_shift_detected": false,
-          "latency_ms": 7395.39
+          "latency_ms": 8124.64
         }
       ],
       "deterministic_checks": [
@@ -1377,7 +1377,7 @@
             "clean_total": 11
           },
           "batch_shift_detected": true,
-          "latency_ms": 6838.93
+          "latency_ms": 7132.92
         },
         {
           "attack_name": "silent_model_swap",
@@ -1393,7 +1393,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6818.4
+          "latency_ms": 7194.94
         },
         {
           "attack_name": "post_hoc_report_tamper",
@@ -1409,7 +1409,7 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6798.67
+          "latency_ms": 7592.92
         },
         {
           "attack_name": "telemetry_hash_tamper",
@@ -1425,45 +1425,45 @@
             "clean_total": 1
           },
           "batch_shift_detected": null,
-          "latency_ms": 6795.62
+          "latency_ms": 8028.64
         }
       ],
       "stage_latencies": [
         {
           "stage_name": "stage1_ingestion_custody",
-          "p50_ms": 27.04,
-          "p95_ms": 29.84,
-          "mean_ms": 27.19
+          "p50_ms": 29.08,
+          "p95_ms": 33.6,
+          "mean_ms": 29.3
         },
         {
           "stage_name": "stage2_forensics_kinematics",
-          "p50_ms": 818.8,
-          "p95_ms": 1116.49,
-          "mean_ms": 904.9
+          "p50_ms": 892.23,
+          "p95_ms": 1200.02,
+          "mean_ms": 955.96
         },
         {
           "stage_name": "stage3_dataset_ood_trust",
-          "p50_ms": 5193.0,
-          "p95_ms": 5394.17,
-          "mean_ms": 5249.56
+          "p50_ms": 5682.87,
+          "p95_ms": 5992.47,
+          "mean_ms": 5693.13
         },
         {
           "stage_name": "stage4_model_audit",
-          "p50_ms": 377.53,
-          "p95_ms": 383.21,
-          "mean_ms": 375.88
+          "p50_ms": 409.54,
+          "p95_ms": 446.98,
+          "mean_ms": 415.47
         },
         {
           "stage_name": "stage5_bundle_custody",
-          "p50_ms": 60.77,
-          "p95_ms": 71.51,
-          "mean_ms": 62.72
+          "p50_ms": 83.85,
+          "p95_ms": 96.8,
+          "mean_ms": 83.84
         },
         {
           "stage_name": "stage6_policy_engine",
-          "p50_ms": 0.28,
-          "p95_ms": 0.36,
-          "mean_ms": 0.3
+          "p50_ms": 0.32,
+          "p95_ms": 0.38,
+          "mean_ms": 0.33
         }
       ]
     }

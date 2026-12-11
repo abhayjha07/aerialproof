@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from engine.crypto.hashing import DualDigest
 from engine.crypto.jcs import canonicalize
 from engine.crypto.signing import compute_key_id, sign_bytes, verify_signature
+from engine.provenance.tensor_binding import TensorBinding
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _SIG_HEX_RE = re.compile(r"^[0-9a-f]{128}$")
@@ -82,6 +83,7 @@ class PreprocessTransform(BaseModel):
     input_digest: DualDigest
     output_digest: DualDigest
     deterministic: bool = True
+    tensor_binding: TensorBinding | None = None
 
 
 class ModelRegistration(BaseModel):

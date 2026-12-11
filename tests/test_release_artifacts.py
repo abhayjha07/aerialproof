@@ -59,6 +59,30 @@ def test_release_source_inventory_rejects_missing_frame_parent() -> None:
         check_signed_source_inventory(nodes, digests)
 
 
+def test_shipped_inferences_each_bind_a_row_of_the_signed_runtime_feed() -> None:
+    with ZipFile(PUBLIC / "demo/demo_mission.aproof") as archive:
+        nodes = json.loads(archive.read("dag_nodes.json"))
+    nodes_by_hash = {node["node_hash"]: node for node in nodes}
+    preprocess = [
+        nodes_by_hash[node["payload"]["input_artifact_hash"]]
+        for node in nodes if node["node_type"] == "InferenceRecord"
+    ]
+    assert preprocess
+    assert all(node["node_type"] == "PreprocessTransform" for node in preprocess)
+    bindings = [node["payload"]["tensor_binding"] for node in preprocess]
+    assert sorted(binding["batch_index"] for binding in bindings) == list(range(len(preprocess)))
+    expected = {
+        "version": "aerialproof.onnx-feed/v1",
+        "memory_order": "C",
+        "inputs": [{
+            "name": "images", "dtype": "float32", "shape": [len(preprocess), 3, 64, 64],
+            "byte_order": "little", "layout": "NCHW",
+        }],
+    }
+    assert all(binding["encoding"] == expected for binding in bindings)
+    assert all(node["payload"]["output_digest"] == preprocess[0]["payload"]["output_digest"] for node in preprocess)
+
+
 def test_shipped_bundle_signs_advisories_separately_and_binds_policy_metadata(tmp_path: Path) -> None:
     demo = tmp_path / "demo"
     shutil.copytree(PUBLIC / "demo", demo)
