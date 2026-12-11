@@ -352,6 +352,7 @@ export function App() {
               samplesById={workspace.samplesById}
               selectedSampleId={selectedSampleId}
               onSelectSample={setSelectedSampleId}
+              onBackToTriage={() => handleEnterWorkspace('triage')}
             />
           ) : null}
 

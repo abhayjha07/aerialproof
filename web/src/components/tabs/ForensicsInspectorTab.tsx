@@ -1,4 +1,4 @@
-import { Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
+import { ArrowLeft, Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { imageDataUri } from '../../lib/imageDataUri';
 import {
@@ -26,11 +26,13 @@ export function ForensicsInspectorTab({
   samplesById,
   selectedSampleId,
   onSelectSample,
+  onBackToTriage,
 }: {
   samplesOverview: MissionSampleOverview[];
   samplesById: Record<string, SampleDetailResponse>;
   selectedSampleId: string;
   onSelectSample: (sampleId: string) => void;
+  onBackToTriage?: () => void;
 }) {
   const filmstripRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -90,9 +92,16 @@ export function ForensicsInspectorTab({
 
   return (
     <div className="min-w-0 space-y-6">
+      {onBackToTriage && (
+        <button type="button" onClick={onBackToTriage}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#9CC8F1]/35 px-3 text-sm font-semibold text-[#9CC8F1] hover:bg-[#9CC8F1]/10"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to mission triage
+        </button>
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
         <section aria-label="Selected frame" className="min-w-0 space-y-3 rounded-lg border border-white/10 bg-[#0B1016] p-3 sm:p-4">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <div key={activeSample.sample_id} className="frame-selection flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded">
             <h2 className="font-display text-lg font-semibold [overflow-wrap:anywhere]">{activeSample.sample_id}</h2>
             <p className="text-sm text-[#A9B8C5]">
               {f.container.format_detected ?? 'Image'} · {f.container.width ?? '—'} × {f.container.height ?? '—'}

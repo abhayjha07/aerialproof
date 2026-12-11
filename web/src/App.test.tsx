@@ -376,14 +376,24 @@ describe('AP-02 and AP-03 mission verdict provenance and session bundle checks',
     expect(within(provSection).getByText('PASSED ON LOAD')).toBeTruthy();
     expect(within(provSection).getByText(new RegExp(`Checked ${nodeCount} loaded nodes`))).toBeTruthy();
 
-    fireEvent.click(within(provSection).getByRole('button', { name: 'Verify sample bundle' }));
+    const featured = screen.getByRole('region', { name: 'Extra data after the JPEG ends' });
+    expect(within(featured).getByText(/40 extra bytes follow its JPEG end marker/)).toBeTruthy();
+    fireEvent.click(within(featured).getByRole('button', { name: 'Inspect frame smp-002' }));
+    expect(screen.getByRole('heading', { name: 'smp-002' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'smp-002', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to mission triage' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Mission triage', level: 1 }));
 
-    expect(await within(provSection).findByText('VERIFIED THIS SESSION · MATCHED', {}, { timeout: 5_000 })).toBeTruthy();
+    const returnedSection = screen.getByRole('region', { name: 'Evidence Provenance and Session Verification' });
+    expect(within(returnedSection).getByText('NOT RUN THIS SESSION')).toBeTruthy();
+    fireEvent.click(within(returnedSection).getByRole('button', { name: 'Verify sample bundle' }));
+
+    expect(await within(returnedSection).findByText('VERIFIED THIS SESSION · MATCHED', {}, { timeout: 5_000 })).toBeTruthy();
     expect(screen.getByText('Verified this session')).toBeTruthy();
-    expect(within(provSection).getByText(/Embedded in bundle/)).toBeTruthy();
-    expect(within(provSection).getByText('Signer identity unconfirmed')).toBeTruthy();
+    expect(within(returnedSection).getByText(/Embedded in bundle/)).toBeTruthy();
+    expect(within(returnedSection).getByText('Signer identity unconfirmed')).toBeTruthy();
     expect(
-      within(provSection).getAllByText(new RegExp(expectedDemoFp)).length,
+      within(returnedSection).getAllByText(new RegExp(expectedDemoFp)).length,
     ).toBeGreaterThanOrEqual(1);
   });
 

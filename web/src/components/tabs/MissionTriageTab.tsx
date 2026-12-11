@@ -1,4 +1,4 @@
-import { ArrowUpDown, ChevronDown, ChevronRight, Info, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, Info, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type {
   AuditDecision,
@@ -120,6 +120,12 @@ export function MissionTriageTab({
   const insufficientCount = policyReport.decision_counts.INSUFFICIENT_EVIDENCE ?? 0;
   const quarantinedCount = policyReport.quarantined_contributors.length;
   const batchReviewCount = [...mapsBySampleId.values()].filter(map => reviewAttribution(map.decision, map).batchShift).length;
+  const featuredFrame = mission.samples_overview.map(({ sample_id }) => samplesById[sample_id]).find(detail =>
+    detail?.confidence_map.decision === 'INSUFFICIENT_EVIDENCE'
+      && detail.confidence_map.hard_gate_failures?.includes('HG_TRAILING_EOI_PAYLOAD')
+      && detail.forensics.container.trailing_bytes_count > 0
+      && detail.forensics.flags.some(flag => flag.code === 'JPEG_TRAILING_BYTES'),
+  );
 
   const recordedVerdict = mission.bundle_verification;
   const recordedFingerprint = formatSignerFingerprintDisplay(
@@ -170,62 +176,26 @@ export function MissionTriageTab({
 
   return (
     <div className="space-y-6">
-      {/* KPI Strip */}
-      <section aria-label="Mission Assurance Summary Metrics">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <MetricTile
-            label="Total Samples"
-            value={policyReport.total_samples}
-            sublabel={`${mission.enabled_attacks.length} active attacks`}
-            tone="sky"
-          />
-          <MetricTile
-            label={DECISION_LABELS.VERIFIED_FOR_REVIEW}
-            value={verifiedCount}
-            sublabel="All 5 axes PASS"
-            tone="emerald"
-          />
-          <MetricTile
-            label={DECISION_LABELS.MANUAL_REVIEW_REQUIRED}
-            value={reviewCount}
-            sublabel="Review gate triggered"
-            tone={reviewCount > 0 ? 'amber' : 'neutral'}
-          />
-          <MetricTile
-            label={DECISION_LABELS.INSUFFICIENT_EVIDENCE}
-            value={insufficientCount}
-            sublabel="Hard gate failed"
-            tone={insufficientCount > 0 ? 'crimson' : 'neutral'}
-          />
-          <MetricTile
-            label="Quarantined Contributors"
-            value={quarantinedCount}
-            sublabel={
-              quarantinedCount > 0
-                ? policyReport.quarantined_contributors.join(', ')
-                : 'No quarantine triggered'
-            }
-            tone={quarantinedCount > 0 ? 'crimson' : 'neutral'}
-          />
-          <MetricTile
-            label={bundleTileLabel}
-            value={bundleTileValue}
-            sublabel={bundleTileSublabel}
-            tone={bundleTileTone}
-          />
-        </div>
-      </section>
-
-      {batchReviewCount > 0 && (
-        <section aria-labelledby="mission-batch-review" className="rounded-lg border border-[#E6A74B]/35 p-4 text-sm">
-          <h2 id="mission-batch-review" className="font-semibold text-[#E6A74B]">Batch dataset shift</h2>
-          <p className="mt-1 text-[#A9B8C5]">
-            The mission batch triggered the dataset shift rule for {batchReviewCount} of {policyReport.total_samples} frames.
-            Batch review records a shared distribution change. Frame-specific findings are listed separately.
-          </p>
+      {featuredFrame && (
+        <section aria-labelledby="featured-frame-title" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg border border-[#9CC8F1]/30 bg-[#111E2D] p-4">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#9CC8F1]">Frame-specific finding</p>
+            <h2 id="featured-frame-title" className="mt-1 font-display text-xl font-semibold">Extra data after the JPEG ends</h2>
+            <p className="mt-1 text-sm text-[#B9C8D8]">
+              Frame <span className="font-mono-tech text-[#DCEAF2]">{featuredFrame.sample_id}</span> was queued because{' '}
+              {featuredFrame.forensics.container.trailing_bytes_count} extra bytes follow its JPEG end marker.
+              {featuredFrame.attack_tag === 'trailing_bytes' && ' This was injected for the demo.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#9CC8F1]/45 bg-[#9CC8F1]/10 px-3 py-2 text-left text-sm font-semibold text-[#D0E7FF] hover:bg-[#9CC8F1]/20"
+            onClick={() => onInspectSample(featuredFrame.sample_id)}
+          >
+            Inspect frame {featuredFrame.sample_id} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
         </section>
       )}
-
       {/* AP-02 & AP-03: Provenance of Verdicts & Session Bundle Check */}
       <section
         aria-label="Evidence Provenance and Session Verification"
@@ -244,11 +214,10 @@ export function MissionTriageTab({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-sm font-semibold text-[#DCEAF2]">
-              Evidence Provenance &amp; Session Bundle Check
+              Sample bundle verification
             </h2>
             <p className="text-xs text-[#8194A5]">
-              Separates export-time mission records, snapshot DAG checks run on load, and fresh
-              cryptographic verification of the .aproof archive in this session.
+              Check the archive now and compare this session’s result with the recorded verdict.
             </p>
           </div>
           {onVerifySampleBundle ? (
@@ -256,9 +225,9 @@ export function MissionTriageTab({
               type="button"
               onClick={() => { if (!verifyingBundle) onVerifySampleBundle(); }}
               aria-disabled={verifyingBundle}
-              className="rounded border border-[#13C8E8]/50 bg-[#13C8E8]/10 px-3 py-1.5 font-mono-tech text-xs font-semibold text-[#13C8E8] transition hover:bg-[#13C8E8]/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#13C8E8]/50 bg-[#13C8E8]/10 px-3 py-2 text-sm font-semibold text-[#83E8F8] hover:bg-[#13C8E8]/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
-              Verify sample bundle
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" /> Verify sample bundle
             </button>
           ) : null}
         </div>
@@ -449,6 +418,62 @@ export function MissionTriageTab({
           </div>
         </div>
       </section>
+
+      {/* KPI Strip */}
+      <section aria-label="Mission Assurance Summary Metrics">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <MetricTile
+            label="Total Samples"
+            value={policyReport.total_samples}
+            sublabel={`${mission.enabled_attacks.length} active attacks`}
+            tone="sky"
+          />
+          <MetricTile
+            label={DECISION_LABELS.VERIFIED_FOR_REVIEW}
+            value={verifiedCount}
+            sublabel="All 5 axes PASS"
+            tone="emerald"
+          />
+          <MetricTile
+            label={DECISION_LABELS.MANUAL_REVIEW_REQUIRED}
+            value={reviewCount}
+            sublabel="Review gate triggered"
+            tone={reviewCount > 0 ? 'amber' : 'neutral'}
+          />
+          <MetricTile
+            label={DECISION_LABELS.INSUFFICIENT_EVIDENCE}
+            value={insufficientCount}
+            sublabel="Hard gate failed"
+            tone={insufficientCount > 0 ? 'crimson' : 'neutral'}
+          />
+          <MetricTile
+            label="Quarantined Contributors"
+            value={quarantinedCount}
+            sublabel={
+              quarantinedCount > 0
+                ? policyReport.quarantined_contributors.join(', ')
+                : 'No quarantine triggered'
+            }
+            tone={quarantinedCount > 0 ? 'crimson' : 'neutral'}
+          />
+          <MetricTile
+            label={bundleTileLabel}
+            value={bundleTileValue}
+            sublabel={bundleTileSublabel}
+            tone={bundleTileTone}
+          />
+        </div>
+      </section>
+
+      {batchReviewCount > 0 && (
+        <section aria-labelledby="mission-batch-review" className="rounded-lg border border-[#E6A74B]/35 p-4 text-sm">
+          <h2 id="mission-batch-review" className="font-semibold text-[#E6A74B]">Batch dataset shift</h2>
+          <p className="mt-1 text-[#A9B8C5]">
+            The mission batch triggered the dataset shift rule for {batchReviewCount} of {policyReport.total_samples} frames.
+            Batch review records a shared distribution change. Frame-specific findings are listed separately.
+          </p>
+        </section>
+      )}
 
       {/* Visual Reconnaissance Upgrades: Tactical UAV Trajectory Plot + Evidence Filmstrip */}
       <TacticalFlightMap

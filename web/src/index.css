@@ -287,6 +287,14 @@ input[type="range"].forensic-slider::-moz-range-thumb {
 .workspace-tabs:not([data-has-indicator]) .workspace-tab[aria-selected="true"] { background: var(--section-surface); }
 .workspace-tabs .workspace-tab[aria-selected="true"]::after { border: 0; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .frame-selection { animation: frame-selection 180ms ease-out; }
+}
+@keyframes frame-selection {
+  from { background-color: color-mix(in srgb, var(--section-accent, #9cc8f1) 16%, transparent); }
+  to { background-color: transparent; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-tab-indicator { transition: none; }
 }
