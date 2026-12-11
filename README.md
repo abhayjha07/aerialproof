@@ -204,6 +204,8 @@ The local fixture uses file hashes to collapse repeated originals. Independent f
 
 The [benign JPEG benchmark](docs/evaluation/benign-jpeg.md) measures forensic signals and review decisions on the attributed JPEGs and fixed local edits, with an optional manifest for additional permissioned photos.
 
+The adaptive JPEG fixture benchmark uses a frozen search budget, matched benign controls, and a separate signed-payload integrity control. Its results describe the tested fixtures. [Protocol and results](docs/evaluation/adaptive-jpeg.md)
+
 ## CI and release assets
 
 [GitHub Actions](.github/workflows/ci.yml) runs separate Linux jobs for Python, frontend, and shipped artifacts on main pushes and pull requests. Dependency installation runs during setup. Each job then runs its checks without network access in a Linux network namespace. The Python and frontend jobs test both the minimum and newer runtimes. The shipped-artifacts job uses Python 3.11.
