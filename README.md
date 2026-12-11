@@ -40,7 +40,7 @@ Expect exit code **0**, `status` of `VERIFIED`, and `anchor_status` of `absent`.
 
 ![Image Forensics showing the sample aerial JPEG, Original, ELA and SRM controls, and a review finding for extra bytes after the JPEG ends](docs/images/image-forensics.webp)
 
-Choose **Explore a sample mission** → **Image forensics**, then select `smp-002` to see this frame. The sample combines attributed public imagery with deliberate test changes and simulated telemetry. [Image credits and terms](assets/demo_uav/ATTRIBUTION.md)
+Choose **Explore a sample mission** → **Inspect frame smp-002** to see this finding. Use **Back to mission triage** to return and **Verify sample bundle** to check the archive in this session. The sample combines attributed public imagery with deliberate test changes and simulated telemetry. [Image credits and terms](assets/demo_uav/ATTRIBUTION.md)
 
 ## Architecture
 

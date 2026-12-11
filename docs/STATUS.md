@@ -25,6 +25,29 @@ Chrome 158.0.8127.108 verified the production build at 1440×900, 1366×768, and
 
 The polish pass used `b1ed06b` as the baseline. At 1366×768 the workflow heading moved from y=837 to y=715, and the sticky spacer shrank from 100 CSS pixels to about 54 per scene. At 320×800 the scroll link moved from below the opening viewport to just below the sample action. The photo pan is slower, the glow is concentrated behind the photo, and the comparison hides a pane's label when that pane is too narrow to contain it. Chrome rechecked the comparison, both hero actions, and heading focus when opening Provenance at both widths with normal and reduced motion.
 
+### Redesigned frontend acceptance
+
+On December 11, 2026, the clean `main` checkout at `95d9c5a66945aee68e4dd871b4fe4cfc8d00db20` was archived into a new temporary directory. The host was macOS 27.2.1 arm64 with Node 26.6.0, npm 11.18.0, Python 3.14.3, Vite 6.4.6 and Vitest 4.1.12. Playwright Core 1.65.2 drove Google Chrome 158.0.8127.108 against the production preview with the local API unavailable.
+
+```sh
+acceptance_dir="$(mktemp -d)"
+git archive 95d9c5a66945aee68e4dd871b4fe4cfc8d00db20 | tar -x -C "$acceptance_dir"
+cd "$acceptance_dir"
+(cd web && npm ci --no-audit --no-fund)
+python3 -m venv .venv
+.venv/bin/python -m pip install -c requirements/constraints.txt .
+(cd web && npm run typecheck && npm run test && npm run build)
+.venv/bin/python -B -m scripts.check_release_artifacts
+(cd web && npm run preview -- --host 127.0.0.1 --port 19249 --strictPort)
+```
+
+- **Checks.** Both installs used fresh dependency directories. The checks after setup ran under the macOS `sandbox-exec` profile `(version 1) (allow default) (deny network-outbound)`. Typecheck, 95 Vitest tests across 14 files, the production build, and release consistency passed. The release check verified 114 demo bundle nodes with an absent anchor and matched all 55 packaged Pyodide engine files. Vite reported a 508 kB minified entry chunk (151 kB gzip).
+- **Landing and navigation.** At 1366×768 and 320×800 Chrome observed idle hero animation and checked the Inspect → Trace → Verify scenes. The comparison accepted pointer and keyboard input. The hero actions fit in the first viewport. With reduced motion at both widths the hero stayed still and the scenes remained in normal flow. Keyboard entry and tab navigation worked, and no tested screen showed page-wide horizontal overflow.
+- **Standalone inspection and verification.** The Ontario interchange JPEG's displayed SHA-256 matched an independent calculation. The shipped bundle passed with **Signer identity unconfirmed** when using its embedded key and **Matched supplied trusted key** when using the sample PEM. The existing invalid-signature fixture with a changed `bundle.sig` digit (SHA-256 `7e3465e3962619a40be8ce9089a4a63675cab29e600501c794644c9b927a4a94`) reported `TAMPERED` and signature verification failed.
+- **Sample mission.** The browser requested no mission snapshot during landing, scroll scenes or standalone checks. Opening the mission requested the snapshot once. Triage showed the 40 extra bytes for `smp-002`. Keyboard navigation opened that exact frame, then returned focus to the triage heading. The recorded verdict remained visible through **Not run this session**, **Verifying**, and **Verified this session · Matched**. The current session used browser verification and left signer identity unconfirmed.
+
+The [README screenshot](images/image-forensics.webp) was refreshed from the tested build. The walkthrough found no release blocker requiring an application change. Docker, hosted Linux CI, and independent classifier accuracy remain open.
+
 ## Chrome Pyodide verification
 
 On December 10, 2026, Playwright drove installed Google Chrome `158.0.8127.108` in headless mode on macOS arm64. Vite Preview served the production frontend at `http://127.0.0.1:19241/`. In **Inspect image**, the file picker loaded [the attributed JPEG](../assets/demo_uav/flood_01_nc_107.jpg) and displayed native browser results. **Run Full Engine (Pyodide)** loaded the built module worker, Pyodide `0.27.7` and its WASM and packages from jsDelivr, and the engine manifest and ZIP from the preview server. After the Python analysis stage, the result identified its engine as **Python in browser (Pyodide)**. Its displayed SHA-256 matched `shasum` in both runs.
