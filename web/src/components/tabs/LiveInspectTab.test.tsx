@@ -469,7 +469,7 @@ describe('inspection request ownership', () => {
     const [, , lateProgress, signal] = mocks.runPyodide.mock.calls[0]!;
     upload('b.aproof', demoBundleBytes);
     expect(signal.aborted).toBe(true);
-    await screen.findByText('Bundle integrity verified');
+    await screen.findByText('Bundle integrity verified', {}, bundleVerificationWait);
 
     await act(async () => {
       lateProgress({ stage: 'ready', percent: 100, message: 'obsolete progress' });

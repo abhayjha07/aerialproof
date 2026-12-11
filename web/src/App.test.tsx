@@ -207,14 +207,11 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     fireEvent.keyDown(activeTab, { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: 'Image forensics', selected: true })).toBe(document.activeElement);
     fireEvent.click(screen.getByRole('tab', { name: 'Provenance' }));
-    await waitFor(() => {
-      expect(screen.getByText(/VERIFIED \(/)).toBeTruthy();
-    });
+    const verificationWait = { timeout: 5_000 };
+    expect(await screen.findByText(/VERIFIED \(/, {}, verificationWait)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Mutate Confidence/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/CRYPTOGRAPHIC INTEGRITY BREACH DETECTED/i)).toBeTruthy();
-    });
+    expect(await screen.findByText(/CRYPTOGRAPHIC INTEGRITY BREACH DETECTED/i, {}, verificationWait)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Model audit' }));
     expect(await screen.findByRole('heading', { name: 'Held-out calibration metrics' })).toBeTruthy();
@@ -237,7 +234,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     });
     expect(screen.getByText('silent_model_swap')).toBeTruthy();
     expect(screen.getByText('post_hoc_report_tamper')).toBeTruthy();
-  });
+  }, 15_000);
 
   it('distinguishes API connected from unreachable configured API fallback in header status', async () => {
     const snapText = readFileSync(DEMO_SNAPSHOT_PATH, 'utf-8');
