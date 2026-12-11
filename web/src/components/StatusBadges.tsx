@@ -18,7 +18,7 @@ export const AXIS_ORDER: AxisName[] = [
   'provenance',
 ];
 
-export function DecisionBadge({ decision }: { decision: AuditDecision | string }) {
+export function DecisionBadge({ decision, batchOnly = false }: { decision: AuditDecision | string; batchOnly?: boolean }) {
   if (decision === 'VERIFIED_FOR_REVIEW') {
     return (
       <span className="inline-flex items-center gap-1.5 rounded border border-[#18C29C]/45 bg-[#18C29C]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#18C29C]">
@@ -31,7 +31,7 @@ export function DecisionBadge({ decision }: { decision: AuditDecision | string }
     return (
       <span className="inline-flex items-center gap-1.5 rounded border border-[#E6A74B]/45 bg-[#E6A74B]/10 px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#E6A74B]">
         <span className="h-1.5 w-1.5 rounded-full bg-[#E6A74B]" aria-hidden="true" />
-        MANUAL_REVIEW_REQUIRED
+        {batchOnly ? 'Batch review' : 'MANUAL_REVIEW_REQUIRED'}
       </span>
     );
   }

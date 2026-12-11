@@ -15,6 +15,7 @@ import type {
   MissionSampleBundleVerification,
   SnapshotLoadChecks,
 } from '../../lib/dataClient';
+import { isBatchShiftExplanation, reviewAttribution, UNKNOWN_REVIEW_REASON } from '../../lib/reviewAttribution';
 import {
   formatSignerFingerprintDisplay,
   formatSignerKeySource,
@@ -118,6 +119,7 @@ export function MissionTriageTab({
   const reviewCount = policyReport.decision_counts.MANUAL_REVIEW_REQUIRED ?? 0;
   const insufficientCount = policyReport.decision_counts.INSUFFICIENT_EVIDENCE ?? 0;
   const quarantinedCount = policyReport.quarantined_contributors.length;
+  const batchReviewCount = [...mapsBySampleId.values()].filter(map => reviewAttribution(map.decision, map).batchShift).length;
 
   const recordedVerdict = mission.bundle_verification;
   const recordedFingerprint = formatSignerFingerprintDisplay(
@@ -213,6 +215,16 @@ export function MissionTriageTab({
           />
         </div>
       </section>
+
+      {batchReviewCount > 0 && (
+        <section aria-labelledby="mission-batch-review" className="rounded-lg border border-[#E6A74B]/35 p-4 text-sm">
+          <h2 id="mission-batch-review" className="font-semibold text-[#E6A74B]">Batch dataset shift</h2>
+          <p className="mt-1 text-[#A9B8C5]">
+            The mission batch triggered the dataset shift rule for {batchReviewCount} of {policyReport.total_samples} frames.
+            Batch review records a shared distribution change. Frame-specific findings are listed separately.
+          </p>
+        </section>
+      )}
 
       {/* AP-02 & AP-03: Provenance of Verdicts & Session Bundle Check */}
       <section
@@ -668,6 +680,10 @@ export function MissionTriageTab({
               {filteredAndSortedQueue.map((row) => {
                 const smap = mapsBySampleId.get(row.sample_id);
                 const overview = overviewBySampleId.get(row.sample_id);
+                const attribution = reviewAttribution(row.decision, smap);
+                const explanations = attribution.batchShift
+                  ? row.explanations.filter(reason => !isBatchShiftExplanation(reason))
+                  : row.explanations;
                 return (
                   <tr
                     key={row.sample_id}
@@ -694,7 +710,7 @@ export function MissionTriageTab({
                       {row.contributor_id}
                     </td>
                     <td className="px-3 py-2.5">
-                      <DecisionBadge decision={row.decision} />
+                      <DecisionBadge decision={row.decision} batchOnly={attribution.batchOnly} />
                     </td>
                     <td className="px-3 py-2.5">
                       {smap ? (
@@ -722,17 +738,21 @@ export function MissionTriageTab({
                       {(row.contributor_risk_posterior * 100).toFixed(1)}%
                     </td>
                     <td className="max-w-md px-3 py-2.5 text-[11px] text-[#DCEAF2]">
-                      {row.explanations.length > 0 ? (
+                      {attribution.batchShift && (
+                        <p className="text-[#E6A74B]">Shared batch rule · see mission summary</p>
+                      )}
+                      {attribution.unknown && <p>{UNKNOWN_REVIEW_REASON}</p>}
+                      {explanations.length > 0 ? (
                         <ul className="space-y-0.5">
-                          {row.explanations.map((ex, i) => (
+                          {explanations.map((ex, i) => (
                             <li key={i} className="truncate font-mono-tech text-[#DCEAF2]" title={ex}>
                               • {ex}
                             </li>
                           ))}
                         </ul>
-                      ) : (
+                      ) : row.decision === 'VERIFIED_FOR_REVIEW' ? (
                         <span className="font-mono-tech text-[#8194A5]">All gates clear</span>
-                      )}
+                      ) : null}
                     </td>
                   </tr>
                 );

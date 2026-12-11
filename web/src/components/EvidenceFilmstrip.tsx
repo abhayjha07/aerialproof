@@ -1,6 +1,7 @@
 import { Camera, Filter } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { imageDataUri } from '../lib/imageDataUri';
+import { reviewAttribution } from '../lib/reviewAttribution';
 import type { MissionSampleOverview, SampleDetailResponse } from '../types/aerialproof';
 
 export type FilmstripFilter = 'ALL' | 'FLAGGED' | 'VERIFIED';
@@ -19,6 +20,9 @@ interface FilmstripTag {
 function deriveHudTag(row: MissionSampleOverview, detail?: SampleDetailResponse): FilmstripTag {
   if (row.decision === 'VERIFIED_FOR_REVIEW') {
     return { label: 'VERIFIED', tone: 'verified' };
+  }
+  if (reviewAttribution(row.decision, detail?.confidence_map).batchOnly) {
+    return { label: 'Batch review', tone: 'amber' };
   }
   const codes = new Set(detail?.forensics.flags.map((f) => f.code) ?? []);
   if (codes.has('JPEG_TRAILING_BYTES')) {

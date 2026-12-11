@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { imageDataUri } from '../lib/imageDataUri';
 import type { StaticDemoSnapshot } from '../types/aerialproof';
@@ -9,6 +9,7 @@ import { EvidenceFilmstrip } from './EvidenceFilmstrip';
 import { SplitCurtainViewer } from './SplitCurtainViewer';
 import { TacticalFlightMap, haversineMeters } from './TacticalFlightMap';
 import { ForensicsInspectorTab } from './tabs/ForensicsInspectorTab';
+import { MissionTriageTab } from './tabs/MissionTriageTab';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +114,56 @@ describe('TacticalFlightMap (Tab 1 Flight-Path & Spoof Vector Plot)', () => {
 });
 
 describe('Sample image inspection', () => {
+  it.each([
+    { name: 'batch only', id: 'smp-000', batch: true, ela: false, integrity: false, unknown: false },
+    { name: 'image only', id: 'smp-005', batch: false, ela: true, integrity: false, unknown: false },
+    { name: 'batch and image', id: 'smp-005', batch: true, ela: true, integrity: false, unknown: false },
+    { name: 'batch and integrity failure', id: 'smp-002', batch: true, ela: false, integrity: true, unknown: false },
+    { name: 'ambiguous legacy review', id: 'smp-005', batch: false, ela: true, integrity: false, unknown: true },
+  ])('attributes $name in the findings summary', ({ id, batch, ela, integrity, unknown }) => {
+    const snapshot = loadSnapshot();
+    const map = snapshot.samples[id]!.confidence_map;
+    if (batch) map.review_triggers.push('RG_DATASET_SHIFT');
+    if (batch && !integrity) map.decision = 'MANUAL_REVIEW_REQUIRED';
+    if (unknown) map.review_triggers = [];
+
+    render(<ForensicsInspectorTab
+      samplesOverview={snapshot.mission_detail.samples_overview}
+      samplesById={snapshot.samples}
+      selectedSampleId={id}
+      onSelectSample={vi.fn()}
+    />);
+
+    const findings = within(screen.getByRole('complementary', { name: 'Image findings' }));
+    expect(Boolean(findings.queryByText(/^Batch review: the mission batch triggered/))).toBe(batch);
+    expect(Boolean(findings.queryByText(/^ELA found uneven/))).toBe(ela);
+    expect(Boolean(findings.queryByText('Insufficient evidence'))).toBe(integrity);
+    expect(Boolean(findings.queryByText('Review reason unknown in this report.'))).toBe(unknown);
+    if (integrity) expect(findings.getByText(/extra data after the JPEG ends/)).toBeTruthy();
+  });
+
+  it('summarizes the shared rule once in triage and retains the image-specific reason', () => {
+    const snapshot = loadSnapshot();
+    const mission = snapshot.mission_detail;
+    for (const id of ['smp-000', 'smp-005']) {
+      const map = mission.policy_report.sample_maps.find(item => item.sample_id === id)!;
+      const row = mission.policy_report.triage_queue.find(item => item.sample_id === id)!;
+      map.decision = row.decision = 'MANUAL_REVIEW_REQUIRED';
+      map.review_triggers.push('RG_DATASET_SHIFT');
+      if (id === 'smp-000') row.explanations = [];
+      row.explanations.push('Batch distribution shift detected: MMD2=0.0226 (p=1.0000), max_PSI=0.275');
+    }
+    render(<MissionTriageTab mission={mission} onInspectSample={vi.fn()} />);
+    expect(screen.getAllByRole('heading', { name: 'Batch dataset shift' })).toHaveLength(1);
+    expect(screen.getByText(new RegExp(`dataset shift rule for 2 of ${mission.policy_report.total_samples} frames`))).toBeTruthy();
+    expect(screen.queryByText(/Batch distribution shift detected:/)).toBeNull();
+    const batchRow = within(screen.getByRole('rowheader', { name: 'smp-000' }).closest('tr')!);
+    const spliceRow = within(screen.getByRole('rowheader', { name: 'smp-005 splice' }).closest('tr')!);
+    expect(batchRow.getByText('Batch review')).toBeTruthy();
+    expect(spliceRow.getByText(/ELA block max\/median/)).toBeTruthy();
+    expect(spliceRow.getByText(/Shared batch rule/)).toBeTruthy();
+  });
+
   it('displays the derived frame digest when an original is present in the lineage', () => {
     const snapshot = loadSnapshot();
     const sample = snapshot.samples['smp-008']!;

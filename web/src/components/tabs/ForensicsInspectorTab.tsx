@@ -1,6 +1,9 @@
 import { Compass, FileImage, Fingerprint, Layers } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { imageDataUri } from '../../lib/imageDataUri';
+import {
+  BATCH_REVIEW_REASON, DATASET_SHIFT_GATE, isBatchShiftExplanation, reviewAttribution, UNKNOWN_REVIEW_REASON,
+} from '../../lib/reviewAttribution';
 import type { AuditDecision, MissionSampleOverview, SampleDetailResponse } from '../../types/aerialproof';
 import { ImageFindings, reviewFlags, srmAdvisories } from '../ImageFindings';
 import { SplitCurtainViewer } from '../SplitCurtainViewer';
@@ -53,6 +56,7 @@ export function ForensicsInspectorTab({
 
   const f = activeSample.forensics;
   const decision = activeSample.confidence_map.decision;
+  const attribution = reviewAttribution(decision, activeSample.confidence_map);
   const flags = reviewFlags(f, ({ code }) => code === 'JPEG_TRAILING_BYTES'
     ? 'The file contains extra data after the JPEG ends. Check the original file to see whether the extra data was expected.'
     : undefined);
@@ -60,8 +64,11 @@ export function ForensicsInspectorTab({
     ? 'Extra data after JPEG ending'
     : activeSample.attack_tag?.replaceAll('_', ' ');
   const review = [
+    ...(decision === 'INSUFFICIENT_EVIDENCE' ? [decisionLabels[decision]] : []),
+    ...(attribution.batchShift ? [BATCH_REVIEW_REASON] : []),
+    ...(attribution.unknown ? [UNKNOWN_REVIEW_REASON] : []),
     ...flags,
-    ...(decision === 'VERIFIED_FOR_REVIEW' ? [] : [decisionLabels[decision]]),
+    ...(decision === 'MANUAL_REVIEW_REQUIRED' && !attribution.batchOnly ? [decisionLabels[decision]] : []),
   ];
   const checked = [
     'Image container',
@@ -138,11 +145,13 @@ export function ForensicsInspectorTab({
           {AXIS_ORDER.map((axis) => {
             const assessment = activeSample.confidence_map.axes[axis];
             if (!assessment) return null;
+            const gates = assessment.triggered_gates.filter(gate => !attribution.batchShift || gate !== DATASET_SHIFT_GATE);
+            const reasons = assessment.reasons.filter(reason => !attribution.batchShift || !isBatchShiftExplanation(reason));
             return (
               <div className="p-3 text-sm [overflow-wrap:anywhere]" key={axis}>
                 <h3 className="font-semibold">{AXIS_LABELS[axis].label} · {assessment.status} · {(assessment.score * 100).toFixed(0)}%</h3>
-                {assessment.triggered_gates.length > 0 && <p className="mt-1 text-[#A9B8C5]">{assessment.triggered_gates.join(', ')}</p>}
-                {assessment.reasons.map((reason, index) => <p key={index} className="mt-1 text-[#A9B8C5]">{reason}</p>)}
+                {gates.length > 0 && <p className="mt-1 text-[#A9B8C5]">{gates.join(', ')}</p>}
+                {reasons.map((reason, index) => <p key={index} className="mt-1 text-[#A9B8C5]">{reason}</p>)}
               </div>
             );
           })}
