@@ -110,6 +110,10 @@ The README fixture preparation command ran on the host and produced exactly `anc
 
 ## CI verification record
 
+The latest readiness check, on December 11, 2026, started from clean `main` at `8153a9074a3a76e840ee9000a30841d7ceb76ec3`. The checkout had no Git remote or remote-tracking refs. GitHub's public commit index returned zero matches for that SHA, the frontend acceptance commit `ed2c312`, and its tested application commit `95d9c5a`. No hosted run URL or job logs were available. A private or unindexed run may exist. [GitHub commit query for the checked-out SHA](https://api.github.com/search/commits?q=8153a9074a3a76e840ee9000a30841d7ceb76ec3)
+
+This macOS 27.2.1 arm64 host had no configured Ubuntu runner, VM, or container runtime. `unshare --net true` exited 127 because `unshare` was unavailable. No Linux dependency setup, outbound-isolation check, matrix entry, interoperability check, or release-consistency job ran in this pass. No new optional skips were observed. The earlier macOS results below were retained without rerunning them. Next, use the Ubuntu 24.04 probe and workflow steps below, or supply the GitHub repository slug and read access to inspect the matching run.
+
 On December 11, 2026, the clean `main` checkout at `a9c8edde617111123087d03c68dd2cfcaa18b8f8` had no Git remotes or remote-tracking refs. GitHub's public commit search for that SHA returned zero matches. There was no known run URL or repository slug to use for log access. A private or unindexed run remains possible. [GitHub commit query](https://api.github.com/search/commits?q=a9c8edde617111123087d03c68dd2cfcaa18b8f8)
 
 No configured Linux runner or local VM was available. On the macOS host, `unshare --net true` exited 127 because `unshare` was unavailable. Both the outer command and inner shell body of each of the three current workflow wrappers passed `bash -n`. Linux dependency setup, outbound isolation, both Python entries (3.11 and 3.14), both Node entries (22.0.0 and 26), and the Python 3.11 shipped-artifact job remain unverified. The workflow, Dockerfile, and Python constraints matched the earlier `34e5728` checkout, whose macOS results are retained below. No new runtime versions or job logs were observed.
@@ -122,7 +126,7 @@ With the repository slug and read access, query the exact commit and then inspec
 
 ```sh
 gh run list --repo OWNER/REPO --workflow ci.yml \
-  --commit a9c8edde617111123087d03c68dd2cfcaa18b8f8 \
+  --commit 8153a9074a3a76e840ee9000a30841d7ceb76ec3 \
   --json databaseId,url,headSha,status,conclusion
 gh run view RUN_ID --repo OWNER/REPO --json headSha,url,jobs
 gh run view RUN_ID --repo OWNER/REPO --log
