@@ -17,7 +17,7 @@ from engine.attacks.pipeline import MISSION_CLASSES
 from engine.forensics.perceptual import compute_phash, hamming_distance
 
 ROOT = Path(__file__).resolve().parents[1]
-SPLITS = ("train", "calibration", "evaluation")
+SPLITS = ("train", "validation", "calibration", "evaluation")
 PHASH_REVIEW_DISTANCE = 6
 Fingerprint = tuple[str, str, str, int]
 
@@ -28,10 +28,12 @@ class Original(BaseModel):
     path: str = Field(min_length=1)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     label: str
-    split: Literal["train", "calibration", "evaluation"]
+    split: Literal["train", "validation", "calibration", "evaluation"]
     group: str = Field(min_length=1)
     group_evidence: str = Field(min_length=1)
     label_evidence: str | None = None
+    parent: str | None = None
+    bounds_wgs84: tuple[float, float, float, float] | None = None
 
 
 class Manifest(BaseModel):
@@ -76,6 +78,24 @@ def inspect_manifest(
     images_by_group: dict[str, dict[str, Counter]] = {split: defaultdict(Counter) for split in SPLITS}
     group_by_path: dict[str, str] = {}
     blockers = []
+    parent_splits: dict[str, str] = {}
+    footprints = []
+    for source in (development_manifest, manifest):
+        if source is None:
+            continue
+        for row in source.samples:
+            if row.parent is not None:
+                parent = row.parent.strip().casefold()
+                if not parent or parent_splits.setdefault(parent, row.split) != row.split:
+                    raise ValueError(f"Missing parent or parent crosses split boundaries: {row.path}")
+            if row.bounds_wgs84 is not None:
+                w, s, e, n = row.bounds_wgs84
+                if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+                    raise ValueError("Invalid WGS84 footprint")
+                for split, (west, south, east, north) in footprints:
+                    if split != row.split and w <= east and e >= west and s <= north and n >= south:
+                        raise ValueError(f"Touching or overlapping geographic splits: {row.path}")
+                footprints.append((row.split, row.bounds_wgs84))
 
     def collect(source: Manifest, root: Path) -> list[Fingerprint]:
         fingerprints = []
@@ -90,7 +110,7 @@ def inspect_manifest(
             group = entry.group.strip()
             if not group or group.casefold() in {"unknown", "unavailable"} or not entry.group_evidence.strip():
                 raise ValueError(f"Missing flight, scene or event evidence for {entry.path}")
-            if split_by_group.setdefault(group, entry.split) != entry.split:
+            if split_by_group.setdefault(group.casefold(), entry.split) != entry.split:
                 raise ValueError(f"Group {group!r} crosses split boundaries")
             digest, phash = _fingerprint(path, entry.sha256)
             fingerprints.append((entry.path, entry.split, digest, phash))
@@ -128,9 +148,13 @@ def inspect_manifest(
 
     for left, right in combinations(fingerprints, 2):
         compare(left, right, review_similarity=group_by_path[left[0]] != group_by_path[right[0]])
+    if development_manifest is not None:
+        for left, right in combinations(references, 2):
+            if left[1] != right[1]:
+                compare(left, right, review_similarity=True)
     for entry in fingerprints:
-        if entry[1] == "evaluation":
-            for reference in references:
+        for reference in references:
+            if entry[1] == "evaluation" or (development_manifest and entry[1] != reference[1]):
                 compare(entry, reference, review_similarity=True)
     if matches:
         blockers.append("Exclude exact duplicates and resolve candidate perceptual matches before scoring.")
