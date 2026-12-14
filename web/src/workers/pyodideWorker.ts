@@ -52,17 +52,15 @@ async function ensureRuntime(req: RequestMessage): Promise<Runtime> {
 const IMAGE_PY=`
 import base64,hashlib,io,json
 import numpy as np
-from PIL import Image,ExifTags
+from PIL import Image
+from engine.forensics.metadata import display_exif
 from scipy import signal
 from engine.forensics.analyzer import ForensicsEngine
 from engine.forensics.spatial import _SRM_KV_KERNEL,_DERIV_H_KERNEL,_DERIV_V_KERNEL,extract_luminance
 raw=open(input_path,'rb').read()
 with Image.open(io.BytesIO(raw)) as im:
- fmt=(im.format or 'UNKNOWN').upper();allowed={'Make','Model','DateTimeOriginal','DateTime','LensModel','ISOSpeedRatings','ExposureTime','FNumber','GPSInfo','Orientation'};meta={};exif_status='absent'
- try:
-  ex=im.getexif();meta={ExifTags.TAGS.get(k,str(k)):str(v) for k,v in ex.items() if ExifTags.TAGS.get(k,str(k)) in allowed};exif_status='present' if meta else 'absent'
- except Exception:
-  meta={};exif_status='unreadable'
+ fmt=(im.format or 'UNKNOWN').upper()
+ meta,exif_status=display_exif(im)
  rgb=np.asarray(im.convert('RGB'),dtype=np.uint8)
 report=ForensicsEngine().analyze_image(raw,frame_id='pyodide-upload',register_hash=False)
 scale=min(1.0,1024/max(rgb.shape[:2]));small=np.asarray(Image.fromarray(rgb).resize((max(1,round(rgb.shape[1]*scale)),max(1,round(rgb.shape[0]*scale))),Image.Resampling.LANCZOS)) if scale<1 else rgb

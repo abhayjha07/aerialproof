@@ -195,7 +195,7 @@ export async function inspectImageInBrowser(
       const out: Record<string, unknown> = {};
       for (const k of allowed) if (p[k] !== undefined) out[k] = p[k];
       exif = out;
-      exif_status = Object.keys(out).length ? 'present' : 'absent';
+      exif_status = Object.keys(p).length ? 'present' : 'absent';
     }
   } catch {
     exif_status = 'unreadable';

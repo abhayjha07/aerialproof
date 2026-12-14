@@ -12,12 +12,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, FastAPI, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import ExifTags, Image
+from PIL import Image
 
 from api.execution import BoundedWorkRoute, WorkCapacity, unavailable
-
 from api.schemas import (
     BenchmarkResponse,
     BundleUploadResponse,
@@ -38,8 +37,9 @@ from api.store import DEFAULT_MAX_MISSIONS, MissionCapacityError, MissionStore
 from engine.attacks.pipeline import _build_visual_maps
 from engine.crypto.bundle import verify_bundle
 from engine.forensics.analyzer import ForensicsEngine
-from engine.model_audit.models import ModelAuditReport
+from engine.forensics.metadata import display_exif
 from engine.model_audit.identity import inspect_onnx_model
+from engine.model_audit.models import ModelAuditReport
 
 MAX_UPLOAD_BYTES = 52_428_800
 MAX_ONNX_UPLOAD_BYTES = 104_857_600
@@ -113,6 +113,7 @@ def timestamp_runtime_available() -> bool:
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                check=False,
                 timeout=2,
             ).returncode == 0
             for command in ("ts", "cms")
@@ -277,7 +278,7 @@ def create_app(
         )
 
     @heavy.post("/api/forensics/upload", response_model=ForensicsUploadResponse)
-    def upload_forensics(file: UploadFile = File(...)) -> ForensicsUploadResponse:
+    def upload_forensics(file: UploadFile) -> ForensicsUploadResponse:
         try:
             raw = read_upload_limited(file)
             return inspect_image(raw, file.filename)
@@ -295,16 +296,7 @@ def create_app(
                     raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_FORMAT", "reason": "Upload a JPEG, PNG, or WebP image"})
                 if min(width, height) < 8:
                     raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_DIMENSIONS", "reason": "Spatial inspection needs at least 8 pixels on each axis."})
-                exif_values: dict[str, str] = {}
-                exif_status = "absent"
-                try:
-                    for tag, value in image.getexif().items():
-                        key = ExifTags.TAGS.get(tag, str(tag))
-                        if key in {"Make", "Model", "DateTimeOriginal", "DateTime", "LensModel", "ISOSpeedRatings", "ExposureTime", "FNumber", "GPSInfo", "Orientation"}:
-                            exif_values[key] = str(value)
-                    exif_status = "present" if exif_values else "absent"
-                except Exception:
-                    exif_status = "unreadable"
+                exif_values, exif_status = display_exif(image)
                 image.load()
         except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
             raise HTTPException(status_code=413, detail={"code": "PIXEL_LIMIT_EXCEEDED", "reason": str(exc)}) from exc
@@ -334,7 +326,7 @@ def create_app(
         )
 
     @heavy.post("/api/bundles/verify-upload", response_model=BundleUploadResponse)
-    def verify_uploaded_bundle(file: UploadFile = File(...)) -> BundleUploadResponse:
+    def verify_uploaded_bundle(file: UploadFile) -> BundleUploadResponse:
         try:
             raw = read_upload_limited(file)
             return inspect_bundle(raw)
@@ -351,12 +343,12 @@ def create_app(
                 try:
                     with zipfile.ZipFile(bundle_path) as archive:
                         nodes = json.loads(archive.read("dag_nodes.json").decode("utf-8"))
-                except Exception:
+                except (OSError, KeyError, ValueError, zipfile.BadZipFile):
                     nodes = []
             return BundleUploadResponse(report=report, nodes=nodes)
 
     @heavy.post("/api/model-audit/upload", response_model=ModelAuditUploadResponse)
-    def upload_model_audit(file: UploadFile = File(...)) -> ModelAuditUploadResponse:
+    def upload_model_audit(file: UploadFile) -> ModelAuditUploadResponse:
         try:
             raw = read_upload_limited(file, MAX_ONNX_UPLOAD_BYTES)
             return inspect_model(raw)

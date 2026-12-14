@@ -86,6 +86,7 @@ export default function LocalScene({
         </div>
         <fieldset disabled={pending}>
           <select
+            name="scene-version"
             aria-label="Local model"
             value={v}
             onChange={(e) => {
@@ -105,6 +106,7 @@ export default function LocalScene({
               : 'Choose a registered local ONNX file'}
             <input
               aria-label="Local ONNX"
+              name="local-graph"
               type="file"
               accept=".onnx"
               onChange={(e) => {
@@ -116,6 +118,7 @@ export default function LocalScene({
           </label>
           <label>
             <input
+              name="scene-aerial"
               type="checkbox"
               checked={s.aerial}
               onChange={(e) => change({ aerial: e.target.checked })}
@@ -125,6 +128,7 @@ export default function LocalScene({
           <label>
             Ground sampling distance (m/px)
             <input
+              name="scene-scale"
               type="number"
               step="any"
               value={s.scale}

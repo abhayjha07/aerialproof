@@ -66,7 +66,7 @@ export function UploadedImageReview({
     image.blake3 ? 'SHA-256 and BLAKE3 file digests' : 'SHA-256 file digest',
     ...(image.exif_status === 'unreadable'
       ? []
-      : [image.exif_status === 'absent' ? 'EXIF metadata · none found' : 'EXIF metadata']),
+      : [image.exif_status === 'absent' ? 'EXIF metadata · none detected' : 'EXIF metadata']),
     ...(overlaysAvailable
       ? [forensics ? 'Full Python ELA and SRM overlays' : 'Approximate ELA and gradient overlays']
       : []),
@@ -186,10 +186,12 @@ export function UploadedImageReview({
             label="EXIF / GPS"
             value={
               image.exif_status === 'present'
-                ? JSON.stringify(image.exif)
+                ? image.exif && Object.keys(image.exif).length
+                  ? JSON.stringify(image.exif)
+                  : 'Detected · no display fields'
                 : image.exif_status === 'unreadable'
                   ? 'Unreadable'
-                  : 'Absent'
+                  : 'None detected'
             }
           />
           {overlaysAvailable && (

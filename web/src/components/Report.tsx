@@ -199,8 +199,12 @@ export function Report({
             <p>Dimensions follow EXIF display orientation. Embedded previews use stored orientation.</p>
           )}
           <p>
-            EXIF · {image.exif_status}{' '}
-            {!include ? 'Details withheld' : image.exif && JSON.stringify(image.exif)}
+            EXIF · {image.exif_status === 'absent' ? 'none detected' : image.exif_status}{' '}
+            {!include
+              ? 'Details withheld'
+              : image.exif && Object.keys(image.exif).length
+                ? JSON.stringify(image.exif)
+                : 'No display fields'}
           </p>
           {(!image.forensics || image.forensics.spatial_tampering) && (
             <p>
