@@ -31,7 +31,7 @@ All three grass crops were classified as Water. The Dan Ryan Expressway crop was
 
 ## Reproduce the run
 
-Use the [README Python setup](../../README.md#b-python-cli) at this revision. The recorded run used `cb5f872b8cb7ef772691f3afc77c3c8d2bb09128` on macOS 27.2.1 arm64 with Python 3.14.3, ONNX Runtime 1.32.0 (CPU), ONNX 1.23.2, Pillow 13.0.0, OpenCV 5.1.0, NumPy 2.5.5 and scikit-learn 1.9.1. Run these commands from the repository root. Keep every acquired or derived image and the regenerated model under the Git-ignored `dist/evaluation/naip-ap19-v1/`.
+Use the [README Python setup](../../README.md#optional-python-tools) at this revision. The recorded run used `cb5f872b8cb7ef772691f3afc77c3c8d2bb09128` on macOS 27.2.1 arm64 with Python 3.14.3, ONNX Runtime 1.32.0 (CPU), ONNX 1.23.2, Pillow 13.0.0, OpenCV 5.1.0, NumPy 2.5.5 and scikit-learn 1.9.1. Run these commands from the repository root. Keep every acquired or derived image and the regenerated model under the Git-ignored `dist/evaluation/naip-ap19-v1/`.
 
 **1. Acquire the source contexts.** This is the only step that needs network access. It uses the recorded raster locks and JPEG export settings. The service can replace raster IDs or change its renderer. If a response differs, stop and use a preserved matching context JPEG or review and freeze a new cohort. Never replace a recorded digest to make a rerun pass.
 
