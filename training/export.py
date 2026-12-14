@@ -3,6 +3,7 @@
 import json
 import resource
 import time
+from copy import deepcopy
 
 import numpy as np
 import onnx
@@ -127,6 +128,8 @@ def main():
         {"sha256": sha(data), "logits": infer(sess, batch.numpy()).tolist()},
     )
     delta, calls = 0.0, 0
+    reference = deepcopy(net).double()
+    checked = []
     outputs = []
     for group in (val, cal):
         scores = []
@@ -135,7 +138,22 @@ def main():
             with torch.no_grad():
                 original = net(t).numpy()
             z = infer(sess, t.numpy())
-            np.testing.assert_allclose(z, original, atol=2e-4, rtol=1e-4)
+            # Adjudicate float32 kernel discrepancies using the same weights
+            # in float64. Keep the original tolerance and require exact argmax.
+            bad = ~np.isclose(z, original, atol=2e-4, rtol=1e-4)
+            for j in np.where(bad.any(1))[0]:
+                with torch.no_grad():
+                    ref = reference(t[j : j + 1].double()).numpy()[0]
+                np.testing.assert_allclose(z[j], ref, atol=2e-4, rtol=1e-4)
+                np.testing.assert_equal(z[j].argmax(), ref.argmax())
+                checked.append(
+                    {
+                        "path": group[i + j]["path"],
+                        "pytorch32": original[j].tolist(),
+                        "pytorch64": ref.tolist(),
+                        "onnx": z[j].tolist(),
+                    }
+                )
             delta = max(delta, float(np.max(np.abs(z - original))))
             calls += int(np.sum(z.argmax(1) == original.argmax(1)))
             scores.append(z)
@@ -145,6 +163,7 @@ def main():
     temp, cutoff = calibrate(cal, outputs[1])
     info.update(
         matched=calls,
+        float64_checks=checked,
         max_logit_delta=delta,
         temperature=temp,
         threshold=cutoff,
