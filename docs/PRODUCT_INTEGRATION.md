@@ -13,7 +13,7 @@ Static assets and lazy chunks must be available from a local server or cache. Th
 
 ## Reproduce
 
-Run `npm run build` and `npm run preview -- --port 4173` in web. In another terminal there, run `npm run test:inspection` then `node test/product.mjs` with Chrome installed. To exercise both authorized local graphs, supply these optional files. The capture script writes screenshots into docs/images. Keep private imagery out of this workflow.
+Run `npm run build` and `npm run preview -- --port 4173` in web. In another terminal there, run `npm run test:inspection` then `node test/product.mjs` with Chrome installed. To exercise both authorized local graphs, supply these optional files. The capture script writes screenshots into ignored `dist/product/`. Review images for sensitive content before sharing.
 
 ```sh
 AP_CHIP=../dist/india/chips/b43e1-01.png \
