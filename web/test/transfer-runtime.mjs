@@ -4,7 +4,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const dir = 'dist/v2/run';
+const dir = process.argv[2] ?? 'dist/v2/run';
+assert(/^(dist\/v2\/run|\.local-models\/v3\/[ABCD])$/.test(dir));
 const graph = await readFile(dir + '/candidate.onnx');
 const probe = JSON.parse(await readFile(dir + '/probe.json'));
 assert.equal(createHash('sha256').update(graph).digest('hex'), probe.sha256);

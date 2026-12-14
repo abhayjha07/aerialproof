@@ -62,18 +62,33 @@ def benchmark(fn):
     }
 
 
-def main():
+def export(run=RUN, arm=None):
     torch.set_num_threads(3)
-    rows, digest = manifest()
-    state = torch.load(RUN / "last.pt", map_location="cpu", weights_only=True)
+    if arm:
+        from training.data_v3 import chip, inventory
+        from training.sites_v3 import REPORT
+
+        rows, digest = inventory()
+        lock = json.loads((REPORT / "experiments.json").read_bytes())
+        if lock["winner"] != arm:
+            raise ValueError("Only export selected candidate")
+
+        def load(row):
+            return chip(row, arm == "D")
+    else:
+        rows, digest = manifest()
+        load = read
+    state = torch.load(run / "last.pt", map_location="cpu", weights_only=True)
     if not state["done"] or state["config"]["manifest"] != digest:
         raise ValueError("No completed training for this manifest")
     selected = state["best"] + 1
-    net = model()
-    checkpoint = RUN / f"epoch-{selected}.pt"
+    net = model(arm=arm)
+    checkpoint = run / f"epoch-{selected}.pt"
+    if arm and sha(checkpoint.read_bytes()) != lock["runs"][arm]["checkpoint"]:
+        raise ValueError("Checkpoint changed")
     net.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     net.eval()
-    path = RUN / "candidate.onnx"
+    path = run / "candidate.onnx"
     with torch.inference_mode():
         torch.onnx.export(
             net,
@@ -116,15 +131,15 @@ def main():
     probes = []
     for k in range(4):
         probes.extend([r for r in val if r["label"] == k][:8])
-    batch = torch.stack([preprocess(read(r)) for r in probes])
+    batch = torch.stack([preprocess(load(r)) for r in probes])
     x = batch[:1].numpy()
     info["warm"] = benchmark(lambda: infer(sess, x))
     info["peak_rss"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    rgb = read(probes[0])
+    rgb = load(probes[0])
     info["preprocess"] = benchmark(lambda: preprocess(rgb))
-    batch.numpy().tofile(RUN / "inputs.bin")
+    batch.numpy().tofile(run / "inputs.bin")
     write(
-        RUN / "probe.json",
+        run / "probe.json",
         {"sha256": sha(data), "logits": infer(sess, batch.numpy()).tolist()},
     )
     delta, calls = 0.0, 0
@@ -134,7 +149,7 @@ def main():
     for group in (val, cal):
         scores = []
         for i in range(0, len(group), 16):
-            t = torch.stack([preprocess(read(r)) for r in group[i : i + 16]])
+            t = torch.stack([preprocess(load(r)) for r in group[i : i + 16]])
             with torch.no_grad():
                 original = net(t).numpy()
             z = infer(sess, t.numpy())
@@ -170,9 +185,24 @@ def main():
         calibration_raw=report(cal, outputs[1]),
         calibration_scaled=report(cal, outputs[1] / temp),
     )
-    write(RUN / "selection.json", info)
+    if arm:
+        info["arm"] = arm
+        info["footprint_m"] = state["config"]["footprint_m"]
+        np.save(run / "calibration.npy", outputs[1])
+        np.save(run / "validation.npy", outputs[0])
+    write(run / "selection.json", info)
     print(selected, info["sha256"], calls, delta, temp, cutoff)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--v3", action="store_true")
+    if parser.parse_args().v3:
+        from training.sites_v3 import MODELS, REPORT
+
+        winner = json.loads((REPORT / "experiments.json").read_bytes())["winner"]
+        export(MODELS / winner, winner)
+    else:
+        export()

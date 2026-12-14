@@ -91,3 +91,30 @@ def test_selection_uses_validation_only():
     a = {"regions": {"first": 0.6, "second": 0.7}, "validation": v}
     b = {**a, "validation": {**v, "macro_f1": 0.79}, "test": {"accuracy": 1}}
     assert rank(a) > rank(b)
+
+
+def test_registry_rejects_unknown_and_changed_weights(monkeypatch, tmp_path):
+    from training import registry
+
+    with pytest.raises(ValueError, match="Unknown"):
+        registry.resolve("v9")
+    monkeypatch.setattr(registry, "BASE", tmp_path)
+    (tmp_path / "baseline.onnx").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Unregistered"):
+        registry.load("baseline")
+
+
+def test_registry_tensor_and_underlying_app_preprocessing():
+    from PIL import Image
+
+    from training.registry import tensor
+
+    im = Image.new("RGB", (64, 64), (255, 0, 127))
+    x = tensor(im, "v3")
+    assert x.shape == (1, 3, 224, 224)
+    np.testing.assert_allclose(
+        x[0, :, 0, 0],
+        [(1 - 0.485) / 0.229, -0.456 / 0.224, (127 / 255 - 0.406) / 0.225],
+        atol=1e-6,
+    )
+    assert tensor(im, "baseline").shape == (1, 3, 64, 64)

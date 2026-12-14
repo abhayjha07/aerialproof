@@ -19,7 +19,12 @@ def peak():
 def main():
     if platform.system() != "Darwin":
         raise SystemExit("Expected macOS peak RSS bytes")
-    run = Path("dist/v2/run")
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--v3", choices="ABCD")
+    arm = parser.parse_args().v3
+    run = Path(".local-models/v3") / arm if arm else Path("dist/v2/run")
     data = (run / "candidate.onnx").read_bytes()
     if sha(data) != json.loads((run / "selection.json").read_bytes())["sha256"]:
         raise ValueError("Selection mismatch")
