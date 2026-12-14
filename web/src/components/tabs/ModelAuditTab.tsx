@@ -27,6 +27,8 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
         ? 'Synthetic stress diagnostics'
         : 'Stress diagnostic population unrecorded';
 
+  const measured = [diff,canary,modelAudit.calibration,perturbation,sensitivity].filter(Boolean).length;
+  const pinned = identity.file_sha256 === 'f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69';
   const reliabilityData = calibration
     ? calibration.bin_confidences.map((conf, idx) => {
         const midpoint = Number(((idx + 0.5) / calibration.bin_confidences.length).toFixed(2));
@@ -58,14 +60,18 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
 
   return (
     <div className="space-y-6">
-      {/* Top KPI Strip */}
+      <section className="assessment">
+        <strong>Model integrity and behavior</strong>
+        <p>{stressLabel}. The audit index averages available checks for identity, canaries, calibration, perturbation and sensitivity. Its value depends on which checks ran. It cannot estimate accuracy or certify safety.</p>
+        {pinned && <p className="mt-2">This registered model classifies building, grass, road and water scenes using 64 × 64 RGB inputs. Its highest logit selects the class. On 11 manually selected NAIP crops it classified 6 correctly. This small holdout cannot establish general performance. No synthetic-image detector ran.</p>}
+      </section>
       <section aria-label="ONNX model audit summary">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <MetricTile
-            label="Model audit score"
-            value={`${(modelAudit.model_reliability_score * 100).toFixed(1)}%`}
-            sublabel="Summary of checks that ran"
-            tone={modelAudit.model_reliability_score >= 0.8 ? 'emerald' : 'crimson'}
+            label="Audit index"
+            value={measured ? modelAudit.model_reliability_score.toFixed(3) : 'Unavailable'}
+            sublabel={`${measured} of 5 components`}
+            tone={measured ? 'sky' : 'amber'}
           />
           <MetricTile
             label="Baseline Identity Diff"
@@ -73,9 +79,9 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             sublabel={
               diff && !diff.identical
                 ? `${diff.changed_initializers.length} changed tensor(s)`
-                : 'Weights & AST intact'
+                : diff ? 'Weights & AST intact' : 'No baseline comparison'
             }
-            tone={diff?.identical === false ? 'crimson' : 'emerald'}
+            tone={!diff?'amber':diff.identical?'emerald':'crimson'}
           />
           <MetricTile
             label="Canary Lockfile"
@@ -85,7 +91,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                 ? `max Δ=${canary.max_abs_logit_diff.toExponential(2)} (tol ${canary.tolerance.toExponential(0)})`
                 : undefined
             }
-            tone={canary?.passed === false ? 'crimson' : 'emerald'}
+            tone={!canary?'amber':canary.passed?'emerald':'crimson'}
           />
           <MetricTile
             label="Held-out ECE"
@@ -261,7 +267,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
             </h2>
           </div>
 
-          <p className="mb-2 text-xs text-[#A9B8C5]">{stressLabel}. The audit score summarizes checks that ran.</p>
+          <p className="mb-2 text-xs text-[#A9B8C5]">Calibration requires held-out labels independent of fitting.</p>
           {population && (
             <ul aria-label="Model data splits" className="mb-3 space-y-1 text-xs">
               {Object.entries(population.splits).map(([split, counts]) => (
