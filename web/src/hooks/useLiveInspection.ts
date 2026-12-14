@@ -1,13 +1,19 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { blake3 } from 'hash-wasm';
-import { inspectImageInBrowser, type LiveImageInspectionResult } from '../lib/browserForensics';
+import {
+  inspectImageInBrowser,
+  type LiveImageInspectionResult,
+} from '../lib/browserForensics';
 import {
   verifyBundleViaApi,
   verifyUploadedBundle,
   type BundleUploadVerificationResult,
 } from '../lib/bundleUpload';
 import type { WorkbenchMode } from '../lib/dataClient';
-import { inspectOnnxModel, type OnnxBrowserInspection } from '../lib/onnxBrowser';
+import {
+  inspectOnnxModel,
+  type OnnxBrowserInspection,
+} from '../lib/onnxBrowser';
 import { getPyodideClient, type PyodideProgress } from '../lib/pyodideClient';
 
 export type UploadIntent = 'image' | 'bundle';
@@ -20,8 +26,16 @@ export interface DeepIdentity {
   graph_ast_digest: string;
   weights_merkle_or_digest: string;
   op_histogram: Record<string, number>;
-  inputs: Array<{ name: string; elem_type: number; shape: Array<number | string> }>;
-  outputs: Array<{ name: string; elem_type: number; shape: Array<number | string> }>;
+  inputs: Array<{
+    name: string;
+    elem_type: number;
+    shape: Array<number | string>;
+  }>;
+  outputs: Array<{
+    name: string;
+    elem_type: number;
+    shape: Array<number | string>;
+  }>;
 }
 
 interface InspectionRequest {
@@ -35,8 +49,13 @@ export interface UseLiveInspectionOptions {
   intent?: UploadIntent;
 }
 
-const DEFAULT_REMOTE_URL = import.meta.env.VITE_REMOTE_API_URL as string | undefined;
-const WASM_PROGRESS: PyodideProgress = { stage: 'loading_runtime', percent: 0, message: '' };
+const DEFAULT_REMOTE_URL = import.meta.env.VITE_REMOTE_API_URL as
+  string | undefined;
+const WASM_PROGRESS: PyodideProgress = {
+  stage: 'loading_runtime',
+  percent: 0,
+  message: '',
+};
 
 async function postFileToApi(
   base: string,
@@ -46,7 +65,12 @@ async function postFileToApi(
 ): Promise<Record<string, unknown>> {
   const form = new FormData();
   form.append('file', file);
-  const response = await fetch(`${base}${endpoint}`, { method: 'POST', body: form, signal });
+  const response = await fetch(`${base}${endpoint}`, {
+    method: 'POST',
+    body: form,
+    signal,
+    redirect: 'error',
+  });
   const text = await response.text();
   let body: unknown = null;
   if (text) {
@@ -82,19 +106,32 @@ async function readPyodideInput(file: File, signal: AbortSignal) {
  * Single owner of uploaded file selection, request identity, cancellation,
  * cleanup, inspection dispatch, and Pyodide retry state for LiveInspectTab.
  */
-export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectionOptions) {
+export function useLiveInspection({
+  mode,
+  apiBaseUrl,
+  intent,
+}: UseLiveInspectionOptions) {
   const [engine, setEngine] = useState<EngineChoice>('browser');
   const [remoteActive, setRemoteActive] = useState(false);
   const [remoteUrl, setRemoteUrl] = useState(DEFAULT_REMOTE_URL ?? '');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [image, setImage] = useState<LiveImageInspectionResult | null>(null);
-  const [bundle, setBundle] = useState<BundleUploadVerificationResult | null>(null);
+  const [bundle, setBundle] = useState<BundleUploadVerificationResult | null>(
+    null,
+  );
   const [onnx, setOnnx] = useState<OnnxBrowserInspection | null>(null);
   const [deepIdentity, setDeepIdentity] = useState<DeepIdentity | null>(null);
   const [baselineFile, setBaselineFile] = useState<File | null>(null);
-  const [baselineIdentity, setBaselineIdentity] = useState<DeepIdentity | null>(null);
+  const [baselineIdentity, setBaselineIdentity] = useState<DeepIdentity | null>(
+    null,
+  );
   const [trustedPemFile, setTrustedPemFile] = useState<File | null>(null);
   const [trustedPemText, setTrustedPemText] = useState<string | null>(null);
+  const [stage, setStage] = useState('');
+  const [completion, setCompletion] = useState<{
+    utc: string;
+    elapsedMs: number;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<PyodideProgress | null>(null);
@@ -119,6 +156,7 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
   const clearSelection = useCallback(() => {
     setSelectedFile(null);
     setImage(null);
+    setCompletion(null);
     setBundle(null);
     setOnnx(null);
     setDeepIdentity(null);
@@ -137,7 +175,14 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
     // switching from an image to a bundle clears image-only controls.
     clearSelection();
     return cancelRequest;
-  }, [cancelRequest, clearSelection, engine, remoteActive, targetApiUrl, intent]);
+  }, [
+    cancelRequest,
+    clearSelection,
+    engine,
+    remoteActive,
+    targetApiUrl,
+    intent,
+  ]);
 
   const runRequest = useCallback(
     async (
@@ -155,9 +200,17 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
       setError(null);
       setRetryPyodide(null);
       setProgress(pyodideOperation ? WASM_PROGRESS : null);
+      setStage('Inspecting file…');
       setBusy(true);
+      const started = performance.now();
       try {
         await work({ signal: controller.signal, commit });
+        commit(() =>
+          setCompletion({
+            utc: new Date().toISOString(),
+            elapsedMs: Math.round(performance.now() - started),
+          }),
+        );
       } catch (err) {
         commit(() => {
           setError(err instanceof Error ? err.message : 'Inspection failed.');
@@ -186,15 +239,51 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
     setPyodideReady(false);
   }, [cancelRequest]);
 
-  const inspectSelected = async (file: File, { signal, commit }: InspectionRequest) => {
+  const inspectSelected = async (
+    file: File,
+    { signal, commit }: InspectionRequest,
+  ) => {
     signal.throwIfAborted();
+    if (!file.size)
+      throw new Error('This file is empty. Choose a different file.');
+    const limit = file.name.toLowerCase().endsWith('.onnx') ? 100 : 50;
+    if (file.size > limit * 1024 ** 2)
+      throw new Error(
+        `File exceeds the ${limit} MiB limit. Choose a smaller file.`,
+      );
     if (remoteActive && !targetApiUrl) {
-      throw new Error('Enter a remote engine URL before enabling Remote Engine.');
+      throw new Error(
+        'Enter a remote engine URL before enabling Remote Engine.',
+      );
+    }
+    if (targetApiUrl) {
+      const endpoint = new URL(targetApiUrl);
+      if (
+        !['http:', 'https:'].includes(endpoint.protocol) ||
+        endpoint.username ||
+        endpoint.password ||
+        endpoint.search ||
+        endpoint.hash
+      )
+        throw new Error(
+          'Enter an HTTP(S) engine URL without credentials, query parameters or a fragment.',
+        );
+      commit(() => setStage('Waiting for the Python server…'));
     }
     const name = file.name.toLowerCase();
     if (name.endsWith('.onnx')) {
       if (targetApiUrl) {
-        const body = await postFileToApi(targetApiUrl, '/api/model-audit/upload', file, signal);
+        const body = await postFileToApi(
+          targetApiUrl,
+          '/api/model-audit/upload',
+          file,
+          signal,
+        );
+        if (
+          !body.identity ||
+          typeof (body.identity as DeepIdentity).file_sha256 !== 'string'
+        )
+          throw new Error('Missing model identity in engine response.');
         commit(() => setDeepIdentity(body.identity as DeepIdentity));
       } else {
         const result = await inspectOnnxModel(file);
@@ -206,7 +295,9 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
         ? await verifyBundleViaApi(targetApiUrl, file, fetch, signal)
         : await verifyUploadedBundle(
             file,
-            trustedPemText !== null ? { trustedPublicKeyPem: trustedPemText } : undefined,
+            trustedPemText !== null
+              ? { trustedPublicKeyPem: trustedPemText }
+              : undefined,
           );
       commit(() => setBundle(result));
     } else {
@@ -217,13 +308,43 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
             file,
             signal,
           )) as unknown as LiveImageInspectionResult)
-        : await inspectImageInBrowser(file);
+        : await inspectImageInBrowser(file, signal, (message) =>
+            commit(() => setStage(message)),
+          );
+      if (targetApiUrl) {
+        if (
+          !result.container ||
+          !result.patch_sharpness ||
+          !Array.isArray(result.limitations) ||
+          !result.width ||
+          !result.height ||
+          !result.rgb_data_url?.startsWith('data:image/') ||
+          ![result.ela_data_url, result.srm_data_url].every((url) =>
+            url?.startsWith('data:image/'),
+          ) ||
+          !Array.isArray(result.forensics?.flags)
+        )
+          throw new Error(
+            'Incomplete image report. Retry or switch to Browser.',
+          );
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          await file.arrayBuffer(),
+        );
+        const hex = Array.from(new Uint8Array(digest), (n) =>
+          n.toString(16).padStart(2, '0'),
+        ).join('');
+        if (hex !== result.sha256)
+          throw new Error(
+            'The returned digest does not match this file. Report discarded.',
+          );
+      }
       commit(() => setImage({ ...result, filename: file.name }));
     }
   };
 
   const inspectFile = (file?: File) => {
-    if (!file) return;
+    if (!file || (busy && file === selectedFile)) return;
     clearSelection();
     setSelectedFile(file);
     void runRequest((request) => inspectSelected(file, request));
@@ -232,8 +353,11 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
   const loadSampleBundle = () => {
     clearSelection();
     return runRequest(async (request) => {
-      const response = await fetch('./demo/demo_mission.aproof', { signal: request.signal });
-      if (!response.ok) throw new Error(`Could not load sample bundle (${response.status}).`);
+      const response = await fetch('./demo/demo_mission.aproof', {
+        signal: request.signal,
+      });
+      if (!response.ok)
+        throw new Error(`Could not load sample bundle (${response.status}).`);
       const file = new File([await response.blob()], 'demo_mission.aproof', {
         type: 'application/zip',
       });
@@ -326,6 +450,13 @@ export function useLiveInspection({ mode, apiBaseUrl, intent }: UseLiveInspectio
   };
 
   return {
+    completion,
+    stage,
+    remove: () => {
+      cancelRequest();
+      clearSelection();
+    },
+    cancel: resetFeedback,
     engine,
     remoteActive,
     remoteUrl,

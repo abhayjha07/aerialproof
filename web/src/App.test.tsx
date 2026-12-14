@@ -96,7 +96,7 @@ describe('AerialProof Forensic Workstation UI (Hero -> Workspace)', () => {
     const localFile = new File(['fixture'], 'local.jpg', { type: 'image/jpeg' });
     fireEvent.change(screen.getByLabelText('Choose image, aproof bundle, or ONNX model'), { target: { files: [localFile] } });
     expect(await screen.findByRole('heading', { name: 'local.jpg' })).toBeTruthy();
-    expect(inspect).toHaveBeenCalledWith(localFile);
+    expect(inspect).toHaveBeenCalledWith(localFile, expect.any(AbortSignal), expect.any(Function));
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['http://127.0.0.1:8000/api/health']);
   });
 

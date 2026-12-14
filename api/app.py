@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import ExifTags, Image, UnidentifiedImageError
+from PIL import ExifTags, Image
 
 from api.execution import BoundedWorkRoute, WorkCapacity, unavailable
 
@@ -293,12 +293,14 @@ def create_app(
                     raise HTTPException(status_code=413, detail={"code": "PIXEL_LIMIT_EXCEEDED", "reason": f"Image exceeds {MAX_IMAGE_PIXELS} decoded pixels"})
                 if image_format not in {"JPEG", "PNG", "WEBP"}:
                     raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_FORMAT", "reason": "Upload a JPEG, PNG, or WebP image"})
+                if min(width, height) < 8:
+                    raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_DIMENSIONS", "reason": "Spatial inspection needs at least 8 pixels on each axis."})
                 exif_values: dict[str, str] = {}
                 exif_status = "absent"
                 try:
                     for tag, value in image.getexif().items():
                         key = ExifTags.TAGS.get(tag, str(tag))
-                        if key in {"Make", "Model", "DateTimeOriginal", "DateTime", "LensModel", "ISOSpeedRatings", "ExposureTime", "FNumber", "GPSInfo"}:
+                        if key in {"Make", "Model", "DateTimeOriginal", "DateTime", "LensModel", "ISOSpeedRatings", "ExposureTime", "FNumber", "GPSInfo", "Orientation"}:
                             exif_values[key] = str(value)
                     exif_status = "present" if exif_values else "absent"
                 except Exception:
@@ -306,7 +308,7 @@ def create_app(
                 image.load()
         except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
             raise HTTPException(status_code=413, detail={"code": "PIXEL_LIMIT_EXCEEDED", "reason": str(exc)}) from exc
-        except UnidentifiedImageError as exc:
+        except (OSError, ValueError, SyntaxError) as exc:
             raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE", "reason": "The uploaded bytes are not a decodable image"}) from exc
 
         report = ForensicsEngine().analyze_image(raw, frame_id=f"upload-{uuid.uuid4().hex}")

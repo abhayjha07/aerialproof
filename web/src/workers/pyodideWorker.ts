@@ -58,7 +58,7 @@ from engine.forensics.analyzer import ForensicsEngine
 from engine.forensics.spatial import _SRM_KV_KERNEL,_DERIV_H_KERNEL,_DERIV_V_KERNEL,extract_luminance
 raw=open(input_path,'rb').read()
 with Image.open(io.BytesIO(raw)) as im:
- fmt=(im.format or 'UNKNOWN').upper();allowed={'Make','Model','DateTimeOriginal','DateTime','LensModel','ISOSpeedRatings','ExposureTime','FNumber','GPSInfo'};meta={};exif_status='absent'
+ fmt=(im.format or 'UNKNOWN').upper();allowed={'Make','Model','DateTimeOriginal','DateTime','LensModel','ISOSpeedRatings','ExposureTime','FNumber','GPSInfo','Orientation'};meta={};exif_status='absent'
  try:
   ex=im.getexif();meta={ExifTags.TAGS.get(k,str(k)):str(v) for k,v in ex.items() if ExifTags.TAGS.get(k,str(k)) in allowed};exif_status='present' if meta else 'absent'
  except Exception:
@@ -69,7 +69,7 @@ scale=min(1.0,1024/max(rgb.shape[:2]));small=np.asarray(Image.fromarray(rgb).res
 def url(arr,fmt):
  b=io.BytesIO();Image.fromarray(arr).save(b,format=fmt);return 'data:image/'+fmt.lower()+';base64,'+base64.b64encode(b.getvalue()).decode()
 ela=report.spatial_tampering.ela.ela_map if report.spatial_tampering else np.zeros(small.shape[:2],dtype=np.float32);ela_rgb=np.stack([np.clip(ela*255,0,255).astype(np.uint8)]*3,axis=2);ela_rgb=np.asarray(Image.fromarray(ela_rgb).resize((small.shape[1],small.shape[0]),Image.Resampling.BILINEAR))
-lum=extract_luminance(small);res=np.abs(.6*signal.convolve2d(lum,_SRM_KV_KERNEL,mode='same',boundary='symm')+.2*signal.convolve2d(lum,_DERIV_H_KERNEL,mode='same',boundary='symm')+.2*signal.convolve2d(lum,_DERIV_V_KERNEL,mode='same',boundary='symm'));res=np.clip(res/(float(res.max())+1e-9)*255,0,255).astype(np.uint8);srm=np.stack([res,np.minimum(255,res*2),255-res],axis=2)
+lum=extract_luminance(small) if min(small.shape[:2])>=8 else small.astype(float) @ np.array([.299,.587,.114]);res=np.abs(.6*signal.convolve2d(lum,_SRM_KV_KERNEL,mode='same',boundary='symm')+.2*signal.convolve2d(lum,_DERIV_H_KERNEL,mode='same',boundary='symm')+.2*signal.convolve2d(lum,_DERIV_V_KERNEL,mode='same',boundary='symm'));res=np.clip(res/(float(res.max())+1e-9)*255,0,255).astype(np.uint8);srm=np.stack([res,np.minimum(255,res.astype(np.uint16)*2).astype(np.uint8),255-res],axis=2)
 patch=report.patch_quality.patches if report.patch_quality else [];sharp=sorted(float(p.laplacian_var) for p in patch);pick=lambda q:sharp[min(len(sharp)-1,int((len(sharp)-1)*q))] if sharp else 0
 result={'engine_source':'browser_pyodide_worker','filename':file_name,'format':fmt,'sha256':hashlib.sha256(raw).hexdigest(),'blake3':precomputed_b3,'width':int(rgb.shape[1]),'height':int(rgb.shape[0]),'rgb_data_url':url(small,'JPEG'),'ela_data_url':url(ela_rgb,'PNG'),'srm_data_url':url(srm,'PNG'),'ela_label':'Full AerialProof Python ELA (Pyodide)','ela_block_max_to_median_ratio':report.spatial_tampering.ela.ela_block_max_to_median_ratio if report.spatial_tampering else 1.0,'srm_noise_inconsistency_ratio':report.spatial_tampering.srm.noise_inconsistency_ratio if report.spatial_tampering else 1.0,'patch_sharpness':{'p90':pick(.9),'p50':pick(.5),'sharp_fraction':sum(v>=50 for v in sharp)/len(sharp) if sharp else 0.0},'exif':meta or None,'exif_status':exif_status,'container':report.container.model_dump(mode='json'),'forensics':report.model_dump(mode='json'),'limitations':['Full AerialProof Python forensics ran locally in a Pyodide WASM worker (BLAKE3 computed in browser over the same bytes).','C2PA checks in Pyodide inspect JPEG APP11 JUMBF marker presence without native SDK trust validation.','ELA and SRM overlays highlight areas for manual review without establishing how or when an image was edited.','No hardware root-of-trust or camera attestation is checked.']}
 json.dumps(result,separators=(',',':'))
@@ -95,7 +95,12 @@ async function run(req: RequestMessage) {
       pyodide.globals.set('input_path', path);
       pyodide.globals.set('precomputed_b3', req.blake3);
       pyodide.globals.set('file_name', isImage ? 'browser-upload' : 'uploaded.onnx');
-      result = JSON.parse(String(await pyodide.runPythonAsync(isImage ? IMAGE_PY : MODEL_PY)));
+      // Keep decoded arrays and report objects out of the cached interpreter's globals.
+      const lines = (isImage ? IMAGE_PY : MODEL_PY).trim().split('\n');
+      const expression = lines.pop();
+      const code = ['def inspect_upload():', ...lines.map(line => '    ' + line),
+        '    return ' + expression, 'inspect_upload()'].join('\n');
+      result = JSON.parse(String(await pyodide.runPythonAsync(code)));
     } finally {
       pyodide.FS.unlink(path);
     }

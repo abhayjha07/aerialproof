@@ -192,6 +192,13 @@ def test_forensics_upload_valid_trailing_oversized_and_corrupt_files(tmp_path: P
     assert valid.json()["sha256"] == hashlib.sha256(jpeg).hexdigest()
     assert valid.json()["rgb_data_url"].startswith("data:image/jpeg;base64,")
 
+    tiny = io.BytesIO()
+    Image.new("RGB", (7, 32)).save(tiny, "PNG")
+    for payload, code in [(tiny.getvalue(), "INVALID_IMAGE_DIMENSIONS"), (jpeg[:-30], "INVALID_IMAGE")]:
+        response = client.post("/api/forensics/upload", files={"file": ("broken", payload)})
+        assert response.status_code == 422
+        assert response.json()["detail"]["code"] == code
+
     trailing = client.post("/api/forensics/upload", files={"file": ("trailing.jpg", jpeg + b"TAIL", "image/jpeg")})
     assert trailing.status_code == 200
     assert trailing.json()["container"]["trailing_bytes_count"] == 4
