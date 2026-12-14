@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2
 
 from training.acquire import CACHE, fetch, sources
-from training.data import ROOT, DOCS, SIZE, manifest, phash, sha
+from training.data import DOCS, ROOT, SIZE, manifest, phash, sha
 
 
 def main():

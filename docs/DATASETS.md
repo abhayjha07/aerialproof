@@ -39,3 +39,39 @@ For a replacement, reserve a separately acquired, access-controlled UAV collecti
 | [OpenEarthMap](https://open-earth-map.org/overview_oem) | Multi-source aerial and satellite masks, 44 countries, 0.25–0.5 m. Check per-source licensing and sites before transfer. Rangeland cannot automatically represent grass. |
 
 No excluded collection was imported or assumed disjoint.
+
+## Model v2 · Dutch orthophoto patches
+
+The reservation described above applied to the historical model. The new [experiment](TRAINING.md) uses a different country and imagery program, with external map annotations and a separately reserved southern test region. Neither prior diagnostic dataset contributed supervised examples.
+
+**Attribution and rights.** RGB mosaics © Samenwerkingsverband Beeldmateriaal / Kadaster via PDOK, [2025 OrthoHR at 5 or 8 cm](https://data.overheid.nl/dataset/80812-luchtfoto-beeldmateriaal-2025-5cm---8cm-rgb-open-data) and [2024 OrthoHR at 8 cm](https://www.pdok.nl/-/nu-hoge-resolutie-luchtfoto-2024-bij-pdok). Map labels from the Dutch [Basisregistratie Grootschalige Topografie](https://data.overheid.nl/dataset/84004-basisregistratie-grootschalige-topografie--bgt-) via [PDOK](https://api.pdok.nl/kadaster/bgt/ogc/v1/collections). Both sources use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modifications include resampling, rasterization, patch extraction, class mapping, and montage annotations. Preserve the source credits, license and change notices on reuse.
+
+[Site schedule](../training/acquire.py) · [Frozen parent inventory](evaluation/model-v2/inventory.json) · [Per-crop manifest](evaluation/model-v2/manifest.jsonl) · [Preparation](../training/prepare.py)
+
+Each of 38 town groups contains 12 fixed offsets spanning central and peripheral areas. Each parent is a 256 m square map export at 2,048 pixels per side (12.5 cm per pixel). Coordinates are RD New, EPSG:28992. The physical source photo count, individual camera models and flight line IDs are unavailable for these mosaics. Count map windows, towns and years separately. No independent-sensor claim follows.
+
+| Partition | Geography | Imagery year | Towns | Requested windows |
+|---|---|---:|---:|---:|
+| Training | West and central | 2025 | 20 | 240 |
+| Validation | East | 2025 | 5 | 60 |
+| Calibration | North | 2025 | 5 | 60 |
+| Locked test | South | 2024 | 8 | 96 |
+
+The schedule was fixed before training. Test regions and year differ from all development regions. Distance checks use the tile origins, with more than 10 km between partitions. Test windows came from the same national program. Geographic and year effects cannot be separated. This is an internal holdout with a separate public annotation source, without third-party custody or blind human adjudication.
+
+### Annotation rules
+
+Each candidate is a 64 × 64 pixel square covering 8 × 8 m. Sample on a one-metre grid. Require a matching center pixel and minimum mapped area as follows.
+
+| Label | Accepted BGT surface | Minimum |
+|---|---|---:|
+| Building | pand footprint | 99% |
+| Grass | begroeidterreindeel, grasland agrarisch or grasland overig | 97% |
+| Road | wegdeel, local, regional or motorway carriageway, open or closed paving | 80% |
+| Water | waterdeel, waterloop or watervlakte, after a 1 m inset | 97% |
+
+The narrow-road rule permits up to 20% shoulder or adjacent material. Higher thresholds prioritize interior roofs, fields and open water. Remove intersections between competing classes. Exclude generic green space, mixed herbaceous cover, paths, parking, dry ditches, inactive or under-investigation features, invalid geometry, nonzero mapped height levels and objects created in or after the image year. Creation dates reduce temporal mismatch but later geometry revisions, shadows, overhead trees, cars, roof displacement and land-use changes can still cause label noise. No flood-state annotations exist here.
+
+Rank candidates by purity with seeded tie breaking. Cap each class at 12 non-overlapping patches per tile. Skip nearly constant patches (maximum channel standard deviation below two byte levels) and pHash matches at Hamming distance ≤6. Check exact hashes and spatial and source disjointness again before training. Counts in the inventory mix feature-level removals, attempted patch removals and tile/class absence, each named separately. They do not form a common denominator. Training contact sheets are generated locally. Map agreement is a proxy for visible cover and cannot guarantee a clean patch.
+
+[LoveDA](https://github.com/Junjue-Wang/LoveDA), [UAVid](https://uavid.nl/), [DeepGlobe](http://deepglobe.org/) and [SpaceNet](https://spacenet.ai/datasets/) were screened out. Agriculture, low vegetation and broad rangeland cannot substitute for an explicit grass annotation. A building or road inventory alone would introduce source-specific class cues. The Dutch sources provide the four desired map types together. Future testing should include a separately licensed, independently annotated UAV collection.
