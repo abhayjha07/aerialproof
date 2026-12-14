@@ -117,13 +117,13 @@ def get(url, params=None):
     return r
 
 
-def fetch(row, rgb_only=False):
+def fetch(row, rgb_only=False, cache=CACHE, layers=LAYERS):
     _split, _town, tile, x, y, year = row
-    folder = CACHE / tile
+    folder = cache / tile
     folder.mkdir(parents=True, exist_ok=True)
     bbox = f"{x},{y},{x + WIDTH},{y + WIDTH}"
     try:
-        for layer in () if rgb_only else LAYERS:
+        for layer in () if rgb_only else layers:
             path = folder / (layer + ".gz")
             if path.exists():
                 continue
