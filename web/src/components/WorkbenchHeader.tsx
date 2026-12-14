@@ -129,7 +129,7 @@ export function WorkbenchHeader({
               <img src="./mark.svg" width="25" height="25" alt="" />
               AerialProof
             </button>
-            <WorkspaceStatusBadge connection={connection} />
+            <button className={control} onClick={()=>window.dispatchEvent(new Event('open-lab'))}>Model Lab ↗</button><WorkspaceStatusBadge connection={connection} />
           </div>
 
           <nav aria-label="Evidence workspace">
