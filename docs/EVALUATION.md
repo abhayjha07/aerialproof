@@ -1,4 +1,14 @@
-# Frozen scene classifier evaluation · 14 December 2026
+# Scene classifier evaluation · 14 December 2026
+
+## Model v2 · completed transfer experiment
+
+[Full comparison and charts](MODEL_COMPARISON.md) · [Training and reproduction](TRAINING.md) · [Manifest](evaluation/model-v2/manifest.jsonl) · [Per-sample decisions](evaluation/model-v2/decisions.jsonl) · [Metrics](evaluation/model-v2/comparison.json)
+
+Twenty Dutch town groups supplied training data, five supplied validation and five supplied calibration. Eight geographically separate southern groups from a different year remained locked until selection. The [protocol](https://github.com/abhayjha07/aerialproof/commit/94e66f0), [source inventory](https://github.com/abhayjha07/aerialproof/commit/2808056) and [selected model and calibration settings](https://github.com/abhayjha07/aerialproof/commit/58d3ecb) precede the [score report](https://github.com/abhayjha07/aerialproof/commit/219e56a). No final labels were used for fitting or threshold selection.
+
+On this shared test split, MobileNetV3-Small reached 1,839/2,246 (81.9%, macro F1 .774). The historical graph scored 977/2,246 (43.5%, macro F1 .303). A statistical baseline reached 1,069/2,246 (47.6%, macro F1 .448). Calibration improved reliability while selective performance remained uneven. The candidate remains experimental. The earlier findings below concern the historical system alone.
+
+## Historical frozen baseline study
 
 **Keep as an experimental replay baseline only.** The same graph fits all 120 development views and misses 291 of 330 external patches. No new model was trained, selected or calibrated. These are two different cohorts, so the gap between their scores cannot measure a change in model quality.
 

@@ -1,4 +1,16 @@
-# Experimental aerial scene classifier
+# Experimental aerial scene classifiers
+
+## MobileNetV3-Small · model v2 candidate
+
+**Research use only.** This local candidate is separate from the registered mission graph. [Training](TRAINING.md) · [Independent results](MODEL_COMPARISON.md) · [Data](DATASETS.md) · [Frozen selection](evaluation/model-v2/selection.json)
+
+The candidate predicts dominant mapped cover on a square 8 m orthophoto patch. It uses an ImageNet-initialized MobileNetV3-Small convolutional backbone, a trained classifier and fine-tuned late blocks. Input `images` is float32 [N,3,224,224], RGB, bilinear whole-patch resize with ImageNet channel normalization. Output `logits` is [N,4] in Building, Grass, Road, Water order. These cover labels do not encode flood state. ONNX SHA-256 `8d7efeebc3da616fe48a6fd78442c543f2fb368dd263640c810dc7e513aee8fc`.
+
+On 2,246 held-out Dutch patches, accuracy was 81.9%, balanced accuracy 79.1% and macro F1 .774. Temperature scaling (T=1.8083) improved ECE from .091 to .022. The optional local command returns inconclusive below .80 or on low-detail patches. Its 94.2% accuracy on accepted test cases covers only 67.3% of the test set. Water recall was 59.8% before abstention. Map labels can disagree with visible content. The study does not establish performance on arbitrary uploads, whole scenes, different sensors or disaster imagery.
+
+Do not infer authenticity, disaster severity, property condition or risk to people. Keep human review independent of these scores. Imagery and map attribution appear in the dataset record. The [Torchvision checkpoint terms](https://github.com/pytorch/vision/blob/main/docs/source/models.rst) warrant separate review before distribution. Model weights are local only.
+
+## Historical registered classifier · v1
 
 **Unsuitable for operational decisions.** Retain this graph for replay, integrity checks and evaluation research. Its output cannot establish flooding, damage, safety, ownership or image authenticity. Do not prioritize emergency response or make allegations from these scores.
 
