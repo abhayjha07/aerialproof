@@ -29,7 +29,8 @@ def decision(scores, rgb, threshold):
     return int(prob.argmax()) if prob.max() >= threshold else None
 
 
-def summarize(labels, logits):
+def summarize(labels, logits, *, allow_missing=False):
+    """Use supported truths for macro averages only in explicit partial-label studies."""
     y, z = validate(labels, logits)
     probs = softmax_logits(z)
     order = np.argsort(-z, axis=1, kind="stable")
@@ -37,12 +38,13 @@ def summarize(labels, logits):
     correct = pred == y
     cm = np.bincount(4*y.astype(int) + pred, minlength=16).reshape(4, 4)
     tp, support, calls = cm.diagonal(), cm.sum(1), cm.sum(0)
-    if not support.all():
+    if not allow_missing and not support.all():
         raise ValueError("Every class needs support")
-    recall = tp / support
-    f1 = 2*tp/(support+calls)
+    observed = support > 0
+    recall = tp / np.maximum(support, 1)
+    f1 = 2*tp/np.maximum(support+calls, 1)
     per_class = [dict(support=int(n), predicted=int(c), precision=float(t/c) if c else None,
-                      recall=float(r), f1=float(f)) for n,c,t,r,f in zip(support,calls,tp,recall,f1)]
+                      recall=float(r) if n else None, f1=float(f) if n else None) for n,c,t,r,f in zip(support,calls,tp,recall,f1)]
     bins = []
     indices = np.minimum((confidence*10).astype(int), 9)
     ece = 0.
@@ -60,7 +62,7 @@ def summarize(labels, logits):
         curve.append(dict(threshold=threshold, coverage=float(keep.mean()), count=int(keep.sum()),
                           accuracy=float(correct[keep].mean()) if keep.any() else None))
     return dict(n=len(y), correct=int(correct.sum()), accuracy=float(correct.mean()),
-                balanced_accuracy=float(recall.mean()), macro_f1=float(f1.mean()),
+                balanced_accuracy=float(recall[observed].mean()), macro_f1=float(f1[observed].mean()),
                 weighted_f1=float(np.average(f1, weights=support)), confusion=cm.tolist(),
                 top2=float((order[:, :2] == y[:, None]).any(1).mean()), per_class=per_class,
                 log_loss=float(-log_softmax(z, axis=1)[np.arange(len(y)), y].mean()),

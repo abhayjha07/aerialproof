@@ -102,3 +102,27 @@ def test_metric_window_and_rotation():
             d.write(data[:, ::2, ::2])
         with pytest.raises(ValueError, match="Unaligned"):
             list(collect("tile", f.name, "A", [], a * rio.Affine.translation(1, 0)))
+
+
+def test_missing_truth_and_frozen_policy():
+    from cli.scene_metrics import summarize
+    from training.india.score import metrics, verify
+
+    z = np.array([[7, 0, 0, 0], [0, 7, 0, 0], [0, 0, 0, 7]], float)
+    with pytest.raises(ValueError):
+        summarize([0, 2, 3], z)
+    result = metrics(
+        [row() | {"label": k, "parent": "tile"} for k in (0, 2, 3)], z, 1, 0.6
+    )
+    assert result["scaled"]["balanced_accuracy"] == pytest.approx(2 / 3)
+    assert result["scaled"]["per_class"][1]["recall"] is None
+    assert result["scaled"]["confusion"][2][1] == 1
+    assert result["policy"]["wrong_at_90"] == 1
+    assert result["by_truth"][1]["coverage"] is None
+    assert result["interval"]["accuracy_95"] is None
+    lock = {"v3": freeze.contract()}
+    info = lock["v3"] | {"footprint_m": 16}
+    verify(lock, info)
+    for change in [{"sha256": "other"}, {"temperature": 1}, {"threshold": 0.9}]:
+        with pytest.raises(ValueError):
+            verify(lock, info | change)
