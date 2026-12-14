@@ -44,3 +44,11 @@ The [pinned environment](../training/requirements-mac.txt) installs publicly dis
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE), [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE) | MIT and MIT-CMU style terms respectively. Retain relevant copyright and permission notices. |
 
 These are source and binary obligations. The project distributes neither the isolated Python environment nor a new model runtime bundle in this phase.
+
+## Indian evaluation material
+
+- **OpenAerialMap.** Imagery © contributors of the Open Imagery Network, via [OpenAerialMap](https://openaerialmap.org/legal/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [source register](evaluation/india/sources.json) identifies each provider, original URL, license field and acquisition. AerialProof reprojected, downsampled, cropped, visually labeled and overlaid predictions and target outlines on the [OAM gallery](evaluation/india/visual-gallery.png). Preserve this attribution, the register and modification notice with reuse. No endorsement implied.
+- **UAVPal.** Abhisek Maiti, Sander Oude Elberink and George Vosselman, [UAVPal](https://doi.org/10.17026/dans-z55-6gt4), © Faculty ITC, University of Twente, 2023. The release includes [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) in LICENSE.txt (DANS file 121828). Scope here is local noncommercial research. Rasterization, cropping and survey galleries remain local. Share only aggregate measurements, identifiers, hashes and code here. Respect attribution, noncommercial and share-alike obligations for any permitted sharing of adapted material. No commercial clearance, training or weight distribution is inferred.
+- **Unsupported-input probes.** The [scikit-image data catalog](https://scikit-image.org/docs/stable/api/skimage.data) documents the astronaut, camera, coffee and rocket photographs. The diagnostic fetches versioned files locally and records scores and hashes only. Other probes use existing project screenshots and generated arrays.
+
+V3 weights and use restrictions remain unchanged. The [Indian study](INDIA_EVALUATION.md) provides no basis to promote a model or authorize commercial distribution.

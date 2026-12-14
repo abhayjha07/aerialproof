@@ -1,5 +1,13 @@
 # Experimental aerial scene classifiers
 
+## V3 · local Dutch orthophoto research only
+
+**Experimental and unsuitable for reliable decisions.** This MobileNetV3-Small uses a north-up 128 × 128 RGB patch at 0.125 m/px and classifies the central 8 m within a 16 m view. Class order is Building, Grass, Road, Water. [Dutch study and model identity](MODEL_V3.md) · [Indian evaluation](INDIA_EVALUATION.md) · [Use restrictions](MODEL_LICENSING.md).
+
+The Dutch test reached 93.86% accuracy. Indian visual targets reached 82.65% and separate publisher-labeled Bhopal targets reached 67.52%. Water recall fell from 95.83% to 61.40% and 13.64%, respectively. Never use these scores for flood mapping, safety, verification or automated action. The Dutch temperature and .60 cutoff do not guarantee accuracy elsewhere.
+
+Local V3 now requires an explicit orthophoto scale declaration. Unsupported dimensions, unknown scale and low-detail inputs yield inconclusive. A declaration cannot establish image provenance, country, land-cover eligibility or genuine resolution. Do not infer a class on unverified inputs. Forensics and C2PA operate independently.
+
 ## MobileNetV3-Small · model v2 candidate
 
 **Research use only.** This local candidate is separate from the registered mission graph. [Training](TRAINING.md) · [Independent results](MODEL_COMPARISON.md) · [Data](DATASETS.md) · [Frozen selection](evaluation/model-v2/selection.json)

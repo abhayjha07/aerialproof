@@ -1,5 +1,11 @@
 # Model v2 comparison · 14 December 2026
 
+## Subsequent V3 geographic evaluation
+
+[The Dutch comparison](MODEL_V3.md) evaluated V2 and V3 on the same fresh 2,263 targets. V3 achieved 93.86% versus 81.18% for V2. The V2 test below is a separate, earlier set.
+
+[Indian transfer](INDIA_EVALUATION.md) evaluated frozen V3 alone. The seven-group OAM visual diagnostic reached 162/196 and the one-survey Bhopal diagnostic reached 185/274. Bhopal omits Grass truth. Water recall fell sharply in both. These results cannot rank V2 against V3 in India. Retain V3 for local Dutch research and the existing application registration for historical replay. No geographically diversified candidate was trained or promoted.
+
 **Decision — retain the historical release and keep MobileNetV3-Small experimental.** The candidate improves on both baselines across held-out Dutch towns. Water recall remains weak. The candidate confuses roads with roofs outside this imagery program. Neither classifier should drive emergency response or image authenticity decisions.
 
 [Reproduce training](TRAINING.md) · [Data and annotation rules](DATASETS.md#model-v2--dutch-orthophoto-patches) · [All reported metrics](evaluation/model-v2/comparison.json) · [Test predictions](evaluation/model-v2/decisions.jsonl) · [Selection record](evaluation/model-v2/selection.json)

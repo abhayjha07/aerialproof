@@ -88,3 +88,20 @@ Rank candidates by purity with seeded tie breaking. Cap each class at 12 non-ove
 447 of 456 windows contributed 11,555 patches. The pipeline excluded 59,898 features before rasterization, 3,440 low-detail candidates and 93 exact or perceptually similar candidates. All retained image digests and perceptual hashes were reproduced from source imagery. Grass came from 84 training windows and stayed below the thousand-patch target to retain the explicit grassland rule. The test water class spans only 24 windows.
 
 Training-only contact sheets (40 patches per class) showed plausible roofs, fields, paved lanes and channels alongside shadows, occlusion, possible bridges and uncertain grassland appearance. The pilot inspection motivated the bank inset before the definitive run. No test errors were removed. Treat the maps as imperfect supervision, particularly where the visible surface can differ from the registered feature.
+
+## Indian transfer diagnostics · 14 December 2026
+
+[Study, geographic breakdown and reproduction](INDIA_EVALUATION.md) · [Source manifest](evaluation/india/sources.json) · [Pre-scoring lock](evaluation/india/lock.json) · [Rights](MODEL_LICENSING.md#indian-evaluation-material)
+
+| Collection | Geographic units | Building / Grass / Road / Water | Label evidence |
+|---|---:|---|---|
+| OpenAerialMap India | 7 groups, 9 acquisitions | 53 / 59 / 27 / 57 | One visual review of imagery before inference |
+| UAVPal | 1 Bhopal survey, 50 tiles | 134 / — / 52 / 88 | Publisher vector masks, center agreement, coverage thresholds and water inset |
+
+Keep these sets separate and diagnostic. The 470 targets are spatially distinct but clustered. Both use 16 m metric views and central 8 m labels. No training, model selection, temperature fitting or independent retesting on these sites. The additional agricultural field probes have no verified class. Original imagery, image chips, survey vectors and individual survey decisions stay local.
+
+### Acquisition screening
+
+- [OpenAerialMap](https://openaerialmap.org/legal/) and the [University of Twente UAVPal release](https://research.utwente.nl/en/datasets/uavpal/) provided downloadable georeferenced RGB and explicit terms. Maharashtra yielded Lokhandwala Lake in Mumbai and Sativali. No qualifying acquisition was verified for Nashik, Pune or Nagpur. Additional inspections included a dry Rajasthan pond, a narrow Kerala bridge and agricultural mosaics. Titles and green color alone do not establish suitable labels.
+- [Bhuvan / NRSC portal terms](https://bhuvan.nrsc.gov.in/terms.php) limit use of the displayed imagery. No compliant equivalent product for this study was identified. [Government open-data search](https://data.gov.in/keywords/Property) surfaced survey statistics. [Maharashtra's drone program](https://www.mrsac.gov.in/MRSAC/pages/drone_technology) describes acquisition capacity. Neither established download and research rights to usable survey pairs.
+- The [Zenodo Indian multi-terrain collection](https://zenodo.org/records/19349895) uses satellite imagery and broader vegetation categories. [Sen2_LULC on Hugging Face](https://huggingface.co/datasets/Project-AgML/Sen2_LULC) uses 10 m satellite pixels. Neither provided verified compatible four-class targets at the required detail. These leads were screened out before acquisition. No inference of availability or permission for other products follows.
