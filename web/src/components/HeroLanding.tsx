@@ -79,7 +79,7 @@ export function HeroLanding({ onOpenUpload, onExploreMission }: {
         <section className="landing-opening" aria-labelledby="landing-title">
           <div className="landing-shell landing-hero">
             <div className="landing-hero-copy">
-              <div className="overline">Aerial image forensics</div>
+              <div className="field-category">Aerial image forensics</div>
               <h1 id="landing-title" aria-label="Inspect and verify aerial imagery" tabIndex={-1}>Look beyond<br/>the <em>pixels.</em></h1>
               <p>Inspect compression patterns, read camera metadata and trace signed records for aerial images.</p>
               <div className="landing-actions">

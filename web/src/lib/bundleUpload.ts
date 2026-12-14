@@ -446,6 +446,7 @@ export async function verifyBundleViaApi(
   const base = apiBaseUrl.trim().replace(/\/+$/, '');
   const response = await fetchFn(`${base}/api/bundles/verify-upload`, {
     method: 'POST',
+    redirect: 'error',
     body: form,
     signal,
   });

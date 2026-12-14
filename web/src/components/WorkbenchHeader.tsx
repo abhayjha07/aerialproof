@@ -49,9 +49,9 @@ export function WorkbenchHeader({
     if (!list || !tab || !indicator) return;
     const positionIndicator = () => {
       const bounds = tab.getBoundingClientRect();
-      const parent = list.getBoundingClientRect();
       if (bounds.width === 0) return;
-      indicator.style.transform = `translate(${bounds.left - parent.left}px, ${bounds.top - parent.top}px)`;
+      if(tab.offsetLeft < list.scrollLeft || tab.offsetLeft + tab.offsetWidth > list.clientWidth + list.scrollLeft) list.scrollLeft = Math.max(0,tab.offsetLeft - 20);
+      indicator.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
       indicator.style.width = `${bounds.width}px`;
       indicator.style.height = `${bounds.height}px`;
       list.dataset.hasIndicator = 'true';

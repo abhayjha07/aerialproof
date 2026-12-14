@@ -47,7 +47,7 @@ describe('Live Inspect Tier 2 controls',()=>{
     fireEvent.click(screen.getByRole('button', { name: 'Error level (ELA)' }));
     const comparison = screen.getByRole('slider', { name: 'Comparison split' });
     fireEvent.change(comparison, { target: { value: '27' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Noise residual (SRM)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gradient residual' }));
     expect((screen.getByRole('slider', { name: 'Comparison split' }) as HTMLInputElement).value).toBe('27');
     fireEvent.click(await screen.findByRole('button',{name:'Run Full Engine (Pyodide)'}));
     await waitFor(()=>expect(mocks.runPyodide).toHaveBeenCalledTimes(1));expect(await screen.findByText(/Pyodide runtime cached/)).toBeTruthy();
@@ -596,6 +596,7 @@ describe('inspection request ownership', () => {
         JSON.stringify({
           ...fakeImage,
           engine_source: 'local_python_fastapi',
+          sha256: await sha256Hex(new TextEncoder().encode('api_sample.jpg')),
           blake3: undefined,
           ela_label: 'Python engine ELA (Pillow JPEG encoder)',
           forensics: { ...fullForensics, kinematics: null },
@@ -614,3 +615,26 @@ describe('inspection request ownership', () => {
     expect(findings.getByText('Flight telemetry kinematics')).toBeTruthy();
   });
 });
+
+it('rejects a server report for a different file and never enables export',async()=>{
+  const result={...fakeImage,engine_source:'local_python_fastapi',forensics:demoSnapshot.samples['smp-000'].forensics};
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify(result))))
+  render(<LiveInspectTab mode="LIVE ENGINE" apiBaseUrl="http://localhost:8000"/>)
+  fireEvent.click(screen.getByText('Analysis engine'))
+  fireEvent.click(screen.getByRole('button',{name:'Local Python'}))
+  upload('different.jpg')
+  expect((await screen.findByRole('alert')).textContent).toContain('digest does not match')
+  expect(screen.queryByRole('button',{name:'Report preview'})).toBeNull()
+})
+
+it('cancels analysis and discards a late result after removal',async()=>{
+  const pending=deferred<LiveImageInspectionResult>()
+  mocks.inspectImage.mockReturnValueOnce(pending.promise)
+  render(<LiveInspectTab mode="STATIC DEMO" apiBaseUrl={null}/>)
+  upload('private.jpg')
+  fireEvent.click(screen.getByRole('button',{name:'Cancel'}))
+  fireEvent.click(screen.getByRole('button',{name:'Remove'}))
+  await act(async()=>pending.resolve(fakeImage))
+  expect(screen.queryByText(/private.jpg/)).toBeNull()
+  expect(screen.queryByRole('button',{name:'Report preview'})).toBeNull()
+})

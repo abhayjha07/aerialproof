@@ -5,18 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor-xyflow': ['@xyflow/react'],
-          'vendor-recharts': ['recharts'],
-          'vendor-crypto-ui': ['@noble/ed25519', 'lucide-react'],
-          'vendor-inspection': ['exifr', 'jszip'],
-        },
-      },
-    },
-  },
+  build: { rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom'] } } } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],

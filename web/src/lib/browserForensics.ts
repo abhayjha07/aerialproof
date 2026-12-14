@@ -1,17 +1,12 @@
-import exifr from 'exifr';
 import type { ImageForensicsReport } from '../types/aerialproof';
 import { blake3 } from 'hash-wasm';
-import {
-  parseJpegContainer,
-  type BrowserContainerReport,
-} from './jpegContainer';
+import { parseJpegContainer, type BrowserContainerReport } from './jpegContainer';
 
 export const MAX_UPLOAD_BYTES = 52_428_800;
 export const MAX_DECODED_PIXELS = 100_000_000;
 export const MAX_PROCESS_DIMENSION = 1024;
 export interface LiveImageInspectionResult {
-  engine_source:
-    'browser_local' | 'local_python_fastapi' | 'browser_pyodide_worker';
+  engine_source: 'browser_local' | 'local_python_fastapi' | 'browser_pyodide_worker';
   filename: string;
   diagnostic_size?: [number, number];
   luminance_histogram?: number[];
@@ -43,17 +38,14 @@ export class BrowserInspectionError extends Error {
   }
 }
 
-function dimensions(
-  b: Uint8Array,
-  format: BrowserContainerReport['format'],
-): { width: number; height: number } | null {
+function dimensions(b: Uint8Array, parsed: BrowserContainerReport): { width: number; height: number } | null {
+  const { format } = parsed;
   if (format === 'PNG' && b.length >= 24)
     return {
       width: (b[16]! << 24) | (b[17]! << 16) | (b[18]! << 8) | b[19]!,
       height: (b[20]! << 24) | (b[21]! << 16) | (b[22]! << 8) | b[23]!,
     };
   if (format === 'JPEG') {
-    const parsed = parseJpegContainer(b);
     const sof = parsed.segments.find((s) => {
       const code = Number.parseInt(s.marker.slice(4), 16);
       return code >= 0xc0 && code <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(code);
@@ -81,8 +73,7 @@ function dimensions(
     if (kind === 'VP8L' && b.length >= 25)
       return {
         width: 1 + (((b[22]! & 0x3f) << 8) | b[21]!),
-        height:
-          1 + (((b[24]! & 0x0f) << 10) | (b[23]! << 2) | ((b[22]! >> 6) & 3)),
+        height: 1 + (((b[24]! & 0x0f) << 10) | (b[23]! << 2) | ((b[22]! >> 6) & 3)),
       };
   }
   return null;
@@ -91,20 +82,13 @@ const percentile = (a: number[], p: number) => {
   const s = [...a].sort((x, y) => x - y);
   return s[Math.min(s.length - 1, Math.floor((s.length - 1) * p))] ?? 0;
 };
-function colorMap(
-  v: number,
-  stops: Array<[number, number, number]>,
-): [number, number, number] {
+function colorMap(v: number, stops: Array<[number, number, number]>): [number, number, number] {
   const x = Math.max(0, Math.min(1, v)) * (stops.length - 1);
   const i = Math.floor(x);
   const f = x - i;
   const a = stops[i] ?? stops[0]!;
   const z = stops[Math.min(stops.length - 1, i + 1)] ?? a;
-  return [0, 1, 2].map((k) => Math.round(a[k]! + (z[k]! - a[k]!) * f)) as [
-    number,
-    number,
-    number,
-  ];
+  return [0, 1, 2].map((k) => Math.round(a[k]! + (z[k]! - a[k]!) * f)) as [number, number, number];
 }
 const inferno: [
   [number, number, number],
@@ -160,11 +144,19 @@ export async function inspectImageInBrowser(
   signal?.throwIfAborted();
   const container = parseJpegContainer(raw);
   if (container.format === 'UNKNOWN')
-    throw new BrowserInspectionError(
-      'UNSUPPORTED_FORMAT',
-      'Select a JPEG, PNG, or WebP image.',
-    );
-  const dim = dimensions(raw, container.format);
+    throw new BrowserInspectionError('UNSUPPORTED_FORMAT', 'Select a JPEG, PNG, or WebP image.');
+  // Animated files would keep changing under a static diagnostic overlay.
+  if (container.format === 'WEBP' && raw[15] === 88 && (raw[20] ?? 0) & 2)
+    throw new BrowserInspectionError('ANIMATION', 'Choose a still WebP frame.');
+  if (container.format === 'PNG') {
+    const view = new DataView(raw.buffer);
+    for (let at = 8; at + 12 <= raw.length; at += 12 + view.getUint32(at)) {
+      const tag = view.getUint32(at + 4);
+      if (tag === 0x49444154) break; // IDAT
+      if (tag === 0x6163544c) throw new BrowserInspectionError('ANIMATION', 'Choose a still PNG frame.');
+    }
+  }
+  const dim = dimensions(raw, container);
   if (!dim || dim.width < 8 || dim.height < 8)
     throw new BrowserInspectionError(
       'INVALID_IMAGE_DIMENSIONS',
@@ -177,19 +169,19 @@ export async function inspectImageInBrowser(
     );
   stage?.('Hashing file and reading metadata…');
   const digest = await crypto.subtle.digest('SHA-256', raw.buffer);
-  const sha256 = [...new Uint8Array(digest)]
-    .map((x) => x.toString(16).padStart(2, '0'))
-    .join('');
+  const sha256 = [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, '0')).join('');
   const b3 = await blake3(raw);
   let exif: Record<string, unknown> | null = null;
   let exif_status: LiveImageInspectionResult['exif_status'] = 'absent';
   try {
+    const { default: exifr } = await import('exifr');
     const parsed = await exifr.parse(file, { gps: true });
     if (parsed && typeof parsed === 'object') {
       const p = parsed as Record<string, unknown>;
       const allowed = [
         'Make',
         'Model',
+        'Orientation',
         'DateTimeOriginal',
         'CreateDate',
         'LensModel',
@@ -214,18 +206,12 @@ export async function inspectImageInBrowser(
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new BrowserInspectionError(
-      'IMAGE_DECODE_FAILED',
-      'The browser could not decode this image.',
-    );
+    throw new BrowserInspectionError('IMAGE_DECODE_FAILED', 'The browser could not decode this image.');
   }
   try {
     signal?.throwIfAborted();
     stage?.('Computing compression and residual maps…');
-    const scale = Math.min(
-      1,
-      MAX_PROCESS_DIMENSION / Math.max(bitmap.width, bitmap.height),
-    );
+    const scale = Math.min(1, MAX_PROCESS_DIMENSION / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
     const { c, ctx } = canvasFor(w, h);
@@ -234,19 +220,14 @@ export async function inspectImageInBrowser(
     ctx.drawImage(bitmap, 0, 0, w, h);
     const rgb = ctx.getImageData(0, 0, w, h);
     const rgbUrl = c.toDataURL('image/jpeg', 0.88);
-    const encoded = await new Promise<Blob | null>((resolve) =>
-      c.toBlob(resolve, 'image/jpeg', 0.9),
-    );
+    const encoded = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/jpeg', 0.9));
     let elaRatio = 1;
     const elaCanvas = document.createElement('canvas');
     elaCanvas.width = w;
     elaCanvas.height = h;
     const ectx = elaCanvas.getContext('2d', { willReadFrequently: true });
     if (!encoded || !ectx)
-      throw new BrowserInspectionError(
-        'CANVAS_ENCODE_FAILED',
-        'Approximate ELA could not be generated.',
-      );
+      throw new BrowserInspectionError('CANVAS_ENCODE_FAILED', 'Approximate ELA could not be generated.');
     const redecoded = await createImageBitmap(encoded);
     ectx.drawImage(redecoded, 0, 0, w, h);
     redecoded.close();
@@ -264,16 +245,8 @@ export async function inspectImageInBrowser(
       for (let bx = 0; bx < 8; bx++) {
         let sum = 0,
           n = 0;
-        for (
-          let y = Math.floor((by * h) / 8);
-          y < Math.floor(((by + 1) * h) / 8);
-          y++
-        )
-          for (
-            let x = Math.floor((bx * w) / 8);
-            x < Math.floor(((bx + 1) * w) / 8);
-            x++
-          ) {
+        for (let y = Math.floor((by * h) / 8); y < Math.floor(((by + 1) * h) / 8); y++)
+          for (let x = Math.floor((bx * w) / 8); x < Math.floor(((bx + 1) * w) / 8); x++) {
             sum += diff[y * w + x] ?? 0;
             n++;
           }
@@ -283,8 +256,7 @@ export async function inspectImageInBrowser(
     elaRatio = percentile(blocks, 1) / (med + 1e-6);
     const eimg = ectx.createImageData(w, h);
     let maxDiff = 1;
-    for (let i = 0; i < diff.length; i++)
-      if (diff[i]! > maxDiff) maxDiff = diff[i]!;
+    for (let i = 0; i < diff.length; i++) if (diff[i]! > maxDiff) maxDiff = diff[i]!;
     for (let i = 0, j = 0; i < diff.length; i++, j += 4) {
       const col = colorMap((diff[i] ?? 0) / maxDiff, inferno);
       eimg.data[j] = col[0];
@@ -296,10 +268,7 @@ export async function inspectImageInBrowser(
     const elaUrl = elaCanvas.toDataURL('image/png');
     const lum = new Float32Array(w * h);
     for (let i = 0, j = 0; i < lum.length; i++, j += 4)
-      lum[i] =
-        0.299 * rgb.data[j]! +
-        0.587 * rgb.data[j + 1]! +
-        0.114 * rgb.data[j + 2]!;
+      lum[i] = 0.299 * rgb.data[j]! + 0.587 * rgb.data[j + 1]! + 0.114 * rgb.data[j + 2]!;
     const residual = new Float32Array(w * h);
     for (let y = 1; y < h - 1; y++)
       for (let x = 1; x < w - 1; x++) {
@@ -314,26 +283,14 @@ export async function inspectImageInBrowser(
         let sum = 0,
           sq = 0,
           n = 0;
-        for (
-          let y = Math.floor((by * h) / 8);
-          y < Math.floor(((by + 1) * h) / 8);
-          y++
-        )
-          for (
-            let x = Math.floor((bx * w) / 8);
-            x < Math.floor(((bx + 1) * w) / 8);
-            x++
-          ) {
+        for (let y = Math.floor((by * h) / 8); y < Math.floor(((by + 1) * h) / 8); y++)
+          for (let x = Math.floor((bx * w) / 8); x < Math.floor(((bx + 1) * w) / 8); x++) {
             const v = residual[y * w + x] ?? 0;
             sum += v;
             sq += v * v;
             n++;
           }
-        noiseBlocks.push(
-          Math.sqrt(
-            Math.max(0, sq / Math.max(1, n) - (sum / Math.max(1, n)) ** 2),
-          ),
-        );
+        noiseBlocks.push(Math.sqrt(Math.max(0, sq / Math.max(1, n) - (sum / Math.max(1, n)) ** 2)));
       }
     const noiseMedian = percentile(noiseBlocks, 0.5);
     const noiseRatio = percentile(noiseBlocks, 1) / (noiseMedian + 1e-6);
@@ -341,15 +298,10 @@ export async function inspectImageInBrowser(
     sCanvas.width = w;
     sCanvas.height = h;
     const sctx = sCanvas.getContext('2d');
-    if (!sctx)
-      throw new BrowserInspectionError(
-        'CANVAS_UNAVAILABLE',
-        'Canvas pixel access is unavailable.',
-      );
+    if (!sctx) throw new BrowserInspectionError('CANVAS_UNAVAILABLE', 'Canvas pixel access is unavailable.');
     const simg = sctx.createImageData(w, h);
     let maxR = 1;
-    for (let i = 0; i < residual.length; i++)
-      if (residual[i]! > maxR) maxR = residual[i]!;
+    for (let i = 0; i < residual.length; i++) if (residual[i]! > maxR) maxR = residual[i]!;
     for (let i = 0, j = 0; i < residual.length; i++, j += 4) {
       const col = colorMap((residual[i] ?? 0) / maxR, turbo);
       simg.data[j] = col[0];
@@ -373,19 +325,10 @@ export async function inspectImageInBrowser(
             x++
           ) {
             const i = y * w + x;
-            vals.push(
-              4 * lum[i]! -
-                lum[i - 1]! -
-                lum[i + 1]! -
-                lum[i - w]! -
-                lum[i + w]!,
-            );
+            vals.push(4 * lum[i]! - lum[i - 1]! - lum[i + 1]! - lum[i - w]! - lum[i + w]!);
           }
         const mean = vals.reduce((a, v) => a + v, 0) / Math.max(1, vals.length);
-        sharp.push(
-          vals.reduce((a, v) => a + (v - mean) ** 2, 0) /
-            Math.max(1, vals.length),
-        );
+        sharp.push(vals.reduce((a, v) => a + (v - mean) ** 2, 0) / Math.max(1, vals.length));
       }
     const histogram = Array<number>(256).fill(0);
     for (const value of lum) histogram[Math.round(value)]!++;
@@ -402,16 +345,13 @@ export async function inspectImageInBrowser(
       rgb_data_url: rgbUrl,
       ela_data_url: elaUrl,
       srm_data_url: sCanvas.toDataURL('image/png'),
-      ela_label:
-        'Approximate browser ELA (browser JPEG encoder differs from Pillow)',
+      ela_label: 'Approximate browser ELA (browser JPEG encoder differs from Pillow)',
       ela_block_max_to_median_ratio: Number(elaRatio.toFixed(4)),
       srm_noise_inconsistency_ratio: Number(noiseRatio.toFixed(4)),
       patch_sharpness: {
         p90: Number(percentile(sharp, 0.9).toFixed(3)),
         p50: Number(percentile(sharp, 0.5).toFixed(3)),
-        sharp_fraction: Number(
-          (sharp.filter((v) => v >= 50).length / sharp.length).toFixed(4),
-        ),
+        sharp_fraction: Number((sharp.filter((v) => v >= 50).length / sharp.length).toFixed(4)),
       },
       exif,
       exif_status,

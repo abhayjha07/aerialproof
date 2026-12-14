@@ -227,7 +227,7 @@ describe('Sample image inspection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Noise residual (SRM)' }));
     expect(screen.getByRole('slider', { name: 'Comparison split' }).getAttribute('aria-valuenow')).toBe('100');
-    expect(screen.getByTestId('forensic-overlay').getAttribute('alt')).toContain('Noise residual (SRM)');
+    expect(within(screen.getByTestId('forensic-overlay')).getByRole('img').getAttribute('alt')).toContain('Noise residual (SRM)');
 
     const telemetry = screen.getByRole('button', { name: 'Simulated telemetry overlay' });
     fireEvent.click(telemetry);
