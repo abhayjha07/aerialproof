@@ -84,7 +84,7 @@ def load(version):
     return sess, info
 
 
-def predict(im, version):
+def predict(im, version, *, orthophoto_gsd_m=None):
     session, info = load(version)
     result = {
         "version": version,
@@ -93,11 +93,23 @@ def predict(im, version):
         "footprint_m": info["footprint_m"],
         "task": "Experimental scene cover only",
     }
+    if version == "v3":
+        result["warning"] = (
+            "Dutch research model. Scores are not reliable probabilities outside the study. "
+            "Do not use for decisions or water detection."
+        )
+        if im.size != (128, 128) or im.mode != "RGB" or orthophoto_gsd_m != 0.125:
+            result["reason"] = (
+                "Requires a declared north-up 128 x 128 RGB orthophoto at 0.125 m/pixel "
+                "(16 m view, central 8 m target). Unknown scale or unsupported input."
+            )
+            return result
     if version != "baseline" and (
         im.width != im.height
         or im.width < info["footprint_m"] * 8
         or np.asarray(im.convert("RGB")).std(axis=(0, 1)).max() < 2
     ):
+        result["reason"] = "Unsupported dimensions or insufficient image detail."
         return result
     z = session.run(["logits"], {"images": tensor(im, version)})[0][0]
     if z.shape != (4,) or not np.isfinite(z).all():
@@ -118,6 +130,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", choices=VERSIONS)
     parser.add_argument("image", type=Path)
+    parser.add_argument(
+        "--orthophoto-gsd-m",
+        type=float,
+        help="For V3 only, declare a north-up orthophoto and its actual metres per pixel.",
+    )
     args = parser.parse_args()
     with Image.open(args.image) as im:
-        print(json.dumps(predict(im, args.version), indent=2))
+        print(
+            json.dumps(
+                predict(im, args.version, orthophoto_gsd_m=args.orthophoto_gsd_m),
+                indent=2,
+            )
+        )

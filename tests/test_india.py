@@ -126,3 +126,33 @@ def test_missing_truth_and_frozen_policy():
     for change in [{"sha256": "other"}, {"temperature": 1}, {"threshold": 0.9}]:
         with pytest.raises(ValueError):
             verify(lock, info | change)
+
+
+def test_unknown_scale_fails_closed(monkeypatch):
+    from PIL import Image
+
+    from training import registry
+
+    class Session:
+        def run(self, *args):
+            return [np.array([[9.0, 0.0, 0.0, 0.0]])]
+
+    monkeypatch.setattr(
+        registry, "load", lambda _: (Session(), freeze.contract() | {"footprint_m": 16})
+    )
+    im = Image.fromarray(np.indices((128, 128))[0].astype(np.uint8)).convert("RGB")
+    for sample, gsd in [
+        (im, None),
+        (im, float("nan")),
+        (im, 0.25),
+        (im.resize((256, 256)), 0.125),
+        (im.convert("L"), 0.125),
+        (Image.new("RGB", im.size), 0.125),
+    ]:
+        result = registry.predict(sample, "v3", orthophoto_gsd_m=gsd)
+        assert (
+            result["decision"] == "inconclusive"
+            and "reason" in result
+            and "scores" not in result
+        )
+    assert registry.predict(im, "v3", orthophoto_gsd_m=0.125)["decision"] == "Building"

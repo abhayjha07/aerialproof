@@ -20,7 +20,10 @@ def sheet(name, rows):
         x, y = (i % 10) * 90, (i // 10) * 106
         im.paste(Image.open(ROOT / r["path"]).resize((88, 88)), (x, y))
         draw.rectangle((x + 21, y + 21, x + 66, y + 66), outline="#fca458")
-        draw.text((x + 2, y + 88), r["key"] + " " + "BGRW"[r["label"]])
+        draw.text(
+            (x + 2, y + 88),
+            r["key"] + " " + ("BGRW"[r["label"]] if r["label"] is not None else "?"),
+        )
     im.save(ROOT / f"{name}.jpg", quality=95)
 
 

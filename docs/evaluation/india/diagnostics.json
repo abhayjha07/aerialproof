@@ -1,0 +1,207 @@
+{
+  "visual": {
+    "jpeg60": {
+      "n": 196,
+      "correct": 148,
+      "flips": 34,
+      "lost": 23,
+      "gained": 9,
+      "above_90": 112,
+      "wrong_at_90": 15
+    },
+    "8m_center_only": {
+      "n": 196,
+      "correct": 130,
+      "flips": 57,
+      "lost": 39,
+      "gained": 7,
+      "above_90": 124,
+      "wrong_at_90": 23
+    },
+    "1m_per_pixel": {
+      "n": 196,
+      "correct": 97,
+      "flips": 114,
+      "lost": 88,
+      "gained": 23,
+      "above_90": 133,
+      "wrong_at_90": 68
+    }
+  },
+  "survey": {
+    "jpeg60": {
+      "n": 274,
+      "correct": 210,
+      "flips": 52,
+      "lost": 13,
+      "gained": 38,
+      "above_90": 153,
+      "wrong_at_90": 25
+    },
+    "8m_center_only": {
+      "n": 274,
+      "correct": 138,
+      "flips": 70,
+      "lost": 58,
+      "gained": 11,
+      "above_90": 104,
+      "wrong_at_90": 43
+    },
+    "1m_per_pixel": {
+      "n": 274,
+      "correct": 207,
+      "flips": 145,
+      "lost": 60,
+      "gained": 82,
+      "above_90": 137,
+      "wrong_at_90": 8
+    }
+  },
+  "field_probes": {
+    "fields-00": {
+      "decision": "inconclusive",
+      "score": 0.5523073077201843,
+      "sha": "6ad75bcc9c42b5595915ebb0c5406f59871571cd1163d709d11e30a2ce20e870"
+    },
+    "fields-01": {
+      "decision": "Water",
+      "score": 0.9624217748641968,
+      "sha": "cf98f8dc7f420111d3d33334c84c5c78e4aae1e2ffc786c2421399754dcd8be3"
+    },
+    "fields-02": {
+      "decision": "Water",
+      "score": 0.8830113410949707,
+      "sha": "4909eacbbce6693a2c217f633006eb3b5c791865518180f76bc55fe9b9442591"
+    },
+    "fields-04": {
+      "decision": "Grass",
+      "score": 0.950546383857727,
+      "sha": "5561a4c0264391c96fb186f22ff6dcbd202a7fd2c2c4f98d4aa81f8e6684d350"
+    },
+    "fields-06": {
+      "decision": "Grass",
+      "score": 0.9140309691429138,
+      "sha": "d1836b7944c56810d87dabb6d2bb6a9ef55c3b30bee7cf0c69a608b5ebad002b"
+    },
+    "fields-07": {
+      "decision": "Grass",
+      "score": 0.9990153312683105,
+      "sha": "535988f4cd1f95685599b5ba1b7544929741ed3a537cabc1d603bf81a88c5e50"
+    },
+    "fields-08": {
+      "decision": "Grass",
+      "score": 0.9911993145942688,
+      "sha": "f22946e15563f20c7f8993764f270acef69db31622d7b78af2ae794be8b1a86e"
+    },
+    "fields-09": {
+      "decision": "Grass",
+      "score": 0.9955747127532959,
+      "sha": "ef1ee55eb735f8b6cac0725541397073f0ab9d8013956805ea1906b7f3d1b1f0"
+    },
+    "fields-11": {
+      "decision": "Grass",
+      "score": 0.9951000809669495,
+      "sha": "bf51f71078f2d10816b2ea731eaae1dd6844081d7fa76cb1017771149136eab6"
+    }
+  },
+  "unsupported": {
+    "astronaut.png": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "15cade58ef69634ea5321372f56de1948c64e5bb12313314e437b99d3fa4cc46",
+      "call": "Building",
+      "score": 0.7738843560218811,
+      "accepted_pre_gate": true
+    },
+    "camera.png": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "dfad8e93773dad38874109333a4c30477954be5c85654f3927933fc97362dc43",
+      "call": "Building",
+      "score": 0.9783309698104858,
+      "accepted_pre_gate": true
+    },
+    "coffee.png": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "08bca3725683efc4188ce726ada232de232a3d9b7dafd396d33e30a28a58e67c",
+      "call": "Building",
+      "score": 0.9845823049545288,
+      "accepted_pre_gate": true
+    },
+    "rocket.jpg": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "57038d8e5cf5d898aca90c52584b97314dded05bcf1addb583404e5cf501fe98",
+      "call": "Water",
+      "score": 0.4651426076889038,
+      "accepted_pre_gate": false
+    },
+    "after-home": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "4ec1806b65b767d97499635b7bc9e0a65ffcee880207b8689ff08e139b42d55c",
+      "call": "Water",
+      "score": 0.9708582162857056,
+      "accepted_pre_gate": true
+    },
+    "after-mission": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "b688d559e9feb77ae3103834b2c2bf946c56c5883789d872079b28fdde8e701d",
+      "call": "Water",
+      "score": 0.4579067826271057,
+      "accepted_pre_gate": false
+    },
+    "after-c2pa": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "fe9d851c21ad891d2821bb5b4c687184e4b0b76598f60a500b0d0cc7a1a23b02",
+      "call": "Water",
+      "score": 0.8994601964950562,
+      "accepted_pre_gate": true
+    },
+    "after-compare": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "c718addda6620498331806d8a92aa68e678d9324d8ab556c1fd7419859e2d781",
+      "call": "Water",
+      "score": 0.30403804779052734,
+      "accepted_pre_gate": false
+    },
+    "generated document": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "1c993559711a2a23a4449ef23971d02f86e1925ff170907991fa46cfa47f58c7",
+      "call": "Water",
+      "score": 0.9057673811912537,
+      "accepted_pre_gate": true
+    },
+    "constant": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "2af5ead05032faafc0818cc27fe86c562e70fe7bea63d38366ef7355051b8fe9",
+      "call": "Water",
+      "score": 0.9093210697174072,
+      "accepted_pre_gate": false
+    },
+    "noise 0": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "90e1bc7784e9e55c90c7316f8e4fe26dc970ee27ed20b4893f7030d65386a916",
+      "call": "Water",
+      "score": 0.9995496869087219,
+      "accepted_pre_gate": true
+    },
+    "noise 1": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "89f974ce7b1a178673ef59f8f9e1d7d540f3e1c403b640eaee6479ce0f8be987",
+      "call": "Water",
+      "score": 0.9981136322021484,
+      "accepted_pre_gate": true
+    },
+    "noise 2": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "e86194b06138a9c4d75245867f43d174368c82a35e3fe8909138bdee305710b4",
+      "call": "Water",
+      "score": 0.9997382760047913,
+      "accepted_pre_gate": true
+    },
+    "noise 3": {
+      "default_after_gate": "inconclusive",
+      "raw_rgb": "d321643c153c47e401c7ef8205171cd8f1af0e1cd9b22883530c3ebf62e43f67",
+      "call": "Water",
+      "score": 0.9996659755706787,
+      "accepted_pre_gate": true
+    }
+  }
+}
