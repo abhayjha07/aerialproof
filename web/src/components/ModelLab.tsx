@@ -309,7 +309,7 @@ export default function ModelLab({ close }: { close: () => void }) {
           <summary>Methodology and sources</summary>Ten equal score bins for ECE. Macro averages weight
           supported classes equally. The Dutch archive uses different locations from the new comparison.
           Geographic, sensor and sampling effects overlap.{' '}
-          <a href="https://github.com/abhayjha07/aerialproof/tree/feature/aerialproof-product-overhaul/docs/evaluation">
+          <a href="https://github.com/abhayjha07/aerialproof/tree/main/docs/evaluation">
             Evaluation records ↗
           </a>
         </details>
