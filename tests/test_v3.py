@@ -118,3 +118,35 @@ def test_registry_tensor_and_underlying_app_preprocessing():
         atol=1e-6,
     )
     assert tensor(im, "baseline").shape == (1, 3, 64, 64)
+
+
+def test_retired_context_uses_same_target(tmp_path, monkeypatch):
+    from PIL import Image
+
+    from training import score_v3
+    from training.data import sha
+
+    rgb = np.random.default_rng(123).integers(0, 256, (200, 200, 3), dtype=np.uint8)
+    path = tmp_path / "crop.png"
+    Image.fromarray(rgb[54:118, 61:125]).save(path)
+    row = {
+        "path": str(path),
+        "sha": sha(path.read_bytes()),
+        "x": 61,
+        "y": 54,
+        "retired_parent": "fixture",
+    }
+    monkeypatch.setattr(score_v3, "historical_parent", lambda key: rgb)
+    np.testing.assert_array_equal(
+        np.asarray(next(score_v3.images([row], 16))), rgb[22:150, 29:157]
+    )
+    np.testing.assert_array_equal(
+        np.asarray(next(score_v3.images([row], 8))), rgb[54:118, 61:125]
+    )
+
+
+def test_alternative_cannot_use_test():
+    from training.score_v3 import alternative
+
+    with pytest.raises(ValueError, match="Calibration"):
+        alternative([{"split": "test"}], np.eye(4), 1.0)

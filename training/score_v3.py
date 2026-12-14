@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -92,6 +93,20 @@ def external(name):
     ]
 
 
+@lru_cache(maxsize=1)
+def historical_parent(tile):
+    from training.acquire import CACHE
+    from training.data_v3 import tile_rgb
+
+    path = CACHE / tile / "rgb.jpg"
+    expected = json.loads((DOCS / "inventory.json").read_bytes())["parents"][tile][
+        "rgb"
+    ]
+    if sha(path.read_bytes()) != expected:
+        raise ValueError("Retired parent mismatch")
+    return tile_rgb(path)
+
+
 def images(rows, field):
     for r in rows:
         if "tile" in r:
@@ -101,7 +116,17 @@ def images(rows, field):
             if sha(path.read_bytes()) != r["sha"]:
                 raise ValueError("Diagnostic digest mismatch")
             with Image.open(path) as im:
-                yield im.convert("RGB")
+                center = im.convert("RGB")
+            if field == 16 and "retired_parent" in r:
+                rgb = historical_parent(r["retired_parent"])
+                x, y = r["x"], r["y"]
+                ix = np.clip(np.arange(x - 32, x + 96), 0, 2047)
+                iy = np.clip(np.arange(y - 32, y + 96), 0, 2047)
+                wide = rgb[iy[:, None], ix]
+                np.testing.assert_array_equal(wide[32:96, 32:96], np.asarray(center))
+                yield Image.fromarray(wide)
+            else:
+                yield center
 
 
 def main(final):
@@ -137,7 +162,7 @@ def main(final):
                 if r["split"] == "test"
             ]
             for r in cohort:
-                r.pop("tile")
+                r["retired_parent"] = r.pop("tile")
                 r["path"] = str(Path("dist/v2/crops") / r["path"])
         elif split in ("floodnet-challenge", "naip-ap19"):
             cohort = external(split)
