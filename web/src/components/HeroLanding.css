@@ -704,3 +704,301 @@
     font-size: 12px;
   }
 }
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #0b1110ee;
+  backdrop-filter: blur(18px);
+}
+.landing-header .landing-brand {
+  margin-right: auto;
+}
+.landing-header .landing-shell > a {
+  order: 1;
+}
+.landing-header button {
+  font-size: 14px;
+}
+.labLink {
+  color: #88fad4;
+}
+.goNow {
+  background: #82f3cb;
+  color: #09201a;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-weight: 600;
+  transition: transform 0.25s;
+}
+.goNow:hover,
+.landing-button:hover {
+  transform: translateY(-2px);
+}
+.landing-opening {
+  background: #08110f;
+  position: relative;
+}
+.landing-hero {
+  position: relative;
+  pointer-events: none;
+  min-height: calc(100svh - 65px);
+}
+.landing-hero-copy {
+  pointer-events: auto;
+  animation: enter 0.75s ease-out;
+}
+.landing-hero h1 {
+  font-size: clamp(60px, 7.1vw, 116px);
+  white-space: nowrap;
+  animation: enter 0.9s ease-out;
+}
+.landing-hero-copy > p {
+  color: #deebe6;
+  max-width: 420px;
+}
+.lensFrame {
+  position: absolute;
+  inset: 0 0 0 20%;
+  --x: 66%;
+  --y: 45%;
+  --r: clamp(120px, 14vw, 252px);
+  overflow: hidden;
+}
+.lensSurface,
+.lensCut,
+.lensSurface img,
+.lensSurface canvas,
+.lensSurface:after,
+.lensSurface:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lensSurface {
+  cursor: crosshair;
+  touch-action: none;
+}
+.lensSurface > img {
+  filter: brightness(0.74) saturate(0.85);
+}
+.lensSurface:after {
+  content: '';
+  background:
+    linear-gradient(90deg, #08110f, rgba(8, 17, 15, 0.8) 18%, transparent 54%),
+    linear-gradient(0deg, #08110fcc, transparent 30%);
+  pointer-events: none;
+}
+.lensSurface:before {
+  content: '';
+  z-index: 1;
+  background:
+    linear-gradient(#dcfffb14 1px, transparent 1px), linear-gradient(90deg, #dcfffb14 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+  pointer-events: none;
+}
+.lensCut {
+  clip-path: circle(var(--r) at var(--x) var(--y));
+  pointer-events: none;
+}
+.lensSurface i {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: calc(2 * var(--r));
+  aspect-ratio: 1;
+  border-radius: 100%;
+  border: 1px solid #aaffe4;
+  box-shadow:
+    0 0 0 7px #0e201f59,
+    0 0 0 8px #defff55c,
+    0 10px 50px #00181188;
+  display: grid;
+  place-items: center;
+  color: white;
+  font: 20px monospace;
+}
+.lensSurface i:before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 1px dashed #dafff9a8;
+}
+.lensSurface b {
+  position: absolute;
+  bottom: 12%;
+  background: #071512ec;
+  padding: 6px 10px;
+  color: #93f8d8;
+  font: 11px monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.layerDock {
+  position: absolute;
+  bottom: 7%;
+  left: 66%;
+  transform: translateX(-50%);
+  display: flex;
+  background: #091412e8;
+  padding: 5px;
+  border: 1px solid #ffffff35;
+  border-radius: 32px;
+  z-index: 3;
+  white-space: nowrap;
+  backdrop-filter: blur(15px);
+}
+.layerDock button {
+  padding: 12px 18px;
+  font-size: 14px;
+  border-radius: 25px;
+  transition: 0.3s;
+}
+.layerDock button[aria-pressed='true'] {
+  background: #95fbd7;
+  color: #092622;
+}
+.lensCredit {
+  font-size: 12px;
+  color: #aabeb8;
+  text-align: center;
+  padding: 15px;
+}
+.lensCredit a {
+  text-decoration: underline;
+}
+.labIntro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 90px 0;
+  overflow: clip;
+}
+.labIntro h2 {
+  font: 600 clamp(38px, 5vw, 80px)/1.05 system-ui;
+  letter-spacing: -0.06em;
+  margin: 20px 0;
+}
+.labIntro em {
+  color: #91f5cd;
+  font: italic 1em Georgia;
+}
+.labIntro p {
+  max-width: 430px;
+  margin-bottom: 22px;
+  color: #b4c8c0;
+}
+.stack {
+  height: 380px;
+  position: relative;
+  perspective: 900px;
+}
+.stack img {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  left: 15%;
+  top: 30%;
+  object-fit: cover;
+  transform: rotateY(var(--tilt, 0deg)) rotateX(52deg) rotateZ(-18deg);
+  border: 1px solid #76efc2;
+  box-shadow: 0 14px 30px #00171099;
+  transition: transform 0.4s;
+}
+.stack img + img {
+  top: 0;
+}
+.stack:hover img + img {
+  transform: translateY(-18px) rotateY(var(--tilt)) rotateX(45deg) rotateZ(-18deg);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@supports (animation-timeline: view()) {
+  .landing-preview,
+  .stack {
+    animation: enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+}
+@media (max-width: 899px) {
+  .landing-header .landing-shell > a {
+    display: none;
+  }
+  .landing-header .landing-shell {
+    width: 94%;
+    gap: 8px;
+  }
+  .landing-header .landing-brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .landing-header button {
+    font-size: 12px;
+  }
+  .landing-header .goNow {
+    padding: 10px;
+  }
+  .landing-hero {
+    min-height: 0;
+    padding: 28px 0 0;
+    display: block;
+  }
+  .landing-hero h1 {
+    font-size: clamp(50px, 13vw, 79px);
+  }
+  .landing-hero-copy > p {
+    font-size: 16px;
+  }
+  .landing-hero-copy .landing-actions {
+    margin-top: 14px;
+  }
+  .landing-opening {
+    display: flex;
+    flex-direction: column;
+  }
+  .lensFrame {
+    order: 2;
+    position: relative;
+    inset: auto;
+    height: clamp(350px, 78vw, 490px);
+    --r: clamp(93px, 22vw, 155px);
+    --x: 50%;
+    --y: 41%;
+  }
+  .lensSurface:after {
+    background: linear-gradient(#08110f, transparent 24%, transparent 70%, #08110f);
+  }
+  .layerDock {
+    bottom: 4%;
+    left: 50%;
+  }
+  .layerDock button {
+    padding: 11px;
+    font-size: 13px;
+  }
+  .labIntro {
+    grid-template-columns: 1fr;
+    padding: 48px 0;
+  }
+  .stack {
+    height: 280px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
