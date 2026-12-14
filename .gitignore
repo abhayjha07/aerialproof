@@ -32,3 +32,6 @@ web/node_modules/
 web/dist/
 web/.vite/
 web/coverage/
+
+# Local research models (never publish weights or cached data)
+/.local-models/
