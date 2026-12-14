@@ -75,3 +75,16 @@ The narrow-road rule permits up to 20% shoulder or adjacent material. Higher thr
 Rank candidates by purity with seeded tie breaking. Cap each class at 12 non-overlapping patches per tile. Skip nearly constant patches (maximum channel standard deviation below two byte levels) and pHash matches at Hamming distance ≤6. Check exact hashes and spatial and source disjointness again before training. Counts in the inventory mix feature-level removals, attempted patch removals and tile/class absence, each named separately. They do not form a common denominator. Training contact sheets are generated locally. Map agreement is a proxy for visible cover and cannot guarantee a clean patch.
 
 [LoveDA](https://github.com/Junjue-Wang/LoveDA), [UAVid](https://uavid.nl/), [DeepGlobe](http://deepglobe.org/) and [SpaceNet](https://spacenet.ai/datasets/) were screened out. Agriculture, low vegetation and broad rangeland cannot substitute for an explicit grass annotation. A building or road inventory alone would introduce source-specific class cues. The Dutch sources provide the four desired map types together. Future testing should include a separately licensed, independently annotated UAV collection.
+
+### Frozen v2 counts
+
+| Partition | Windows with crops | Building | Grass | Road | Water | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Training | 234 | 1,964 | 940 | 1,901 | 1,436 | 6,241 |
+| Validation | 60 | 470 | 344 | 463 | 235 | 1,512 |
+| Calibration | 60 | 491 | 326 | 474 | 265 | 1,556 |
+| Final test | 93 | 867 | 381 | 784 | 214 | 2,246 |
+
+447 of 456 windows contributed 11,555 patches. The pipeline excluded 59,898 features before rasterization, 3,440 low-detail candidates and 93 exact or perceptually similar candidates. All retained image digests and perceptual hashes were reproduced from source imagery. Grass came from 84 training windows and stayed below the thousand-patch target to retain the explicit grassland rule. The test water class spans only 24 windows.
+
+Training-only contact sheets (40 patches per class) showed plausible roofs, fields, paved lanes and channels alongside shadows, occlusion, possible bridges and uncertain grassland appearance. The pilot inspection motivated the bank inset before the definitive run. No test errors were removed. Treat the maps as imperfect supervision, particularly where the visible surface can differ from the registered feature.
