@@ -48,5 +48,6 @@ include = ["engine*", "cli*", "api*"]
 "engine.forensics" = ["*.json"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-ra"

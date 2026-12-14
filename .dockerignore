@@ -8,3 +8,14 @@ web/node_modules
 web/dist
 web/.vite
 tests
+
+# Local model archives, research caches, generated exports and credentials
+.local-models/
+dist/
+build/
+*.egg-info/
+.env
+.env.*
+**/.venv/
+**/node_modules/
+**/.DS_Store
