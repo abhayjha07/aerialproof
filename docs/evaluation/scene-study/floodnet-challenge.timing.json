@@ -1,0 +1,28 @@
+{
+  "bytes": 2464,
+  "input_pixels": [
+    256,
+    256
+  ],
+  "init_ms": 0.528125,
+  "preprocess": {
+    "median_ms": 0.059042,
+    "p95_ms": 0.06231249999999999,
+    "runs": 100
+  },
+  "warm": {
+    "median_ms": 0.07975,
+    "p95_ms": 0.08308925,
+    "runs": 200
+  },
+  "batch32": {
+    "median_ms": 2.2653125000000003,
+    "p95_ms": 2.37804585,
+    "runs": 100
+  },
+  "environment": [
+    "Darwin",
+    "arm64",
+    "1.32.0"
+  ]
+}

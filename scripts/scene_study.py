@@ -89,7 +89,7 @@ def bench(data, config, image):
                 environment=[platform.system(), platform.machine(), ort.__version__])
 
 
-def study(name, approval, protocol, model_path, benchmark=False):
+def study(name, approval, protocol, model_path, benchmark=False, out=None):
     root = ROOTS[name]
     args = argparse.Namespace(fixture=None, corpus=None, image_root=root, policy=None,
         holdout_manifest=DOCS/f"{name}.v1.manifest.json", development_root=Path("assets/demo_uav"),
@@ -114,6 +114,9 @@ def study(name, approval, protocol, model_path, benchmark=False):
         with Image.open(io.BytesIO(payload)) as im:
             images.append(ImageOps.exif_transpose(im).convert("RGB"))
     if benchmark:
+        if name == "floodnet-challenge":
+            tensors = np.concatenate([tensor(im, config.preprocess) for im in images])
+            tensors.astype("<f4").tofile(out/"inputs.bin")
         return bench(data, config, images[0])
 
     def predict(variant=None):
@@ -164,7 +167,7 @@ def main():
     for name, approval in protocol["cohorts"].items():
         if args.cohort and name != args.cohort:
             continue
-        report = study(name, approval, protocol, args.model, args.benchmark)
+        report = study(name, approval, protocol, args.model, args.benchmark, args.out)
         suffix = "timing" if args.benchmark else "scores"
         (args.out/f"{name}.{suffix}.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
         print(name, report if args.benchmark else report["scores"]["confusion"])
