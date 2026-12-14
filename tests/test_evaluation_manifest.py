@@ -116,3 +116,24 @@ def test_same_split_similarity_flags_incorrectly_separated_groups(images):
         and match["kind"] == "review_perceptual_match"
         for match in report["overlap_pairs"]
     )
+
+
+@pytest.mark.parametrize("field, left, right", [
+    ("parent", "Tile-04", "tile-04"),
+    ("bounds_wgs84", (4, 5, 6, 7), (5, 6, 7, 8)),
+    ("bounds_wgs84", (4, 5, 6, 7), (6, 5, 8, 7)),
+])
+def test_validation_cannot_share_tile_or_boundary(images, field, left, right):
+    root, refs = images
+    rows = [record(root, i, group=str(i), split=split).model_copy(update={field: value})
+            for i, (split, value) in enumerate([("validation", left), ("calibration", right)])]
+    with pytest.raises(ValueError, match="parent|geographic"):
+        inspect_manifest(manifest(*rows), root, refs)
+
+
+def test_reencoded_validation_leak_into_calibration(images):
+    root, refs = images
+    (root / "scene-2.jpg").write_bytes((refs / "reencoded.jpg").read_bytes())
+    result = inspect_manifest(manifest(record(root, 0, group="a", split="validation"),
+                                       record(root, 2, group="b", split="calibration")), root, refs)
+    assert result["overlap_pairs"][0]["kind"] == "review_perceptual_match"

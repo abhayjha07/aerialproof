@@ -1,0 +1,4249 @@
+{
+  "manifest": "56f377575a5582916ee52fb8487ff0f11577641ff4655292d822e33f176d3707",
+  "counts": {
+    "train": [
+      2822,
+      1539,
+      3520,
+      3014
+    ],
+    "validation": [
+      765,
+      481,
+      740,
+      360
+    ],
+    "calibration": [
+      680,
+      433,
+      666,
+      444
+    ],
+    "test": [
+      769,
+      374,
+      784,
+      336
+    ]
+  },
+  "excluded": {
+    "ineligible_feature": 35053,
+    "low_detail": 4829,
+    "duplicate": 130,
+    "wide_duplicate": 184
+  },
+  "parents": {
+    "v3-nijmegen-00": {
+      "x": 187500,
+      "y": 429400,
+      "year": 2024,
+      "rgb": "599b5d2edfb116e3f24cac5a2411ea7ceec79aec73fa0bb00e958342f4c57689",
+      "masks": [
+        "7c95d1079cbbb00f0cca3db718db51fead7692c15c8bd7c18fe3d1969afcd892",
+        "c794c319c6222c54d75b943d23c7617f3a8a5650848e7cf5536b979a69da6e21",
+        "9f2f30a46f2a134d894f8f5f0282d7303bb95ef4f0178764573d6ada3844c1be",
+        "76c82e84669e2d6e6f829023ff2b7e85e6e3bfc866be8a11405fb164be461f5c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-01": {
+      "x": 187800,
+      "y": 429600,
+      "year": 2024,
+      "rgb": "f95eb0b3e0ac1db0f01311d28b0fdf60b0e6fb2bf2ac85df9676cc5ed83975cc",
+      "masks": [
+        "12276ce351d0385e96be7233e3a4f9efaac2d10823ba2ca12fbf19931324ee10",
+        "40a96a2f229bb88275400396ccd74d47f3fbd1fc18d85f4fae900b62b371dfd3",
+        "8fb7756f37a464bc11d383f46f2cb745787eb94d3e472cf6585b1a61557ea126",
+        "425b5fa0e01188e7d9083f5f516c03dc3b4051675ee3140320896fa132e7d089",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-02": {
+      "x": 187050,
+      "y": 429500,
+      "year": 2024,
+      "rgb": "5a059fabcb1a0376992f7761f67d8f2581d87e0edb05e6173fb04a526be79b3e",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b0847e69318af9ef555476f3112a205934c9493f7964c503e785df7eac8382ba",
+        "a924be85e7724c0bf5d5e42ac622daede94c7bc295d2e272fc48ee8be503e162",
+        "5cc8ef9ed2d3da1585ba134e2093685f5ddf099c7fabfd64a655c00fac00de3b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-03": {
+      "x": 187650,
+      "y": 428860,
+      "year": 2024,
+      "rgb": "087cf991ab7fe21d988de660dd78f2cf463b1e6575bb1ad04a11215744a59bc8",
+      "masks": [
+        "354a69e893ea79ee677e05a16b30aeb30a48471b063157d7a92bcdd26ae8e475",
+        "f8de866d4e13b7e88b1440e293786cb9a3cff01081a8bafe5a833195b928d285",
+        "725b111be27601ef370640b3625a6a44fe296d250dc5330c0f3f06b859fa38e8",
+        "162ff7e7e7e333f2a3b53b2045f00ae4df0aa84371f983f0643cb2960579fb44",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-04": {
+      "x": 186750,
+      "y": 428800,
+      "year": 2024,
+      "rgb": "938e2d7a048dafe52441ba4fe30327cdbc4270aef45254281cb84c28a5559008",
+      "masks": [
+        "176a6b7a4cc0fae5637084d18a235ce0d157933b56630fc54981afbb166749b5",
+        "4bfedea897e21c6e3f45e1a560a908793bc81a2899c1171762cb25d42fe383ed",
+        "c3163c894585498efcc4052a5a6eb9bd38221382324e12eb85886499bc9f6e3e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-05": {
+      "x": 188300,
+      "y": 430000,
+      "year": 2024,
+      "rgb": "82535a012edcb92cdb24b272aa87c5d8bb3ac1274e06399a7236cc89f1cd75c0",
+      "masks": [
+        "7c8231d0ef086c5e027376ef5c39e9b428220c8b11097daf21dd125045318a52",
+        "ab454ea0aa7dfa020bf06dc2235953b117da6924727158d14c78875df9e2b294",
+        "85780998c2e03f43520b23831d03086410e16dc6e62a3ecccb4af15eea000b23",
+        "98959c16b5f75c369285d2bd1e8ccd72603f945580f075bcb7d82151c8bd4d19",
+        "eed9a559e4c3800bf4d379fc2191c5823abb1ad1f66c8746f7d9b3daa3b1496d"
+      ]
+    },
+    "v3-nijmegen-06": {
+      "x": 187200,
+      "y": 430500,
+      "year": 2024,
+      "rgb": "00dfa1d72c6c6c2e0fd98fdd9a32743ea519ff071b95cff2356d5aafa1196c27",
+      "masks": [
+        "9d27e99ba5b1e09f98dc9e05d2fcab59e3fec0dfd7977090f17e907709605687",
+        "8d4bea72005773ad9e04af5ddcfe10dbacf603d8ef0cd25742a6cf9349218231",
+        "667e9b05db2cac60f77b2fa4a5a780883ac304a1d93636755680ab9d6918eabd",
+        "5a98945738d56ecf09d9e0f5e41840a4f2d71221f6ea7edacf6c407120eccb4a",
+        "e72fbd330c89b081116be59935fee1a230981bf4ddb131d33619835e691f1122"
+      ]
+    },
+    "v3-nijmegen-07": {
+      "x": 188600,
+      "y": 428400,
+      "year": 2024,
+      "rgb": "f73d592b1c520ead72e1226ef253ad1fac8f0f19860d983c596dfc5facc588f1",
+      "masks": [
+        "3afffc46f343dcb07664e45f557efe740ff0a569c60af19c09240b777d141e1d",
+        "9fe99e232bfeeea5491178c4e226fec659d4e3da1294877ed557b8a812346d8c",
+        "79b44e06af3574174fa712e3563c6aeaa0c08aca0e5fb70ff6d40170b7fd3b0d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-nijmegen-08": {
+      "x": 185900,
+      "y": 430300,
+      "year": 2024,
+      "rgb": "4deae641b54d85142890a2dae935c27f9bff426b25befe9dc4a415c9c4e73f93",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "3e7f3d6ec641d6e21455e1cd58205e275c92e3a0c10c9f7e82af682d7be638a8",
+        "8ee2cd7bc46fa43c5b20b25053fb7ce850ed9528ea157adc597f8e68cdc41785",
+        "9cdddb3677364d8be2a29369b61b3b2817c32ee55b3bca2f17c44f9098095989",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-00": {
+      "x": 190000,
+      "y": 443000,
+      "year": 2025,
+      "rgb": "0b896ff281b9a16625793dd460dacca7aa0a1e7d96ccda88a3c26abf9181e1a4",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "8248d30a2148b0e7f4edd43b87281ba5d3f6dfbc25562467c5beb0175cf0171c",
+        "2f676f030ad5231ac9ef27e36c0b0bb491568f5603df8c6102255e2b486d6fec",
+        "ca1a53846cffcef9809ff3e8d5b62a711de16c74aa696aeeaa8fe9c5971caf35",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-01": {
+      "x": 190300,
+      "y": 443200,
+      "year": 2025,
+      "rgb": "5a3674a6d50d1aa1c2cd3b62b4940686225bcbc9016cac4dfce23bb82332bdd8",
+      "masks": [
+        "b287d382c649d7fbf64fa8b6dd51349e787f89c7b544296a568a8fa56231cbe8",
+        "bbc2b1269d3530af79e48a97c4e160595d8376d7e26b8529c5b72d25158c26ad",
+        "52f61313d65e7897d9742ef80505bef416ef2a791af13a07bae8fa84579d69bd",
+        "1788452ddf29e10afebf2da792a5163f357bfb427f8f383e7f4a1329b59505c5",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-02": {
+      "x": 189550,
+      "y": 443100,
+      "year": 2025,
+      "rgb": "837d8728ba066a15624de4f907b26f65d2a0edbd990347084aaaba548a7a7d50",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "9452ab4096e51afbfc4dc7b791f7a5112e889678d544394663854e58917e0803",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "82e0c316ad8fb11a9c7b41958a177e133433246d306574ea5941769595389d61",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-03": {
+      "x": 190150,
+      "y": 442460,
+      "year": 2025,
+      "rgb": "ed829e3f884bd066959dd99d5cde6dafe3561989713448df320dae11b59cbc5b",
+      "masks": [
+        "905a93e312d0ae4598900950d67ab5aaefb390f48e69e6e9ede5ab536cd291b8",
+        "e80005472c677b11d34882570d5b11da3fcfdc628e97170fe31232adff5dd18e",
+        "caafc6efd52ca8f7b4b4332f479b6d253b093b066034e1aca4f2bd89b8ec8a06",
+        "7e3f3f6490ae56d21d99f466737e2713e90471674e9375f1e540280aba976eec",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-04": {
+      "x": 189250,
+      "y": 442400,
+      "year": 2025,
+      "rgb": "5890b3ba246a2ca4cb2c1a8bf03e2142090fcaa3a186633ca32b6f6999dbf6e6",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "9f979599b8260a490720bba8e07f43360fcb20b2a2bb9eba19329613ff224d16",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b8ee4331e950ebb41ab5c27eb4262100807454f4dd7959aad8cf79d4684cc291",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-05": {
+      "x": 190800,
+      "y": 443600,
+      "year": 2025,
+      "rgb": "94b7d156964175b5c416d442f45e85dc43cddbd48e2be666b5911636e9553e19",
+      "masks": [
+        "bdf5b23e4ee46bd97ac83a85dc5c25077145f183c49d62367b7a7283e364e655",
+        "22817e1c455d06e8319eec569ce09d75fe11e232a04afb87e10d3e48c5238d4f",
+        "7b4a17027ad4585028d27dc78e1ac3474c43a006df67b4010a3b1df943454c47",
+        "7c40261251d0fb2785f24d36284277e658a3bae1d0e317ecd7188bba10ff764a",
+        "5a4c144d7953738de8c9db3973eb5822c446dfc478271702d480906a0602acd9"
+      ]
+    },
+    "v3-arnhem-06": {
+      "x": 189700,
+      "y": 444100,
+      "year": 2025,
+      "rgb": "5f7beb311d801e9015a566f681f06ba49e5813aba31d32423a9844c9fa0dc7b2",
+      "masks": [
+        "e671daf5e633e33ab9b7e67a54cd7d207559ccbaf100d5ef98e478af8d203439",
+        "c3caa4ca8e30eca23b4e924f3205364f54a3d63fa3e1a3ba02e287343410a199",
+        "4cf84a9b0579d12c74a358aae742a14cccdb8eaa3300b60565d2e6acb8ee9ec6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "2463ebdff2b68939c6bebc1dccc18259fa737b650fc41b9dada62d7da0f2045c"
+      ]
+    },
+    "v3-arnhem-07": {
+      "x": 191100,
+      "y": 442000,
+      "year": 2025,
+      "rgb": "fe538bba69611c60aac738748a1905ccb7ce3dd020bb08c63c8a84d8ab75e089",
+      "masks": [
+        "c8d80bd5d556f999b82127eb59caa8aed9dc8cb4c1673bac12f72a3d4c2a7f03",
+        "d945dffc8161a2deba91a6a58f9d5adb80ea15d87cf97a14e1f05e6d1f01a18b",
+        "46822f6114b947759b4c698f61575b5ec3120b0bd9b49507fb2e62b456e3a345",
+        "af2b80022db754a75dc63611b17a8df21b2807c7c0bfd87caf94fe004c908656",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-arnhem-08": {
+      "x": 188400,
+      "y": 443900,
+      "year": 2025,
+      "rgb": "bcc7f0eca372c8fc6b7e3994dbf7840bb0589c5e75e537716172b13d60a9e16a",
+      "masks": [
+        "1b5001fc1be75ea836600f3da8e50ee331e7bbd9d0186251b52556b9c28717b2",
+        "e8fd6f85a49a4f912a5e38e4a8d1b84814a0b3b4880adf7c0834b9132446218d",
+        "7c2ca2b80d2375a218a4cf144147a51aee035737e3a195f7acd49a6afdb30044",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-00": {
+      "x": 174000,
+      "y": 441000,
+      "year": 2024,
+      "rgb": "a259418447b96bbcb9b793eb689af2f6a99f9af1952d0e154bc5478d02debe1a",
+      "masks": [
+        "a85e6a4839836af4fbadaae86a3e19755d14607629e8c4a4ac278d39942ac2f3",
+        "92c4a50d54b709bfb17d0c4ab8adf002788cb167e571fa2acd761ebdb6a81676",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "abdda81616f46cb2b0ff5ea3b5609d2e968608f81a4c86cd401b36663cb1252e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-01": {
+      "x": 174300,
+      "y": 441200,
+      "year": 2024,
+      "rgb": "822642c3bb1cc9b786fc273f2d67b64bb376bfb551dfb29fcebd13c081f3e8f6",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "cf907dfbddcbf8a640c5ca7431e539766df3732a69560cfb8de17acd138dfa05",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "76a8fbf6339b9e2a4d275bacc4f7ba4f7384f7062c2fc3bfb0a36db6b71ff3ec",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-02": {
+      "x": 173550,
+      "y": 441100,
+      "year": 2024,
+      "rgb": "a28f938a5b2e991486fcdd716432f6307ccece5eba3062034417d8c38f1b28dc",
+      "masks": [
+        "e7f2a4667b06d174ab7dd139dafc226aab08ccdf19cc3ac463465117c605a1f2",
+        "b8f9c6278ae4606e26173474b4d2cb6080594be3f0608d1afff0f16b3a2e402b",
+        "420bd3454b0302395c5d6a71833e2c9ff653914e6c3b0a71b09c030557764ba8",
+        "51e025608bf291c3f53da9b26f0192a1b0340299ff482eaf1b386f461cc7e54b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-03": {
+      "x": 174150,
+      "y": 440460,
+      "year": 2024,
+      "rgb": "dd74904b983abbe3ea2c0279d47a94f0d3c2cf512fb861adfe8b37c8449b3abb",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "67939f6fff7aecd1e684fb78167add96260619ffdf6d0095ce95147de91c4e59",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "df0f1f57417fa7ea8d5e5f07739e495ab6a49ebee34bdf87a5e79c87bffee4ac",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-04": {
+      "x": 173250,
+      "y": 440400,
+      "year": 2024,
+      "rgb": "81fdecbc952b195c1b27deb1bfc755ffe7169a1b0f77d2b2111410059861e261",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "dec68488fe13ded107b08db43816c3641793f9eeec45b966a29544b888bf8b0a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "35a745b852b660fc51dedad2163daf162712ab515c1df62f8b0b0e355ba9ca25",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-05": {
+      "x": 174800,
+      "y": 441600,
+      "year": 2024,
+      "rgb": "94bacb6632579bda21b2f5c600bc2f2827fdb1bbd5e76a3f3560c9e3be455b55",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "e8bcf46b32745f3329da7cc912ebd841245f34014ad0b1fa4ac34d48511e67d7",
+        "12c692dee9a4e97eabf4853c486c4465eb8af4f52cbd7c4e5245de2efba0c61d",
+        "f1b44f58c0116301106c47a989f8112257380746f1f75f09e08aa41d91202e55",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-06": {
+      "x": 173700,
+      "y": 442100,
+      "year": 2024,
+      "rgb": "e74967861f32509bf8a65aa89d94d50fe20b89c160b244b6694c090ceb31efe5",
+      "masks": [
+        "6acbeb5ca4e8f1a955b41bea859d2881b8e73fd7d76ca46aaa62fcd54807c7b9",
+        "80b131f2698a61c2929f5727369d043bf96c05790f72520233720982f7ae6aba",
+        "e7023f0c416c9cdad915e14cd7e3fd482d6f5583e04273dd12db4f5826eb63f6",
+        "f148516e1f158a708fe99bdea0cd736908830f9bce209980216a553178dd5df5",
+        "a7e5536be07d61da8ad692220d336317cd26e1a21962015fd7d3a7a85477dea3"
+      ]
+    },
+    "v3-wageningen-07": {
+      "x": 175100,
+      "y": 440000,
+      "year": 2024,
+      "rgb": "c99281df953b0e59cc5c0e340a71b0109b676ef7d5bb71ced67fd4fa980a53eb",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "0ab3ebfad05a567cfd4dbf6ab9e13a8460b43c9550ac6b093829414d666df697",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "257b7911aa9878c5e4f9eea68f7cd70554ed95feddd2678724cbb8bf7e6aa224",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wageningen-08": {
+      "x": 172400,
+      "y": 441900,
+      "year": 2024,
+      "rgb": "95e75031ce0befd9b86e018a5c3dd099b8897a4c1123acaf41c2c45a613ddaaa",
+      "masks": [
+        "1b17d8771b0ba8f80c1875ded740554b29bb5f32a4753eb11acc9aeb04c9d1c2",
+        "689a191281be9ed4a15b4e88936c99925e140f8bfdcbdf40a48ca3e672c8b1ca",
+        "d4ae165be7925087cc3bf24e75012b794dd0e157bd9c272925b0fe4e9201f92a",
+        "2ef044e40b15754bc3b10b8755f2127d965f48f1efcd42621e69bd8369f79cce",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-00": {
+      "x": 151500,
+      "y": 436500,
+      "year": 2025,
+      "rgb": "0e888b2a7a0f6a38b356b438af4ea0e8af45ba90efe5a8a19d153a45373cca2a",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4405a94c5bda374731bfd8a808282c683d620db38babee8950cd9f4664c0c17f",
+        "75e6ba0b38667697b19155c4aeebf28ef5d3f709836c5c1bd221cc3fc6075eb9",
+        "3c7ccdb57ac2949f7ee648e88f95968db5fe90a03601ddc81d64379f479f164a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-01": {
+      "x": 151800,
+      "y": 436700,
+      "year": 2025,
+      "rgb": "c0b184a72371b275eb1195fe52d75d8ca4f855fc9fa632161e7623bb8396e6e4",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "6ea13a5f58057cd34417d8e679d906a3d8c766484091450d2f96293edc79049e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "9ffd1b970515765511db48926a68b18761a059f5e9ef90e23cea09dca8bc7e0a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-02": {
+      "x": 151050,
+      "y": 436600,
+      "year": 2025,
+      "rgb": "361c1db357a11fd6862adbc5b1700cb27602fcaf037535adf6e4bd2151eb9e54",
+      "masks": [
+        "f6fba2240fcf95e4dc6edc54988e5f156b8e58504018f6c11704853ff28c2306",
+        "4b1c269d1bfa164aa4dc6a4f45c58de1c956d2a7191b40cba4dc7f439ec2a4a7",
+        "3da0517d0824022cdef1c33f41e72e1fee466679d5e4624bff78dd4429883809",
+        "931b59a1e6c30d56102d19256b9fddb943a2684ca7fa03be214e6ec933aeef80",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-03": {
+      "x": 151650,
+      "y": 435960,
+      "year": 2025,
+      "rgb": "e8766cfad521b0ba410bd2c51038b4d9ee94106bbbd725269a09841b218c3b9e",
+      "masks": [
+        "9fae843a9f02de0ec144aa1d33f757714b851ab081298925da30009347bb2381",
+        "a9364bcf410ab10aec8b952c0811b576a62dcce5a40d890175a4c8ebce1a32c8",
+        "3c066340cc1b3ef2a3e95eeab0b5033360d01f0732229f25d158d5cc456322a9",
+        "8ef473d27e4fc296eb11ca0ac5e242d2eae8684f17e19c1a3e3c4d5e01fb73ac",
+        "b1e24a629ad7061b173b17d48fa2d1c69e1e984b5f12db8a210b722e488c8205"
+      ]
+    },
+    "v3-buren-04": {
+      "x": 150750,
+      "y": 435900,
+      "year": 2025,
+      "rgb": "fc0e59c920e9d645ad71dd1fbd967900660b07e80870b6069c3dfbb3558fa1a1",
+      "masks": [
+        "cc91d2e990cbeeba8529b3cc2493aa88d6130234f17f84e70966c83f53cbff4c",
+        "240f46365ee0f283fe8be6f7d39e42ab923966fe8ff3d065039eac6f01143336",
+        "a2efae025af1969824f4816d0480e6dabc8f94160bb4a9a144cdfcd7cca9015c",
+        "4cd2226e1cb3cb97709b822f2ff9d6de4a19bf8a10123d473247937f88f3925b",
+        "b518cbb0c6756e9d6b888bb7d248c25627579dfde9e5630e983de17f8fcad170"
+      ]
+    },
+    "v3-buren-05": {
+      "x": 152300,
+      "y": 437100,
+      "year": 2025,
+      "rgb": "b4ba25fbffaaafa3c6c06d8b75c034df6b007a55f404340be2f51a6cb3ce5c93",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4c1274893bcb5248608fe210a1c93839876ccb2d8b5fbe12d83023aa2f3215bd",
+        "12da5215bf66d6eb009f83853da3ceb4bbf8ea231b98276143096ae923e4fb40",
+        "a0cf41b736aaa532a22555fec7636f3870321fadbc5d6d250d2eba409f44f7c2",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-06": {
+      "x": 151200,
+      "y": 437600,
+      "year": 2025,
+      "rgb": "5618f3e0d1f80be81fe059a7fa2df4b1ed6372660892b18c02d4824ce96b469c",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ed17d4bb7516ec2204a1f14d57e5c0740d59d59c152f6c3ba9ad0d717dc7633e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "1c0f8372f8afdd98dd80548145de2119e01009a9bea815f3ce0d81daf1ec3587",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-07": {
+      "x": 152600,
+      "y": 435500,
+      "year": 2025,
+      "rgb": "0297de81a2c8ac837ac0696af7feafaf78d192e55be5f4e1c0320d6129e4c93c",
+      "masks": [
+        "db1aa0be1d577d0381980f516099ffbbbaebb358cb921a66550fdbb849ce90ff",
+        "6fb8bb12b9945f70eb0094b6d602368b75f14b7b940c9509fd8fa503f20c8037",
+        "f02c9623bc1c49f28e20b70691906f99df5c805de13b8a8a6eddc176a7b3ec6f",
+        "e08255eff724356d99d82ab0862b3f0aa1dbd2d81aa9124f3eb81d1bb8ea74ce",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-buren-08": {
+      "x": 149900,
+      "y": 437400,
+      "year": 2025,
+      "rgb": "0e74bbbf03a89515d77d482b09fdeca94090fa3db86f819ee9f808a385530859",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "cc348934b132c87f16da87f967de849575968508f54880334c6b54e6994325d5",
+        "55844f4dd6c616c79534fc2b983776d2ab527f9cb130abaa4af1146b307766b9",
+        "0fecbe8380b6b079d022e45eddbc9da29f7935f17738c5a1bf572e15e127ecd6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-00": {
+      "x": 126000,
+      "y": 426500,
+      "year": 2024,
+      "rgb": "579f88a9d077bbb0df8f3d6af28eb7c7d70eebcc699e447681f6c9870690f046",
+      "masks": [
+        "ed938efe73174cfe6bc94f9a5a15f23425d9f5a3f9c62236363c3474634d2f47",
+        "31170f2644fd64aaa4a916669b955b40ee6d608c203b367099b932771267d47a",
+        "c91dba41058bcaf55c595f28fa344d701df6a690511edd0cb99ac2826607af75",
+        "8f976db2cd06e157a79681d09e62b091f17a689f79250d625c520bd1755cfaa3",
+        "a51dafd558af86714743415e398c1aea44fd5513e14542663d2abda5fca65c60"
+      ]
+    },
+    "v3-gorinchem-01": {
+      "x": 126300,
+      "y": 426700,
+      "year": 2024,
+      "rgb": "42cb021f6647f18bd168a46e292031053f7c3383181fbf5a0a94dbdb8498e019",
+      "masks": [
+        "481455cb15d07096fdd92c61fe31b292ea615928454ccbe90d5593a0a35219f2",
+        "3b65082348306f7c413d0406fa3657587662f5dc4186f08c471db94b0708393e",
+        "c90275337fc26dee3ea0fa41485c406cb18ed9630f9cdf49d60ee45577796e93",
+        "480ae7370c99bb6f687d6f7f2627d253d4d1e70d7ba5cd96e5d3f95d5c80bff2",
+        "7a1c0e9b08c8dec8c16afb8763bc31f10231d575b7f68d831311b8ff5cf2e277"
+      ]
+    },
+    "v3-gorinchem-02": {
+      "x": 125550,
+      "y": 426600,
+      "year": 2024,
+      "rgb": "65ca5c54ebe6ebbd39d00d91a01ff2305ce0c56b7df06b74d025daf3f15c8bc4",
+      "masks": [
+        "ac1d65d66665385e359a5361dcd4bdc5c2ef12f80b741f057802d519ae2f90dc",
+        "39ab081d5c840993e7ef5276a1503d3361e044d37f42bccb0c7483d010ae0f1c",
+        "ee2535f4310eff5a40036c0e6b4e7a557eff54c3e662cf23f44a2ddf4782efa2",
+        "75e7bd5061820bf336c10981a12fb9d71bc055be813298628cf8fd87e0860e8b",
+        "2e65d03364dd1f5b4de535eccbf3cd9a195dfa8cd7a276d66ab90facd0ea45bf"
+      ]
+    },
+    "v3-gorinchem-03": {
+      "x": 126150,
+      "y": 425960,
+      "year": 2024,
+      "rgb": "5a114ab3bb8cdc55a654661a58ae68c25e300db88d586f46f51c1a9f07122837",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "16441b876900a1c928eea8d5b552bd38710f050df12c15a1e752bf1e6bd9e76f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "5f50c9c8a1c18ca17e6ccd0658fbc036f661615bc9ce28362b2c55daacc78a69",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-04": {
+      "x": 125250,
+      "y": 425900,
+      "year": 2024,
+      "rgb": "782fc9a74b151718f2e583259b90dfeafd1c89593dd883b62bd1cc0fec0c27c5",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "6f536e41fc7883c64cc8aa7a7cb80dbbe11fd472176a513ef3f76df1d600f0c9",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4c7218ae3ca48817a4edba7057ebca1580b98dac8004691ee30c2b371d83d9fd",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-05": {
+      "x": 126800,
+      "y": 427100,
+      "year": 2024,
+      "rgb": "677242419a12d2a0c1bffc13f925ed09c5f06844f3b6927e972888059d884d0b",
+      "masks": [
+        "e8c0497c00ce6dabb99765e9553504e2f02a0d6374bcc130cef4d503711fc7b3",
+        "106fe61da1423f55f05298d941c86e2797da57aa98eede88076f8a8827ddec07",
+        "63cb5c542195933256a649482b713b88cdb838a2b61cbcf5e188cf12b8a7403b",
+        "3711b911b7bb5a594b3e01417d980072c2d92cf65094adbf6f69b819070b1806",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-06": {
+      "x": 125700,
+      "y": 427600,
+      "year": 2024,
+      "rgb": "47d969395c9af000a2b059ddc83718b82acc83032cf360f8ac7183669aefe52e",
+      "masks": [
+        "7f8ebd4c523907f274e8c0ad84c6fef68e4ca8203b5b909103b778be901e7d31",
+        "737c5b09fcd15da7cd4298a65b7fc0f3e93a744575ba41b5b549d52f5b759ea6",
+        "ad7c2481baec81b53ac441b5fc865a7907a314ccd09bd423c126f538e2311774",
+        "a14ed27eda890f7b9d078965defa27c454f0a6944af95a5df210d894ea7dba43",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-07": {
+      "x": 127100,
+      "y": 425500,
+      "year": 2024,
+      "rgb": "4b519a641d1c315c29170cf1dcf56fe220ed0dd8fccd4f452dc6f44bf5fbe241",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "5aea94bfeae68ccd46a4ae9d4a22b42dc0c4badf921413bb94cebe9a1414f0cf",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b2d082334d1143fdf6986fe41ce97103869f0de017e738c1d58d9f1f7ebf626b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorinchem-08": {
+      "x": 124400,
+      "y": 427400,
+      "year": 2024,
+      "rgb": "8aecffe9a1c034cb160f96be31efb432e7a47e804cb9980aae64b9301b7a3755",
+      "masks": [
+        "0ccf59c508634344d91e548dc5ff040263919f0970eac155614a847a194b7848",
+        "1a220a9e5ae992b21b4e35e4ffb6ccf8cd0a5ce2c56ee1be04c36e2b2963d34d",
+        "2052041c664738cfc3fb6767a429fae8db7360b77e7665751415d3a6b94ca659",
+        "794b66c4c6a90eb925022f164f89e7da438656732b86f29268dda2097cbbf224",
+        "810c86d5581f4e2421eeefc5e17c8f7cc99c6b1d7e7956b391d1c8066dc38feb"
+      ]
+    },
+    "v3-dordrecht-00": {
+      "x": 105500,
+      "y": 425500,
+      "year": 2025,
+      "rgb": "4c4661ef0141666989ae4396545a2aeb77485426fac292ad8bcced92219893f8",
+      "masks": [
+        "3fe3a28a63fcc121e1db030d3c039aa4293e44392baf018c80993e19da4a53c2",
+        "5a06a81d64bd270df506264ccc6d6198d76f932ddacb9491d852aa60dbc99252",
+        "b0a693994f5813f60f47dd1d1905f9aff8b7a94855f415f9317584642ac556f7",
+        "91d0fe03492f768e4fe790fdc4d73ea0b70e139a2cae63ac854b1430cd5c4cb8",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-dordrecht-01": {
+      "x": 105800,
+      "y": 425700,
+      "year": 2025,
+      "rgb": "11cfbdbbf4822518cf328c827aba0ea0b0e995e0bb2fd711d4e259c26564e7f4",
+      "masks": [
+        "91b08c3bf35b6aa25f4b1d8769d041756a871344b5b51218fe5eaf4f13668982",
+        "040755e61aab13d92732c02e76b0d477f15a89bac72e31c6a78e7261b64359cb",
+        "db0bf9c16493d9555289890d665ee2a4f894428a6bec56751586dffc94fbe073",
+        "e20994469375d9c56f4e7b3741bf920fa316ee29c3e1ab0b6aea1ed9f7f8ffa9",
+        "80b5e3ad250c1ecfb8c1d777fc669d3216e1e87a30302e2a02d3db44fcc1f7d6"
+      ]
+    },
+    "v3-dordrecht-02": {
+      "x": 105050,
+      "y": 425600,
+      "year": 2025,
+      "rgb": "bc7bdf7971c91e4bcf80d263deccc4882298ddce77d284d0be514fb61353f803",
+      "masks": [
+        "768331a64f6b2c6f7966a16f8c6953384515aed054e5f7c7218e71fa0701da1e",
+        "bdfb9a3d2f79c46bedc3d90eecbf380e11d7db9de85249c5bbc5743726bc193c",
+        "b4d7a47f7fd2431c3beafee73445a3e0f6fd8975b514807c1f0216372529a53f",
+        "bc49f2caedd2963161e321cd3dfc5cb731b99f838552e4bb79949e8a0cccdbd9",
+        "3d4089a3fb94c381e59b1aa255f2e2ceb7a5e924603085312e1355d4c0cd793b"
+      ]
+    },
+    "v3-dordrecht-03": {
+      "x": 105650,
+      "y": 424960,
+      "year": 2025,
+      "rgb": "1ed0c056de5a60585e54c7f07aa5de6f2f59b9d1cdd709b321bdcf5bb3a601a9",
+      "masks": [
+        "b022894649600023996851cbcca32cdd495571131b2939466150d3b2ca8208e9",
+        "b9327e55ac6c6482183d67a2d9e80a932d81d4b555f39776f9f5fdc67441c21b",
+        "88b9754b5e1c9be129263f565f847439c9ae1b5eeae0b46803de9dde01b18484",
+        "ad2e453c1fed8d763fbab5182eaf67065bf738dbfd4bf81fa03c0d887936a48e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-dordrecht-04": {
+      "x": 104750,
+      "y": 424900,
+      "year": 2025,
+      "rgb": "0c72259dec732c1de7484ff4c5a7ec0924abf60594526a86ccf26b4d13401685",
+      "masks": [
+        "904dc2a88e09ae16d7c564d64a046c6cc4029ea45fd2f3eb3b7aa08e68bf4977",
+        "2c4b8bab1b6710e5e39bc91db5804788a0ca19719245ae6f9d7209e7d5b67ec1",
+        "25ea2fb073008bf8381e98e731423a007b5122e59229e79002788c955dedffde",
+        "eb1af1d494efd092dbbaff407367afea06295309893cbd3cf05b31fed7aec69c",
+        "7df4985e27a008e722d4a65890dab24b1467b3c1335e576de1d77766181020ec"
+      ]
+    },
+    "v3-dordrecht-05": {
+      "x": 106300,
+      "y": 426100,
+      "year": 2025,
+      "rgb": "efbbf0452a0eb6bc27229d50e2a8670227a9f26112272413c12890955ba8d9ef",
+      "masks": [
+        "225495f502e9a7bf1adcea2a6817a8a3354fe1ea222e97b4d6063565df569fa6",
+        "d8f638b9243fe50173e2ff3cc9d3fc995d6de40c7f3ee735f90bad957c4b05ae",
+        "e641ff0b42d73a33a53f12182bbcf6e7fd12133ecacb55796932a6f836f3e10a",
+        "38bb32d7bc69d24251b5535b3ff35b23a87d0a3fcda362eb4e9e9954221d9190",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-dordrecht-06": {
+      "x": 105200,
+      "y": 426600,
+      "year": 2025,
+      "rgb": "62f5fb753180fb882cab7e71a60b769a4b20c6693dc3554de26cf634546cd143",
+      "masks": [
+        "b50dbdf558e6484541728c8e7a65827e08fce887743b3efa358d2f360188bbd1",
+        "2df64960dfdd23d2ee5d04d6692da7086f19a7c63888bf6f3ba62ed4de91e7af",
+        "eb1800f729c95b70be8bf063014e85e9d2f5910fc5165bcccde0aae9990d6144",
+        "fb3b916ce798ef67bbb581aa5b568760999cf9f9b12f47be531ca5bc0e895f55",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-dordrecht-07": {
+      "x": 106600,
+      "y": 424500,
+      "year": 2025,
+      "rgb": "d33c8b8d134396a8a62721df18941215851a1956dd8673cf7b734522ce80e8d2",
+      "masks": [
+        "6952b423f140d8b8777841ce77a5f93d802fe95fde6836c40e98dd77933af6ca",
+        "f0f28b9e11f0f9342222f4812cf7d55907d9a207087a122d3e84d0813625da43",
+        "04f2c0d8eabbfd120fa168aff497bb2fee19cd9c63a002e7da3fe032853c8710",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-dordrecht-08": {
+      "x": 103900,
+      "y": 426400,
+      "year": 2025,
+      "rgb": "cd9a0829a0cd300bb1f723056c134650031308733c28516794183e40d4b66450",
+      "masks": [
+        "5436cb8b95dac00e690370f5fb3cf89161ea311373ad3657386916e454122789",
+        "0b1233837b198aaa30600a3c789ce2c75530f87a7ab64a1d4d41b1292adf0935",
+        "b0a39e5e466ce75c6ea25856142346278544f27ad9a4e1349ff2a7e3dc116cc7",
+        "0004451bdd7c23838b19adfd9f637707bcb1b53e4f34658c9057b8f5491537e6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-00": {
+      "x": 85700,
+      "y": 436000,
+      "year": 2024,
+      "rgb": "d33a281452f2feaf3c997491ab104820f63f42d5f9e7b05cfa0c3726c73943b0",
+      "masks": [
+        "eb79d84eb64e99442a59d82b19c87cc6bae70239385d2aa533e1867daa3f64dc",
+        "cfd7956caaa57a5119a068649d8a1c8c80152b0c4c360d56a95ffdd89e155c2b",
+        "351845d1fe7a8219bb7b0c5e7e7e764cef9169b9381326e353c5cfd61d38e118",
+        "dfc8865535e666e266076356acb0b9b177e3e6c5c821b6fdadd4eae00293ba5f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-01": {
+      "x": 86000,
+      "y": 436200,
+      "year": 2024,
+      "rgb": "e73a5b6e82dcdff3deaba098b3d88bffaf364420c8c5ffe085103d7544adb7a0",
+      "masks": [
+        "6f8db4677f4ceb2dac6f2d8f45780d2fec9e906620c1304ffd2ab8765e16167d",
+        "e83cf7af018d6de3b3a12012e2ee13a967e2bfe06fb795679ccb32be7af429a2",
+        "3882eef948dff53e6e45682232156b7b94aaf00bbc65d82874f17747a91d279b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-02": {
+      "x": 85250,
+      "y": 436100,
+      "year": 2024,
+      "rgb": "d8f22d5693bec476522069bdc46017438c67ccfd9eb043709e6b97c87c9ca06c",
+      "masks": [
+        "df6552443dcdaefe7cbf59dc2c89e8a2bfa105e646ee25cecc2b3146aa193d83",
+        "01e8dad80d83ebbd41ea88c255f21c4b3a45fde339375bd84da9e563e5942623",
+        "7d24c03e83be7bc4f8c0ec9e6ede5197ef06ed25854e28d4289cf2c45e0c8b00",
+        "fc0a852f7cf0fa675033de649ceeb40a8e639ae8d635bd75a65c4349135a3406",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-03": {
+      "x": 85850,
+      "y": 435460,
+      "year": 2024,
+      "rgb": "e6e4ca883d2ff272816988fab3e732f4f7bce08e4c76f220bbd80c9f4df1988e",
+      "masks": [
+        "b531f244c4e295aa98d61e3a8ab068eab32e7585ea00fddfe04d90a8f1df553f",
+        "8d32680576374c41a8c64f0d707a1380d184c104def9fd3677dbe092767b5ebe",
+        "343a09216a7e47b8d0bbc69848e3c79a81e035b82cf6fb20327985457775a425",
+        "869d45c71a14383469477d2e22a7020f24463afdf4e4b916d7462d1f172f1119",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-04": {
+      "x": 84950,
+      "y": 435400,
+      "year": 2024,
+      "rgb": "727679ea2a056a2a38fd61059771f70129385cb0e4d550f181647eac6968fa5b",
+      "masks": [
+        "513d70a03f7c43a71ef5b0158067b5eaddb0d0c9bbe856c14aa36a36b1af5e6f",
+        "e30ce6fe85299ddade95cba715bb54f3748f61675b4981c6fafca74f2be19220",
+        "d1720708212656e4d971d17a0edd95a39434bc4d2584c6646a18f4018414c2ba",
+        "7393dfb0fbf1089e1c9219ab0f6aceb7e28d73dd6a10ee0d5fb6e61375327894",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-05": {
+      "x": 86500,
+      "y": 436600,
+      "year": 2024,
+      "rgb": "87bf256454612737894b3b53af3451edc13df2469c39f03cf6a5d670039929d5",
+      "masks": [
+        "f31e26cbc28eb5715f08f777640cb5f67e183b4da5fc72460ebe3cb488cb41eb",
+        "3bd4fb0218b40d7b81c075418aedc3f31d3e0c202c11e46fd6da3a8e8018e16b",
+        "64337f4a77d9c5759d1996657119029cd0093a500dd94ce9e871855d742f5d1d",
+        "3a10e6d8fd25efce6c2a5a19c4f6416c2becbf59ece2d0ed7f8a4667beb50e1c",
+        "5e1c1bc92c3a6a1f03f468d314b47b95424c5d40a073d3f2a97e4b84ade8951f"
+      ]
+    },
+    "v3-schiedam-06": {
+      "x": 85400,
+      "y": 437100,
+      "year": 2024,
+      "rgb": "34a0f687365bb8f3966c3372db36c19df5e104dc4d8212831ec9845bba7825f5",
+      "masks": [
+        "f1672a570cd1365ff55152de9a226b87c963b7a7ca4fa51c39a20f59209a0a7f",
+        "fe17c6ac79da69c8a41321adbefb183d518f092e78e65a4223f24aaab46f4f1b",
+        "8b31588a8e40be6fd66ca70f31776250c30356505e68b5f65af0dce695e8bc31",
+        "ed910821e9d73c2942045033ed57e7e4ef9b62aa17b2c522e92ad90066dc48a3",
+        "a6f068fc8f38c65de66ab17abbec21502876ca231a3a8ce12ffbbf47313e4f3c"
+      ]
+    },
+    "v3-schiedam-07": {
+      "x": 86800,
+      "y": 435000,
+      "year": 2024,
+      "rgb": "d4aab8dcddf56b03dad57d86721f559d8499b9986438b744bcbbf5d609e7af08",
+      "masks": [
+        "974e213641bc490349f0ae692eee4953976011b22aeef703eb3d5ad97cb700a5",
+        "78e5b5c9e033a81c805cc66ac9724d45b15cf8d8e7180340fe4f19c808a43d4a",
+        "43f74a4ffd350d7b9dc9c1e5c28e058d43053bf7de2ff5bf73322bfe92ddbfd9",
+        "7801eea71da2c516c99d37444076c21a1fafeba825e4ac77ab1b03be8b59da2f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-schiedam-08": {
+      "x": 84100,
+      "y": 436900,
+      "year": 2024,
+      "rgb": "6468b09964f0eb6480feba793d92a1520867fffdea6282f12767fbf85282aa28",
+      "masks": [
+        "3df397281d8afc3fa5669e08fb343c654041dd7ae9758ef739ff940fff5bd474",
+        "c522fe2e65ed0b3a60453dc74809fca096a9ff1dbd4122bfaaf0411a34e6a786",
+        "f3bf5018d19460014a6d8305d8919f686310665fbc09f2843fcff8c84236f598",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-00": {
+      "x": 74700,
+      "y": 436600,
+      "year": 2025,
+      "rgb": "24c7d1490c17d31259d0623d63cda095c407658349425815400ffa19bcdf5e0f",
+      "masks": [
+        "b039f306347f5653d5b328b610d8635dea34821f235e923f2b74666af10ef291",
+        "d145933006114c96f2a9d66398a32f9f87d9516e0eac3bd978dc0d93ae743e5b",
+        "7d59a7dbc9ee4df07cb7e5c6fc5da05a08728513ffb4aa0512947a1097207dbb",
+        "e89bd08f281f6d151542368785c91b8dff9e8e5b46063c09db3d87edb6518de9",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-01": {
+      "x": 75000,
+      "y": 436800,
+      "year": 2025,
+      "rgb": "66383bdc3555aa52e1cee293896086eac88f519c4af2ee4618b26241b4d91d2f",
+      "masks": [
+        "8330d53bb6dd92cb2b3e4d27f256550e704f1fb66cd9ec09735f2c38362678aa",
+        "1669133efbc0bf23b855c22fbb81766c02d046d806bec4f5491ee859a644e777",
+        "2b880c445f483bca677d299080ed81fdf8b174a598f6a043d3b0b8281d43f258",
+        "ca9759bfc9515b842da5c2e9077bac91586396f404c14fd7de710b30f1063897",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-02": {
+      "x": 74250,
+      "y": 436700,
+      "year": 2025,
+      "rgb": "4bb9fd3bd96f3167a4b8fda482fce00bbb92da43913b22ef452faf537651cb57",
+      "masks": [
+        "8fb007a35c1632a96e978c861a39137f3bdb3532bff44cc44a2983632a6c343d",
+        "318d9942d8587b7a9297ecbc2c6be7b949e97cec7d2b44ae91ace4f306a82020",
+        "cf9bdc634bee890650a39ad6b74f981fc363648bbf99fdc87dcc4f34d3b92248",
+        "c1716738871bfe40fb3021662755684bc543623a2d08cf2215702a32a57e3057",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-03": {
+      "x": 74850,
+      "y": 436060,
+      "year": 2025,
+      "rgb": "0c319767ddf0c780cde0cb6b583cf2e6d23ad1a95eeddb8a1c224dc9afa6efa0",
+      "masks": [
+        "ee748b224393f0c5b829283afc98d0f1ad928906f4a94e02b11731980b34d40a",
+        "a1aaaa51e36a7a5f7f619d1ae068c262c5a8c9b71481b1ee9d3445566f74177b",
+        "02bd35410d3ab24c351c8123c9e8aa016ed5da63886214d94797852f7e046194",
+        "255ccdc50a2850d87fe1c13356567d105c0ae9a13f48ce98d55f465d66a4a28e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-04": {
+      "x": 73950,
+      "y": 436000,
+      "year": 2025,
+      "rgb": "4528252619c13cdf025d674735692e855f7c6f04bd2583a3964b5c7b5b297900",
+      "masks": [
+        "ef4f4060a8e9c485e6c3ade3faee5a5f75c7ab35330445b8243639dea18294b3",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "65b241de328ccdcf404a15678a4afa006505db514cde5eb7c17bfa315fb7e10d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-05": {
+      "x": 75500,
+      "y": 437200,
+      "year": 2025,
+      "rgb": "e22275196b193853ae018d1dca580db8704604b68d3f9d46ceb21a73c19db858",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "1d3bffd9817c5832ea8bb0a04ae866faec375bc191ba6a14839dc2c19d1c0e17",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-06": {
+      "x": 74400,
+      "y": 437700,
+      "year": 2025,
+      "rgb": "bfe203133f7cb44f5d670a098fd1437823ec36c26fec0d03f7e49a301191da32",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4d752be19b165e3dd7fd352b5d82b66fbe0e16b090880a22d7f239c2ee50b058",
+        "fc4590af3f5d51788a55a1e180fe142a624d9b091a35661b584343935430b214",
+        "f732e9d3e359824a754fcf2c6b333649bb3746123defc3c3ced52f811f2abe46",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-07": {
+      "x": 75800,
+      "y": 435600,
+      "year": 2025,
+      "rgb": "8186bdb2871a2f120728ed5213b533e4645a195cbe47ad0b9849e6b5df3b2d0f",
+      "masks": [
+        "32a528f7b9996c0168f1cc1d25eeef4771e0a61d41c72850487a7c66ac064f6d",
+        "710756e81c730e33f53bae990167647241a31b0b1a09f1c9b41040c0e718a804",
+        "a8a63f99d1d5b62899d092189877329c09207a5bbcb27008bc947f76a6e6a1de",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maassluis-08": {
+      "x": 73100,
+      "y": 437500,
+      "year": 2025,
+      "rgb": "2ea7035ac2ee658abd3e94d539bff581483ec7ca3eb2fb60483972aff0c7e769",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "3898529bcdfb6478e36c54f6fa78e5977f0f38e5a3bc2ac9449fb6d496599670",
+        "8b10bfcb8dda53cc6530e391c086ecb0f7dd0077182c46b423ca4852478ce8f0",
+        "9714ff02c095d4ceebf93bcfcc2a0c6de3f94a4d53bac5d356670e4980c17134",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-00": {
+      "x": 113000,
+      "y": 552000,
+      "year": 2024,
+      "rgb": "7283cf272fac4b738b75e75c76ea29a28656564354a6c35dce1732e4fcd27cf4",
+      "masks": [
+        "956ba5bc6795764d51283948bf48c126b669a2a0954414d44b289893865d2123",
+        "8ebbb0e1b5611c3d1da1814641a9b112b74b9f1d4ac853e5804788458575f0ed",
+        "2c4b7d5e44d5c863d8722c0d0b598828a0e798693283e453603798bdb0c54ed4",
+        "68bcd052259a9fefbd6930d28f2b513933325e32eb5ea6887002da303dee2362",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-01": {
+      "x": 113300,
+      "y": 552200,
+      "year": 2024,
+      "rgb": "bfe8282a86391f2ee86d2a2595d7a2aa3d5f0cfb3ee9b45b87a6a041b12d52d9",
+      "masks": [
+        "a8f3637840c90d695d0b7e0feaddb82d9297869d3ab10a4e68733b4660f992a9",
+        "e0c3560c295563314a4ed07d46db7ebfea2c81253d49404d9b120cb08236ba21",
+        "f779ffe3959dcaa15c274f612a1661f41b7ba0e14f66d898db6618f21d5de04a",
+        "4d3dfd173e487778c287bda805dc5f99e23a190337e41f46a133b30a8e03094d",
+        "b2b45a4c3b9b75cb4caf71f93acd7d770a158cb47c897a4891ceb80b31e442eb"
+      ]
+    },
+    "v3-denhelder-02": {
+      "x": 112550,
+      "y": 552100,
+      "year": 2024,
+      "rgb": "f8f09d06693bce80b4779e8a4077770e3ef960cf95c1e2d331106a6a11d78454",
+      "masks": [
+        "735fa978a47349d0925032b0aee257da649b314610cdf8cd6e8ca9ae883083ea",
+        "39dc26803a2ead2397a50519911418517e7b622d9028b2273a08b4dd731c49cd",
+        "4bfc4e67c5dbbbe8dd317e9cfa2ed32dd8716c72fa79cdcd979b6f398d45263c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-03": {
+      "x": 113150,
+      "y": 551460,
+      "year": 2024,
+      "rgb": "06e315229ca5bbbe84cc2f40ad61da9cbc6d61d987e1c9716a1bdec556345d6b",
+      "masks": [
+        "a7c6227ff2d5729e475645929c8d1e21978b36126d25176f6fcea088724d3d79",
+        "3983b2802ca63ccb0c88c987e07f627b9e2d3891c01c60142fbeaf5223bd6264",
+        "6a89eae14606ffaf0f61b358f663eb3e07aba5c024c3f4d246d75533d577829f",
+        "3062d9e8fba6c8a188ccdc8e332d9627e1330392350d913aa14217e74b3f08ae",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-04": {
+      "x": 112250,
+      "y": 551400,
+      "year": 2024,
+      "rgb": "ee9bd7586ed6fa65b07dce76391e509a69f13f7b7cdffbaa71eec69dd7dc370e",
+      "masks": [
+        "4e7fef0a2301df64b3072a55e501723e3bd1e095ba0613054683dc55868a6a80",
+        "543716a78d0eff5d24c660137020e1f72a460720b3563620e3ebc89de71ccb48",
+        "de976719ac723128b13af60540ac6eb3a02633a9e80796b32ff2f08c0f02cbab",
+        "996e596ebdf86eb04ebe05570b09c938a084dfaeee7434e3ca7ffbc333abc335",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-05": {
+      "x": 113800,
+      "y": 552600,
+      "year": 2024,
+      "rgb": "e27b799a82c45bb7e7d021e54e6dd572775147ac0c54810b98b7c0ab389872dd",
+      "masks": [
+        "1e068c6d8d7a95b781e966dc5eeb731f48b32dc4bdbc6c938e249c9d4ccec1ea",
+        "1d8e92e6e54cd2f93aa58dfe833d0d36778cb769e89dd4187512d224a3280faa",
+        "a9d28c40ae9383571c2f29350929a8a8cc4e196f87fc8b7ce1e7d9f465cc4bdb",
+        "20a78eb0724c9a582d9a1d971154b959024e4e0d91e19fa3b9d7667dfab8c5db",
+        "ca5799a6f8718965ba3084b0ecbf5c361394b25475e58d68e23e66cf32167215"
+      ]
+    },
+    "v3-denhelder-06": {
+      "x": 112700,
+      "y": 553100,
+      "year": 2024,
+      "rgb": "bbf0983b96c00e2654b1e5760de7111e09dfcf4f68e791deb14809a9a9756314",
+      "masks": [
+        "0582a7006f08f339c712981a67a2771c246503d25617ffa2fe8801c8f737b17b",
+        "77aac1dd0333f826d7561ce76452668aadad13c7d665da677473876ca9ad88ee",
+        "3800896b3343d75267345dc8558dc3f1204e75932c65bed622274a2f98b59cbb",
+        "f200928376bb4a0d1ec7a73d0a6b280b4bdd6355f317bc87b7cdfef60fbba508",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-07": {
+      "x": 114100,
+      "y": 551000,
+      "year": 2024,
+      "rgb": "7a1889792ab39a89b05f4c129d357cb3a20b81039c9f181adeacf1bfbce79125",
+      "masks": [
+        "a2a1c1ebe1d25afc76db0c4e929334715c152ebc1fd6592e6966ab49433a0811",
+        "e73866233ac53c5e1224ce0fa286c581f51d11eecc17ea328d3cb342b4367599",
+        "4d4ce884750d99ddbba71a85e2a1fa44b3eecf966708ea8b1441293db201d526",
+        "075ba39503bad7a9568996bf96440f69076058f1ff74dc85ab285d6ad196df06",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-denhelder-08": {
+      "x": 111400,
+      "y": 552900,
+      "year": 2024,
+      "rgb": "7be2b8fd310fc3d82cf285fc63403dde895577039fa914cf9219cb4feb57777e",
+      "masks": [
+        "605ee4ca56b8e7fd8de8064d0ac9b1d9cc2027d68260d7266a773d06b36cace0",
+        "15cbfff00607cc2ff9630d13c0e21b5c12b8ae1b60e076cbe39eef7aeb34d5bc",
+        "8f83bf9cd03b99329a930c90e8c3d99589644129a907570e1e6f4b6dfed2029b",
+        "14a88edaced5d77f090f9923894380d2b3712c098670bae5356c76a4a58db0fb",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-enkhuizen-00": {
+      "x": 148400,
+      "y": 524000,
+      "year": 2025,
+      "rgb": "6773d5bce9aeed6368db56584a42c90d1388f044e8cda8a4053ac8e3b8419ec1",
+      "masks": [
+        "bfba771b8f8d61f4364397fbb36ab58a2258959220e6b2e929d1b4eca420d68c",
+        "8730cefe5a1dce4c16d6414622bc3367d93aa5bbee872dc38fc4dcadb6151cc8",
+        "27592dbb2843e2604f3c731b3102a3075033425e6b6f81e02bec288c19dd65ec",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-enkhuizen-01": {
+      "x": 148700,
+      "y": 524200,
+      "year": 2025,
+      "rgb": "979b8c82bd3fd8ad2c3420b1f6f1633d279935686ebbc53336ead52e3b272824",
+      "masks": [
+        "c4f20c4079615e51d6c8aa0421411652aeddd8ea792364faeb1c71f46d0afabd",
+        "cae7a57b64c904119660ed39602e647235153e9b8b7567a40f037effde009eb3",
+        "f67481c6516f80f73c2ad40905989cad24a9e19db5ba78235f07a86a14847b27",
+        "177ebfe572690bbfc5a7b316aac7042d3fa6382eb32f062ef28d9bb45bf8bdcb",
+        "f333c143d0f7385ac80bdf3eed79eb53637f7d103eaad0693603bbfaa65977c0"
+      ]
+    },
+    "v3-enkhuizen-02": {
+      "x": 147950,
+      "y": 524100,
+      "year": 2025,
+      "rgb": "60e64b48055f009e8f3cae746526cca5997fa88ceefa5aff5076ac1f05975f8b",
+      "masks": [
+        "28f55a0872e11b355536daa8dfca58ab25308f01508dce63e5f5519b2d0c75d0",
+        "894db4423e9769f722c6890d4c7adcac56490cbaee2816a64f9a0c377041f05d",
+        "f9097a6876bb66e8477c29f111d1eba730dbb2344ef77d833e9582c2f9c307fd",
+        "ee949768f34c16c8dfe8225b5895fb03a8c596306a1ed6dbaa91c86f4b854f64",
+        "cee697bf984db8236b2bf13942f50ea1812a8d00e50407a648c3ce016d6197e5"
+      ]
+    },
+    "v3-enkhuizen-03": {
+      "x": 148550,
+      "y": 523460,
+      "year": 2025,
+      "rgb": "418404561a9aeb1f160e4a23d706a700d76440a74bd912a9a7afcd9794163fb6",
+      "masks": [
+        "4874db62634593f2a38770f8d5c9e362b4b01d2f09537216c8287e73ffd83393",
+        "b70b44a6361c9babe1993cc2250cba48184ca86c9127b16c12f4f89c329af53d",
+        "52fbb09492bb878badd3b201f6dd83f2c972b59c9668d5655e5d7cdf0c462fbf",
+        "0195bc8847dd68ce252500c3ba4bfd3532c6d5ef4729abdbb768955155302319",
+        "b3e38426fe1028f7c62682897431a1f3ec5c8373fe64632d700e584401d98111"
+      ]
+    },
+    "v3-enkhuizen-04": {
+      "x": 147650,
+      "y": 523400,
+      "year": 2025,
+      "rgb": "f789ae06a4f654842fcd44bd07e340dec3b18b03c5bf3131d332858047c02e5a",
+      "masks": [
+        "dddde2ba3614393b6a0bd69aa04145d2ea8384cdab35e49b2a0f454f9a56cd7c",
+        "ecfb62b6a39a37e6b1a77cd33bb394cb450c3affa89bc93cec1352c4c58131ce",
+        "6a17c480abdbe6f4ec0e39f699a07713824631a06719526f1dc84c1f535aaaa4",
+        "fabf15782e0f35b15c6da78ad709401d410b36be89757eea3b36160140ec04e6",
+        "41a64290a6a8621a5b84316cf40ed9a9b87bd2b5c54bcc400fc2666ce75137b3"
+      ]
+    },
+    "v3-enkhuizen-05": {
+      "x": 149200,
+      "y": 524600,
+      "year": 2025,
+      "rgb": "f523c3f1fba2d04ac6cfe3d2509e2d27482e47b15ed928941bbe52d2c3deedb3",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "c20fa05a86761054e2de5ed2f92fefcd4d51dbd5219901a124e2a4149fcc4dc0",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "84fef265727c859fecc2b13f31e96ccec01e16dd35645c8dc2d718e754f607bc",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-enkhuizen-06": {
+      "x": 148100,
+      "y": 525100,
+      "year": 2025,
+      "rgb": "c1995493195012bfe37ee8453ac90179321617959298b7e1d6c703764b21e818",
+      "masks": [
+        "bcaf6bc2306b43cb55a7265abdb25eb3692c28a733ec4eb5bd9e4f6d87590f19",
+        "f4bf6ef002e07f13e6748f59fb82accd1857d63e21f0d87a03e5e25d17ee0483",
+        "3aeb481e5417bb0fb16f36f42b703b492fd4931a129dd75ee8431f05519acbb9",
+        "ee91d0ea62bf1fa44313de7ce6d86bbcc18f0ac64a0af9a1351062f4c1be0810",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-enkhuizen-07": {
+      "x": 149500,
+      "y": 523000,
+      "year": 2025,
+      "rgb": "3df15952367d20ba1edda827bed33bc72406f26fb2fa06212ca00c49aff75798",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "16deec6979b0bf8aa253cd7b56ab164b6e332d1a41ee44c0c8c3c20524074724",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-enkhuizen-08": {
+      "x": 146800,
+      "y": 524900,
+      "year": 2025,
+      "rgb": "3a90d92fb3836054e27055d365482d83488c4be007eb9ac8d413941ff0df09d1",
+      "masks": [
+        "3b539ff0d95ed2cfc20d40bb408ecbb38a18f7dd48a9d314fc16572f8ee54536",
+        "2c85abd3addfcf9df65e9de09e99a59c4de948b3b5d2861daaf05d8629587d08",
+        "475dff9d3d38f140f11d010de36213bfd59895d909877c7ead24d950d639f189",
+        "c37f69e87753e21a3b91632ea961d31bdb42b3dfcb647309173e1195dc14f837",
+        "70b16e49a0bb6c3d91360dcbecd6de5a557a223cac41e3aaf3cd118872202799"
+      ]
+    },
+    "v3-harderwijk-00": {
+      "x": 170500,
+      "y": 485000,
+      "year": 2024,
+      "rgb": "e4d85d07dd063a12ee3a2df6ce47b2d1b62bee2fc890e33d18d44fff1bab7167",
+      "masks": [
+        "e9da5d513e96ee72dd0a08fd54be144dc7e8a0c4321c3363e598ca278a731e52",
+        "d759183e5fe96920b13cfe3e645e10226e3a083bd93e38764e97683d860d4ceb",
+        "12c2c357db1bd2871f51fc32495450bcfd2bf549756f71d86af7a88b58b15876",
+        "a82c23d8561f8102b181811121f0ff6dc1a49cb53d84b4787104a3d8c9fd25ff",
+        "a9a2a3e98eebf08c07578a20fe615ca833d86166a4c9e18e709e768f30d23040"
+      ]
+    },
+    "v3-harderwijk-01": {
+      "x": 170800,
+      "y": 485200,
+      "year": 2024,
+      "rgb": "f4fcbc721790d8a2dd6ddc58327cccb7ba56a8271c16caaf59902d2aa23b35b8",
+      "masks": [
+        "8fab2b38a5b0c62e9456ede9f9b2493cb3ccffedcb57c1f358ff393a21caf5ed",
+        "a91b92172225887a16aafff01836301703af14aa5db81666f91326d215658370",
+        "42248c2eb64675a8019f889dfd9c3dc09dc580fa06251a26dca5e2144ad7cd6f",
+        "6d39e9c66036921414e54dae4e703648dda4d6602f5f86654115199366527ce0",
+        "65266b918673d41c73dfdaf78a8edf6629359578d6458d8bffc868f21d707a09"
+      ]
+    },
+    "v3-harderwijk-02": {
+      "x": 170050,
+      "y": 485100,
+      "year": 2024,
+      "rgb": "e230c8bdd9bf2f8f256426e40459e3c18045ffc0cd9b8e741e44ce3d3279973a",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b4999eb77b8f2d1173d14ce1a208385ecf90431659f7187ef74e32454f0720d5",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harderwijk-03": {
+      "x": 170650,
+      "y": 484460,
+      "year": 2024,
+      "rgb": "29b9efd4843f55451fc27210a827e8ca16cdd74caacaaf40e50d36cda159d3e1",
+      "masks": [
+        "525a4ed6a65186d7fe1da455b373d4523e27a7deb4165fc6e75de1e3e84ff821",
+        "832118bc26bc2e1fd4f313ead1927a96a79727839fb043fcfd1fe6894acbaf5b",
+        "c9f73b7569b6d8ba7fa80af73d8041273b52d0cc89389349a8ad40338636d9a4",
+        "a5cf65f33868b3d3031fd49cc1a2934e35e6df6e72d65dc698052b300f6590fa",
+        "6df4ca8a75855597ce0d5941f71d22fb7daf9d16b1a03af7201ca8a952ec48b3"
+      ]
+    },
+    "v3-harderwijk-04": {
+      "x": 169750,
+      "y": 484400,
+      "year": 2024,
+      "rgb": "3220250a4e80018ed896d0e8f3bbdc3c50763e964c9fd0673ac64fda0a0758a9",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "154a6a58031a67a4aa76f76adb74671dfdd39ad039463944684ca4ae227aacf7",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harderwijk-05": {
+      "x": 171300,
+      "y": 485600,
+      "year": 2024,
+      "rgb": "d3d54f14935e1352d0a066667c3de7454a8a2aec979c1511ac35cbcd5cb0f3a1",
+      "masks": [
+        "a17bdcf1fb50bd4c368cdc09edc74d2bd41899d07bd486289ea089fc38b2452d",
+        "b03000e5b335bb82dd27eb0e945669db9fff714c21f5b614e2a35f6123e0af0e",
+        "328d2c2e453d67d81fc152ce847fa29befd3682a1da9514f770bd245143d2d0a",
+        "d491ca41472acfe916fde3f9ba5d67b41fd13f47842bc9ac89b9663ef0936cd1",
+        "2ffabe1a2334e89b7ea6235a58f1d7895365fbe3a4554474b76fc100d2109492"
+      ]
+    },
+    "v3-harderwijk-06": {
+      "x": 170200,
+      "y": 486100,
+      "year": 2024,
+      "rgb": "a7f4d86312736d808fb7d10d890cdf42d57904f166aa6f25c07a2f849672de19",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ea305aca514479f9b51774a72465461ba48a4e689658fb4aa7be7ebab47f3e6d",
+        "913e0ed0662f7c76b4a13c44784fd49fcb25455af2e0ed9254805f3170d2e921",
+        "6f96f57cae99461af3cbd512aa48f46f9c93114ce400e219291cbbb6af8e32f0",
+        "d02270380c3bc498bed4726fe0262c48ee1e1e62b91c9e35ef97c3060ee14f6b"
+      ]
+    },
+    "v3-harderwijk-07": {
+      "x": 171600,
+      "y": 484000,
+      "year": 2024,
+      "rgb": "6c58c1a546b2b8881c498e5cfbc8f96237cdc4d3123d5921d6fe12e67ffa141a",
+      "masks": [
+        "99c10b660ac10d23f6e5b3cee1cc0ca6cb53d283831a2c1c25db07d9bd89ed61",
+        "6f391194a586974c8b458269803d5bd321315877adc42ebb5b0284b0965f7ae6",
+        "3bf121cfd3a54d8501d631bf8796b0bd82487e396f865111b4572199c1ba776d",
+        "60435c99bc60760b687de36f3222186278d70a374aed71091b0892564aafdb3b",
+        "625330533b600232fd2fd231e86366c6e47b379a6ca9dbb0be8e8f229bb4d84f"
+      ]
+    },
+    "v3-harderwijk-08": {
+      "x": 168900,
+      "y": 485900,
+      "year": 2024,
+      "rgb": "61603a4640298a6fb15d61d4e04f568d55693135518b55b0cde14e842fe9f6d6",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "517d0411b04c942384d6b43f6656a060e926e3bb18b90375b1cc3dc8478a6c10",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "a1e3a549b4cad534e5a2aa3fa63021fd96a71b76b450f1fa6a27dfe38a0ee3aa",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-00": {
+      "x": 145000,
+      "y": 482000,
+      "year": 2025,
+      "rgb": "5ac37be082805a3fdb0d4c9a20755eebe39d5815cbd1d275a8b0ee7d065bdc78",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "1f3f622bd92e82e2e2b06a9aa796f172b2fb8cdd67b232fb92f3ec10145c3501",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-01": {
+      "x": 145300,
+      "y": 482200,
+      "year": 2025,
+      "rgb": "f2f46c03a321dccf20987776658e586aee8826c20ed2c1179e1617c388231b76",
+      "masks": [
+        "46aa06876e2548d7669889ff7eb1b1adc1caa7557ea5ac623167d98dfdb6c74c",
+        "e1aef3afe39954ca31f1678722653044990b99692ecf848c8801b9c45e69cf7e",
+        "ee573607fb1b1984dd5cc12561ed3e3a8daf4ebe0996fe02d50e084128b171e5",
+        "3ed488ca1303541ba64f36b8bd9dc554d17d5fe4d7f780a3cbab7f2d22c3d26c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-02": {
+      "x": 144550,
+      "y": 482100,
+      "year": 2025,
+      "rgb": "f030989eec5bfbc4deb2105619cca2ea56c829eb480b388dd97ed38c2ca2d4dd",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4cb065dca5860399aa23bf09ceaff9ed3991ea512cf24d233df940c292bd352a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-03": {
+      "x": 145150,
+      "y": 481460,
+      "year": 2025,
+      "rgb": "205376cf2cfe4d666475112180fd404ca9233fb74a43463aca0d9ea5c3a25e2c",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fca57051f8dfe546bcb2512de08c1d762248c1303e60cc3cf0e85b71fcfc20ec",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-04": {
+      "x": 144250,
+      "y": 481400,
+      "year": 2025,
+      "rgb": "35764111e7fb5522fa8ba0b677ea57faa3dcbb17879e19c332d5ae7fccb553ad",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "857e61d9bfed8ac25f9a86cfe3079b42cd7f0b6bb112ce5b1751a43a8729eb0e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-05": {
+      "x": 145800,
+      "y": 482600,
+      "year": 2025,
+      "rgb": "39c181cc94aefce210f1d2aa42d2939612d6cc8778784e5601582e9b1d2f63fe",
+      "masks": [
+        "a17e873548cb17fd61eed7b1da32ec89ea01ebd4c724cf60cd02455de824b599",
+        "113b999d50b0f2b2995108eb65a4933dece9bfab173dc61687e63bb8ca740223",
+        "3a6429e430d952b6426607d09c6e098065ef7e66d15318f91b06eeecefab040c",
+        "7638e19e5299d1746c2ce53233e3cfb24cec2baf4d4f86e406362ae930a6f826",
+        "2542bb7c9977185eebe6ac561c847185560ba913d4300546226c46677ae384cd"
+      ]
+    },
+    "v3-huizen-06": {
+      "x": 144700,
+      "y": 483100,
+      "year": 2025,
+      "rgb": "a8d1d1851f1af81ea77835e7e82c41772ab0b882483fe4cf612f3af369673a2e",
+      "masks": [
+        "f4e4a606023631983f67bfff0ee7f82f6287998a69f5781ed16ded20db12cffc",
+        "a179c0a4a2ee942439c4de4fea2d2360004d5162a3c164d3f6d2d5e48c6f2dce",
+        "06df66a6826b7455b74b0717c9298f86cc27e380ec7a89229847fe675635657d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-07": {
+      "x": 146100,
+      "y": 481000,
+      "year": 2025,
+      "rgb": "35685f6c431264506f78853ef2807b34d158613a8408c96907433050badb7e1d",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "a8b6d42be81ea1286ff773ff4268dc33357d45186f05c79400761430ee1aa312",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-huizen-08": {
+      "x": 143400,
+      "y": 482900,
+      "year": 2025,
+      "rgb": "e0585f1b0d6f08b7d322003bde966097aeaed3195775e42e719ff555f94d6e2c",
+      "masks": [
+        "19c7c180196ff35ed98ee5e09fe5633d4c9014b15289ffff37dd14d64bac4660",
+        "7a16818b253da638487f9e0b9aa57f67e816719f7a08d6bee6bcea69e480d4a3",
+        "647cd17a584dc6f5632c9600591fb0f273e62f020171e76d3c9d3795117875aa",
+        "98a2fbc6ed7206a50b5b919c4846468b41774a14e2a357cfc0d4eaa5d8687f86",
+        "08476b4e7165f7bcb707b7d1f137c4b482e1926cfe3dcfb994eef45da84e7cd6"
+      ]
+    },
+    "v3-weesp-00": {
+      "x": 131000,
+      "y": 480000,
+      "year": 2024,
+      "rgb": "004daec40dabf6153f3dfe0f62696c3d74b3a2883d808dfd31eab2a38e21f330",
+      "masks": [
+        "91d08c4ffaf53b481dfad8d5dc1364679126f22cc5dd2a5b4d9eb2ea1312990d",
+        "6b5545858216975eeec555c1855d9fd56afaebece752e653f143943f2bde65f0",
+        "80c377e68262a6bd311e0aed9f91a4c78ec200022e17e5ba163c9f28dd52882e",
+        "67b76e6d4cdac7dbf1142a9ec93e70cf41c1e89a0f881bbde7c3b0181e6d72d5",
+        "9e961c5ea779917f6ea081918fca6b46a7c60f6e6e0d9a5fc122c83bcc4c39fb"
+      ]
+    },
+    "v3-weesp-01": {
+      "x": 131300,
+      "y": 480200,
+      "year": 2024,
+      "rgb": "006f1313b43c0bc15b9b5e5d698cae096c88f7b937246972db7a38439f9a3431",
+      "masks": [
+        "e426db5ad7e7ce3110b2c75bbeddc8cd1be912300bafce18693cd740193e81a9",
+        "5f48031f9bc6c651a1e461405eaf648cdfd7653cede95cd2ff879230ffc8f3fb",
+        "157d66f16ce74e06dbed52c57d6a3e4ebc28a5a8b0f3318f65015f19e5b26741",
+        "459c2e8d5a830029ceee26946f1d1685e8d4b58d3478be29869b14e6c2c028e1",
+        "2476546a8c47ea939ca2062e46f68dbf9000df11bce8d844b694681871018919"
+      ]
+    },
+    "v3-weesp-02": {
+      "x": 130550,
+      "y": 480100,
+      "year": 2024,
+      "rgb": "96a922543a2927bcdae3539576fc5e326d4dc6bdce9c89d1acd24b996682a531",
+      "masks": [
+        "15a7fd31233dbc49b92f2b3b524502cba06494e1a7363236c3e0ce5b8c65bd82",
+        "bf2234ca542e610b3da47208c8acc501e8a34dc8ff71c6e7f4355b3adc05b1e4",
+        "e59f809e3c34376e4eb775d2bb1cc6f2bafe0dd42a3d5f7406d64a4c99cf2e90",
+        "972a8e3f95906f8d39eb0c642802d522439753a62397d1a738ddef29bedc1af1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-weesp-03": {
+      "x": 131150,
+      "y": 479460,
+      "year": 2024,
+      "rgb": "ddbbcffa2dd765b99913176c78fe0f4893c02b4fc9b79d1cede254cbe3f64cdd",
+      "masks": [
+        "26458329643a91a41565b5cf8219a636f5ff7813b6ba1a9c3a6ccccd328c3310",
+        "d55954fc08f568f8c3671d55fc9d595aff3c3c5cf01f7f25ca0752cf5ac6c24e",
+        "04029ad9885cccb5ef3d11f30c1a680adcde101bafd79a4e357f41d9fc0c53cb",
+        "c0197aa13c771df942446a385945aa342ec520d66f63a9e2ab45079be3f4d45b",
+        "bd7394c91d4dde0123f9b5abbb7fd4f194d4ca7574de039b1048164206755e02"
+      ]
+    },
+    "v3-weesp-04": {
+      "x": 130250,
+      "y": 479400,
+      "year": 2024,
+      "rgb": "c440662a29bb8c8b0ef12e7d659a37cd91f70c30ef01be5bba292917a463a421",
+      "masks": [
+        "e9deba0b8ec9ac3ca8a26cf54eaaa2de64a5148435372f04c80673c184c9cd6d",
+        "a09a0437291acd2adc70a8c038c7225ff0494b71ec49fde7f4e1602fd974441b",
+        "24b13d698cfba576b6c3f3ceb077c883f1ccd79c42326e09cffa0bfb895a7f20",
+        "3b68449dafef3b5d25bdbdd9b4ffbd7ac0e43513456ae8f5137eabc629fdc463",
+        "f2e3c82c6f71b3005674f3f321f74c49fa0cee562c3a18179e4b0b1ccef8dbbb"
+      ]
+    },
+    "v3-weesp-05": {
+      "x": 131800,
+      "y": 480600,
+      "year": 2024,
+      "rgb": "232d1e97738243d485da819025c9592ad02f6f6b8894b028bc50edb741ea3f6e",
+      "masks": [
+        "9b417ea8881255eace1535f70e8258db6dc3a79c6935e185e038e20a54cbd322",
+        "5a3acc75498abf05687ff4a32fec8f5f65a5ce7a9a6f97d591a0efd8767004b8",
+        "07b948783a5fa5897a197187270c36055fcd07d4edb7169650ed27d10f0b1975",
+        "042d1abed009f5d44c3022123b7d6fdecb0e1dbe01dc0f89d99e42f9b11b8c22",
+        "1d3756a44aa1d198bfb215afcb12c25d36eb280aab30a7815e530a741a6e3d3e"
+      ]
+    },
+    "v3-weesp-06": {
+      "x": 130700,
+      "y": 481100,
+      "year": 2024,
+      "rgb": "190e94db8713549bd498fc318fbbb9fb36484baa765718b41e8ac1ec85d9c785",
+      "masks": [
+        "7882e83a9a5f5a6183785b9c865bbb60f7ba38ba7ffe264535141c569263af1f",
+        "8996c9b0da99732e59a7b76a19fee513220401e724bbfb549cb3b482d386a502",
+        "651a270fb54ceaa448c7ce3a5fcc52914b14f10b3b726143919753b5452dfd7e",
+        "bc89a32197a088056b167775343332c997dcd02eeec42aed6fa9ee6fa106917e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-weesp-07": {
+      "x": 132100,
+      "y": 479000,
+      "year": 2024,
+      "rgb": "48effc20aed01a448339e787eac24d3f33a70ef8f73678b115d1f43526e9966d",
+      "masks": [
+        "4f6195eefb06f803eecfd1a3932ca6dec97b47eb4f806ee6639a6b7d557724dd",
+        "c8a6f2004cfb28b800de63b5b21e6d10825e15272a9464b98f1077e5f2e63bf8",
+        "492e0a1c26c54e594369785e992407c880c57f025a40a0f426656ab423c8b16c",
+        "ff05f205641f02817fbdc86fa2da2ad1333f0b0fc2fc8b6d9d098ae0c23371d6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-weesp-08": {
+      "x": 129400,
+      "y": 480900,
+      "year": 2024,
+      "rgb": "c558eab3057de95c3fc192b94fd913008b0ec200b43b6adaa90628c97d2135da",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "26e6dc29b920b69d7deacf26ad4a06da5f51a81a10ededd0d70ec84b53e34456",
+        "780c9b3e162558a3049d693472a29d90623bd39bd8a28f5c4a9cc73f59e98618",
+        "404f4f1a2d58db277bb445f9b0b0753863b8d5e47226587f0c9ba64c3fa95096",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-00": {
+      "x": 81100,
+      "y": 435200,
+      "year": 2025,
+      "rgb": "a66f3151148d7612c8cd1426d13db4b9e6d452202718a46d7896146688005e49",
+      "masks": [
+        "10c8483f789daea6b8e509586e6c4d807594d0cc826d50794244b814766ff4f2",
+        "32f3d7dca5022a9d51d7dcd495e03465f2c3af0815dd498fc5786ab8d8b29b3e",
+        "0335c4c9aec8fc41545a0136ef005a83b41f670d81825b82a722ad0f75b9b9df",
+        "7fd69a0d6942351dd239753ba783c0a7ebfdb9ace2dfa6c28c0102d32654deaa",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-01": {
+      "x": 81400,
+      "y": 435400,
+      "year": 2025,
+      "rgb": "5d9bb89842ef4573355d94c7710fb0856b4a0c4d893b63099451b7dff20180b3",
+      "masks": [
+        "840b1e1917a319fb2c6548cebc8a4ca6f796c3492c85fad0dac843da21aa32ec",
+        "ac8221a8405343d22425640fe32f636829da9fd1193fae3d4d5540846f9b53df",
+        "aeab1458a71c6ec85f12f11080d5d84e28ee26567b4d79f8913f463bf664e1ce",
+        "a4eecee8e6aa8863d2f5c9a6b3db3422aa0e7f7e0f79304c9e9df543c63a66ca",
+        "792d1855319022b350fc814867496f1596b4f712fa0d0081676896caf608ad34"
+      ]
+    },
+    "v3-vlaardingen-02": {
+      "x": 80650,
+      "y": 435300,
+      "year": 2025,
+      "rgb": "c5a754785ab644b0cf3b1671605adfc2aa7e75a6e0db81fcf039aa78118748b4",
+      "masks": [
+        "fce8fa4b56d9c6ab1e19b1665ce5572985acbaacdd7e220ed93ece2f16a127e5",
+        "f06ea809869255ea281d8be9171ed5ef3e39149a1d2660313698beea40684248",
+        "76a822d5375ea94b17c4f1ce3751e163c02ea4c9da1460c11e89997aabbe06d6",
+        "f5d11e26462eba930651bbd320a1267cac600edb58a3e16732f233261434b3ad",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-03": {
+      "x": 81250,
+      "y": 434660,
+      "year": 2025,
+      "rgb": "2c6e0ee11f228cd19063b776eae9ba4dbeaa3db153f30f6320b92aec69f1ce50",
+      "masks": [
+        "a6d677b6ebe9835bd877625210340bc7bca8b5df027c335e19ca12651ae67fa2",
+        "971546a2b875d6f3a27962b412f3b98d52e10f1037b1d865928f604070873370",
+        "9d6a653081551c9640b6ae7ff31ca239ff211ea6ab511dc4e5eaf8581a79af59",
+        "159e39cc743983ade2d21f18c3471fa832163050406bfe4ea511254c1896be06",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-04": {
+      "x": 80350,
+      "y": 434600,
+      "year": 2025,
+      "rgb": "295522a046f1c93f42873b3cd48874f11e6250191eb1620b300cc74578e3e9c6",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "d0e4df6493a2b707e2c951a4e168e36e250058694a075a7c80f014f3d58b8d72",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-05": {
+      "x": 81900,
+      "y": 435800,
+      "year": 2025,
+      "rgb": "624a9e912ab8fbf2167d0d68fbaa2c8bd280614391e6c7a8c382220b54e5e709",
+      "masks": [
+        "f19aafa4aa9d4339385c17bd4f7a788c9bd24c3a075f5e1dd4fe6943796b2b33",
+        "86be8dc27c49050eea49dbb90567890b4f863e66f2c7e7c273635fd97c425d42",
+        "1fe20fed9eabe5bb67001f896dec0540da34e8d8a193a60c1a1cbef5b5405bc8",
+        "5525437a8998d3c5f68ef029358f6dabc5b9c5bbd653e5bae4fc19b5f5a0f745",
+        "69c6254c9777e4fafe0cf29d9dea392636f0cf532e006e80dfdc64c65b4ad16c"
+      ]
+    },
+    "v3-vlaardingen-06": {
+      "x": 80800,
+      "y": 436300,
+      "year": 2025,
+      "rgb": "a652fd1741a571033c6eb23e0891d968df17c3caff9c92af65b1c882f3a0e652",
+      "masks": [
+        "16b203a81a0e430d813dbec04feaac38a7705d9bc69a39b830329697fff3ab66",
+        "6d9b5b943907f49a45f99186a967ed05b3bb577afbe6c87385b53a8e2d03f04b",
+        "84ed3f37dddc3d81112816fdc82ff3db33bd717896271fc47e180b783b71c1f6",
+        "e982bb2ecc60edddf5d16ecdaa459f11cee365d53cd523dc5e1d716eb79bca01",
+        "229e26aa6279e9c6d9df623c741776704f8da12da0999574656dbf53cba276dc"
+      ]
+    },
+    "v3-vlaardingen-07": {
+      "x": 82200,
+      "y": 434200,
+      "year": 2025,
+      "rgb": "75fd9c728c65b0ec04ed0ca03721a81e0fd4b256e93bda8712a2cf426483a539",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "c6f039fef51477a1b5cf2f5a84d844260b8f33d996e1e114e1d360e94821e4e6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlaardingen-08": {
+      "x": 79500,
+      "y": 436100,
+      "year": 2025,
+      "rgb": "b08371f93024ff3249274795e11c6c41b82c770294e24ef6f4af014890e95e9a",
+      "masks": [
+        "c29eec5632166b8019d7d07020b766799207e18f1a3ce416de3d5c17ebd6ef1b",
+        "bf7573b8025bd4f992025f2d471a38936a448e59710e541be60671b82c9d9b46",
+        "8ec9159c521072d344ce584c03ba92164e012d7601f44a354545f3b54f3fd55a",
+        "88b99933c0760d5fd11bcd42e27d762238940fd02970771c87c18e25029a6479",
+        "eb984866c79297996fd2d31d9fc6c2a52d22b0150302cd920827a69330b074f1"
+      ]
+    },
+    "v3-culemborg-00": {
+      "x": 144000,
+      "y": 441500,
+      "year": 2024,
+      "rgb": "dd05ce93cb4ff7df51c47b501bc30e6df4d62f094aac81e924953c90346129de",
+      "masks": [
+        "2f601e5e1054793abe95bd39a0ad65d42232148d631c4323559e78bd7d58f2b2",
+        "c9a4ee81dab21b375ecd86ef0aebf43db62b0eaa6ee690d5e6ebba98a4500dfb",
+        "aade7a8a9d70b37cba905ea18adaef64dd77cfeae5c8b708795c5de3f975f1a8",
+        "af08212a6f726f48448531498ebaa25996a72adb341b43c6234c2d359af019d4",
+        "9f5a6bc2173ea43f007a6cead32c2ed8b948f3570db898eaf1032870a596d549"
+      ]
+    },
+    "v3-culemborg-01": {
+      "x": 144300,
+      "y": 441700,
+      "year": 2024,
+      "rgb": "4c71e90f99f6278538a17043843eebdbea0153f2514df05c2d3d661a813569ed",
+      "masks": [
+        "d8c1d64f7b2ede74abb76ea73359656d3ca2e6679e468d8830b4a302da82f970",
+        "9f3b53c1171fa469f001c6f230c21f1314b158ece528b98e33dc41eaa1b29851",
+        "b1cc2a53bf4b70bb7511feca37d07ae34ccd1efb93c25b19e7f219eee5d34abb",
+        "91ea32b0feec68dc69d09e5ca11f45b647fcb76434e6fa654b0120bc67544a24",
+        "f9dce322ee12f809157ed851e5b4e0852cf985787f5ae59c4a7a9c79de34469c"
+      ]
+    },
+    "v3-culemborg-02": {
+      "x": 143550,
+      "y": 441600,
+      "year": 2024,
+      "rgb": "14fb232808dcc1f4e0a9017e5382ed443cb089d0fbf63bd7c77d4edddd10b66c",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4b82ad90b03af940d2f7e84bd0841eecf3eb4d925a118f55cea36d4f79683994",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "d1294903b937e4492f73e829c092b7987d5cb1d0e20828bd170c998fc1faa65c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-culemborg-03": {
+      "x": 144150,
+      "y": 440960,
+      "year": 2024,
+      "rgb": "f178f99b3595c0ef3ed16d27ef56c147baf55a62ee30f07c20826823fa5683b7",
+      "masks": [
+        "8b4ffe5e39e07912fbe9fbd0f39f562f6786dfff819af8f8bf6563e7ac4cdfde",
+        "961addc8cf400263f49860f38ea30a27e02ff04866e2a22d63b2959d3d4844de",
+        "0de5a4c8b517f206bebd942f2c306c2475b45c09bd672c94cc04d10dcdb9ee02",
+        "0b1d5a702137a6b8437b16cbe8ea6e8896e4ffac9e9563ab6aa6246861acd450",
+        "683029268e8a6a9fa7469b0708986ef8add1f2bc0bd29ec5b856317bd73afa54"
+      ]
+    },
+    "v3-culemborg-04": {
+      "x": 143250,
+      "y": 440900,
+      "year": 2024,
+      "rgb": "f917716fc119bc5b5970af6bdc193ee746f63330ab482cd568fc919e21be36f7",
+      "masks": [
+        "09d3cc7fe1c0240c83833c477126ac2e58347532c5a7089d576d3efcc2c7324c",
+        "33e558fa5a2b8afd82cd48f75e713e6adb6f6f4953a9be9e741528d147bc5ecd",
+        "e172e58824ac75c86898cf8650a0a4f4fccca66aa8cafa0e13435d5ef3e58985",
+        "a4a62833a1991cabbec3503962edf8c0c22be15d1aef9a6bf5ef2c2d5cc26245",
+        "33b6fddfbda5509bbf78b66ec94c4d4378709851461b09b6b0eb1d83ac98c706"
+      ]
+    },
+    "v3-culemborg-05": {
+      "x": 144800,
+      "y": 442100,
+      "year": 2024,
+      "rgb": "1eb90dced46e3df9075490fd5fe585760a34af300a73b43278e9d8dc73dbd73e",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "0cf3a44513546c285f9c1d1bcd2696f9d115c13ce2008e0c4b0cdfc8a0e3f563",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "9c21040ad40b3737f82f47aef72489d8e2ba789ca3d4f788ba5af783b0d2fe64",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-culemborg-06": {
+      "x": 143700,
+      "y": 442600,
+      "year": 2024,
+      "rgb": "56b0fdeda8f76451edfb78b4df053eb2209493f01a7c0c4675196f689da92ded",
+      "masks": [
+        "0b27edd7b451bc12cc769d3bf3e5305a9125932f2e33eb05111a16e8ef81b0d7",
+        "807d3ce46faa03ca6cd3494bac24f24beaafedc7c03d8d8462ead60d125e697d",
+        "6329660a21908144855a0f664ef0d5e4ad7531d74d21eba4d45b4393ab93b7f2",
+        "8258edb7ba1c555a5ec86bedfac89b6c3d35eea3d016905f470c0a7b8b588b17",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-culemborg-07": {
+      "x": 145100,
+      "y": 440500,
+      "year": 2024,
+      "rgb": "a4e3018855fa3a807616085e01a632ad659fed409409c192b9d8e477b30ac470",
+      "masks": [
+        "64a769dd0497b09a711b4f7d96f22b1896f934b40a78e369fa17ef94326dbced",
+        "b2dfe519876b7eb77941cb66479f8e60033120b459c64ab8d2ccfe7a98ff56b3",
+        "933d18346bb3731bce7dc6d53761bc6ccda6f6200d5020e092d7452123e1b46d",
+        "e7370afc19c69e7c71270d46a7f2142c3a8384ec918f996779649345b53b657d",
+        "70327fc23c4113a93e769b15d43526e7bebfb2bf3d80b8dfc9ac660a83034b1c"
+      ]
+    },
+    "v3-culemborg-08": {
+      "x": 142400,
+      "y": 442400,
+      "year": 2024,
+      "rgb": "ef2657210f6cde774b9f37f665febb3d9d4705ff3fa8c2c3669b9ae5ef5f184e",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "93d93f31703e54b950a3bd03d217e33cd2aa420219e9ad115719843b1debdc57",
+        "fadbec7a3f7bd4931e4c1f4a3fe851fd3341088d24e21257724e8ac8c41ba871",
+        "c4273b69efdf2f947fd0374692887bda8fdbedec87e048f175a93b1000c6f7f1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-00": {
+      "x": 121000,
+      "y": 427000,
+      "year": 2025,
+      "rgb": "1d627cf528e720981af0da1e5e1306b449cdac598386fb39e850a8208f87235d",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ffefa647e245e4e20d778a0e697ec68253eaa5f611122b12829185f3c9339d31",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "5019c86664cf2a3bd0d52b068650766a8b6e786b8ef74c0a5b8b2c87a760ea8b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-01": {
+      "x": 121300,
+      "y": 427200,
+      "year": 2025,
+      "rgb": "4f94f91ebb0ea368c817bd474c89a40842a055822261e301c7203cb1ff1a142f",
+      "masks": [
+        "0d4056c70300707875fc9178062988e2f95267af65d8815d7de9efae9b8586ad",
+        "adc65da4f47301acde9e0481a7271a566b511987d4333f4afa6c19cc3b631f1f",
+        "6df1abb2fd351582f45c2f85ba94ffe18c199c30e5100483a4db40c06546c292",
+        "4500232c259789e6af539dc8591f69ed8f8e102c3fde4ca3b8fb71296bc0c037",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-02": {
+      "x": 120550,
+      "y": 427100,
+      "year": 2025,
+      "rgb": "5d504e752f7eb3c694a8b162e179baae641b8e581060532443965d4759619f06",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4c1df0b6b3bb34a8c358d307419873933d9e8799c25e69aaad7b8921790bef66",
+        "9b084a90d32b26b6602c3e6d5002ef21a9c2523c50279ef86d870e70bb02a6af",
+        "ebd93f9dc78484b314a98a818e3d59fe7f3ac6d7ae9792cdb9e21a411096fc7f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-03": {
+      "x": 121150,
+      "y": 426460,
+      "year": 2025,
+      "rgb": "91d3bb4855bfb9bb9ba1770ef99e024f8ae10e4a7290868473a48b820f361dc9",
+      "masks": [
+        "a236bc969c37d41f60ab54258c71a6ab9f4fdec7e524a0ac881e53f4568c7400",
+        "4a2f669497436f6d840b7e01cd1cbe604f2f2b33676ec9d16987a1812774f042",
+        "d8b5c1a79cf540e2b814da97a1c3a4ef187463bac01206fb99a05ce33de5f44e",
+        "c165a09b5ecc1ba19109644dd1614198667e900bfcd5bf862b4c7d29b100c9b8",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-04": {
+      "x": 120250,
+      "y": 426400,
+      "year": 2025,
+      "rgb": "88bfaed1a0692a1072b87bb9e37f01111ebaf75cd0d719c368096babe743ab62",
+      "masks": [
+        "98567d4618039fb4b6b816d44e6b544f1575f4dd622c25b0de89d4659f46d7dc",
+        "fe9e9b6dc6919afe6ae873b01e64c871e859e2b01239ba95ed30a1c571109f3f",
+        "961fee047d818c5b0b4f33205efdabfd0e3d4892296464f5e243a545afc3eab0",
+        "f408f3cc7d3b32ef428f5cc1548499f38566cc59f8c75f40da3add83d00c6627",
+        "e30deeccf19c080b6b3ef8fa2c937f18b4dd0ff4f1d33e2e2b85ed448f9dff63"
+      ]
+    },
+    "v3-gorkumwest-05": {
+      "x": 121800,
+      "y": 427600,
+      "year": 2025,
+      "rgb": "f03a2d89bacdd520739c60dd2c4c531d7035638a6297da47a9b11b82a8853b30",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fd6a0a9b05a7afb69476200a0c5349c406ac51a4044d2a0da2d649914d3daef3",
+        "f2aa49509c40d5680ec144a4528fd7654b0672c46674cc6d6ee5e0353a42c815",
+        "66f325122b97eb91a7579933966a0f23193516378f5cb4ce1018773f848c188d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-06": {
+      "x": 120700,
+      "y": 428100,
+      "year": 2025,
+      "rgb": "6955bffc3c25453ad914960e3e992eb41037308e50d95a98a1176e4362744944",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "f52078c81ce1c95cfabb864ec4a60fd6c6789897180322588329824c1cb582b3",
+        "9e4a82d7b486480814a3144408611d96f96e33d35eebe3d99bd822c4d5db0072",
+        "cdbac3d3f5bd1de52a095c0ae3986fbf5255bf67e7a7961808d498bab38878b6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-gorkumwest-07": {
+      "x": 122100,
+      "y": 426000,
+      "year": 2025,
+      "rgb": "62cd339be48dc0e7216dfd7ca2a78f2f6a5fbd4e895abdcfdc266c9aebf60b0a",
+      "masks": [
+        "0f9b5a193e0777b7edbda7f8ae728db3e07a881670fadc90e0a3667eda41f096",
+        "5813dc761a24e31816267b0042a3df5d7d5849573a2f5df7c6a6a086b5a18ab0",
+        "558e5805175036619bcdfbcf3f4399fdf307cd1583dbecf0228f3bd688f58251",
+        "a67fe7cb7e98b53e225422fce4006eaa48903aad1a484bdea2a4d30c02dcb5e8",
+        "a51117da1a4a4f7e4f941a31d43c4d302c5eda66947a6cdbcc6de93b267e38fc"
+      ]
+    },
+    "v3-gorkumwest-08": {
+      "x": 119400,
+      "y": 427900,
+      "year": 2025,
+      "rgb": "951e725b72200535146a44762007ae8dc11526e8d2d4010095d662bebad11c2d",
+      "masks": [
+        "2d777f9efa7754c4a963eeb0418288947769a2489bc2063f3209319b2a4da033",
+        "43fb116f527896c3bb5fb622ae089018049c41c8293febc789f6e51f19a5cb3e",
+        "96b07a3fc5bd23e3a61030633de47ba6215f5b0b4987c5e3fc11be5345ba13c1",
+        "e432ab4e11cdd3d3ac882861722e6e1060104008a43f2aafd65bb15b7cab576d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-00": {
+      "x": 88400,
+      "y": 468800,
+      "year": 2024,
+      "rgb": "908f4339ef84714bebdd086b3533e3a39309e7ff3b80aa1bbe06852151f3b112",
+      "masks": [
+        "0579d491fb0b218874027dc8645e007cc85fb97b5a2c551683de08f35a075c52",
+        "707579475eb2908edd62acebccecbb0eb5459e1c80f7d71c3f327b53c2144e47",
+        "20f292ee74a7a288b9f80fa54aa5f6b093f36232e7d787ec834ad050f2fffd76",
+        "19fe9ccbd9adc8ae59f04087be091d11cd3de107a324ffdbe5be5911dbbe905d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-01": {
+      "x": 88700,
+      "y": 469000,
+      "year": 2024,
+      "rgb": "77550d58530933a0d0e8828af70138ad3fb23143f2865f07a5f78da9ce8a15fb",
+      "masks": [
+        "1013d378c904cdf3c405d5716c03d979d1774d353e78ad86b8e15b0b3eaf9750",
+        "4d10f67330ddcc50de60a4d20085514305842267a83a3c67be582fc69bccc186",
+        "57166fe6688fd346dd7bf917fb3809ca577fd30093e3565b5ecde1ebdb09326e",
+        "f078d71d622e56aef672dcb26c3ac1ebd5399135fda12fbfc6811f55955e2a84",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-02": {
+      "x": 87950,
+      "y": 468900,
+      "year": 2024,
+      "rgb": "e6bd964a1d3e2fcb0868e73ad618126cb5f3330d4bcd28635e250a5efbe6ce3b",
+      "masks": [
+        "cb97080108716a76b2c08425961059efce415edb394b572cacef2ee8633fb8ad",
+        "502649ce5ac0e0c52ff842383030df320e904c193379b7c85fca378e1e754c30",
+        "07b4fc6ca60f5279f5f08446e9831a25c5fa0a1e8eb80f8a522e679a17048cf0",
+        "fe8e27b81c065b9b7369fef121a6f88897b4fd010cce413bb824b27009a9aa9e",
+        "817983c7b8b19330c0a2e6394235586d993773509d2d499c883fd7314c7e1077"
+      ]
+    },
+    "v3-katwijk-03": {
+      "x": 88550,
+      "y": 468260,
+      "year": 2024,
+      "rgb": "ace995e58a362dd716cd715c7ce2d2fcbc8f279ac2b4b7b6cdca9066ca9c062b",
+      "masks": [
+        "83b056153cfa43ee28fab3b13a130b3457f40fdc9c9a0f228ce14a03ddc207b9",
+        "9c42926676f3b546ae3a90656bc65b973fa2e7257e099486d4538a662480c332",
+        "2fa696b1882ca76d11294ec8255425a23a2f553c8c8945cbc896c2ad25eb406c",
+        "959a41abbe2b567f8411050c0e10f7300b8792470c74fca4f01581fc52b14d5b",
+        "551bf9fa467fe875f44cf0f475833b1a185c547e374a360b53570f7dc9a95b89"
+      ]
+    },
+    "v3-katwijk-04": {
+      "x": 87650,
+      "y": 468200,
+      "year": 2024,
+      "rgb": "206aab67e70c9cb5a99ea0155d3d4bca7336771bc6b51b0cec34e266edd622b9",
+      "masks": [
+        "b81fad5ee96df671abb6da619e39dd5632eab85296d7050309aacdb305177e09",
+        "5399a703f7e4127b4671f5021aeedd7c14b61dcef068564fe62d129a4599deaf",
+        "c38d1633babbc1131a066d82b302ad003c967a2cbf3396a27e9a3ff7f889df41",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-05": {
+      "x": 89200,
+      "y": 469400,
+      "year": 2024,
+      "rgb": "7f38ffc5f70cd521bb7829f71aca02b7f9221e29d0a4b6b6fd74417daf84afb2",
+      "masks": [
+        "7ce1552e51be7a81206689903efa0c673fa010a002eb7e22330836ff22c7bad3",
+        "b6e25d54c638a2c38e92648e639db9d71c4b01f91f89b0d46c4b39f404127f7d",
+        "c3dbbf6b99d61de154b3466f90a59377985acbb6b8de9e865a7aa0ee1eb8fefc",
+        "830a86eecb2ec190195cab4c9a2157f7a55dfe8d5aee13df2551c059a2f2258b",
+        "e6d43824cd3b8af024599138ab9424a1611feab0d896fc4bb8aaf35000e43b43"
+      ]
+    },
+    "v3-katwijk-06": {
+      "x": 88100,
+      "y": 469900,
+      "year": 2024,
+      "rgb": "19b445ef740153034741a02d08c347fd2bbd3b7d94973a34f93b3ef8ef1b8181",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "89d7efff82fb36564ee0e0711b665f9ea1d8f50c67739fe1c7672f6248a46a29",
+        "e39b606bae3b84134ec5cd10c3d25c258888bedca0f13dd27a67a276e18a8d80",
+        "4f5d7efb31a33dc77dcd6ba45c3c6f9abd7c8bc1861df5e5d76e249fea25d447",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-07": {
+      "x": 89500,
+      "y": 467800,
+      "year": 2024,
+      "rgb": "f8b92ed7a225d0e655131f794dc4db69306a0ae16a27c71f282355e7112b1884",
+      "masks": [
+        "31d36f601b5f4c8b91c6226915b51fbc59a65167dad3ee6014aed6bbf5d22bba",
+        "50624da90acae4d40680465f5ed47caa062e5eb3c48e99def73d159138095e5b",
+        "c58ba8016e3b39500a78ac8ff273bf1ef28b12bb62188c408f7d439029a5b362",
+        "f3e3bed40af952fd27e1dc78f0663e3a48426d1d0e5b7864ad96a72281563022",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-katwijk-08": {
+      "x": 86800,
+      "y": 469700,
+      "year": 2024,
+      "rgb": "d1816e6de61e1121c87a3783dc46b6b3752c6725610edb39b111861ca6c9b096",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ec8c3a437b464678c0dd15becdb3509be5b22f1f0e46e69a12b967a63226ddad",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-00": {
+      "x": 102500,
+      "y": 498000,
+      "year": 2025,
+      "rgb": "e44442249500d6205ce1d2c85b3f390b5fb4f63a6aea0302cffb04eb638f7312",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "121d9057ffe3743ef080e404c353678db274bba62dec9eacbaeee02d6f08670c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ae1349738cc9acac6f5633a58cc01fd890d6b778c55dc6727559354dd1ca631f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-01": {
+      "x": 102800,
+      "y": 498200,
+      "year": 2025,
+      "rgb": "f1af105cd9283958bbc99811cd5dab73a2892995693ba75e91702b81ca078989",
+      "masks": [
+        "9653dae1adb78827de07648413b9791532bfe83fd76c697f3b15145b3f92d9a1",
+        "b6bae868780af95670eb150e1e47fe3bf19bb05a5b172cc4764fe5ac9a5f0a53",
+        "d232c8bb7fc50cf5bbc79d8c42e136b3e16fdea9206c074f4b9a5897bc419c20",
+        "8e48fe5ffdcd9188558a348e351bc9f8b734017e1d70d8f04b7af54a1351b1ef",
+        "1264acd63e18fde8757cf35c50dd33c699537956e3d0c4d16c4171e92889e1cf"
+      ]
+    },
+    "v3-ijmuiden-02": {
+      "x": 102050,
+      "y": 498100,
+      "year": 2025,
+      "rgb": "254f1e5d480170b81df6dbbcb4d7161d52f6c4732b8d4807967b0afc1b334d34",
+      "masks": [
+        "29e0d0b86c96e270b908af5d9cb3b39eadb80ad94c912845c1d4330a58f09b5d",
+        "6e43ab4c54631d22341fcfcf2d8f737bbf2f3f8ea9d618ce3381f2bdb1ec0fa5",
+        "6f3eeff088ed423e5a1c4658e84932e6b2d7b96fea2a21241b29f0443e653a9f",
+        "2f6be7af49682267f983ab2f6c03011527816b7f687746beaf917e018dedb093",
+        "845d88e39e812c9e1a77a03fcd0e7055bd552c4b1055fa56c895cc3224c19f15"
+      ]
+    },
+    "v3-ijmuiden-03": {
+      "x": 102650,
+      "y": 497460,
+      "year": 2025,
+      "rgb": "0a114964906072e63693b49f89c712709d1ba41b940963bf36811c49a97ceb53",
+      "masks": [
+        "ad93e2d49a6d74489b0db448ebc400bc668d7f3aa3ad53dce8060b40e9e993c5",
+        "e3c3dea1520b5325931a952c6c16bd4d2e5fc80f721b49efb88f37d7dd3b70f2",
+        "3dc2b856bd919605fe7daca394d78de8ca77dc73a195c495739ea96017061984",
+        "05fa35049b2f4c786cf0d120e958433c109b3ff33db923a9db0aa82668296987",
+        "e80032f17c2e20e47cd52600b9dda8909c607550f5a4dbc69d7412e5de1ee416"
+      ]
+    },
+    "v3-ijmuiden-04": {
+      "x": 101750,
+      "y": 497400,
+      "year": 2025,
+      "rgb": "ef45476f03e203c316701ad1b3ccc137c743e4f566ceb54001bec00807355619",
+      "masks": [
+        "0f5c880e13512296da69b8d9a55a1dc508581db153f35ccb5b5de65d264bd574",
+        "22dc3ab8608f6e220decc6f39dec9d7adb765216fadca6dfbb605021c76b46e5",
+        "0e06ee40d672b69f5114be34fddde00f346f7685ac8ea2c3f655606d08bdfcbe",
+        "12ffbb462d80529b57c11e24eb0d91db22fbca2d1481ee55448626de063cbc3b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-05": {
+      "x": 103300,
+      "y": 498600,
+      "year": 2025,
+      "rgb": "b750ddc260766b7470edae7a4d65ac813803c95df3f671443a1b2ef1da4062b2",
+      "masks": [
+        "3e661212aaa05c7a354a729b6bb8760176e90048fe7287ac153f45dfd093e98d",
+        "7c3449b9a47d3b161445413fc33cb0f33fd15dc426aba35050006f3179a5321a",
+        "7dd2f1c85e317581b7b579fe11bfcb74ea462b962f8b6c6bcbbdb247ccac563a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-06": {
+      "x": 102200,
+      "y": 499100,
+      "year": 2025,
+      "rgb": "0c9af8942e64e1b8fd2296fbc07c8503208e3b795bebd50b73e3e9c281d9c40c",
+      "masks": [
+        "65f1a348630c037fb7d1b6045390f71ed58b10e33441bc41b626714192707577",
+        "1a63c5283886bd350cdf55960387a2b464cb173180b434f1181cb1134c548074",
+        "5a619881736791c515fae4deee0c4bd0e29a86896c5205a06546c786ca4f7ca9",
+        "f659048d8ea1e10b2fbc77fc9b986970bad920c21b52ba11a05f44abab7ae940",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-07": {
+      "x": 103600,
+      "y": 497000,
+      "year": 2025,
+      "rgb": "87845d31f4fe8eb53c3d5876e960733279b7cba23e65b46944c9e94d7750e1b4",
+      "masks": [
+        "65ecfd5220ee1e50333aeb13fa1ddb296d50f95d1e66a183d623a25f93d80c24",
+        "6176f328de1d90e1134ee5bf219652e7f41b426f0501226cc74f552c35d4f1ca",
+        "384322f8f1c3b921e4afda0f9c6bcf2d4fc4efe3a56acf5052753726dac6ff46",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-ijmuiden-08": {
+      "x": 100900,
+      "y": 498900,
+      "year": 2025,
+      "rgb": "b2dcd4eecbce0656c62dc4d6cf3a6a4fb6dc4a3b2bafdf46c7a5d28af881eee6",
+      "masks": [
+        "ebb7797920dd2b2c3b933b49a927ed0f09c3ee27fd4e29fd4539ab6cfb7d5603",
+        "83ab69bcaaeae8b420bf6056b14feeaa7b24fa6603f5f07f346f1e9669034b50",
+        "7fa73f41e8d322ca6143808c30e94bf43a99b24c8c0d18150608fb107bbcb01c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zaandijk-00": {
+      "x": 116400,
+      "y": 498300,
+      "year": 2024,
+      "rgb": "3caaad66ca5df1965bbd1ec9e6b2c9c3bfaa92ff47ea646b44dea721052c8531",
+      "masks": [
+        "8c8a765fb84c3b6b6a2fc3d85a721632ddc868986a9dc357010182692cd4c5f6",
+        "1d5e83cd1abc3b2d16a95498a6a7efe6310ac0c985992c355ed178fcb83ec5e5",
+        "e7347a531adbf38acb3c45ffadbfd6ccda363ff4e43ac6368ed080ae416bdb8f",
+        "78146d9f7db461ae8f14e0fa47ec5d0b2225fa86fcd8726e404ac46793a1abc6",
+        "9b8a4e4ce3946d0b4bd44b983e9f3d527b6a4124b1f042cb04f7d3a2c20049fa"
+      ]
+    },
+    "v3-zaandijk-01": {
+      "x": 116700,
+      "y": 498500,
+      "year": 2024,
+      "rgb": "6938795deb30c67d723e0d4fa6c1101790a8a09b8e6c22ce71b73dce0afe66ef",
+      "masks": [
+        "f56a88f338720653299f28e923d25c95d5d22dd5467bffc54c9fb3ce91d1c48f",
+        "f2c4dd2cccba5382eaa896fef17ebcc7ff45ee9246823560ce0efcbb50a1e160",
+        "cc42ceeb622288a4de48ae493b75246e0339c71553a1da62ae1cb8af724cd708",
+        "54e0eeb220b1792e0fcad9bfa14eec341507041f4ed3593e37412fcdcd4bf700",
+        "08f1509f9584f2380d04eeb8673e10506c2f20347c6a29e6c0ab3e93fb6f5bb4"
+      ]
+    },
+    "v3-zaandijk-02": {
+      "x": 115950,
+      "y": 498400,
+      "year": 2024,
+      "rgb": "efd5587be5e11484e9784ce1beb34428db9b0a29ea3b0ac66f4bfd4d4a075899",
+      "masks": [
+        "c7771c81088867b356a9530a2056d57cd849651c5a002a93e72a8afd9d7977fd",
+        "f214c72ba09f98226e0fe1b366c48f61df272d8d9cfe27cf9a4a1ea202d3083c",
+        "8b326937924b458c7167842fb3db7c46cfa396b50f26449ec0f312115a14cac3",
+        "5f72757fb44ed56a10cc17e20c7d2a22bfa45d055c668d1e35c300bdfaa2dcf1",
+        "ff1522fdcbe1ef13a24f6d72706ea081f3b483ac6f3953fc5ecadd219dc696e5"
+      ]
+    },
+    "v3-zaandijk-03": {
+      "x": 116550,
+      "y": 497760,
+      "year": 2024,
+      "rgb": "b4be114fb1113ec2df5cc504eee23836f50aa83b6a6470ac95dcc222c54e5cdd",
+      "masks": [
+        "fc220af05bed6af4effaf1ff64c70a4ada5694217a554a3de19600bf62889a39",
+        "4cd4376072c1cab9f74d3b9443b8bfec3f4464a0ee97299c66cc978784602f04",
+        "1887b19676f3b65db27d77102d512e4fe6a9e330829f4745c86f0fb6b4837b26",
+        "098250e2692e82173e4744b1214e4dae2462285bb0d8e5fcabee498612798ac0",
+        "09cc544e6016fc62fd1f922c486932cbb80eb17bce178d59989fdef2472963b4"
+      ]
+    },
+    "v3-zaandijk-04": {
+      "x": 115650,
+      "y": 497700,
+      "year": 2024,
+      "rgb": "8954c34f24f447c483b8581373e27440a354f7f3d82f496ffda6322e03289b46",
+      "masks": [
+        "2797cacf229cabda6cf09eb08a2fef18d40b87be4f6d29c3a5953538b89fffb7",
+        "c62d8cbdb050ef8171b03b1774331b9937f0916ce0667141340357d7f2e1c162",
+        "e55f6a13c21885aa2464e52c948accfa399daa959403244232978ea594a7294a",
+        "5b4b2d695aa3d54d93ea6668fefa22e3486e1a43027d95654399e68db49afb5c",
+        "500d25136812aeceb5315e8fef7edd866dc7168be8987fd8c542b239b68d56fa"
+      ]
+    },
+    "v3-zaandijk-05": {
+      "x": 117200,
+      "y": 498900,
+      "year": 2024,
+      "rgb": "30227b7a9f59f3370603ee4565f42ea355d2c5bd56911e5d85727c81c3cf4c62",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4607f6a47cdf7e20889e89a3cf0b5593251f6df831946c334f3494dbcce402ea",
+        "841f615872d3310d5b0c7d7d00543939dc1707c6937f24b246f3ae0825f78075",
+        "79a84462ed2dab20937d6090e4946f964bd094497c44d5d6eb8510594d9d2a65",
+        "3ac74798abc355d50eec91ea86a90f9134268b034daf80063c49014769fd35b0"
+      ]
+    },
+    "v3-zaandijk-06": {
+      "x": 116100,
+      "y": 499400,
+      "year": 2024,
+      "rgb": "41c994b7a15a4379730d20c1878df893ae9e8d34b673856608fefc079f47a96c",
+      "masks": [
+        "7522218b76322f25877431cebd4ae374971503f70f6187c895a8b2ea769887eb",
+        "87e4a1fa8d59d31c689a8f0827680d43d85f7b502e9ee0fd80db9aabc53d4df9",
+        "68754728488242b67c5647b4c72113c9962c353e5b4340425436567739bab3c9",
+        "8f61f0f31e019371bde2c9df1a3e3815ad97c29ce5a6a1659520f84475b59cd9",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zaandijk-07": {
+      "x": 117500,
+      "y": 497300,
+      "year": 2024,
+      "rgb": "15e6eba04566b317ab7b2daa99815c7250caaee303d85f4d894c1355b5e43655",
+      "masks": [
+        "aa426214433eb5b0623f28e3a015ae2597675ad2599725a06d89997e4978b024",
+        "8dcb9594a74b426a4778621ecf688bf859901808c4abb6fef383c90eadee431b",
+        "fc390647a80a87db5e5af2a029b586d0c03bef3a707dca4677a3d841bdcda780",
+        "6cb0f4521422cf321d17e71e88d5ac694a4bdc88e7f9589f0c6172e7baa580a8",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zaandijk-08": {
+      "x": 114800,
+      "y": 499200,
+      "year": 2024,
+      "rgb": "774a49a03d7c091ac3bfe91f30804edd5830a0d15f35a44a95b51a99b4aea9d5",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "c82e2abe86a096392458a7b29ec65830ff30e683bfa7f7685e0147d800a9bc4b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b6188102eaf7afd79de1c5078223bd155e940bf121760e50b796cfd0ea390b56",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-00": {
+      "x": 152500,
+      "y": 442400,
+      "year": 2025,
+      "rgb": "7d7db461269cdb1d3607e96fe427e07c074a8d748a11658fdabd28b3c4da7ce5",
+      "masks": [
+        "518872c24d618d248604f94ddb78f2dc9b736776ea14f2fb608b450fa87dda19",
+        "8843e176c7353c2cbc7bd67e732856caf4c17a981f9387b939236cc77115feb5",
+        "69395be8f8f6f023c8a247a48570800a4dec6b89c9423e3650e70bf1fbe9adf2",
+        "e0ef82bbcb069f69e860e0cec3a0ae8e83237a99ce4f994bbdc62183bd352731",
+        "a064ad6f7d297be4c161f4e4aa07231b45158ca7e9bc362b1125c32a03057d6a"
+      ]
+    },
+    "v3-wijkbijduurstede-01": {
+      "x": 152800,
+      "y": 442600,
+      "year": 2025,
+      "rgb": "34a9e9869cc7b7868397ae311aec6c36b415083f238e4af007e2655f80e74343",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "cbbf38cb74a8ebe2f788c29c83100c6373f8f58a0d4439f644bd2d4950a00b08",
+        "a0f51e5109b4e950232bd7fddd6faaeb3093b29e357e767efa5b9964fbe84dcc",
+        "7bc9ee107c376697f8f47114874076e9a3efd8ddd383a549abf8c2515e431b50",
+        "4e8d97d048bfe064ea0eb118e38712473d4409b84afc1edb4638d78611d63d0a"
+      ]
+    },
+    "v3-wijkbijduurstede-02": {
+      "x": 152050,
+      "y": 442500,
+      "year": 2025,
+      "rgb": "61579fd6d814a876ce42ef02cf78587e2ac54652dc58f517726e9bca60114380",
+      "masks": [
+        "ce99dc78a96699a348908b3ae5b5f4db86ad8530c95d35c3fca5f200b7cb8ed0",
+        "896a08d9ba18049eaeba3973b6f3d0b7876bf24422cd8bcc2d356d3c720ad6f1",
+        "c51b7073e1d8b715333efa6ec766e3d71738856ec52055bde7625f5c492798e0",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-03": {
+      "x": 152650,
+      "y": 441860,
+      "year": 2025,
+      "rgb": "5b47e7ec226ab3eb7e2309582abe8208aef09df50b89678e7653534457957853",
+      "masks": [
+        "aebefbee0a9e7174907c56dac0c87dff1ae4a8e91948d10affc50f9802aefa8b",
+        "edf6ac0abddc07f445bff51f6eb82aa22392dd49073733f2f6657f40adddb717",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "46efbd78fb0aa540e008d743788775604148b87a23e447248c82e8eccdcab970",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-04": {
+      "x": 151750,
+      "y": 441800,
+      "year": 2025,
+      "rgb": "ff7ab31d9c7c2e30db4396cd76f6f44c38687868ab9688ee4ea492e94a5d2784",
+      "masks": [
+        "5a51816c34fd8267df19858907ca9d13713a9a820ba4d23280f029ba3673785f",
+        "85fc778eba81c28e1bd3a1d8ee422de066a0477b774eccffe93d5351c94fd236",
+        "c7c75271fb9273e32eadc63269b504d9e1ca9cf386768f7b9ce4d883ec4e04ac",
+        "015d85650d65756494b37020c845894b9b431f50c06c86ad75a86ee1e6470b4d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-05": {
+      "x": 153300,
+      "y": 443000,
+      "year": 2025,
+      "rgb": "aec721427527358c3211a5a94b068f2a6c553ac292aa88f5b1032a51bb174394",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "728e57df8482ca723c63ca35b0351a67533547726b6f6165a41004faad4ce973",
+        "5fb0cf25edd89af34a5de632de65a9ceacea08b8b080c05d37a8f8b44d81621a",
+        "64a00e6509e6d336b1946a6ef2898a68b701c5c7383bba38663476a86842ab83",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-06": {
+      "x": 152200,
+      "y": 443500,
+      "year": 2025,
+      "rgb": "2d00460a200759550570018a3535d7a24baf7876a5fe69307e68bb4d4d198f8b",
+      "masks": [
+        "1a513d07b7f58bed62e286c30b3ca9366722a420455a7a8d48cfe5b1b59b773e",
+        "89eeac9e5782c8ece1c8fc1781fa903567fca3d5f3a7888f6f3813962291eea5",
+        "baa2637ba42b02c978b9c67b4ced520bdf91c568ee9bf58afb88073917ffc676",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-07": {
+      "x": 153600,
+      "y": 441400,
+      "year": 2025,
+      "rgb": "47f8c6aa909e3e5d5344fca40a6b7ca01a1be898f15c763e7c113c76167f57a9",
+      "masks": [
+        "d6130439011d5845c96b7d1d09aad4ff7d0b315ff837efcf5bf562b9e06f8836",
+        "fdb42df4fbf493d48fe465991cf8fe64dbb9c56a0167c41162bfb4ca67ce844d",
+        "bcbe5f842f89893a1d6713054b96c05ac2f9e36e7512c47ebc3f94a2ceebbe9c",
+        "463832e406dea38d90c9e2e8e292b6afa852f59d26b5505c5b52b87e20cc3736",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-wijkbijduurstede-08": {
+      "x": 150900,
+      "y": 443300,
+      "year": 2025,
+      "rgb": "e90a6b0b57fe3be7344ae81cfbc535eda66e827f54b979afef20d3d6c3771f15",
+      "masks": [
+        "44c9a3f4ce07da84fa2794a04f8b012a7778f6fd05c2a06ab1edd1fa48398c57",
+        "d52100e71789299f2dfb9a64e7bbd5aeb65570e1e6f6fef1b823c7be17576351",
+        "abfe0fd38d7a23c1a9a60c0467dfe36a196e103705b3f68d7ccc2c37284f544a",
+        "ed6ac496b4f5d75fe028459915ad714e93a4a570fb2663154c9c54ae4bf02429",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-00": {
+      "x": 191000,
+      "y": 507700,
+      "year": 2024,
+      "rgb": "46450e8afc741277c2a3a61c321684f566fe306112bc5658e7e2660d14c7ba12",
+      "masks": [
+        "71a8154d29aec63e7e3c77abf8920e67a98068cc62c0f889aa9d0e0679f72397",
+        "e6152d2207c1021e33723c4fd47c7540df74e2762e4f0529e47dc0f0d494d69e",
+        "ddf3611ec16b9aa3e9db889e273931e8bc449f090ea7618fb63aa3b1bc032e7c",
+        "ddb5637f40f74ce0e47622d5f112c3369faeca87d24a2d10e82bd29992fd38aa",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-01": {
+      "x": 191300,
+      "y": 507900,
+      "year": 2024,
+      "rgb": "59d99873768260e715147752a156a860cafe73674d2cd6f4723579aeefccb04e",
+      "masks": [
+        "d6b9fea20698573dd5c7df53fdd173058fbd3dc3c465f8bf7a7cc155c55f776f",
+        "850c96a33a168079b712c195d2603788cc0b4346bee08378845fbc9b8e282997",
+        "dc5a6bd640db0dcba7c909e5c98a96fa3d667baef2a39bfb7da4129faa9f8396",
+        "b160d8492c7d9daef766a1c0d322df077d6f10aabbd683478f65365b0fe113d1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-02": {
+      "x": 190550,
+      "y": 507800,
+      "year": 2024,
+      "rgb": "798cf06c115096488c5533bff95edba7489b0df98fc9b0d47333b73146934b06",
+      "masks": [
+        "9eaefc2afe9b08157609174ea9581842e918920fff1effd33e0caa1d7d037fdd",
+        "1aafc7c4b75a82114022eb87fc432f965678343af326d27a9f601c73a639d62b",
+        "c8c45d5595f7839528f4f61f405d4e6d0075b5d16c7cfbbaaf0908a6da9b3694",
+        "e34010620def2dc7beb5c82b6458f3ee9794f9e7dd06798bf25cd2447d6aa775",
+        "9400d4bb9cf4627db363385a8e47c8f5a10af943e2d2ce30b2f04ed5c3f2facd"
+      ]
+    },
+    "v3-kampen-03": {
+      "x": 191150,
+      "y": 507160,
+      "year": 2024,
+      "rgb": "aaca626042c4f60992713edf81eada05ed7a52a3a84e7fc45f42bc9e8f703dff",
+      "masks": [
+        "72a95089f21e2b9a20bf067d7458ece68fd540efd05b29c26315320a78067db6",
+        "89fddb69e3aab7dad42ba67d85fd56170687790424f3f1ec5d483c0332d28631",
+        "61ba26a0752e12e7be676afe144ca677666a1678e441dce1eebb5495cb8a2b3a",
+        "0d49e3a90ea7c31d2ec53ee4a15cfab4b80662d363013791820e1c3a26e8ffc8",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-04": {
+      "x": 190250,
+      "y": 507100,
+      "year": 2024,
+      "rgb": "4bfd05d7b2aad74792a52e937dc09f755fa302ed22bdd42d245e4071d990e34e",
+      "masks": [
+        "3583f0a30a2f90bccff68ed767bef0f150dc6aa6f4f6c71cb4ea458da053dcde",
+        "08775d8856f006deb67a6a09b11845c69d00211a73a149f72e764babc019a18f",
+        "c0a5cd38f1262d40f4d1f147b2d1bb0f630b84910866174ff63becaaac3201d8",
+        "723aa32cade9b9d02bbdcdd75889360e3c0ab363e4b33470ce895c2afe1a9e5d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-05": {
+      "x": 191800,
+      "y": 508300,
+      "year": 2024,
+      "rgb": "93b395feea1b62dfde1ee944436b437ad890ddb1e2a02e608aeb6b911aebd91c",
+      "masks": [
+        "44049eea7e2951722ad5a13702ae5c4f7caa7debdc34b520b279437028712989",
+        "d3a493a03b81dc3a24b5a8bf02f5fe9b927cf11d2c1275c7dd84997be1384edb",
+        "14897a436bd5b60e3dd17cbff84e57c3c0032e3882279066b237a0d93296c76d",
+        "29fcc0438125c7c21f1fd7de103c94d19c392e39114cc015998655dda0a235e3",
+        "6f879a56f52aa7542a8353cc5e9a4877d0019d45a7d7b2ed0270b9fbd065ff03"
+      ]
+    },
+    "v3-kampen-06": {
+      "x": 190700,
+      "y": 508800,
+      "year": 2024,
+      "rgb": "ea0d0427468f19eb9a2e8d01c8d66481047aca863845952506e650ff5529aec9",
+      "masks": [
+        "2915cc6432eea587bba203f88d786ebbdc8e137457885c7ffaa49395ef7a6fab",
+        "df00b1f3b5e66c3953c19d92c014620f58350a9991aca0f71d144d3c3954ddd7",
+        "2be2f2e48ecc2931e94eeff473cbc29f473070cd9e8d9c8a5e750a0ab6af31b6",
+        "218920c75b526e877d70a4d3242b871bdcd24522ab55e4604c717ccbfad45f0a",
+        "1a7eda896b0c412e2a95274b4b9e65beb674e6e0aab62fff257d8d104162338e"
+      ]
+    },
+    "v3-kampen-07": {
+      "x": 192100,
+      "y": 506700,
+      "year": 2024,
+      "rgb": "ed38e9ea8250079cc6778351f4a7b678125d57065bad7d75bbd1ce6bcf606fd6",
+      "masks": [
+        "eb9041c7782f27c65ab145674717f4c2e9739db8f4a6da273cf7ac6434371771",
+        "9cf032d59f6f461f366b3277048ba409ce32596b68e915e4a768e555e6275d67",
+        "6070b7815145e8243352a0c039170a035f26cf9b4d7e95139f310d6434c70e6b",
+        "c299999f92ee90bd7ca17d122022e927ff1f189b402487dbd4f3a16314084fc8",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-kampen-08": {
+      "x": 189400,
+      "y": 508600,
+      "year": 2024,
+      "rgb": "63887cdeecabfe9525cff283d0437e667e38bf844d5cb0ac89bdc4f23ad5ad5d",
+      "masks": [
+        "119cb7e4192bc4b2e8a52c971ddac63cc374f1090a257680f9473443ef07e93b",
+        "b61cd81c1cf054ae9071ea861ba3b5db1764fb59e74b8a4abfddb7a8bd99370c",
+        "9fe06734cd102becde52fc066b61222c33627c5595bb31961b2274346c791533",
+        "10e17c6da6d501780d1a7279ba3eea5275ea6c7ea4e3dd9d8a080cf1777cc7ad",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-00": {
+      "x": 210000,
+      "y": 461500,
+      "year": 2025,
+      "rgb": "1cb0f13235e16941d3e795fa3fa67a071793abd493d24b2265f56aa69fdcfe1c",
+      "masks": [
+        "2cb26da2c7c3d764317a4d07385cb4d185bbc5e70c53c719f662619f320c5c2a",
+        "6b3bba37ed57ff86be5a10dee46bfbd76580234668f6edc1352d88dc3e78bb86",
+        "57fc8f051db92c5eb1715ca5b165b1746cc5a9e932d24c081b3d589b75a04866",
+        "283a8044005044e2e056d3262b66b55ef985b69fefa4a508d71d52b576e7ea77",
+        "17edd8f2165b8910c2268f5dbacfe8c33e7f6bacbcdaeeb7658b604ace586817"
+      ]
+    },
+    "v3-zutphen-01": {
+      "x": 210300,
+      "y": 461700,
+      "year": 2025,
+      "rgb": "04a63492a1c1c1df5c15731ed28a3c244f715d8f3d72c748ff7f8eda7feaefca",
+      "masks": [
+        "8949a90cf98bca49b0bc04cadf614351ca62bc08a65b286ed12e4a7b3848a062",
+        "ff59a06a6161ed669438c8c871ca833c6bad4a9b7100f694afbcddc27a136494",
+        "5d2f63862ff97c42fb3c73c5a6a90ce6923ef55fc9c89eacc3d3943a442eed05",
+        "76ff12c2779e2bc8a0db79fe0e0a0b09de2c74df4eb8d7f8b1c4d0b21b1c7312",
+        "8578d4b3002c3cb0ad2c5e3bb1ac8af3ade3eaef75d627cfc844485dcd8dd736"
+      ]
+    },
+    "v3-zutphen-02": {
+      "x": 209550,
+      "y": 461600,
+      "year": 2025,
+      "rgb": "d52f8528824cb5b1d743884895ee33fad77cc0d62a9d0e154fd40dd6bf1315d2",
+      "masks": [
+        "f9435ef4c5845d2ca86faa1b3c7e0d4ca5d9b9b7054332181d80fd2979124078",
+        "d23a7d7112b0902dd81fab0d4707c098b433ce65311aeb1028c968d28a3510d7",
+        "77a2e006c61591468fb70ad99d670b780262db63f81eeb0384869b5f3e6de2ae",
+        "cd3c3674629105ad8620a61fa56355f707348b3cebf40fda2198a9bfe6848a73",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-03": {
+      "x": 210150,
+      "y": 460960,
+      "year": 2025,
+      "rgb": "0c4917b0809c93b1a8a3bbacb96313a763b185e6c137e48368d5f849f9cf2f6c",
+      "masks": [
+        "df7c12d0add982ca9afac7710d188ea4c29b3341708082c0b4630c3167b9c882",
+        "f980e019fb847053b88b5719f68c43451c1ce053377f63cc2372716703dd7757",
+        "a480ab1846971c7b5a8649bf3bea0f20d2ba13d35ce63532deb4c3c5abfb6b18",
+        "6aa581e6c2dbebfb375fe464d6f37317f1e1564f243a418900e3441d1a351daa",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-04": {
+      "x": 209250,
+      "y": 460900,
+      "year": 2025,
+      "rgb": "f7983b3db442060e5b21507cc5ec54bc1a199a1b4dd653d5b142e6eab7e89f7a",
+      "masks": [
+        "485c2106313536c9ea82b2db3f3d877514d374ad9c1edaa10f76d297da7557f6",
+        "2f29c5d77655d9279cb8e96d9a2fa276394a9b939a263c6e49dcad09b64ff4b9",
+        "341c799d744a31465e9eb054b8e189f658a2d6bd0752b51e789c5656ebd80af8",
+        "6acd79828f7d42f0132afdd5739be91109995896b961302325784b93566aa505",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-05": {
+      "x": 210800,
+      "y": 462100,
+      "year": 2025,
+      "rgb": "ddacd7f205a1eacab44ff02d15c11c89c5a8ac23b265a855e10b3f0d59a01f6a",
+      "masks": [
+        "4c209d176aeff945e8a02dade5f9d17cddc2364f451a4dd55102b670e56dc1ed",
+        "59cdfed209c2d653114b11d789474bec0b51024e7928c464237961a141129469",
+        "29eb6c8ac5327a78178f360a0b7bb6c1398474c95f9acd0b2088a6fb4648073f",
+        "42a28d78b74d011c41f71a7dbbc4b4460d3c099eb5de245fab50e21aa5951d9f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-06": {
+      "x": 209700,
+      "y": 462600,
+      "year": 2025,
+      "rgb": "8a69f8b66e7aa85a8b1fc3bfb86fe569fcc7801a67a92dba6c2bddba50ba8044",
+      "masks": [
+        "9aa83c890d63538a5a811f3c2b2c43fda0680311210a0ba2da53e1ebe749d3f8",
+        "626cedff9d8e8f8e76bf51a345f8ddb19f9f044152e5dfb65eda927134f6df99",
+        "8db391be4936ac6ede916b78165b931f607ee3611d5258a94ea8a1cdfb7c6b3b",
+        "0c2a3714638c4f31201e2d47ee2afc1cd885aa7e1d2ff385f4ed39d3d4aa0379",
+        "710f1cf6913394866df1b2efe0b4e249831ad3d2450f839ea33b371be2ec6488"
+      ]
+    },
+    "v3-zutphen-07": {
+      "x": 211100,
+      "y": 460500,
+      "year": 2025,
+      "rgb": "833ece45aeb9df20de304645f2362075c83af0997b059399e894507e8b82086b",
+      "masks": [
+        "626b2fcf4453cbc7ec3707882360cf69be5a6c9c970b9678f98b8d9c718ab7f9",
+        "786ad2be0443ed49cc58ba662f19faa7325131fce065fe91f73482d217c827cc",
+        "1a1443e92a571a2b45769e14a57687da438b382200232735a0eb5971b7105beb",
+        "e2aba60fc769746973db7c4ba04b6da686b373a5a7662987764aa688b9dcac6b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zutphen-08": {
+      "x": 208400,
+      "y": 462400,
+      "year": 2025,
+      "rgb": "d9b61a11bea0e94e2753497e3a321bf39621b7ff58cb1c0993f74702dede172b",
+      "masks": [
+        "563fad154c0a3aec7c466c1b7fe5d87853c526b39862151313c2cf2625c92ec8",
+        "870b0f8b6ecb20c27afd4a4a9efbe6da03ad2f583a4f4ccc176fdec5fec45680",
+        "341ad6c1e4264cd38882975c19456292aef6f38c5e347c5f90a3fda52df9a84b",
+        "d613d0a4e0979fbba59eb584bae58dd45fd2e6fa5a5651cb02de02f97f9ac50a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-00": {
+      "x": 232500,
+      "y": 480500,
+      "year": 2024,
+      "rgb": "944e31516702d2fb461c861cfd42ccc0505d1a5f5f55d3eebd3452c0f6f56139",
+      "masks": [
+        "c08cc004b4ced93875f631cf3000cb3f75067b576eb8e27b39e60088b0e1f0c5",
+        "61504f67eecdd86c76b45c9a9f0592b9d7fabbb1bc5d4fa1ba3c7f41f6836629",
+        "99139363aca1a16d9b624fa5b20a56a467d9a95151bf082a1a263bde0150acfd",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-01": {
+      "x": 232800,
+      "y": 480700,
+      "year": 2024,
+      "rgb": "b764220bc39028102ffe07b1e0b98fe8028b3a9a978b1189c455d8ee39f736da",
+      "masks": [
+        "8932dbbeb1b5393b370e87975a47ab763f354ae57564578a5f506c3c9b3521c5",
+        "baed67d6642ca68f42092b65c4f49b8d7cbdb6b9fea456b04513a57a8041d0dd",
+        "baa1cc903c9da148827b7f6baa59ce6c3cdc5dd7553adfb7c63359dcf4df1835",
+        "12eb4ec14d4b20928f47c9fedb01e7a03b4dda324312c529f2abba1fd52861ab",
+        "a3b71952167e8f1ed76d0c9e2397efb42441cc22ccab46221cd78db4c1f83941"
+      ]
+    },
+    "v3-rijssen-02": {
+      "x": 232050,
+      "y": 480600,
+      "year": 2024,
+      "rgb": "b3044a0409c4eef8e39c15e668662f3140cdb7d938607523a581113c02b62b97",
+      "masks": [
+        "643e74245b3e0f9dd49f407fe669c12c9f93fb841fd3bebe30f606e002d1f21a",
+        "860bfb20a00662b9bc33db46e228f30f91502f263ae964ae4783f47388e7f6a8",
+        "36ab43ad2d5463316fad12b777812927c0255f89f5a7915c4ecba7602808cf11",
+        "bcb00697717eef566f6555a321acdfbedf5800159022452b7251dcea9f168113",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-03": {
+      "x": 232650,
+      "y": 479960,
+      "year": 2024,
+      "rgb": "09169956ce70c25d1d9cb58cc2a67ab6b2150ada765d5144ef6c6b5953199afd",
+      "masks": [
+        "f1605d8e37375d1ae3592ecef33df1b251c9facaed6640d0faae8f8979f6bf0f",
+        "993bb1922cdb5c433b64973a9cbe6a8f0d6c8906d1d0c1880a2605210908cdd6",
+        "55efa0271dec14d2a0b7b14fb5f2473355b66a52e1e4393e8139731438d693fc",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-04": {
+      "x": 231750,
+      "y": 479900,
+      "year": 2024,
+      "rgb": "22983e3e499487c50037ea80dcffcc5ac8da9f0013fa04d76c2a0ec484247e61",
+      "masks": [
+        "15a5a58606d9a656459cb79ff41cae4bea243888628bf34d72e20dd4f4110a97",
+        "a4f50675c55e35913041067ba767d271c45f5af5e770ce2d6a8208f3b651f9ce",
+        "250af52203b02e8abbebef17b901bc0c1b1a8899fc89095696d7a8a7788009cf",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-05": {
+      "x": 233300,
+      "y": 481100,
+      "year": 2024,
+      "rgb": "60f93632fb772efa04467dcd0958def5eb993b59d93b6c4ce289ffa0a1bd6d01",
+      "masks": [
+        "e2c042ca9c9104731aafd23cb4753f942a9efbe32a85bbcdce7c6188f1be52bc",
+        "988a7882f6329e615253b5430e55bb133b25e3288a21972d21cbc72c29cc218f",
+        "08a40b55792922024a4d6b074eb38ee74d623b3a180f37fe3c1149d01a9bd656",
+        "58d09e21aa4ad9724d88896c9334e196edf64fc3d5d92c1e1c782402909e0506",
+        "87cddf4682c2ef85dba86cd5603323d4b6edfb86152d50b071a66a6b6bdfeaf2"
+      ]
+    },
+    "v3-rijssen-06": {
+      "x": 232200,
+      "y": 481600,
+      "year": 2024,
+      "rgb": "9e68b05ebbc47a9c36ea409575b7a4f09855365b2c7121c52686f31b9f8191b0",
+      "masks": [
+        "a7a2d0d8644211fe4bd65c1f24928f9d20ac6ddc301c1c888d40b3c10185f911",
+        "982e96f6382cdcfcee3552560ee1fcb46db1e682817a5d90ee2fa9067b4d198e",
+        "025dbee336462e94cca9b1642683916039cd1f03415e2e7275929217ed5a90df",
+        "ace7a47925a2e44d0d3d73b216b11b387889481a553cff2fd7fb7635e1728708",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-07": {
+      "x": 233600,
+      "y": 479500,
+      "year": 2024,
+      "rgb": "ce8c2470209fb608557670118d4ae4c91322c02ce2cf882264427d8107eb443a",
+      "masks": [
+        "05cc285fc65540626843b38092f564e16d9533e2b8c8eceaeeb31389e926ea6e",
+        "53eb1d196271e505b5f6f6d5f7fca564075afe2423103f153d2c609822eb2228",
+        "38bd28f22e43e135daddc2267ba99fe49eff56eb7f5c1d3c5b7c3673763002fe",
+        "6b0bd68d34ffb88f1d8278bbdf124cf9f543766690a58783606e6e14dcd5172a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-rijssen-08": {
+      "x": 230900,
+      "y": 481400,
+      "year": 2024,
+      "rgb": "73d9a17c469274b6d04ff8545762667cff062e9e6ac1402c669fe3433221a687",
+      "masks": [
+        "3aaa1fc52b5088d3ae09e64934c849a2928fa53b6c6350761d84533c16beeda8",
+        "5476acfb6398961607ac48adf1f6d91ee6b8ebe5a56d97b6f4d0d3da56ce014b",
+        "dae9438d5c3c4910fdb9a5480c275ed8ed7c2344f150dc1c9c14a49598489e99",
+        "ac550b70caf84af664ee5f84c6f93d1da88b162a8db2e5dc9614a5b24e752be9",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-00": {
+      "x": 235000,
+      "y": 577000,
+      "year": 2024,
+      "rgb": "9c52f52a9853f1c92e3b80dafa9e31d6f20c56688489d6ea9ecc437b90fae221",
+      "masks": [
+        "5958e336739bccf725f3abd2f21756db5ef2731b3c55c78889530151f3796ce1",
+        "9039d57f77ee46749d55d0d2b422792d62d56bac7c199dca5a6e98be8eb01b70",
+        "539329768ad5c4837f64535a30415aba629585e43de842627ef2dcc2fd538404",
+        "cf407929ccea75ffc76ce65c547e80cbe715938d191b315c81f57fe73e7bc103",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-01": {
+      "x": 235300,
+      "y": 577200,
+      "year": 2024,
+      "rgb": "9d85a1be2ee392b1c46d15122135af4c12a249e31b3bfdd362e4a9c156ca077b",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "5cfbdbb3747123c271dd9beb36193fc95071e334b0da5e7ef0b7bb17ec3667ab",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "18adc426c05b9c03b5570a4871fa1d60dfe4bcf010a24ca215c09a21a082b6af",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-02": {
+      "x": 234550,
+      "y": 577100,
+      "year": 2024,
+      "rgb": "cf6d4ac7c4bfe242cbff86c4555e7bec1cead934c1be932f2e0dcf48eadba4b5",
+      "masks": [
+        "1e3d18646ceb0e72f10cb206df78d71dc2fff28f7105713e24121bad4e6dd4fa",
+        "5e11d164cdba9220c36133e61ee5ab066478e8f94918ed2dbec04998336d0b44",
+        "edf81087d6d9e7ef0fc0e623ff6b8792804481b57374714049c6aa41267306e9",
+        "ff7150d68d9ff682d0c042dcd22ce8ba744bd2bc7c86cdb53d60a16bb905085b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-03": {
+      "x": 235150,
+      "y": 576460,
+      "year": 2024,
+      "rgb": "32f1d2aa6662f2579959c81934ae408f52c3e4c365f9b357d2d21d0a3dd486fc",
+      "masks": [
+        "8185f1dbca35e310e81e6483a55d2c79e9d0924d8a16128badfb26e27bbcb0f3",
+        "400fba81487aecc629b63843c651d54a065f5404286e0bbd34932ae52561c565",
+        "73502e90e3e17f07e8226ea235b1f91cdfc22bc38d59af3146e80bca3fad45d4",
+        "40fca80c12986b1bc042ae904d87c03e54ad5b6f5d1fb8ba398ab9a233be7468",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-04": {
+      "x": 234250,
+      "y": 576400,
+      "year": 2024,
+      "rgb": "641de9dba5387aad965cdc95da831b205f81b1ede675c6f3aa0211b271ab6eea",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "107372d2a2b71ed7e9a1931952697ab8d7a16af3e32d52d38c18e2631d295d88",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-05": {
+      "x": 235800,
+      "y": 577600,
+      "year": 2024,
+      "rgb": "82292b21e61132e13ce06e7319c4057d4664083668feb84c77e0ac1f1a23fa29",
+      "masks": [
+        "1881810e4649b1b3dbcb8a2c8536edf26feb908126441ba4ca176883ae97fd29",
+        "a15f8f3c94b260269d84ae9e23c0694912310ee7512b8763c39cb87fe475bc79",
+        "abe90e1810ce2669d0258d755a6cec689a873f0b4bd21f9a4eb89a79aeab8e62",
+        "16226ffc6fda76843a16c215097f85c33ff722925c62c3f769ee2fe8f95cb94d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-06": {
+      "x": 234700,
+      "y": 578100,
+      "year": 2024,
+      "rgb": "740f65efbefb0ac811738521b8405199405d3227f3518f699a2296e9b8109330",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "cd880f1f07aa34703fcb1ed8fd449555c691bfeb30f3db024a67e0c6cefabc49",
+        "091d82a98938b5aa5ae5b24d381efc30af9d560bdf88de29d5042923c5597907",
+        "ae4594dfa81b3327226b3d8f3f2455facf5ab5ed05cedf83cefd6c3423d7c6a0",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-07": {
+      "x": 236100,
+      "y": 576000,
+      "year": 2024,
+      "rgb": "65591126170ec1aff5a52f4b5b1b04e0de6a40685a09110e217c6a9a9db4a134",
+      "masks": [
+        "46d96a2c9d1b80a29f955faa92b90c08b88a7dc66092f06c5c0ed6183b3f4641",
+        "bbd053d9a75e55425cc5be213b1b10b3e0edc8e8452b1d578bda12de6b70c3aa",
+        "9c93e5505f033fde2a195bf4a9f958ddfb7a4ea3135d84e10f53409c2b65330c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-haren-08": {
+      "x": 233400,
+      "y": 577900,
+      "year": 2024,
+      "rgb": "6c93fee00977d54ded75562506f87f6f7dbfa06a992149eb67a1840a8d9d076e",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "219dd46ed01b97f5cbd665cf779c3ca8d4415da686a4fd534f0897c34fe866c0",
+        "7e6b18f887645f5431603f885803f8545a5d2fedd5592da3064918cd797fc017",
+        "2514eeb9f1ca9c97aa822c38c3ba4647901248feb0e20dd5ceb4698492fa774d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harlingen-00": {
+      "x": 157000,
+      "y": 576500,
+      "year": 2025,
+      "rgb": "85b5d8b6fdbc9cbdd2c4752dedc17b97aa1808b4241ebc1cc0bb8eb4ba5e9516",
+      "masks": [
+        "a6b45c0dc43a3d2b9ed716d3259bdf2c74da8bb0b780c25f2d26966d3b74201f",
+        "db24509a965acc12fd3f80fa71aa430820232dc011db9c6377bb7adb110a30ad",
+        "a05d49cecbf84bbf4aa37f8aae2efd141865e859912c606f723af621b21c5a1b",
+        "5d8e83a24f47cc8672aac8f45321070fb05562e3a2103e600fb746e2437778b8",
+        "3585aece1c39044ed97811d3b5dc6944e3f99c4e6f8da80de51802bf1521ec92"
+      ]
+    },
+    "v3-harlingen-01": {
+      "x": 157300,
+      "y": 576700,
+      "year": 2025,
+      "rgb": "5db5e20bb1867aea31db075d113b0a9b25f6b97b59d1f7b7b8e70e44eb70d45e",
+      "masks": [
+        "d3e8eb3d2d26141d71f0059f779af3ef711390d73699c85f05ad0e8eb2b639be",
+        "c07d1ea71a732e7eae921ee28b175b27b7801a70d94367e981398c84a5910d2b",
+        "0acb17b2e82682817d165edba974a6316e5ae3cee81770362ed1ff67c1859931",
+        "57179c5c1bd7e0ced3c36cd98af22867426a3758b1dac2ccb1bc2a1aa70aed26",
+        "897ad88fa9a4f035e1aac20b45fa98adc37e8b6d9455b620a86e98bd78bc03a4"
+      ]
+    },
+    "v3-harlingen-02": {
+      "x": 156550,
+      "y": 576600,
+      "year": 2025,
+      "rgb": "be3ddd1394b8e7bf35f322ba3ed09740302d4d67f0d147873458139fbd95120a",
+      "masks": [
+        "b87174b9de00ca1ab1cc9431a72d2f0a5fee908358bc16d10a2da5f5a76f021f",
+        "cd6084d06a5b91331b5634300912ce738f5841379220a5544e88d6d7491e8ac2",
+        "67a1dfe88d82ed62d209fd7aa40ed0cb89a78297b6fd3abb97c73523fe6f73bc",
+        "cc9a926ace0f078779b95a3fbc72fa7251fb7f66af7ff53d5316916acc487679",
+        "b4e1f137328ffa7c9bd10438545192b30c006b156843b1b0e8eb05010a3df54a"
+      ]
+    },
+    "v3-harlingen-03": {
+      "x": 157150,
+      "y": 575960,
+      "year": 2025,
+      "rgb": "0a05e08c22558885f5f85f77e64c0cd528c70b812274d68990b013c1825802cd",
+      "masks": [
+        "e8b82d4a1ab75384f6f6f5399c3dad63479e457a73d0a4652abd18bb270ac620",
+        "5502656fb15a13cb82390e93656af3898dbb9062ef840f3a94a634225484c356",
+        "c8163dcc315204099aa348713bc24a661fc249a03249a0238781a252a9230687",
+        "c9cfd183a9a2e3e8bc4771405119b3c722f1668c5b64e5fe8825c576f48ab66a",
+        "2bf2480065c4d0fbeda9e8b7bcd85c57650ccd73a2fb078643b5075e39290278"
+      ]
+    },
+    "v3-harlingen-04": {
+      "x": 156250,
+      "y": 575900,
+      "year": 2025,
+      "rgb": "a3d48a44718d35e5b62dc5327b531132d4e6c510052207b625242aba9f5496c1",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "8dcbfcb1bafd26c6ab06a453ebb4259cb9b8930d071f8b9bf6308c066caaeb69",
+        "468e160c47ac2420c045a410d79527954c1973ec8e3d745ca0182d1b6dbf19d7",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harlingen-05": {
+      "x": 157800,
+      "y": 577100,
+      "year": 2025,
+      "rgb": "ef23e9d031baa3738c8a32211afbe82a253836ee96ae0584a5cb830d25323f3d",
+      "masks": [
+        "dac29ae4f768187d49ac808761ad49f103275b50d71627d2cd2c8b5c22fbd340",
+        "1dd268aa418b0a402bd5fe7cd1513bf056cadbd0116d472484c6016bcbe410bd",
+        "df74e682cdd76c081195ea39857ab2133e80d219d13c6b76cb11eaa4293c651b",
+        "5a2741e1765725a71cf1bcb271823c5b6fe05d1c22d02f8c32638e3cc234a9a6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harlingen-06": {
+      "x": 156700,
+      "y": 577600,
+      "year": 2025,
+      "rgb": "75e8c5100f2d04c61cb68a6f986879c4af2cb3d0a4fa42a161e094df6c6e41e8",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "dc1649b1d8c574715f4f5add2280da94437e926670d4c94a7994f0af6f8bf230",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harlingen-07": {
+      "x": 158100,
+      "y": 575500,
+      "year": 2025,
+      "rgb": "f644d7432939bbbd4527c0f54cb8053f400bd51f4998f58ce153f26522fd4804",
+      "masks": [
+        "031f40db85ef31140837dfab6300e3e525aab8034f707c02aade140c8f8405f0",
+        "45a458c3a8adc90ff577b9250f73281310c7141e390f8c430cbe01bdf323af64",
+        "5fc60050b69b0a940847b50f49a80b4655d60083c690787d596baf57ec49a796",
+        "41250ccd603079398b3d592e55a133fdcd22e8c74c9d55747bd7224577fa12f1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-harlingen-08": {
+      "x": 155400,
+      "y": 577400,
+      "year": 2025,
+      "rgb": "444bb219388d2f5ad45c9bdc938185e101fc293c0a6b52c16cc8ef972789bf13",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "dc1649b1d8c574715f4f5add2280da94437e926670d4c94a7994f0af6f8bf230",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerenveen-00": {
+      "x": 190500,
+      "y": 552500,
+      "year": 2024,
+      "rgb": "9bebefd28b36921b5a5f01d0133b86c7280d5c06db7c7028af1bf97dc24d2c5c",
+      "masks": [
+        "cfad65ceaa64a07847c3ba2694e95aa014f4ddf0acd7564061c20c5cdfab4c26",
+        "1ea8ab39c3c98b53c0ff62a8cc461e4761ffea992acd118e5e60f103df884d76",
+        "e29edc12b2100330d69ff56d2976e7e2fdb429cf9d36564bda6fab4128641194",
+        "4592fe38dcf80dac7f44e7bcf595bb471afd23bb5c1d82629ef8148e529f5266",
+        "0322e7f7209ddf0fd43897076ed3d9f38ab562d0344d504a2d43e1f74e7ee939"
+      ]
+    },
+    "v3-heerenveen-01": {
+      "x": 190800,
+      "y": 552700,
+      "year": 2024,
+      "rgb": "4bb62210a8d7ad0ede5b7295f203cb370382029614e5e664dfd9043b891ed9a6",
+      "masks": [
+        "126f4fe1d386756e4800daf4f6f6a1afd89fc8a1c48d1979d84bc5a76683f3c7",
+        "59395eae7113a63c0c44bbc733e6d11cde352b2639a013049b6b4941a9bb0aae",
+        "93a9de5805fa516e1fb3641625c4ec2a30d89bf2e5e635f0c8b55244513e894e",
+        "7ed018616373a66eb773715f40057946e5d0372137dfc4eb8526209ede137135",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerenveen-02": {
+      "x": 190050,
+      "y": 552600,
+      "year": 2024,
+      "rgb": "4226df2f8b8190ccb7c7f7a5504159eb909fdf7ae9cb98a148c9d336a979ecee",
+      "masks": [
+        "9dcafd33017560d666fd19d655fb5e6717a9328145c7377c643119b559b631e8",
+        "090d5e46ab9f2cde2905e5aec4413f895e6423baf2c7d61b1b5bac7fdd1c8903",
+        "70f09ccfe4f8fac914dd1d65d8fea1293b649c2cd8af8226ccf61441b7d79a36",
+        "6d815a1cdca05642d46537711ed2a12c37c808c120491c71a0338ed92eb2534c",
+        "22d3a58786c638718496f8120508224c7ba6c92635c5313b8237ce0bacc0d71d"
+      ]
+    },
+    "v3-heerenveen-03": {
+      "x": 190650,
+      "y": 551960,
+      "year": 2024,
+      "rgb": "198291e8f9ef0c4fc0d1851fd0c85a0c7622637fe29736e31e5566050b547e13",
+      "masks": [
+        "bfcfbbcc1d8094c56b9d39c283dd23d2fa891e14b7a43da2d6a9e69d5cb1f489",
+        "5c40c19598ae3d03257f07e43b9fce691e077ab32eaac588c3aaa8ebd95a59f3",
+        "7859a443d07d2dc2d85575fd2405e87f3ccf736deffad9be118c72cae8e51a68",
+        "00043e7f8b0fd000792c9cac3af343fcd7ddb69e9fe89a23b4616c4aa8fd49b9",
+        "e7602c95c09813f05233abaf800aac8baa11c761b699f1bcd35bc70d7efad855"
+      ]
+    },
+    "v3-heerenveen-04": {
+      "x": 189750,
+      "y": 551900,
+      "year": 2024,
+      "rgb": "197f7b96942a585c7f96448e9e4477dbc0d4496fab26466c0d1a4dc3e65bb635",
+      "masks": [
+        "7308f8f817e10622aaf0a936021f890f75a4235abb40fc440b71ef7d7e2e4250",
+        "2b0c22909cdbe1f36a0f5b8cdea9894932d89c4ee27f7fd83600838617e0271f",
+        "57b1de9a13faa1293f29ecd6bd3d05a9b6b7622939225e95403f83c1dc3cc85d",
+        "99158c518efd313694304d20823e63df47530424ccc7abe8db02d4bc6ea67e4d",
+        "687144a20f97c04c61d80c367fec721b2d3874b201d1700543fe865c81385c9d"
+      ]
+    },
+    "v3-heerenveen-05": {
+      "x": 191300,
+      "y": 553100,
+      "year": 2024,
+      "rgb": "bbf4a2145858713e3d106e962b72c1e7d0e19008832d9f5b187be632c4c05efd",
+      "masks": [
+        "779f3a3581226d03cefce21ca5e0efd9c7f42a14c4732d46c39875e5675fb881",
+        "64e2d5ee61d0b30656888b0cbfd2fefec7dd5ea3006f527dba0e53d8d4468f1f",
+        "af3c883b9c1a394d6198d22406aee7dc91070a89795b42a0875b1aefa07158c6",
+        "31e7ae55970402e9dccbd3c03461fc991c1f223327de5564ff8eaac6d93aa3b1",
+        "1a2f006e486124997805eda270d87a69db0ae9d67c01b184872be51c8a842f3b"
+      ]
+    },
+    "v3-heerenveen-06": {
+      "x": 190200,
+      "y": 553600,
+      "year": 2024,
+      "rgb": "680d4bd2fa96175345d0ccebd1bc3fd20bb8d159b0e5593e8e9905c6258833cc",
+      "masks": [
+        "cd4defc48b25f5387b347accd12028c05dcc8d41eefc0eb0d33806e71a93cec4",
+        "0734a693f0c34310519f3cba4988ecb623dc7d00570286bf3a3dc5b20b3446b0",
+        "bf1441b1144388ba810ddf43f68c3eb4a561edab5f4f996cbe5b2bd14a0e559b",
+        "6e7d994b2048b5130acfd8cc00caf70e2dfb4e1792c52d716f1ff6be6fa1c10c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerenveen-07": {
+      "x": 191600,
+      "y": 551500,
+      "year": 2024,
+      "rgb": "e50e6e10c02016f89cafeaca0ba0b4bdd9d780efbea01f341a7af7b8ba54bd71",
+      "masks": [
+        "5554e849c7a22419a99521f612cb50dd6986a124a7cf4582e9a4bea5d0ed16a9",
+        "6f3e59fec9da2af67b22cf0425730e03b253720df459f9de15148f95a7faa519",
+        "b201081f9fe3c123c0bef450c2c0af193bbb303383409f177bb4efc1dc3f4146",
+        "5f64e666a63b9236417ca6fe83aaf770e828f5118143fbac7c6b08fe3623a9bb",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerenveen-08": {
+      "x": 188900,
+      "y": 553400,
+      "year": 2024,
+      "rgb": "2cfba0d7eb697e591bc887b01b6d815132bf8d0799bba30bb6e032e847705df2",
+      "masks": [
+        "a47ad4558cc849444f84e36d0f729d3a13c362c5455d5f9fd365332cc17204cd",
+        "dd53b17fc6b03c1592ac4f07c415b165f284a7503cbf6d1bf39391d172831da6",
+        "e26e052347fb3d3514926a7c757211e3300568fa9df69221f9e7e89a9708eb43",
+        "287d4a311b73730e8f6db8d5f0cd2dbf26a88190aade44898a66c26e5c4aa980",
+        "3d4c306dd826396ab9434c819783b89f17dee00fa294a671ff8f6607b0d2fb30"
+      ]
+    },
+    "v3-middelburg-00": {
+      "x": 31900,
+      "y": 391300,
+      "year": 2024,
+      "rgb": "dbfbb25327378e90e94246f9f5431da4b99649763578fb4a188d7ed84fffd16d",
+      "masks": [
+        "ee600e358ae7f457f3cc465fccc901fdcca36dae99b0d2dbf71d779f1df9c893",
+        "ba45fa00cbbf62aaa7cacb2297afdd9e67fcb01e1c7ef205bb16a4273ec581ad",
+        "21619a7998f323ed27fb0c60f5fb330f8415366c4daf4d68ef7652707c99bc0d",
+        "a36bfd1b5e34ce38693456c9a4e16d7e308f6154a4ecfee693013f317aa73c85",
+        "f033ae338f59604e244d246b51fe68d2aa2245e5e524f571e0cf9036d362300a"
+      ]
+    },
+    "v3-middelburg-01": {
+      "x": 32200,
+      "y": 391500,
+      "year": 2024,
+      "rgb": "2dabe915ed09c928d6999d463705b1360f63c367b09bbd73d37786021abb7257",
+      "masks": [
+        "2b86eb3964e57559c7c87c3fa950f60487957850d8c3c3e58ca39e731c6cd02c",
+        "481072fd70ee78d46424ce30e5b68dc9e3fa595632fda744b6f5caedb35d688d",
+        "473823f817ac76da26f23577b25720d8a81c1080b381d4d68f6e6b3c6ecc24e4",
+        "a12eb76729c4d51fba6801d3832fd22ee3007f41c6b42b1a8cc09a7625b418eb",
+        "245782867b2578ec3ae7014c0602ad584ed0fb2c340ba5789c3b63859f9f2151"
+      ]
+    },
+    "v3-middelburg-02": {
+      "x": 31450,
+      "y": 391400,
+      "year": 2024,
+      "rgb": "222feb4d5264a398840734a1eaeaef37bf8fcb6dcca1de82113c73ee64b325f8",
+      "masks": [
+        "34db8417638690771167cd123623375ae9528b70288eeddd71b4c1e8993bb4b2",
+        "0e60fe3359c4985a78b28b19a47690592417aca02c6afb994ee9354ad338be6d",
+        "efe076cb4427adb7645ab414a2d699353789903bfdaebb363f086dee2ae810fe",
+        "866e96c603a8d9f9fdf309b8494e25b1384e4a0a179a1190d5f80c01d0983a2f",
+        "b08b70b5a0d73ce01fc925a37debf50fdff667e0ba57cd759c9478300f65fca6"
+      ]
+    },
+    "v3-middelburg-03": {
+      "x": 32050,
+      "y": 390760,
+      "year": 2024,
+      "rgb": "3c70e4124c2cd9f61a10899bd22c2c280878b0f49c66ffcc398383d852cba920",
+      "masks": [
+        "bac7b6e2481b48a071e30c881ff31db2ca3dc344a4cdd5ec2cf6f5b291e09ff7",
+        "fcc29e28c30ddd8e872fb7229a870c1bb61ef5d175bd18b1b78dfd91dc6b9936",
+        "a23a00913411043919ca8f3cc614f1a4090d75cf556b75ce8df98c0acec95df2",
+        "ebffa64e2981258432f85a6ce09967935726952e0679fcd5a604c116454b7025",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-middelburg-04": {
+      "x": 31150,
+      "y": 390700,
+      "year": 2024,
+      "rgb": "6b085eaa10e8a511b3952914d3fcd576ae5bcadfa1ad199c5f7f61fa64306f27",
+      "masks": [
+        "300b5d8d0c5afd416cf66344e479e5b867fe988cc0e3c4bbd2f43fe6d17ad1f2",
+        "38c1679584544eca70c078cecd07de4a29a238af0a33d799856e5770fe91fb83",
+        "f79eee7c230da4d61bd2b2dd5f9c5c3278170f35e7ac150b392509709fa4babf",
+        "3e1157b56897d2aee854770684907934a59e99eecdd7cfeaf667ddec5d95c3c2",
+        "d66e4cc9acc8e542eddb70099360415f9402c3a86a1cb47580558996b93bfa29"
+      ]
+    },
+    "v3-middelburg-05": {
+      "x": 32700,
+      "y": 391900,
+      "year": 2024,
+      "rgb": "ade80edb6778fe1ab0e1c6a7aa9ffec45ca343d8eddbdb37e1efc1d4b4be3581",
+      "masks": [
+        "6d74f846438031792f7d452dfa987862b4ecc0704447e44a9c2162a332e9a293",
+        "c94c491b0aee15278ace15374e485ef3acc929cf30c07835cc215f676315b878",
+        "10ee46352112e19bdcca70aa0172b4df9b6b022b8c11e6d73dc59c969e973ee1",
+        "0ab706702ac2cd11a82b9cc3f0a28722776797ef1e0b88951dc0fbeaca4c6948",
+        "2cc854af6d9565cf3638f74ece2d406b4047c3619cae0604a0baf1291c84a29e"
+      ]
+    },
+    "v3-middelburg-06": {
+      "x": 31600,
+      "y": 392400,
+      "year": 2024,
+      "rgb": "de9b6fb307eb99c90b74e3493414262ea51174bfa51cc1558510ef3257fab410",
+      "masks": [
+        "afd1b9bc25a2a689eb87e31b207ead2c30b880b9e03f61b02dffa5f3e0535d90",
+        "db689f1acebf3d3c3a07d1bb6ddf155b761eda0e4d4cb7d161af0287a47fa07a",
+        "7d525c39311045276406daf965286247819836fa5a008f92f79b6f1c9c3b929d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-middelburg-07": {
+      "x": 33000,
+      "y": 390300,
+      "year": 2024,
+      "rgb": "cda838777ccbdc95bd70393c3c1efb8034999c4e8cb939ffe9c445f20a3803da",
+      "masks": [
+        "9659611593c8b86153206a12777b700170d13242a5d9b08dc99a554e2b94bc27",
+        "e449c6d4d8c89599e4fdd8c2f7fb1163976b3678e84f4f47eb98feb0135c266d",
+        "cfd8657698e120e6150b7d70472ee99f4eec06d2af6909ef45dcc654a8b72907",
+        "454fc7f33421d996d38161f783c4132ad834b821374ef47c8840b669340dc84c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-middelburg-08": {
+      "x": 30300,
+      "y": 392200,
+      "year": 2024,
+      "rgb": "341382cadc5cc1f2d1540e6cd2f832b41fda6892f8434b03f66734915079c6b1",
+      "masks": [
+        "17aa2d15195f269627ad447f0c7f8b370060e91bdd3e1a853a9984127f81fc9e",
+        "3631e6fa2ca0dc12afe2fb56a0f23c7f4fe9c708f47b52231b5f517325b5da2a",
+        "7c4b02ba4a16036e16e186478a93764b6cd0f3b952b3cc27e3c7f5ba9006ed4c",
+        "9a685ada0cd95d5f3b4e28080b537b357ebf9d8e1025c2881c25a585e3e13545",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-00": {
+      "x": 30400,
+      "y": 385500,
+      "year": 2024,
+      "rgb": "45894cae93a97afe25928f40266817cc40ec84aee7f27e8a4b4e02341f42b9c4",
+      "masks": [
+        "dc5e2e6f0c2f41205fb0a23339a9821af6bd49e1a223894dd04772978fb97c75",
+        "d39e26b45c0656168a2eb2e65771779ab206fee37dbc72263a5255f532ecfb38",
+        "03dc9be7c5d5eb5dfb79a2b9789400e49a5500a478d6b42876955bccb89dfcc2",
+        "e1ee0738e8de9668046831ab79a8b2d9021734e173368ff8869e53a3c3558322",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-01": {
+      "x": 30700,
+      "y": 385700,
+      "year": 2024,
+      "rgb": "58ccde49c35194834e6b9357dcc1422248976a3ab92f5de3dc257a9acab27b7e",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fa5725b2ea9fa514cad6fa391da95fd010991d92f356db648995148653aabe73",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "e1ee0738e8de9668046831ab79a8b2d9021734e173368ff8869e53a3c3558322",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-02": {
+      "x": 29950,
+      "y": 385600,
+      "year": 2024,
+      "rgb": "3cbc3013c6a54142144278746f2ed9ec02adbd20251c02cdd00ab0145bc4fffd",
+      "masks": [
+        "af8789288fa8252d3c82c1b969bd9367b7a2989da0a04a228874afaac3ce014e",
+        "ebdadc9cbf41e2685db10824c5bc9c511df389e7bc9782cd00841536ef4b5869",
+        "66197ec7d87e6805ba3dd4507fd5bfe575f2f9457c59d0d4f12fabc9fde99188",
+        "7d3a847504528e7858810c40454ee374c064ca7d4382cf32407ba99ef006428b",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-03": {
+      "x": 30550,
+      "y": 384960,
+      "year": 2024,
+      "rgb": "9fecca2886a55cbf29763858ff70b50ae2c6304b569d809e3b352c5cfe4a40eb",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "0bf9c55e16783cec4a2f5f4e374a968d56b697acb9de4661e20596d0154959c4",
+        "d3842df3e8fa91320cb4a144c9f8812d11927b1b084a4a652d8a355012db7fa2"
+      ]
+    },
+    "v3-vlissingen-04": {
+      "x": 29650,
+      "y": 384900,
+      "year": 2024,
+      "rgb": "3b9978a7355bbb8cf869e1525a11dedae558a0ba087ac070c3b4a27951535a9e",
+      "masks": [
+        "5665c59bbeb38a592f960d3ba785ee170c73107ed578102add75c2c90c4afe18",
+        "08ef961929a6df295cead5c21b02b03db2333d328d1740690a7262d2e1a77568",
+        "76af60a69ccf34ff5e8a62d160600a69851c01b0efbbaf15912bfe3041463875",
+        "faca2cce76a0811cb3e4b9884c35ba9b8428fef8382143bbfb78801bf21317b5",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-05": {
+      "x": 31200,
+      "y": 386100,
+      "year": 2024,
+      "rgb": "5eacf5bfb8c819f1b1f2164fce6b82f9d0b5f6cdae076d02057bf79474383112",
+      "masks": [
+        "9a8f4b76941340df178100b350a991b14dbb634d6264052489524080bc2b8f31",
+        "8d8d4806901ef3898e4a72aa29578b397a521f335ea916446ab9d3af187909b4",
+        "d389e6170c3b80f9f39fd347e1fbcfdee747e71a1c9bae20045d5b28d9ddd18e",
+        "6b293290c04372068f51bb073d0ac49d4fd128a91f577c31fec8eee04d5f05bc",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-06": {
+      "x": 30100,
+      "y": 386600,
+      "year": 2024,
+      "rgb": "278ae2a8bf95c56952cdc03c9231175f730fd2a057a85d625e0f1a5d06529681",
+      "masks": [
+        "f03b0c367fa105d3fb74b917dc4e5b416c593ca919c27f600b6f1835443fd98c",
+        "cd34186f27949294b856f7c1cdd1a12fd351979944816565d245c423e649d13c",
+        "bdcee3617ce53e4b896e19f7e3d2d7a4b485a177455c8a309864f6c2bb957f9b",
+        "884984c1da1428fd005a9e9bddc653b6934650bdc5736cb1c069a9ab64958abd",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-07": {
+      "x": 31500,
+      "y": 384500,
+      "year": 2024,
+      "rgb": "704eb85d9f47a8893deeddf3152e95952d127b18f3d082fa6f5e9d185f84a1f4",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "f3437e4dc0c3860d3d16c669b2142c02d0ab23fc986ebeaf4b64f88553ce2242",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-vlissingen-08": {
+      "x": 28800,
+      "y": 386400,
+      "year": 2024,
+      "rgb": "8d84f820dd2147d00ed6ae72b3502e0f618d4eb6fdf87e29239f1fb069e120ac",
+      "masks": [
+        "4930bfceb30e5c881bfa590c1c623d889436f7bf13c3f97301e35c8ac3e860c8",
+        "c83bc1ceb725bf0ef351e4b993bb6d8014b46eb23b940aa4350c70b483b0286c",
+        "35e1919415991b43a7514b13a8ff490efcd277d6369e18901fdf0aaff3932fd3",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-00": {
+      "x": 51000,
+      "y": 392000,
+      "year": 2024,
+      "rgb": "6edf25715c831574c7dc2033a0b3698c8a84ba9791c8433ba9854bac937b67b5",
+      "masks": [
+        "4301a016b01e92453ac61c494b075c52c7b73d2001634babdbd89b32f215e297",
+        "5d2e146b3e67618f9ccc8ae12c2176899bdf5f990922a40519823dcb73668f55",
+        "95ed1fa27403115a0575952fe7b80a8b8f140559a35bff6dfe3feab5aaff3361",
+        "16b393603d2045e0d233c3b47647c5afbd6cda8f57c3963a2cab529a80b6173b",
+        "f322ab46c98691bea40893e18e0091e35851860ed6243942542c6c02603ad9e6"
+      ]
+    },
+    "v3-goes-01": {
+      "x": 51300,
+      "y": 392200,
+      "year": 2024,
+      "rgb": "e3808612e849e67ec374e1b6b186f6927086df06d0dc339f05f622f279fa5ca1",
+      "masks": [
+        "df79bad54af17e38b9d88b9be454c9aa19ec7d934db0d34846af0051e80e54f9",
+        "21f315aa17e7187c1b55d8c4861b7913d3a98c3865966fa081e413c73eed531e",
+        "0e313ade53ba264090922c310dda0b90ddbed286b6a23a0e186d2c2562732bc4",
+        "1f2fb5f8f652fdd816d4d73c57505d011d2217615caae4e365c1bf8b80d1928a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-02": {
+      "x": 50550,
+      "y": 392100,
+      "year": 2024,
+      "rgb": "912a813589eec6d571e8a42ee204c506540dd564ccb14cdaf04cf8d683bdbc34",
+      "masks": [
+        "9ed0684e7e34c3643bdc12909584358926edeaa4097e347fb9e0984a035c765b",
+        "a5f2ba873b5c8b76f537d35297646c4eb07d44dbf43cebd045edc964175f218e",
+        "413cdcf5c0617b6908f8375e31fa3af3faa3accb0cf361413384970f4492705d",
+        "603a1abb1e4c561854bd9c2e7037a6c5266eaff7bc61fbaf9073ddfbe2ed32b0",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-03": {
+      "x": 51150,
+      "y": 391460,
+      "year": 2024,
+      "rgb": "b1a399398b3c50fc1ae436a4af6575e73cf2d00e87503f1ca510f4206737ba17",
+      "masks": [
+        "e55536b15b9b19d62bb9ca18aef86f21f56e0b51f043b72c8d32b92e51a4c037",
+        "5634bd16f0765b4be171f5e6fefb81f9cca594cb032115de6199036dd0fb7570",
+        "2392375d15e7720304c021f9ab473664811cd5ac2b0fa835a9d3d1491a4404dc",
+        "86168638f42e32860fe194728caa96fe9bfc0fec42657c32eacfab340d6b4bef",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-04": {
+      "x": 50250,
+      "y": 391400,
+      "year": 2024,
+      "rgb": "d58d8b97528d9dd9391ab8182ad68ca74bf92c3d54fc19da0017c2f39cefb352",
+      "masks": [
+        "00255ac0200d9627cc8af8ffa42e0313bf695d988a0ee163b9575c52a9408248",
+        "9e741ba72690ba95e58acd463962f766c1984d6a64f3ea9664409d8a048cb734",
+        "286125062b3076faca7324dc7c0428dc8be1a09ff4d925676a32925d7ba01147",
+        "e841545a9d13336d7ae4a19fc542469a11abfe6dbf3fb6d1ba19d8be621d5013",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-05": {
+      "x": 51800,
+      "y": 392600,
+      "year": 2024,
+      "rgb": "9627d83daee654041a36084806234bde15be5be4b57a5d60f5476f924493c604",
+      "masks": [
+        "ec23710c7d59a6f9126dcf684a812f8def996910478fa0ca4c26a86fb8b0aedd",
+        "af5e54304ed0688868e2a1e6048f88788351b9682be644fdb706ae6ae247d7ea",
+        "9def8715e4e03305a41f1a91b92df58fa47e68974a170917ffe2acabcb63398c",
+        "21c3fb85ea9c9ec685fadb1f247af49e5b356aa2a3cf92645bd816d7f6eab7c5",
+        "8d682480e3f2e9be364e055239945a352b5b6c593c2a32d19483cf9c859667e8"
+      ]
+    },
+    "v3-goes-06": {
+      "x": 50700,
+      "y": 393100,
+      "year": 2024,
+      "rgb": "973886ca73449c4f2be47e9e979d5aea49a7245b65c2dd5d0cfd40b290e864aa",
+      "masks": [
+        "188c3be3174dde7d1c46fe328672341fea17012d3a2b6571d031e0944854920f",
+        "acb3c7aabdc69ed47ca2af1a76f2adbc79d4d68af02f69a4ff28c41721d8430a",
+        "73e7fce403085332b5d57167521dffcd7063d64d463b63701e2833d181784644",
+        "d828791185041d158d4a657e9ebf96555011f5c4a1590c08f4d5b3d10dd8578d",
+        "0c3877432589c3e791d9656c9fdc464a0d07660d9f463b1ab3c657fb8e3d125f"
+      ]
+    },
+    "v3-goes-07": {
+      "x": 52100,
+      "y": 391000,
+      "year": 2024,
+      "rgb": "bcec2372a9d70f35a3758883d75481270229d769d79209f9b924dca65f1fcbc1",
+      "masks": [
+        "18d71b262ef3f9027884e350700f56fe38d34944b808709d32ed1da03fb1376f",
+        "9ba3655b7679a68019a5de560b99c7f9ad8e3ed0a7e02abd617b50cfd4a5b340",
+        "bec9e6096fdf68a49113b682fa59aacc668a1411ca32a15454f756843ee90993",
+        "343a5324c9a53ef4856c1d26e141e7eb0d54a7aad4e6b500eecba44aeac6f0cf",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-goes-08": {
+      "x": 49400,
+      "y": 392900,
+      "year": 2024,
+      "rgb": "372892299e2296477eea2232f6fb6dd2cde282c662efd1b56548d6d9d5de3ddd",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "920361f160653e55762dd5b6c822cf77a83437ddef03a1e8955c6649eca913ef",
+        "c724122b58c45baa0cd15139373e716aec4c666437389662e68614257e74f14d",
+        "bf1dc60cfa8955cf3c3df9e2462c4f2c9a01d15130369965a1ec29a77ce78391",
+        "285df49e998756527d63637d4ebe650a935f341573ab7faeb2f84f9e2595ca76"
+      ]
+    },
+    "v3-terneuzen-00": {
+      "x": 46100,
+      "y": 373000,
+      "year": 2024,
+      "rgb": "6b87ee40fbaf18722a931aa62e8c85acb158adf21dc598f7aa470710055285d8",
+      "masks": [
+        "db072df83449855912f558a6a34eadc3c1b2234a190a72af32d156bf2d0ef990",
+        "8502878016e85e5e8aa2e271a9bb4732685015c7f933d21c1ed5ccde8a5abfbe",
+        "245d7474c39290f10d3d57e4be2201508f2f7b1ad367f3e447114c138f1065e1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-01": {
+      "x": 46400,
+      "y": 373200,
+      "year": 2024,
+      "rgb": "8a443c502024a1fd7bf1e204f7528ff0e1ad2b6a28eff30bb89b9b5ce4304604",
+      "masks": [
+        "b29234971561ef2d8ef72d4c5f05d82a0352b2e681d4ca59d1834886ab349a19",
+        "66f7377a78a5178d251c7c09646f44877cb61494f090c5593d096ffed822b731",
+        "c4866969971e82b6b039de80eb5e856db55ce999df3afedc7e4ab82ad709fffe",
+        "2b5d72c5bf4e928241758474ca17e40457f48eb7be152800187c6590d9ed70f0",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-02": {
+      "x": 45650,
+      "y": 373100,
+      "year": 2024,
+      "rgb": "57dce0edaed431f44f40dc1d5be5f661f250768d74cf5c7fde1c913a4b84ef3a",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "d0b10816f17485e1bdcd52608e03d8f39292de976e289a7df51df7498d51c70e",
+        "a858cd0a227dc396f54081a378915dbccc311d0eb41e0e95e797bd142311365e",
+        "6a792414838b96645b6be258a5bbedac0ad9f68b25c4e2363fe51be0e4b6f0fb",
+        "dc85bf7878541027f3f7ed7f8fdeb56171cfc5afab8733d4facc8b19b31cf3f7"
+      ]
+    },
+    "v3-terneuzen-03": {
+      "x": 46250,
+      "y": 372460,
+      "year": 2024,
+      "rgb": "3f2536a6bdbac1ea2e9c6d18178dbce39fcb023d6907403a16949ab07e09d1ae",
+      "masks": [
+        "33b51131fc33d4f657d9992357fbf0d05963e29002a93f2c202cf033a7aff2c8",
+        "3b771ef2f9fbf53d7d62e2cc721620b1757c2d7730e386894c84c041e02cd4b9",
+        "9fd7ee2a548785f381f4ffef1cc24a0c67d2817ff9f55a6960ab4d0697c15763",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-04": {
+      "x": 45350,
+      "y": 372400,
+      "year": 2024,
+      "rgb": "333d4db62021bd37738f9de1503edd9cefa64c925edb0b5b3279e83adaa0e809",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "e16de95a65c331c3f7af961371c2622b57d9a8361a4395c670ac80925edd09f9",
+        "c1d5bacbaae29d07642849f53b02ccc14b8cbf467323f446800a8a9cee719d45",
+        "c0c91166c662ef9f3f807d46bcb3cc3bcb20274680386371404bd9c4d97a38b2",
+        "495f688c3d659d6b626f65a5fc7a0be07f0d72b31bf18c5810bc221d40eff1f4"
+      ]
+    },
+    "v3-terneuzen-05": {
+      "x": 46900,
+      "y": 373600,
+      "year": 2024,
+      "rgb": "697c6e7b9d28208bd41c9286cd5b5560a2a74d2755d24c5a19945bf50f20386f",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ff6a84f76203bb4115da5e04376571181212056b24aea47e9d83466da4a64c10",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-06": {
+      "x": 45800,
+      "y": 374100,
+      "year": 2024,
+      "rgb": "0673c82ba3ed0de85f3fdb74a471512c4e39627208ba1b3b33b011ff9355b353",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ff6a84f76203bb4115da5e04376571181212056b24aea47e9d83466da4a64c10",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-07": {
+      "x": 47200,
+      "y": 372000,
+      "year": 2024,
+      "rgb": "9fbb39376b3d8b93509baff54bbce73124c0687990677f5a1ddd4ac9994dd747",
+      "masks": [
+        "81dcf2164ce867cf3edea009c4f6f216591c8381715771a9766ff450bba17db1",
+        "eb51bd019de029ed38e0b21f16ab7166842993ec81154aad889cb2f80bd40c3c",
+        "da2aa3b2ac38dd72a0f6a8e3b7b421b3c931cc129a23ec49c5e642980c3abd2c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-terneuzen-08": {
+      "x": 44500,
+      "y": 373900,
+      "year": 2024,
+      "rgb": "5e30dd1a3a460344bbb9a748c9913dd22410a5445b22902e29b81b649ed78688",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "5c79ce1f3e695afcac0c6ace220a7d5cf6ac57c26fcb9abd07ebc7aaa8ee934f",
+        "300d164316e636d33ebd3b859fda4162c11903e54cbb4368c898a0b9730c7f4b",
+        "90f30c708db0de071163e8dba5ab3eff7bc98eefbc7b92485af54d820d0be769",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-00": {
+      "x": 52000,
+      "y": 407500,
+      "year": 2024,
+      "rgb": "b47b2347751fce24ddf93252212bd427cf9d9d146d2f24dc2e66a86c478f08c6",
+      "masks": [
+        "1fa5c4b6bf0f2135d516097aa187c27478a5ebdb86263652017c8e338f45e821",
+        "01b4311555b2785fab90248a6a718752e9fa085581803f13ed2ca7f4f043b251",
+        "afecd23a628402a76de36f03896dee84dcedba0ef39e5c2b4088612fe57d55ef",
+        "6d05d7095b05708c2670d710dc2b65ec8ee1f5b219b4297adb3591ab7dbbc3c7",
+        "9bcfff176c727a7987d5511cecfd15791db9716bec23c560e66f4ddf5b1dfed4"
+      ]
+    },
+    "v3-zierikzee-01": {
+      "x": 52300,
+      "y": 407700,
+      "year": 2024,
+      "rgb": "2d47c53462648f766887be5892bf8595ed89d180ceb692176662b487f3579c52",
+      "masks": [
+        "1fc8a55ba94991471d8e98fe0eea05721ad9c608fc3e894cf66c8aa5fe2c18de",
+        "9ec174e723b2ad10c00ca38897fca58a23ccc038b7cfa73931c5fe9322dc622f",
+        "ba3f45776783df878e514690f1cead83d911b290a3e8d1a995f2f0ada86a19f6",
+        "3b030a0f15fc126e399bcd377e583e40292bfec7f81cc29cd18cfb897be75138",
+        "953cae1557b5554a19da57e3001b67e8a8ab51bcd0c71f54768ff517037776e4"
+      ]
+    },
+    "v3-zierikzee-02": {
+      "x": 51550,
+      "y": 407600,
+      "year": 2024,
+      "rgb": "4155c83ce1cc5174991b85dd22b21d8399e9d27980efee74d4aa1de29b47afd7",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "b35816df2013c5bf2efb2e3126e4961108753da93e2630385f06db510a5445ee",
+        "0890c63a8b32d459608c0f869ee4b20ec736f8ab37bbf60814e1f096d6a41d13",
+        "9cb5785e19050b75e09cde663a5bae4121947a561f01d119615c902457183b7d",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-03": {
+      "x": 52150,
+      "y": 406960,
+      "year": 2024,
+      "rgb": "00b3565ccfc0bbdfaeb04e63009d465a15c55d3e44a67a52dd7fd0866ba480b7",
+      "masks": [
+        "7a34741f689ef8153fb69f8640102b92dad1a4068e670677fb774796d1625786",
+        "cf855afbf67a35dd27a5a245fca465c092de9c300a13297dbf386ec36991aeea",
+        "89afe5d44d7f9dcae01a78f406e1bf1c412913d42700a98db452e95110e3f3b4",
+        "e226731447ff5c8c2dd9339bfe4a9ad293762d5e1f9375284f1022ebad2eb330",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-04": {
+      "x": 51250,
+      "y": 406900,
+      "year": 2024,
+      "rgb": "2dc20f097b0c68b86f789c9543e809a14f432920a6699679358b9cc3a4831116",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "7986b8eb77996d592ebc77046046e51478fc7d0cc16cc9ecfb727234966fe371",
+        "31073ebdd3bfc1cac6cec940beb8bbe0fbbd780bbaf520d09d8f3f7b793607f2",
+        "02127413f826d485eb54604122817ce1cd3327826efec53ece065310a32c7a74",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-05": {
+      "x": 52800,
+      "y": 408100,
+      "year": 2024,
+      "rgb": "1e50bcca100056d30401c0a9b75f77433ad9dac9b67205e07a5be5ae658d38d6",
+      "masks": [
+        "2ecedec719be42cad7aaa4cb91e31fe781204d0bde3418ebac47ba4bb09558b6",
+        "031612e7e59af672a746166f7a79e3492c9ab9037a3d04c69566848a57fba2c3",
+        "0c3cf226d55c84bbe0b6a6d4a55f84e7273561c36c07647ec7455d6b022a9793",
+        "4dd2bdbea0d0058611f9e0047952d1cc8b6bfab3ecdcef08117dd5d185ea3ea8",
+        "e652195eece9b7fd3a0fb025c4f832696801ff354d47eef50e587e561d9f8e07"
+      ]
+    },
+    "v3-zierikzee-06": {
+      "x": 51700,
+      "y": 408600,
+      "year": 2024,
+      "rgb": "b346049574b040158dfe05a6f9147fd39b2d85d29fb4cd59ce037b0e23df47c2",
+      "masks": [
+        "ce341d24c3c3d30b58f330f9ff774f06767d5f151e23c660620721d4c4ec6ecf",
+        "4bb66dc63c17c943071548537f36ff7f71885a575876ad8cc6632943883cc600",
+        "b1d7a51dce9d7126c7e46f3b4cf89355322f1f70a29c3441c690794bf81592fd",
+        "42729971e92b1839aa55fc5e148e6f5b4df1d651aca8b86707ce801d7f134330",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-07": {
+      "x": 53100,
+      "y": 406500,
+      "year": 2024,
+      "rgb": "6fe5d51ad8924f8dae6ce5cd688b85048322e90e4dad75dab1dd871974fcccaa",
+      "masks": [
+        "98520cd3912e788aa87daae631abd27908dc942e6993253ebd114e5228daee4a",
+        "a8ff15e397b533a1f2ca73860cb6b5199f1ff1f40dac357d5f67de8a78729dc2",
+        "8a886f174a6a228e03ee1d8a20b3edfab2b6bf2fb90a657d2483592c8e4e988e",
+        "fde38e5b6ae2bf4c08ff19049b31d6aeba745b5689889619a1b1b031c37ed179",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-zierikzee-08": {
+      "x": 50400,
+      "y": 408400,
+      "year": 2024,
+      "rgb": "27fc05ea885ef18f5b505df2df4261b48bf1b8228310da3e61218f3ed07ec7f6",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "f74c7f49bdaf8c20eb8c5f2da86a3712622ab94bb860a92f5e5989d5a80156ed",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-00": {
+      "x": 62000,
+      "y": 367000,
+      "year": 2024,
+      "rgb": "dcc3817e4a7ab293afe8510927b2b699c4b676f3e52cc5899f0788d4d6ae1707",
+      "masks": [
+        "14d43062dbcb2e1c8e7f75e40e04602a486a025ed9869a1ccad66e1c7c49b418",
+        "6593a7b0911beeb0e1daa13d96945a886303c21ae9899cb8bdf87366610b5ec9",
+        "0f07fd2dbbeddc7b51b19aeb1b6e24d4b4771381980e0eac038a95e4dae79a73",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-01": {
+      "x": 62300,
+      "y": 367200,
+      "year": 2024,
+      "rgb": "f27b2e8a09dc783dd0dccf77b2d5f0cf701218e3b3d7d9198112771d15d6d1bb",
+      "masks": [
+        "96000817c4eb6621520f09db28bbe34868be83f507270db104493c7eb78de82c",
+        "6986c7bd4f993c6470ea47aa3facf26e64e7656a7d67311385ab25623d45118b",
+        "1a1cd07e6f06caff30b36f2b55a2b297fcb4c8ca346d9ad177623c188fe51168",
+        "91b3e41070d1e981a1200440826b3706c491d84b61dababea7de55d4201cacfe",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-02": {
+      "x": 61550,
+      "y": 367100,
+      "year": 2024,
+      "rgb": "ca6b4b5c4de37e5a12824edc390248e496c03d81c0fdd6809e59366da1f9d95d",
+      "masks": [
+        "2d73f631f83f0aa47ba7f8d6ccbb89991118d3c449952b5e8ac210271b59ffcf",
+        "6cc2ef45deb772c10f63a6d2b9314255666c01daa5c18bf234687ff4c0ce5993",
+        "316d0dc51a6f3c18006c695b9d35e72c0ef108da4f624fcd42adc0bf6c071958",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-03": {
+      "x": 62150,
+      "y": 366460,
+      "year": 2024,
+      "rgb": "5f41e34ea06c0bbd5c7f095031b33d9d1cce9f100a68f95d02c0142b629a60b7",
+      "masks": [
+        "eb4882658e0270663357d90ce5608b45a12028527f7806d6ec22a0bab7f6f635",
+        "7ca6a2ebea0fae00621832dc8c5f72ca02514c74730cde055f21b7267520424a",
+        "dc31280edd4f7c007c67938ca2e4e1b732f677fecf8c823efa4acbaa95b6c6e8",
+        "7faafe2392bd4442649288535faebfbbefe22326b54b5346bf7c6e8816ec19b8",
+        "af189c177e6834ecfadf9973f43de6c671968ff4a1576f1aef7c9c30e4df4730"
+      ]
+    },
+    "v3-hulst-04": {
+      "x": 61250,
+      "y": 366400,
+      "year": 2024,
+      "rgb": "00e3783f1c6428ec1e91e359c7e905bf7b2824225a11013a0cf84ea075b5dfe9",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "fcf1e0f7b2af9186cfee69987196bff874973428d6ff3383c6367f45a9ffe655",
+        "9c0a9e35ff9304a9eedf2aec2909bbfc4e8e8c956634cc937db507af5988795d",
+        "c07db7c6abcd87833b81f7b405af6cff947aac9a02ba1782eb3e14fc8599878a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-05": {
+      "x": 62800,
+      "y": 367600,
+      "year": 2024,
+      "rgb": "0680c9913a1700835a2440d3c52de45b4f5be9994f60ac939a1ad0d8376b4ce6",
+      "masks": [
+        "7b64df60919a5aa6fb994d4bbc8843d7797782defe7c4df28179812eb522d278",
+        "9b8efa434f2188b523ef244442ced0ac8eccf32b26aea1bdbf8ac532d2cc90fc",
+        "a5ade11b14e10353cdb2b8045d8f5bacec3e34a657388ec2d27ae9123a6189b6",
+        "54d296699dee97f1b5b754678d91c23e2ee95cf2635d8b82c067eeeb21f55c0a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-06": {
+      "x": 61700,
+      "y": 368100,
+      "year": 2024,
+      "rgb": "a8dfb36751de059439bd0eddd376a1d75ae2e0ff3714280a78c13e8e1276ff46",
+      "masks": [
+        "105d857d5c59432e2271abe66998e93fd0793834cb687552a31fc4a30dbda1e8",
+        "0b543871b7d5017eae7aa41c846185ab99744ca5a542c2f995d58f7681203c0e",
+        "d19188fc9078bc6052e8621dccd8feb01df705b25cbe2640c18ded634565a9e8",
+        "1ac5c394e2f17f07ff0c0d5761043bb65a9670f6a6d7e601430357d53d530ce2",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-hulst-07": {
+      "x": 63100,
+      "y": 366000,
+      "year": 2024,
+      "rgb": "b777490073d93a8f794af67532c65f68ff12594a52ce4d1d59a21411884d24cd",
+      "masks": [
+        "19656d3f8ffc4620dd8af7c276c3dfca3f1e874c55968ddc12dfa251f240a241",
+        "28de88a2e7f061b1ffc625dab1098ef76f3f3b52b421f8183d3144aa320ff3fb",
+        "e9f533369e55a13c96893921dd5d661517a9e0f8ecfd842ee8f09177b93568d9",
+        "f1b88924529b2020fb80b2a3fded91cfb532c0028c35bba45fda96c30629b7c4",
+        "26c6b5ef19c1db6083799d18ba9303f74282f78c6800aa33c0610b2c67c90a12"
+      ]
+    },
+    "v3-hulst-08": {
+      "x": 60400,
+      "y": 367900,
+      "year": 2024,
+      "rgb": "abdb17386256cc6adeca8e67f7605ef8e7f629db2f5ed14cbd03dbab28acab21",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "c023a46ecae75482c3d4bed7cb4a927d69b1e48d8e7ad4abd206a7831efa821e",
+        "2b4fc66875c8fa4b9c1529e6609873d52a48e6711c4676eb63f78b19add8c8bc",
+        "a6ec68088ae2cc1e71eb8709a9c0854dfaaa83a896bbb6e0537c9a68977f482a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-00": {
+      "x": 176800,
+      "y": 318000,
+      "year": 2024,
+      "rgb": "4f5dd025f1755639eb8edf48c4b6c19fb3eb6cf1bb1c6bef45a2062c124d5a5e",
+      "masks": [
+        "7dffb52d1bf45766314be19b8a0ac7ce8aae2ab9bde7a989a14273be25b47e61",
+        "81ea6c71e77600a5c7c46ae957e0d2d99c2583b3b75d4182a82ebedb27077d24",
+        "7134219333d50b95240ac0eac7f0ae4c63564de9e0013b1465384948acf6732e",
+        "f9f63238ee2a959090851532152be2bdb3c931df3196ce6841f6a275a964f546",
+        "904b8bcd5460aadbb260b86c6920d245a7edcbf332996a38b35f548f1ae816c2"
+      ]
+    },
+    "v3-maastricht-01": {
+      "x": 177100,
+      "y": 318200,
+      "year": 2024,
+      "rgb": "7309851d816d903077bc6d956a87dca58ea54e56e060d4bcf9bb490c903199d6",
+      "masks": [
+        "e72e2d93a2020e8e8fb15e1bb0dfee1378a414a138d852068c7085769a944dd2",
+        "912460c28bd4f073a8678a56bdfc58b13cd2febd37fa231fa181d95d55ddf930",
+        "6d1eacb631db0c9eb773a81c5b810eccdba70e0d2b57d8a45c8a8ad7e03fdf45",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-02": {
+      "x": 176350,
+      "y": 318100,
+      "year": 2024,
+      "rgb": "c7699cc5decdc11be6813a3e8e8ef6252ddcee29432fc5609c1599379b8e3121",
+      "masks": [
+        "7b1de5f89e95ffe2a725afcf2a84add2b3d0e74f1b44cfe602ca1cbef9a80ec4",
+        "27d3b7924a280280cebb0aa3ae935a857ca58164c00b8fbf0d262fe8b51278b5",
+        "9bbe95359dda9162d5e052a2eea847812a9fab5611e9202cfa5d00e8e34fb18c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-03": {
+      "x": 176950,
+      "y": 317460,
+      "year": 2024,
+      "rgb": "8b18eaa3b45ba42cd07785ca683c0a73f0ac761fda285fe6869cef2dc12d55e4",
+      "masks": [
+        "1be00cda2358127e7345dabd2394e2081910e28b0e043492735d8c549527f954",
+        "f2a9bb32e8925d8a72157ed31c228e28d425d28cbb5d2b85235b0070139b5cf9",
+        "b6efb4e66fffb88573c29690b66a1d9c1eec012b8d4500937cd1c6c4eee6de64",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-04": {
+      "x": 176050,
+      "y": 317400,
+      "year": 2024,
+      "rgb": "fb4aa0826cc6cb60f0113593496c003648e29e66210fe8db5098fbd9368c5066",
+      "masks": [
+        "42694054fd8cf2445e265a2d1651d83dd1661c0bdcebb9f023808ac2e641b04f",
+        "1469dd0dc06cd176f7d93eda54a970268303b50333d29e782c658f8816d1ddd2",
+        "74ca2d21cc0f34db15cf011f7267785905ae3c81f883d6a173089305c0ca6874",
+        "f7af19eed3ad636d2af444bde81338cca5b208da44b5c44e5075ebdda3acdf88",
+        "c8dc3a7dc386b7f8647db772308f652ee15bc6061f72460d339ad829b7017122"
+      ]
+    },
+    "v3-maastricht-05": {
+      "x": 177600,
+      "y": 318600,
+      "year": 2024,
+      "rgb": "21d5b9edf6b7aab60912d4dd8ab9b4181f00a557b99cb4294f28172662d28c88",
+      "masks": [
+        "0bba3f144e55ce585e05dcff80d04cd8d7bf020841ba8993c38400230207f5d6",
+        "a56a46c963e6d7a5cdb33b1990f5b3bd2d3e722ff1f25e1cc35c7ed0d82b673b",
+        "cac7fbde391c65283a60b6efb55b75a3f9f9e1fbb7c353cea6f296c8e9702e2b",
+        "b079f1175d595671a537060992693865ebca0335d5a0c88b35eb4e2d0858f608",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-06": {
+      "x": 176500,
+      "y": 319100,
+      "year": 2024,
+      "rgb": "e10a9ec7faf6ff14cf34599a7c5f48ab7c7cb8a9f25c09b850d7e2be38f25619",
+      "masks": [
+        "eb4304e6749b6fc02bebd5114c8d372e88e6e05fed9b8329cdbb2f0f08eaf6a8",
+        "21bc9963f52a14733a9e417a5a0a40851e125e9200cd4c11ad0e70677affbe2d",
+        "f0d2f6a754a4652a305492457418527df80c6e19a01a5c25ae09b690ecc1418f",
+        "0da85893bfc3d9367a105f60767ca26318b1a277ca7ce772ea4bc90095d7ad2f",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-07": {
+      "x": 177900,
+      "y": 317000,
+      "year": 2024,
+      "rgb": "18fd572c34903a4c896b0d8231d05b9d360e12dba0e4c41b3535091d0d526dd5",
+      "masks": [
+        "06994759bdf25da194315fcd39cca140f464ea20028e53bf9f10a5af8b8cd88b",
+        "3f91f10ab8cfa0664d2c8eed88989599fbf09d63ffb75440e648eba7d31dee95",
+        "446c596a6344b2333d72c5dc82fd97bdbadab07d8a69477050e8816166ea1663",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-maastricht-08": {
+      "x": 175200,
+      "y": 318900,
+      "year": 2024,
+      "rgb": "cabedbff05ec033a652479596a08dfa04603e0be7083930637c015e303da2170",
+      "masks": [
+        "855d1017ec63836bf19203a7d51b63d2a39270380382149dab01cb58aa2d8d62",
+        "37d4bf6cc85e266dee20bc029379d0f4a53e919b1ea90192bd3243531f06c24e",
+        "cf77f958e6f07ae058bf89dbfcd53256693ca3724af97c51d1d9ff148b787509",
+        "facb3d876a25fa28f478058ae0dedf5c5f179cc44c93552c403378b2df182508",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-roermond-00": {
+      "x": 196000,
+      "y": 356500,
+      "year": 2024,
+      "rgb": "730d69ff1a711e34df1a8f6f5de551e4b6f5e1ed083f2e6783937fa430396644",
+      "masks": [
+        "cd9050ae8ad2add5b0f344855bef682a514b62cd81262eab698ce089847be5f9",
+        "a3a167e18d763292b89cedd967d65296cdc40d708da5fbdc4e93effb12f9fea3",
+        "f584bcf6459a0e56297f4fba6c4d5ca9226138451b51774cf6804becc98bc81a",
+        "ec0be692cf6157c9e698811b6d2d5f99e96b0d215ad95ce2d1099790c55ee15a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-roermond-01": {
+      "x": 196300,
+      "y": 356700,
+      "year": 2024,
+      "rgb": "e9a96470c46a57513cfa2db3743f40854f8e6826649ca0dc4e94d09e014af0d6",
+      "masks": [
+        "065598c4acb5aa5d1ec087ca4650a338f920ec8c3d1320499d909968e7b5e8db",
+        "e0e72558b1075a4bff1c2baeb333bdc97b33363e264915adee61b073939cb4e7",
+        "68304f0abfe147a6408a12b7533bf71cc2bd16d2441afd1fbbe052641a29c43b",
+        "bd807751d16a01f8e71c46743456d1eba105e0772f734342251e663e3ede3eed",
+        "a39d636a6c601a6c33e7e8ce7fa3c4c8e5f3501ed1ab5bd335344d4871a87d68"
+      ]
+    },
+    "v3-roermond-02": {
+      "x": 195550,
+      "y": 356600,
+      "year": 2024,
+      "rgb": "83b5ca8d0d84721941567febdd5b7c502ce5a7997911a7949eddf2ea3f0f7998",
+      "masks": [
+        "5b0b10acedf3355320fd5c6a87a3420418a7e817dfdf486017c6c5f15b0ba278",
+        "cfde54da6f2fa3285c93b969b06d125998389a67fdd969425a56a54c88eb0724",
+        "72f9ef0110539eb2f4fe5eb3c236eb0347ca6309a07caeb84f620e56a10897e3",
+        "76af4719c33b57ccbe1db39f68ca27f11154deb35462fe5d75876f19ddc6d356",
+        "3e5296170ad20cf59ba965cb70d8905128f4f274a993de6102afbda0847d82ac"
+      ]
+    },
+    "v3-roermond-03": {
+      "x": 196150,
+      "y": 355960,
+      "year": 2024,
+      "rgb": "b23db0e89d8f14903cfdf76462eed9d6944c3af55d24a3c0dfb001de01663d03",
+      "masks": [
+        "cd0b17daef1141bbf43b2f91427595a9f97b97f061e9fe0e05aa2ce891fd89bc",
+        "6f041e4ff15b6030669413a9c8db294023578f20cbfe1f3c2bfe0cec2d928f6c",
+        "119e42d2a3d9cf22c5e797662c293cd124d336700d5a285ce4cc4796bbfdf712",
+        "798a7bc5f57cb20f0a95e9b144d3c1a9fbb0b8cf9588e5379475343ed58087ae",
+        "b613a4061740f543d84b69d6c0a64caf5d60268d48f094d83b6e74019f7733af"
+      ]
+    },
+    "v3-roermond-04": {
+      "x": 195250,
+      "y": 355900,
+      "year": 2024,
+      "rgb": "0af09e20fcb6d8aaf95fe3e5376e308fe09a732a4e8e8f8f5fe39d90f74ae021",
+      "masks": [
+        "266abace3d3a88b8bb1e429c4b8cd78662ec69c127573db7285bbc2a5e1613e0",
+        "da1ae3870a13a0ed65e917971d0e4dc7467ce8ece72d4cfa62ae368d39f5dee5",
+        "c27b5a6690e290f69c7bc11ec108dd9816b51f81cb8f21384219eb1136e67e80",
+        "888e3a49269ed0a1448af0f6a70e3fdb0ff16770232c01d7c6b708de8a7bccf3",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-roermond-05": {
+      "x": 196800,
+      "y": 357100,
+      "year": 2024,
+      "rgb": "3dd9a25dc3bf2617cfd3f9c1c0d55d1cc4e33275123be9e92a96838eb4ac20eb",
+      "masks": [
+        "dd0f266e919e6b4d455ba0be32953ff8fcf0b4138e0ffee1f023bd7baa28096a",
+        "8becc2e2a9a76c94930d6975eb116bdee73cefb5e12ab49b7325b9dcd5b596b4",
+        "c79f1637d1c2ea3019de0a1a0c770fec3d489b3a394d5cdbe8c5e492c4475b88",
+        "d1786d52832a6aacf89983c8350e5c83bf5f5c7dd40cf1fc705e3d753a29c121",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-roermond-06": {
+      "x": 195700,
+      "y": 357600,
+      "year": 2024,
+      "rgb": "1af33defd0336bdf90417b1b72d9c63ae288b5069c8f1a5a069e418f1c8bceb3",
+      "masks": [
+        "f0f4d489bc11ba8509b8f1c4f86f3a95602ab1897db378905ad8814bd8fc0283",
+        "1e64cd3b6e163d029afb0285a26281211ded2134908e5306633f15da4f91594f",
+        "4c5a21d38fa808bc83ffba4af0c71b03ffd4427fe1ef4f4787005422c774678b",
+        "77b1e812352683784fb95da69a5d6da9cd92cc922bb295b12f371e7cf999b6aa",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-roermond-07": {
+      "x": 197100,
+      "y": 355500,
+      "year": 2024,
+      "rgb": "41e8ff096ff68cb6ebf8382abc2583880b7af00f0b3f59e8a46c2df57a67ca91",
+      "masks": [
+        "7ba0c3a22ce1ced1be89cd19a0692d05820d59ef3083b506cfdbed03b5cda283",
+        "74150c7038707be82c72bb3293139f58507b73b60d37c6c8a660f0435ce696cc",
+        "e3ed7026bd90d9e35881a1067e177c33aa2284a1311a655b22ba175c04602ab2",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "e2c45436d18bc8af12569eaadb51ccc0c834ad64ec9efa7bddbdf4da24eaa50e"
+      ]
+    },
+    "v3-roermond-08": {
+      "x": 194400,
+      "y": 357400,
+      "year": 2024,
+      "rgb": "a7f3605000c5d370d5d193f9f085f925be4dd394b3cee894ca7c76b9060d2387",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "49d12b9c0032f43e2d48f1e56761981600506e7138104306d588d473334b79b0",
+        "6cfdd4dd4c487306fb0e7ccd345baef568f2a3b25f319099692276a2ca2287cb",
+        "3d9177a7124c03621150bf504a9a51e36c2c0b9294163114fd54c5fd460682cb",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-sittard-00": {
+      "x": 189000,
+      "y": 334000,
+      "year": 2024,
+      "rgb": "c6328855a8460a1c240d2fce9367e799879013eb109711f19fde6305a8567d46",
+      "masks": [
+        "34702d5b2161a440dcf9c4cd8d5e0b4b6c8580c51582200c5fa3a84381d604b4",
+        "b7c841739a3a5b81d95ec69d71853e5aa15a739073f05a01d07b68a3ad9f87f1",
+        "7523c50f29aa57587efa3aa9c3367f33a3e57d71a969f7d3a51819559fe30121",
+        "04228bdb3c56c0a3000c219971b90a071b93b56512416deae021ab83a01c97b4",
+        "b8054b35e5af82a5cb4b896e23bad752e83d2e363b28fe0b8049408aea9deb4d"
+      ]
+    },
+    "v3-sittard-01": {
+      "x": 189300,
+      "y": 334200,
+      "year": 2024,
+      "rgb": "de251713cde504eef9d5fed778b99b85e245a900bd3ed421e5e35e5eb48a28a3",
+      "masks": [
+        "00ff8f427338a380b02e1ce4838c0ca0d0ba320b2b1aca96f123952ce0921858",
+        "a3ab0e9130b9d33c254e8cdb7ddecfe201dd6d76a62c5cd0b59ba99ba76f6616",
+        "6175904901198ee6d9d27cbc253cb3c45813a0f5e01812a7654972d59696b291",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-sittard-02": {
+      "x": 188550,
+      "y": 334100,
+      "year": 2024,
+      "rgb": "033e59ec8e56f0d6eacf9853172712e4b68a953f3a6d6ecb37f88a7beb1c5902",
+      "masks": [
+        "2cd5cdf58fb20e7f5c50802a97382296e6e68bfedfdd9d5e96e684390f930d56",
+        "4a72caf3b2d88f41fefe3fea1c07ab7e3ea2defd78228b1888a1a5a1b39c58fb",
+        "a7679c31c58c328ce22bd755c12f3f4e7660cfac6b4685765e1df1439ed91298",
+        "99de352907daef006be5b1fd3391aa4dafdf016e893ed6c054c5a21d2a8ef6d0",
+        "13e18be5dc77daa139466a0c389d0583c5d5ffeb89f7df30d362b25aba732fb4"
+      ]
+    },
+    "v3-sittard-03": {
+      "x": 189150,
+      "y": 333460,
+      "year": 2024,
+      "rgb": "2156d07d3347a1e839502712ca89ca159caad4934fc1644877be2755fff38c2f",
+      "masks": [
+        "889d6d2baf5ca8afb58bb7205d5686d3149c3bb5e4eb0a17308762d64053ba48",
+        "860a3c0c8480a589215a7f17caf5bdefdd978acfac9efd67a10621f3cd6dccb0",
+        "9e6be33a770906c916ea8563094a7e3ad378863b171d9ec3507ece8062d63bef",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-sittard-04": {
+      "x": 188250,
+      "y": 333400,
+      "year": 2024,
+      "rgb": "a0c1a747d3e3f4dac7333c3cc51bada88d86e019e5f29115ffcda8c19b93e7e8",
+      "masks": [
+        "49725f98276470e408ce737b4b1f97380c41ba334569906a89b02b5bfe5f0fbc",
+        "36decb0de9b45df875ce736c5e48402109ab4ef8df63714b930e3363a2a55a98",
+        "a5dda6e2c634d9b253970a0d44af3ee6d44044572029c67fbeb38372613153fb",
+        "bf287b515764d3d1a38a9464296f56c65940e23474deb680edf1b1dc20ead559",
+        "5c64a5736a0f416466d3cd5c6505bf42a1e001d159f25c70a36e6e3f48fb2f59"
+      ]
+    },
+    "v3-sittard-05": {
+      "x": 189800,
+      "y": 334600,
+      "year": 2024,
+      "rgb": "3058a7e2d6c5816c4e87615ba04cc0da09c7adc37da0920fcef4b33f7d313f0f",
+      "masks": [
+        "976382f7a52debe5a8d29609afa8196a8591ae6f3aff76180144ce01e43b5fcc",
+        "2538ca278ebeff179eb6759d01f7f0b9eb18ecd6f00c72f135342569c70d6cf5",
+        "8a2f53f07ecb933e1299691bab83c62ca59735bb2547e598bc97411c6e8b2ba7",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-sittard-06": {
+      "x": 188700,
+      "y": 335100,
+      "year": 2024,
+      "rgb": "4638bea4f0808b6f802fc5a09d0fd1c3ff9f74897fb41dac4418f22dbb32f9ce",
+      "masks": [
+        "2a5ad64f2486311204c4e8db9d336fa1ca9619999583f61eafd10c69fb986679",
+        "915f8b84f3f56541195f43f676321a56488dbb53a2253eab7c44bde2dfc926ec",
+        "2df56f511df190e6e8a31cd4aae95a5b0092bcd34876abe7902b99e037c07226",
+        "9949cc3adfc493fa093612cec4ae1ff704445fb031a9aae07a8f3c65506f3645",
+        "3afe8bc081ad218c1938afd5a469df3d988a5a49d34d597eb28863a41f6d6850"
+      ]
+    },
+    "v3-sittard-07": {
+      "x": 190100,
+      "y": 333000,
+      "year": 2024,
+      "rgb": "b5d8fd11607f7082a4511a599ce9a8b1bf9f85242ee2491b4d584ec14c87d587",
+      "masks": [
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "9f12db24114268f4f1ec9fa2122f86122e34c49af04794bb06442f351a2c2e41",
+        "ac9f78097967452547a762afac4717a7fef7424f94e0f51600600cba1a5312b5",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-sittard-08": {
+      "x": 187400,
+      "y": 334900,
+      "year": 2024,
+      "rgb": "04fd8eae4a6d0c0a5db3cd23aaab60c9281b3df30a1980bbea6645a074ad730e",
+      "masks": [
+        "8048172a251cb0f349d9af2724059ff7c244169391d309e1f38bf21254815699",
+        "5fd328795789d3c2f49738c0d16b1527a2332410e7b08ddcfc1cbdc82a908d8c",
+        "b95ef9c7f4852b347265567dabfc3a153f41c007ccc0aeb8b919927e703a9459",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-00": {
+      "x": 196500,
+      "y": 322000,
+      "year": 2024,
+      "rgb": "872cb3ea99ffc1c0f5a120286d276ba729f84394ecc3cfa1ffc015131bae8381",
+      "masks": [
+        "e09d0567cc38af9cc6bbbe1b321f3a6fd2687f37f14220ab664bb169c0f92c08",
+        "2d72a9cfc318fdde8ab1a4a264dc5e98cf32c3ea0d708ca9ae75c54d4a95c252",
+        "904df73d721062f1686cb19e1259ece2e38b9d4ebbf7763e61446af524eaa3cc",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-01": {
+      "x": 196800,
+      "y": 322200,
+      "year": 2024,
+      "rgb": "8171dc8ba5aac396872919f0e37f12a0f45bd4705ac05c8db7edd8ef5960ad43",
+      "masks": [
+        "a28f8dce3e79768c6d647be1a9ef5d0c54a67d255caa9df28592a6e747ec0364",
+        "03349db9d545f2ace4d7e8353005f65aa75485c38dbb1b36037e694da399af2e",
+        "e5a88b9a546da56f825cc6cd45a64f1eefc7f865fa35ea53c58f1baea80ba320",
+        "6ea53b264470c7880cb2c9eb046dcae178ce3f84c1f82c57e2473e4f0afdf4b6",
+        "6e0bd88ca648d6becc05431929ab11e393b313a715b7794f5a1e54f1b1279ded"
+      ]
+    },
+    "v3-heerlen-02": {
+      "x": 196050,
+      "y": 322100,
+      "year": 2024,
+      "rgb": "ebd326a1411bed086c843968e33fa15010c9c796fcef9df1d2dd8963dc8c625f",
+      "masks": [
+        "008fe1169bfa980f7f85cd73d8d56cfda1c92fc45e0afc08447c2eb57c774937",
+        "9802603fc67cfb6902c3e3923a18db11e3003be136b7db85117ba9562351cafe",
+        "6a2e6f18d667a994fc6c1324cb8a2af193dd07f7936d11bc57d6bca6322f5cd1",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-03": {
+      "x": 196650,
+      "y": 321460,
+      "year": 2024,
+      "rgb": "66b46a0c5430af2b797f53ccae822d571ff611773423312d366f978020e27d77",
+      "masks": [
+        "9d8c07a007f1ad701a8d6cf96449b4925be414cccc2b308dbea822853746cc3d",
+        "7252ac74476554a3858c98e56a0bdfe9aa85e0b679e69b8fa52dba492703471a",
+        "c08d49a791f679f28b11c44fc032a22ca1d63b676e707f37c9733e38866577a3",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-04": {
+      "x": 195750,
+      "y": 321400,
+      "year": 2024,
+      "rgb": "ec210c54520ffc827c7052c7ab3cc0166ef3a0542a24a3667a225d26b5f11dd1",
+      "masks": [
+        "c86f2f872b406213e97affe9bfde4baf67384dd4d439d573975e308b46d06c65",
+        "e987361dbba8b67e7e824c12c19ba819f1e571e1f0708211dc7643602cda5d2f",
+        "63757812ebea0ba346c735b12e6789c7a58980a8871c59f5895a8cd3950f1451",
+        "007fc6003c578ea145b53698392f9565a2ccdaf593652d14d1af58c041f97a9a",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-05": {
+      "x": 197300,
+      "y": 322600,
+      "year": 2024,
+      "rgb": "396f2c28d6d05d7738d8bdea91a2e5e092e88659f02eeaa9803e04a746eaa6b9",
+      "masks": [
+        "4b40c54b65e452ac1e83bbcc351ef70a923052c067452f70d23f2b1a8d6fcdcb",
+        "c36ced47265a08dfea97286f203a18af78dd30332a8729ba929f32bd467c3c54",
+        "f1e6340bfe40404793605199282a688e354ccd25a2a489461e6eedc4537ac4f2",
+        "faf15fce464904f41f2e1a2d3cd991ac0acfb59900fdd1cf85410f4d146196b6",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-06": {
+      "x": 196200,
+      "y": 323100,
+      "year": 2024,
+      "rgb": "04c8288932e4c4f936248377563e98c3f5b734def61fa93d7a8f4adcd6ef12d7",
+      "masks": [
+        "a58345e2c90508f36e59160034361dec64901225f3d79bccfbd73071588a4ae7",
+        "f044b79de00b8ba74425c4a4772f4df6f7197b84d35ae82937b3319454d402c6",
+        "3a27e0c73882898d3dd124f432911cefa9e8b23e95d3a6d8562f82e479fc6243",
+        "e248b88990bf859ef8e58366aee55755450eee8d5eadc0b73150a2a2391b5c8c",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-07": {
+      "x": 197600,
+      "y": 321000,
+      "year": 2024,
+      "rgb": "7978cf68483eddc9808e67e9ab8d3ae54470dc98a0936b64ee24c3e7f71908a8",
+      "masks": [
+        "d4a4a1c6228198c69f3171ca90d092cd3d1bcd54c7b5d6f9d70d508812997692",
+        "73eaaedb21a29fb0b3f1e2a20065d720eb536e9825aa36acd86ee760700a967e",
+        "2d2d32e1e02f66c0897de071305a187f59c3455b449ae34a2d6fc00b2cb60410",
+        "4c2bd6a8cc04b957ff2435ee43260c18678d5fbec787d71eafc2fedbe2e1676e",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    },
+    "v3-heerlen-08": {
+      "x": 194900,
+      "y": 322900,
+      "year": 2024,
+      "rgb": "0a4317c892df67f6e12b91e35f86509942d423c580eec4179893b28d5f735e4b",
+      "masks": [
+        "c770a8130353679b001aaa4e1d0d11360d9355e06cd0aab09e91b1560afd1ded",
+        "11b388676f651b783b02ea0ad8b15f911762cec0ceb8873d31184c35d720ec05",
+        "cb981c88a958b08afa353bd5aa7b729fd48c1950b46843afa888d6335ac8d720",
+        "67bfe21690c89b4c1083eab90bd9c0431d5758b4e74b4f8412a55841a8d33ca5",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ]
+    }
+  }
+}

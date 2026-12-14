@@ -109,7 +109,7 @@ def run_holdout(args: argparse.Namespace) -> dict:
     if not any(entry.split == "train" for entry in development.samples) or any(
         entry.split == "evaluation" for entry in development.samples
     ):
-        raise ValueError("The development manifest must enumerate training inputs and any calibration inputs only.")
+        raise ValueError("The development manifest must enumerate training inputs and any validation or calibration inputs only.")
 
     policy, policy_digest = load_policy(args.policy)
     if policy_digest != config.policy_digest:

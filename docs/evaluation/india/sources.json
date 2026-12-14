@@ -1,0 +1,173 @@
+{
+  "aee0e": {
+    "_id": "66c2ed393bd96f00015aee0e",
+    "title": "Vansar, Gujarat",
+    "uuid": "https://oin-hotosm-temp.s3.us-east-1.amazonaws.com/66c2eb563bd96f00015aee0c/0/66c2eb563bd96f00015aee0d.tif",
+    "provider": "Hari Prasad K",
+    "acquisition_start": "2024-06-07T18:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      72.711748,
+      22.717765,
+      72.713045,
+      22.718959
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "DJI Mavic 3 Thermal",
+    "crs": "EPSG:4326",
+    "group": "Vansar",
+    "sha256": "947bc94ad8b9a6bbac2f1617551905e8bdd6f3a142061beeb01da5871f8c335c"
+  },
+  "a5537": {
+    "_id": "5fe4bf0eeeab8e00078a5537",
+    "title": "MUES",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/5fe4be88eeab8e00078a5535/0/5fe4be88eeab8e00078a5536.tif",
+    "provider": "JM",
+    "acquisition_start": "2019-09-16T03:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      93.927456,
+      24.749979,
+      93.930918,
+      24.75433
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Phantom 4 Pro",
+    "crs": "EPSG:32646",
+    "group": "Imphal",
+    "sha256": "419297395f197b97ae144d22dabeaa8a63a77c4877423b6caa8da687cc9f3b29"
+  },
+  "214fb": {
+    "_id": "5bd51a2540de3f0005f214fb",
+    "title": "Sativali hot water spring",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/5bd519e340de3f0005f214f9/0/5bd519e340de3f0005f214fa.tif",
+    "provider": "WebODM",
+    "acquisition_start": "2018-10-27T17:39:21.000Z",
+    "platform": "uav",
+    "bbox": [
+      72.908167,
+      19.630149,
+      72.909681,
+      19.631637
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Parrot Anafi",
+    "crs": "EPSG:32643",
+    "group": "Sativali",
+    "sha256": "6dcab89cccce0a0c078d6e8adae8e227e1d8b3eb5edfac654ef7fd39c5ed2ac1"
+  },
+  "d6491": {
+    "_id": "60a7a37029636900059d6491",
+    "title": "IIT BHU",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/60a7a12329636900059d648f/0/60a7a12329636900059d6490.tif",
+    "provider": "Manish Sahu",
+    "acquisition_start": "2017-06-06T18:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      82.983207,
+      25.256971,
+      82.995656,
+      25.266786
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "DJI Phantom4",
+    "crs": "EPSG:32644",
+    "group": "Varanasi",
+    "sha256": "ac3c6d58b09e0989ba353260de968182c7839993a945494fe57173b6eb7a179e"
+  },
+  "b43e1": {
+    "_id": "5cb1cd29fa020e0006eb43e1",
+    "title": "Lokhandwala Lake",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/5cb1cce8fa020e0006eb43df/0/5cb1cce8fa020e0006eb43e0.tif",
+    "provider": "WebODM",
+    "acquisition_start": "2019-04-13T14:53:59.000Z",
+    "platform": "uav",
+    "bbox": [
+      72.816437,
+      19.143378,
+      72.819576,
+      19.145864
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Parrot Anafi",
+    "crs": "EPSG:32643",
+    "group": "Mumbai",
+    "sha256": "746c18d49e03813e11d2134bf33f726b5498931763a7310d2f9a4c87739454e7"
+  },
+  "a553c": {
+    "_id": "5fe4c395eeab8e00078a553c",
+    "title": "Sekmai River",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/5fe4c278eeab8e00078a553a/0/5fe4c278eeab8e00078a553b.tif",
+    "provider": "JM",
+    "acquisition_start": "2019-09-02T03:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      93.886913,
+      24.952048,
+      93.899805,
+      24.971508
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Mavic 2 Pro",
+    "crs": "EPSG:32646",
+    "group": "Imphal",
+    "sha256": "b463674f0cc6e022b96e5be3ba4f96f9147f2cbb38621ad558f2ff43f3afaf95"
+  },
+  "61fe9": {
+    "_id": "66de854dcd0baa0001b61fe9",
+    "title": "vja-floods-2024-singhnagar-06092024-1100",
+    "uuid": "https://oin-hotosm-temp.s3.us-east-1.amazonaws.com/66de82e8cd0baa0001b61fe7/0/66de82e8cd0baa0001b61fe8.tif",
+    "provider": "Vayukah Drones Systems And Services Pvt Ltd",
+    "acquisition_start": "2024-09-06T05:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      80.632336,
+      16.531699,
+      80.639128,
+      16.538739
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Sony A6100",
+    "crs": "EPSG:3857",
+    "group": "Vijayawada",
+    "sha256": "5078d5182eb00aad005bba250d673be82ad79d9ab85ae388fd102ccdd330c1e3"
+  },
+  "32882": {
+    "_id": "6215f2e58fbbdc0006332882",
+    "title": "Sports Hub-1 - 23/02/2022",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/6215f2918fbbdc0006332880/0/6215f2918fbbdc0006332881.tif",
+    "provider": "ICFOSS WebODM",
+    "acquisition_start": "2015-01-02T06:43:30.000Z",
+    "platform": "uav",
+    "bbox": [
+      76.882665,
+      8.570795,
+      76.886543,
+      8.57313
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "GoPro HERO4 Black",
+    "crs": "EPSG:32643",
+    "group": "Thiruvananthapuram",
+    "sha256": "62ede377cd2edd2706a6ecc8bb6685b163deb803f48dcfb8785c46512e452315"
+  },
+  "a551d": {
+    "_id": "5fe4a5aeeeab8e00078a551d",
+    "title": "Thongju II Makha Leikai",
+    "uuid": "https://oin-hotosm-temp.s3.amazonaws.com/5fe4a555eeab8e00078a551b/0/5fe4a555eeab8e00078a551c.tif",
+    "provider": "JM",
+    "acquisition_start": "2020-12-23T02:30:00.000Z",
+    "platform": "uav",
+    "bbox": [
+      93.931852,
+      24.747321,
+      93.94348,
+      24.756832
+    ],
+    "license": "CC-BY 4.0",
+    "sensor": "Mavic 2 Pro",
+    "crs": "EPSG:32646",
+    "group": "Imphal",
+    "sha256": "b4fb9bb5772350e22d3522dfe1ef05ef571ee3e11d4d0b3dbb756a708b88e538"
+  }
+}

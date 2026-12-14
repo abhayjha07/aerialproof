@@ -109,7 +109,7 @@ export function ForensicsInspectorTab({
             </p>
           </div>
           {scenario && <p className="text-xs text-[#A9B8C5]">Injected scenario · {scenario}</p>}
-          <SplitCurtainViewer sample={activeSample} />
+          <SplitCurtainViewer key={activeSample.sample_id} sample={activeSample} />
           <section aria-label="Sample mission filmstrip" className="min-w-0 border-t border-white/10 pt-2">
             <h3 className="font-display text-sm font-semibold">Mission images</h3>
             <div ref={filmstripRef} className="flex gap-2 overflow-x-auto px-1 py-1.5">

@@ -49,9 +49,9 @@ export function WorkbenchHeader({
     if (!list || !tab || !indicator) return;
     const positionIndicator = () => {
       const bounds = tab.getBoundingClientRect();
-      const parent = list.getBoundingClientRect();
       if (bounds.width === 0) return;
-      indicator.style.transform = `translate(${bounds.left - parent.left}px, ${bounds.top - parent.top}px)`;
+      if(tab.offsetLeft < list.scrollLeft || tab.offsetLeft + tab.offsetWidth > list.clientWidth + list.scrollLeft) list.scrollLeft = Math.max(0,tab.offsetLeft - 20);
+      indicator.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
       indicator.style.width = `${bounds.width}px`;
       indicator.style.height = `${bounds.height}px`;
       list.dataset.hasIndicator = 'true';
@@ -72,7 +72,7 @@ export function WorkbenchHeader({
       {live && (
         <>
           <select
-            aria-label="Sample mission"
+            disabled={busyAction !== null} aria-label="Sample mission"
             value={workspace.currentMissionId}
             onChange={(event) => onSelectMission(event.target.value)}
             className={`${control} max-w-full sm:max-w-56`}
@@ -126,10 +126,10 @@ export function WorkbenchHeader({
               aria-label="AerialProof home"
               className="font-display inline-flex min-h-10 items-center gap-2 text-lg font-bold hover:text-[#13C8E8]"
             >
-              <ShieldCheck className="h-5 w-5 text-[#13C8E8]" aria-hidden="true" />
+              <img src="./mark.svg" width="25" height="25" alt="" />
               AerialProof
             </button>
-            <WorkspaceStatusBadge connection={connection} />
+            <button className={control} onClick={()=>window.dispatchEvent(new Event('open-lab'))}>Model Lab ↗</button><WorkspaceStatusBadge connection={connection} />
           </div>
 
           <nav aria-label="Evidence workspace">
@@ -175,7 +175,7 @@ export function WorkbenchHeader({
           </nav>
         </div>
       </header>
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+      <div role="region" aria-labelledby="workspace-title" className="mx-auto max-w-[1600px] px-4 sm:px-6">
         <div className={`flex flex-wrap items-end justify-between border-b border-white/10 ${forensicsView ? 'gap-2 py-2.5' : 'gap-4 py-5 sm:py-6'}`}>
           <div className="min-w-0">
             {missionView && workspace && (

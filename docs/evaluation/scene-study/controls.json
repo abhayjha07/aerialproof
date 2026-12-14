@@ -1,0 +1,1266 @@
+{
+  "untouched": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "282f11cc2ad36e1fb5215b4bfee6f54b3d7ca38aa018453dad5ebfdc9f390306",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 44.65777121490158,
+      "luma_p10_p50_p90": [
+        41.82499999999999,
+        55.195,
+        129.07410000000004
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "7cd344b87877859b132812ae120fe7ad3f3bec2d1b6cecd6ee94918f68b02fcc",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 49.91046304305641,
+      "luma_p10_p50_p90": [
+        43.81840000000001,
+        111.817,
+        204.6959000000003
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "804382a3760936ff0a4f7f40a14355be4c2976b470ae6c8343ac1aae4af87596",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.56849868811471,
+      "luma_p10_p50_p90": [
+        27.211000000000002,
+        96.0,
+        184.337
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "74ba905cb4a822aaa75c40d51923f0c0484f47eaba38c9c76ec8e5211c79442e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.96180479656334,
+      "luma_p10_p50_p90": [
+        50.1528,
+        124.10049999999998,
+        178.3055000000002
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "e31c3fcfb26d566b36d90be8d067f14e588fa82b24a5494eab51757408899168",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 63.90988328132388,
+      "luma_p10_p50_p90": [
+        53.763,
+        101.269,
+        154.622
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "53317f41f7fe0295e1f82c17938bf68e730242a6676fe9eca03539d2439349a7",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 46.1096420935669,
+      "luma_p10_p50_p90": [
+        47.92,
+        94.767,
+        143.21099999999998
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "0702b5c4ce7b3ff57b0b952aa9f647c40bffdec77a790207b536e0d287eb5e19",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 76.27490444944142,
+      "luma_p10_p50_p90": [
+        36.9608,
+        88.074,
+        173.96720000000008
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "402c40c1290fc68f7a6fc6bd577f2661ce28ba4c81c21b317b1eaf616357c69c",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 67.39666124746542,
+      "luma_p10_p50_p90": [
+        50.574,
+        94.102,
+        176.09420000000006
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "1086de31791be46fc509ac1926487868f990010c9dd2cfb5c4c55d4c432e0b6e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 77.24333304646537,
+      "luma_p10_p50_p90": [
+        46.087900000000005,
+        126.652,
+        221.13099999999997
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "3ad1b3340c658fee76d165dc1a5abbbc043f06147c7092e490fc69e86025ceb1",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 51.7967952481525,
+      "luma_p10_p50_p90": [
+        68.744,
+        116.83399999999999,
+        194.77
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "54fae6cc58b1161ab710861395a7c820b2054fc195e34af3e2d70474860410e0",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.30710788060587,
+      "luma_p10_p50_p90": [
+        31.26,
+        75.59049999999999,
+        153.94240000000013
+      ]
+    }
+  ],
+  "resize_half_export_q95": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "a97d50613237b2fb11161183efc11b3bee4ae46d41d24a10fda7bd829fcb2a01",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 47.93631141995339,
+      "luma_p10_p50_p90": [
+        43.064,
+        55.776,
+        126.07999999999998
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "7fc33ccf154b62854ad924addf52b17fa4edb8afdcf1c2fc0f8cf678286be5a3",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 57.07846908900275,
+      "luma_p10_p50_p90": [
+        45.961,
+        111.13399999999999,
+        201.37599999999998
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "f31f5203a85dab003ca15e40ba4466d5c1f992df4090fb27e359278684ed7dde",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 61.977328408779215,
+      "luma_p10_p50_p90": [
+        30.017,
+        96.0,
+        181.9012
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "7d1cfc9ba5f33362da24b2f7b5828d833c26c45e7c88849434d44359c13f2783",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 57.43530181646788,
+      "luma_p10_p50_p90": [
+        56.87599999999999,
+        124.04549999999999,
+        169.78
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "65d038f057f08c8d99b4c15ea37b330a08d267183c0b2852b9393c14954700c6",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.45976502251853,
+      "luma_p10_p50_p90": [
+        60.837799999999994,
+        102.77,
+        147.14
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "3721a84870f5041bab88aa7960c30b565ad19b9092cc6b465fae1b29da38a22a",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 43.56922802877337,
+      "luma_p10_p50_p90": [
+        50.831999999999994,
+        95.184,
+        140.68499999999997
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "829a163bf5ae47d4a10ab9157a5c676e829b247c63ee8be1b7d9852488c1031d",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 65.89510771279728,
+      "luma_p10_p50_p90": [
+        43.065200000000004,
+        90.082,
+        162.30999999999997
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "b40f360264a94f02f7643c4345edb34feccf1468b13a5cc72b89314998283889",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 59.97599915013349,
+      "luma_p10_p50_p90": [
+        53.968999999999994,
+        95.1395,
+        171.23200000000014
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "76b28b0a5e8fc08dbc73bd760f640a8072fc74e1b21504f0ffb7684006506d36",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 57.62393813471688,
+      "luma_p10_p50_p90": [
+        57.092999999999996,
+        127.99499999999999,
+        205.13099999999997
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "038d99b62ff4989364e976fc52a09decd21f48a2283545ef9af7e17bd97a854f",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 40.32445571561214,
+      "luma_p10_p50_p90": [
+        69.06899999999999,
+        123.369,
+        185.14
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "4ec83866dabd33d9c18ade60d1d32f3a261af87d25ee54db95200224657216a3",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.27791021850642,
+      "luma_p10_p50_p90": [
+        34.2989,
+        78.116,
+        147.01899999999998
+      ]
+    }
+  ],
+  "recompress_q60": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "1cf575bea9d470606cb3f015250c93f5bdb6873c6ef73dacbb091f63f386ec6f",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 43.88942119508864,
+      "luma_p10_p50_p90": [
+        41.3847,
+        55.195,
+        129.264
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "78ea3ebfe797f677b7603e2ca5880495100aab7069c1cdf229e6a96e5c438f80",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 49.37162954724092,
+      "luma_p10_p50_p90": [
+        43.838,
+        111.7775,
+        204.59340000000086
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "7a5b4f758ddb3602febdb9746fd95a675df1942c06819afaadecec1f3ea94970",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 53.954280134435564,
+      "luma_p10_p50_p90": [
+        27.854,
+        95.884,
+        184.1396000000002
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "e5b7743d67c65393a6864686fadec14484536885c3e12801bba2b5cc65765a10",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 69.33720263091548,
+      "luma_p10_p50_p90": [
+        49.9394,
+        124.07400000000001,
+        178.932
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "95180d4a6706dccf5186b21dd71ae75ac07ed9c1dc82e595d9033c89c441b390",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 64.70079193623683,
+      "luma_p10_p50_p90": [
+        53.296,
+        101.107,
+        155.81099999999998
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "56f8ef626f6ae7d733942bb9d6763caf6fe0dc3353dce3b0ff855d09614d3fde",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 46.33038629770727,
+      "luma_p10_p50_p90": [
+        47.995,
+        94.67699999999999,
+        143.923
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "0f1b5f08b1956db4439254067664efe336dfbf23220e1b8bde898fdbba423b2c",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 76.68714474487223,
+      "luma_p10_p50_p90": [
+        36.7217,
+        88.219,
+        174.879
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "2491c54f6faba0088e674cf4b1575c8dc18cbb6c493abc34ec653dc5e53d5039",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 67.82591250622575,
+      "luma_p10_p50_p90": [
+        49.969,
+        94.279,
+        176.203
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "8e5a19b362a25a54c84eb617c6e232451423957687c77d18c94cdbb6b94acf73",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 79.2464510246358,
+      "luma_p10_p50_p90": [
+        45.651999999999994,
+        126.32699999999998,
+        222.131
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "8e8448eb1c71cf10d952ef42ad1b455732992d1786b311348ff166ad03fcdcc2",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 52.69714190089535,
+      "luma_p10_p50_p90": [
+        68.90299999999999,
+        115.98249999999999,
+        193.884
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "a07cd4d3a6c546106cb8bf8a0a57346e8c9a0dad7eb45df4c26de451b17b18a6",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 68.9770984671707,
+      "luma_p10_p50_p90": [
+        31.116899999999998,
+        75.14399999999999,
+        154.85410000000002
+      ]
+    }
+  ],
+  "recompress_q80": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "8eb78830182c188d1d7616595f7d94facb8a6b0d1b2d528c61118b9cc56c364d",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 45.40511129638271,
+      "luma_p10_p50_p90": [
+        40.340999999999994,
+        55.824999999999996,
+        129.99020000000004
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "aa79e33cc88d454720b1d2d378aafbe95f9612d6ce310132fadfc657565a1889",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 51.20078350633659,
+      "luma_p10_p50_p90": [
+        43.0,
+        112.01599999999999,
+        204.87099999999998
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "518655411f099bb9fd9f0efe4f3418bd9365b11fd4dff267570137843847cb44",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 55.44475347021968,
+      "luma_p10_p50_p90": [
+        26.9418,
+        96.109,
+        184.911
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "1e87ae3e7356d8bb4520dd8949ad02cd2e0b45e295b572c2f5052ba7f70ff121",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 70.08972999062777,
+      "luma_p10_p50_p90": [
+        49.099000000000004,
+        124.181,
+        179.77999999999997
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "0be878de2adc2694bf2e2f66a7953bd6f5b5ea84ad865722f2b31b949db80f8e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 66.08321010708555,
+      "luma_p10_p50_p90": [
+        52.671,
+        101.095,
+        156.14600000000002
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "e88a1d2d79c10d96b37697b82b303e13bc6269674f093531e9da779fec97630a",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 47.78871002391621,
+      "luma_p10_p50_p90": [
+        47.077,
+        94.764,
+        144.25
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "ee12fd762f029941eacef37ffb1e2d5b95e1b70663b81bb25848584a952cadee",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 77.48151669499418,
+      "luma_p10_p50_p90": [
+        35.968999999999994,
+        88.23099999999998,
+        175.17
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "4a38ac42bc6124783cae1e92671d0c5539fb2203a58a5129ae318e204592b7d2",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 69.22983827720148,
+      "luma_p10_p50_p90": [
+        49.0848,
+        94.238,
+        177.022
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "256926b9bdb47927638fa176fbf682af41a2fef24c6d74a1d0e43e8299feb2c7",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 78.90659034580065,
+      "luma_p10_p50_p90": [
+        45.1209,
+        126.8,
+        222.707
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "62dbd3c1e4866d69b2c3d6f1c18afce483622553a091acfdb9eae5afc60b0ddd",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 53.61906608037333,
+      "luma_p10_p50_p90": [
+        68.746,
+        115.7715,
+        195.23020000000005
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "7ffc70f67d797a4aad23fbcaaa9a8a915298711512a7fdbb09648b37d3bf1964",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 69.55666448892958,
+      "luma_p10_p50_p90": [
+        30.820999999999998,
+        75.16799999999999,
+        154.97
+      ]
+    }
+  ],
+  "recompress_q95": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "eaedecd8b1f508f488cca53f4f323b95dea113e35cdfe3da3c4e37ac4ef646da",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 44.56928526430316,
+      "luma_p10_p50_p90": [
+        41.775999999999996,
+        55.195,
+        129.069
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "3553fed89082ba30c61eb492d8295379e0ccf81a6c85a1735a8c1d7ba819a224",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 49.97653628072778,
+      "luma_p10_p50_p90": [
+        43.81840000000001,
+        111.792,
+        204.76999999999998
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "e4d4ca11a543a153aad4ffdf0ee803f07896021d68c26bfa7bcc8057450a5520",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.53928242521957,
+      "luma_p10_p50_p90": [
+        27.23,
+        95.99199999999999,
+        184.35899999999998
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "b7fd231053179f1f9988a656e2d5babb0e106632bc9c7309898ed42a99ea7af6",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.87789174232563,
+      "luma_p10_p50_p90": [
+        50.126999999999995,
+        124.091,
+        178.3136000000002
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "def8444345a571fa33b4d8e27f23aef7cad040b6fca626e6b88a33219be6dc2c",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 63.939183125002884,
+      "luma_p10_p50_p90": [
+        53.69499999999999,
+        101.247,
+        154.673
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "03287a17ec94d1b96af132580813aff4f38f0ead3a42534e773e03f8001f9b1b",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 46.15718378787133,
+      "luma_p10_p50_p90": [
+        47.876999999999995,
+        94.779,
+        143.2455000000002
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "71eaccda23c755034164a0bc63e54ad35b2f1f9ba7b1453f070b63771ec30442",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 76.24241747855883,
+      "luma_p10_p50_p90": [
+        36.937,
+        88.08099999999999,
+        173.98399999999998
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "8d4ad930c248431771a77c9e9d40717de5da8442a9be4d58a76dc61e9338c417",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 67.39296887805702,
+      "luma_p10_p50_p90": [
+        50.37799999999999,
+        94.09049999999999,
+        176.10399999999998
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "44f773557dae909a47d7871706dcf1b764c591672d0e006cbfc8992719023cdb",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 77.22468462001622,
+      "luma_p10_p50_p90": [
+        46.093,
+        126.70700000000001,
+        221.13099999999997
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "eca9855a60e6fe301edb2531a7888cca62cfebb360e6aff2c47b39b6d1c238d4",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 51.8220484030508,
+      "luma_p10_p50_p90": [
+        68.746,
+        116.81800000000001,
+        194.802
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "71b8af3c6a4a5f5b44a0c62c091c258f6d93785a7b3f98b67afa9c03b58b3e41",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.27593363395059,
+      "luma_p10_p50_p90": [
+        31.247,
+        75.649,
+        153.95010000000002
+      ]
+    }
+  ],
+  "remove_header_metadata": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "282f11cc2ad36e1fb5215b4bfee6f54b3d7ca38aa018453dad5ebfdc9f390306",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 44.65777121490158,
+      "luma_p10_p50_p90": [
+        41.82499999999999,
+        55.195,
+        129.07410000000004
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "7cd344b87877859b132812ae120fe7ad3f3bec2d1b6cecd6ee94918f68b02fcc",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 49.91046304305641,
+      "luma_p10_p50_p90": [
+        43.81840000000001,
+        111.817,
+        204.6959000000003
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "804382a3760936ff0a4f7f40a14355be4c2976b470ae6c8343ac1aae4af87596",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.56849868811471,
+      "luma_p10_p50_p90": [
+        27.211000000000002,
+        96.0,
+        184.337
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "74ba905cb4a822aaa75c40d51923f0c0484f47eaba38c9c76ec8e5211c79442e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.96180479656334,
+      "luma_p10_p50_p90": [
+        50.1528,
+        124.10049999999998,
+        178.3055000000002
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "e31c3fcfb26d566b36d90be8d067f14e588fa82b24a5494eab51757408899168",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 63.90988328132388,
+      "luma_p10_p50_p90": [
+        53.763,
+        101.269,
+        154.622
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "53317f41f7fe0295e1f82c17938bf68e730242a6676fe9eca03539d2439349a7",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 46.1096420935669,
+      "luma_p10_p50_p90": [
+        47.92,
+        94.767,
+        143.21099999999998
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "0702b5c4ce7b3ff57b0b952aa9f647c40bffdec77a790207b536e0d287eb5e19",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 76.27490444944142,
+      "luma_p10_p50_p90": [
+        36.9608,
+        88.074,
+        173.96720000000008
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "402c40c1290fc68f7a6fc6bd577f2661ce28ba4c81c21b317b1eaf616357c69c",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 67.39666124746542,
+      "luma_p10_p50_p90": [
+        50.574,
+        94.102,
+        176.09420000000006
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "1086de31791be46fc509ac1926487868f990010c9dd2cfb5c4c55d4c432e0b6e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 77.24333304646537,
+      "luma_p10_p50_p90": [
+        46.087900000000005,
+        126.652,
+        221.13099999999997
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "3ad1b3340c658fee76d165dc1a5abbbc043f06147c7092e490fc69e86025ceb1",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 51.7967952481525,
+      "luma_p10_p50_p90": [
+        68.744,
+        116.83399999999999,
+        194.77
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "54fae6cc58b1161ab710861395a7c820b2054fc195e34af3e2d70474860410e0",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 68.30710788060587,
+      "luma_p10_p50_p90": [
+        31.26,
+        75.59049999999999,
+        153.94240000000013
+      ]
+    }
+  ],
+  "resize_half_recompress_q80": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "3f8b6111164632d81540682e631c13838afa0e8ea48fb83e4db849cf0ab963ce",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 47.835685667351584,
+      "luma_p10_p50_p90": [
+        42.825,
+        55.923,
+        126.25950000000002
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "184c61901768ee522d9ac815053e1f9d6e25676f10074f2ed4ffa5b124bda05d",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 56.915332405372624,
+      "luma_p10_p50_p90": [
+        46.007999999999996,
+        111.17749999999998,
+        201.21990000000005
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "9a59cad15703a166e5b609651f62c6a2f60f66bb5122d37fbac790fcf6c4c5f9",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 61.82558111707705,
+      "luma_p10_p50_p90": [
+        30.098799999999997,
+        95.925,
+        181.744
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "da2e56a92fba79fb7c8a942150715971b5d7a741477ea7e20b26db9a8fbdb1d4",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 57.41399443835018,
+      "luma_p10_p50_p90": [
+        56.897999999999996,
+        123.97399999999999,
+        170.23890000000003
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "07fdf5dbc2f17cf0c413f779e747775a8fce0389d9c56e111e06896fc53b11b8",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.90316090476449,
+      "luma_p10_p50_p90": [
+        60.25,
+        102.36099999999999,
+        147.794
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "c5e8b06e7cba51bcd5c1a2e937d099945b071650ddbae02d662f280d57951f26",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 43.63182806568237,
+      "luma_p10_p50_p90": [
+        50.871900000000004,
+        95.1585,
+        140.762
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "43e896bc04bcae9128c3ba003d2ebbf0a12c34fe8db9f2677cb394801fe981db",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 66.31080310586368,
+      "luma_p10_p50_p90": [
+        43.0,
+        90.12449999999998,
+        162.847
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "9880d129e9813858341ec791b8e81fe444b3a0b2554a72bf3449028a577e1a03",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 60.42248643243502,
+      "luma_p10_p50_p90": [
+        53.672999999999995,
+        95.18,
+        171.14799999999997
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "2531d1e2b63bc3e67b16c1accc852423cf702b6276de1dbb2fa5451d4cc1d792",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 58.315032776729765,
+      "luma_p10_p50_p90": [
+        57.044,
+        127.99499999999999,
+        205.707
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "4c13b9d832b0edd7ad2d986e900b85c20163988f643e9a54859c808a38febd1a",
+      "exif": "absent",
+      "ela": false,
+      "srm": true,
+      "review": false,
+      "edge_p95": 41.003048667141826,
+      "luma_p10_p50_p90": [
+        69.103,
+        123.04649999999998,
+        184.9206
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "1255a59d498d824c4c4ab8e8e29e4de933406cb478e155a3ff05e2bf33257a63",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 54.6029607422244,
+      "luma_p10_p50_p90": [
+        34.3095,
+        77.9835,
+        147.181
+      ]
+    }
+  ],
+  "contrast_115_q90": [
+    {
+      "source": "flood_01_nc_107.jpg",
+      "sha256": "e6e4fcb9b8b648f9478b652dce3d4d3d37d40ea0c30d78dc0fb54ca2f7e5a67e",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 48.99240578988359,
+      "luma_p10_p50_p90": [
+        36.907000000000004,
+        52.077,
+        136.863
+      ]
+    },
+    {
+      "source": "flood_02_nc_1.jpg",
+      "sha256": "100840f92002ba54ef907b4bb6e291974a5ae842449f7c449423fd07b49cf8fa",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 55.92207210588038,
+      "luma_p10_p50_p90": [
+        32.1867,
+        110.091,
+        216.87099999999998
+      ]
+    },
+    {
+      "source": "flood_03_nc_397.jpg",
+      "sha256": "20a309e56a6f09003415a15bf08dfbbf31e32ba86b69ec2f14b6e0ac3f8b2747",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 60.765934376679056,
+      "luma_p10_p50_p90": [
+        16.24340000000001,
+        94.41699999999999,
+        196.17020000000008
+      ]
+    },
+    {
+      "source": "flood_04_tennessee_43941.jpg",
+      "sha256": "c1dbf229caf6da6d5d1f3d966ff42d2681be8807e094eea618d6a872fe35074c",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 76.1531437770289,
+      "luma_p10_p50_p90": [
+        40.088,
+        124.237,
+        186.238
+      ]
+    },
+    {
+      "source": "urban_01_ontario_interchange.jpg",
+      "sha256": "3dfac26dbd57952641f313a4b314655eb81516c9cbd098e24ca7718610d9f9cc",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 71.86349045831119,
+      "luma_p10_p50_p90": [
+        46.065999999999995,
+        100.77199999999999,
+        160.981
+      ]
+    },
+    {
+      "source": "urban_02_belleville_interchange.jpg",
+      "sha256": "1d362380f488970adba0861c7b1bcd4d3de067824695f9765f68f4a2b87a6b1b",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 52.15703807316399,
+      "luma_p10_p50_p90": [
+        40.354,
+        93.96449999999999,
+        149.81330000000008
+      ]
+    },
+    {
+      "source": "urban_03_drone_skyscrapers.jpg",
+      "sha256": "ec430ac7110575ac0b6b7148ee1a3016e4824cc5cb3ae575a514af483d790978",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 85.02872012675994,
+      "luma_p10_p50_p90": [
+        27.869999999999997,
+        86.0985,
+        184.274
+      ]
+    },
+    {
+      "source": "urban_04_scotts_valley_park.jpg",
+      "sha256": "ceef06de7ec69c6566d37441a50258313558c7161c0e8b1dadc446d1aa8958ff",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 75.5355331631432,
+      "luma_p10_p50_p90": [
+        42.126,
+        92.04049999999998,
+        185.983
+      ]
+    },
+    {
+      "source": "water_01_ocean_drone.jpg",
+      "sha256": "56b6c50a107b9aa566be4472ddee7c0ae533c10ea90c1627c613e33ee324f972",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 86.0775799211821,
+      "luma_p10_p50_p90": [
+        33.94,
+        125.666,
+        233.789
+      ]
+    },
+    {
+      "source": "water_02_palm_coast.jpg",
+      "sha256": "9519e923220cb3cad02d3ba831ea7fdd5ec38f93081b5e53f7887ede8e005ac8",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 57.489120325844056,
+      "luma_p10_p50_p90": [
+        65.50099999999999,
+        116.0865,
+        204.30020000000007
+      ]
+    },
+    {
+      "source": "water_03_taupo_waikato.jpg",
+      "sha256": "98be99cb1c0c52c1ce9516713c2548d9166aaab8bf8d3cb0622aa17f2c987935",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 75.54945335112185,
+      "luma_p10_p50_p90": [
+        23.55950000000001,
+        73.22500000000001,
+        162.97799999999998
+      ]
+    }
+  ],
+  "screenshot_png": [
+    {
+      "source": "Ontario Chrome capture",
+      "sha256": "171f977dc9d4d59d48e0c67f27b4f77f1dcf29689f155fe84657bbb6583946db",
+      "exif": "absent",
+      "ela": false,
+      "srm": false,
+      "review": false,
+      "edge_p95": 63.90988328132388,
+      "luma_p10_p50_p90": [
+        53.763,
+        101.269,
+        154.622
+      ]
+    }
+  ]
+}

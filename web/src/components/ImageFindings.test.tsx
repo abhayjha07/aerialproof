@@ -43,7 +43,7 @@ describe('SRM findings', () => {
     const findings = renderSample(sample.forensics.c2pa, [hint]);
     const advisories = findings.getByRole('heading', { name: 'SRM advisory' }).parentElement!;
     expect(within(advisories).getByText(hint.message)).toBeTruthy();
-    const review = findings.getByRole('heading', { name: 'Needs review' }).parentElement!;
+    const review = findings.getByRole('heading', { name: 'Review flags' }).parentElement!;
     expect(within(review).getByText(/No review flags/)).toBeTruthy();
     expect(within(review).queryByText(hint.message)).toBeNull();
   });

@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements/constraints.txt
+            pyproject.toml
       - name: Install dependencies
         run: python -m pip install -c requirements/constraints.txt '.[dev]'
       - name: Full suite and explicit crypto interoperability (offline)
@@ -66,6 +70,8 @@ jobs:
               npm run test -- src/lib/cryptoInterop.test.ts
               npm run build
             '
+      - name: Verify committed model evidence matches generated files
+        run: git diff --exit-code -- src/data/lab.json src/data/registry.json
 
   artifacts:
     name: Shipped artifacts
@@ -87,3 +93,30 @@ jobs:
               aerialproof-verify web/public/demo/demo_mission.aproof --pubkey web/public/demo/public_key.pem --json
               python -B -m scripts.check_release_artifacts
             '
+
+  firefox:
+    name: Firefox inspection and recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node_modules/.bin/playwright-core install --with-deps firefox
+      - run: npm run build
+      - name: Exercise the static app without private assets
+        run: |
+          node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          PREVIEW=http://127.0.0.1:4173/ ENGINE=firefox CYCLES=2 node test/lifecycle.mjs

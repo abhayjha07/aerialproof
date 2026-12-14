@@ -1,0 +1,134 @@
+{
+  "v3": {
+    "classes": [
+      "Building",
+      "Grass",
+      "Road",
+      "Water"
+    ],
+    "purity_minimum": [
+      0.99,
+      0.97,
+      0.8,
+      0.97
+    ],
+    "native_pixel_limit_m": 0.125,
+    "input_px": 128,
+    "context_m": 16,
+    "target_m": 8,
+    "preprocess": "RGB Pillow bilinear 224, /255, ImageNet mean/std, float32 NCHW",
+    "selection": "9fb65a9e78e942ddeed390785e03e16a7853f7ec89dca93662c05cc257cd09b6",
+    "sha256": "8dbd86d7d5948887f3e66c1e7ee840b4fca5159b88ad0558a773e3a9ff87187a",
+    "temperature": 1.6096420657975181,
+    "threshold": 0.6
+  },
+  "sources": "738f0e5666fbfa66c328d1fe5cb26fee0a093171111de8b3f20121a7c9c1d301",
+  "tiles": [
+    121630,
+    121761,
+    121704,
+    121617,
+    121483,
+    121735,
+    121370,
+    121698,
+    121715,
+    121520,
+    121454,
+    121486,
+    121767,
+    121423,
+    121469,
+    121418,
+    121458,
+    121801,
+    121594,
+    121664,
+    121236,
+    121631,
+    121371,
+    121802,
+    121452,
+    121274,
+    121556,
+    121786,
+    121687,
+    121254,
+    121273,
+    121829,
+    121567,
+    121398,
+    121530,
+    121793,
+    121751,
+    121626,
+    121757,
+    121421,
+    121754,
+    121777,
+    121724,
+    121752,
+    121514,
+    121226,
+    121625,
+    121673,
+    121576,
+    121449
+  ],
+  "visual": {
+    "nominated": 345,
+    "excluded": {
+      "duplicate or overlapping target": 1,
+      "tree, markings or uncertain turf": 2,
+      "verge, occlusion or narrow lane": 12,
+      "court, boundary or unclear roof": 11,
+      "near duplicate": 3,
+      "river edge or gravel": 3,
+      "roof edge, field or mixed": 15,
+      "unclear structure": 2,
+      "uncertain boundary or paved area": 2,
+      "equipment": 1,
+      "invalid border or low detail": 7,
+      "possible adjacent yard": 2,
+      "roof edges or mixed structure": 6,
+      "trees, divider or verge": 9,
+      "unclear vegetation": 1,
+      "rail, not carriageway": 29,
+      "mixed, flooded or uncertain roof": 13,
+      "verge or unclear roadway": 14,
+      "ambiguous, tree or outside roof": 16
+    },
+    "manifest": "37671cffff922e7927acbcdfea7105ad34d904b344eebf77c000907061c575e1",
+    "counts": [
+      53,
+      59,
+      27,
+      57
+    ],
+    "groups": {
+      "Varanasi": 45,
+      "Imphal": 73,
+      "Mumbai": 40,
+      "Sativali": 1,
+      "Thiruvananthapuram": 31,
+      "Vansar": 2,
+      "Vijayawada": 4
+    }
+  },
+  "survey": {
+    "nominated": 278,
+    "excluded": {
+      "near duplicate": 4
+    },
+    "manifest": "e70855bdc61979f8c802ac92a368ab1dd4ae5a8616e40f102c145bc0d526a440",
+    "counts": [
+      134,
+      0,
+      52,
+      88
+    ],
+    "groups": {
+      "Bhopal": 274
+    }
+  }
+}

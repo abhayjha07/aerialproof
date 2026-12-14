@@ -1,0 +1,9 @@
+# Optional additions to the development environment, Python 3.14 on arm64
+rasterio==1.5.2
+shapely==2.2.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+matplotlib==3.11.2
+scipy==1.18.1
+affine==3.0.1

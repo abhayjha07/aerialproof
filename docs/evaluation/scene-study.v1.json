@@ -1,0 +1,11 @@
+{
+  "protocol": "scene-study.v1",
+  "seed": 20261214,
+  "replicates": 5000,
+  "primary": "Mission INTER_AREA to 64x64, then registered RGB NCHW preprocessing. NAIP is already 64x64.",
+  "sensitivity": ["bilinear", "jpeg75", "resize_half", "brightness_1.15", "contrast_0.85", "rotate90", "center_80", "blur_1", "png"],
+  "cohorts": {
+    "naip-ap19": "f0f9479ac974e4c1ac79909826fc47a896864171f89db1bd7a7b41fe32548efd",
+    "floodnet-challenge": "2eaf558b5898f4b3573baefe449d28d0551a26133ce239f4ef6997f33870b5f6"
+  }
+}

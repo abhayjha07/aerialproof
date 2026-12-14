@@ -1,0 +1,9 @@
+{
+  "sha256": "f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69",
+  "first_session_ms": 1.622458,
+  "peak_before_bytes": 200261632,
+  "peak_after_bytes": 207765504,
+  "providers": [
+    "CPUExecutionProvider"
+  ]
+}

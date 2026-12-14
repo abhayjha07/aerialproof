@@ -1,0 +1,114 @@
+{
+  "3_to_1": [
+    "tilburg-07-128-1968.png",
+    "eindhoven-08-1552-1176.png",
+    "denbosch-01-1472-8.png",
+    "tilburg-07-8-1840.png",
+    "venlo-07-1976-1720.png",
+    "tilburg-07-56-1904.png",
+    "eindhoven-08-1656-1104.png",
+    "eindhoven-08-1504-1080.png"
+  ],
+  "3_to_2": [
+    "breda-02-256-1680.png",
+    "breda-02-1616-832.png",
+    "breda-02-944-1320.png",
+    "oss-05-1976-400.png",
+    "breda-02-1712-792.png",
+    "denbosch-01-1608-48.png",
+    "breda-08-1592-1664.png",
+    "tilburg-03-1904-632.png"
+  ],
+  "2_to_0": [
+    "tilburg-09-1984-144.png",
+    "helmond-05-416-1008.png",
+    "helmond-09-1336-1544.png",
+    "tilburg-07-1376-224.png",
+    "tilburg-02-1192-280.png",
+    "eindhoven-00-1400-576.png",
+    "tilburg-09-1408-8.png",
+    "oss-08-1664-1048.png"
+  ],
+  "2_to_1": [
+    "tilburg-09-1472-24.png",
+    "eindhoven-11-632-1952.png",
+    "denbosch-04-1720-872.png",
+    "tilburg-07-1592-232.png",
+    "tilburg-04-1232-1584.png",
+    "eindhoven-02-1568-1208.png",
+    "tilburg-09-112-920.png",
+    "venlo-01-1320-976.png"
+  ],
+  "2": {
+    "all": [
+      618,
+      784
+    ],
+    "lighter": [
+      614,
+      760
+    ],
+    "textured": [
+      497,
+      642
+    ],
+    "other": [
+      479,
+      551
+    ],
+    "interior": [
+      471,
+      601
+    ],
+    "flat": [
+      121,
+      142
+    ],
+    "dark": [
+      4,
+      24
+    ],
+    "partial": [
+      147,
+      183
+    ],
+    "green": [
+      139,
+      233
+    ]
+  },
+  "3": {
+    "all": [
+      128,
+      214
+    ],
+    "lighter": [
+      55,
+      124
+    ],
+    "textured": [
+      48,
+      95
+    ],
+    "other": [
+      68,
+      109
+    ],
+    "interior": [
+      128,
+      214
+    ],
+    "flat": [
+      80,
+      119
+    ],
+    "dark": [
+      73,
+      90
+    ],
+    "green": [
+      60,
+      105
+    ]
+  }
+}

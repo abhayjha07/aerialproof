@@ -1,0 +1,2115 @@
+{
+  "identity": "9fb65a9e78e942ddeed390785e03e16a7853f7ec89dca93662c05cc257cd09b6",
+  "validation": {
+    "v2": {
+      "raw": {
+        "n": 2346,
+        "correct": 2047,
+        "accuracy": 0.8725490196078431,
+        "balanced_accuracy": 0.8658708199149375,
+        "macro_f1": 0.8636828961809129,
+        "weighted_f1": 0.8722381534728333,
+        "confusion": [
+          [
+            702,
+            13,
+            35,
+            15
+          ],
+          [
+            8,
+            450,
+            3,
+            20
+          ],
+          [
+            61,
+            14,
+            614,
+            51
+          ],
+          [
+            17,
+            17,
+            45,
+            281
+          ]
+        ],
+        "top2": 0.9671781756180733,
+        "per_class": [
+          {
+            "support": 765,
+            "predicted": 788,
+            "precision": 0.8908629441624365,
+            "recall": 0.9176470588235294,
+            "f1": 0.9040566645202833
+          },
+          {
+            "support": 481,
+            "predicted": 494,
+            "precision": 0.9109311740890689,
+            "recall": 0.9355509355509356,
+            "f1": 0.9230769230769231
+          },
+          {
+            "support": 740,
+            "predicted": 697,
+            "precision": 0.8809182209469153,
+            "recall": 0.8297297297297297,
+            "f1": 0.8545581071677105
+          },
+          {
+            "support": 360,
+            "predicted": 367,
+            "precision": 0.7656675749318801,
+            "recall": 0.7805555555555556,
+            "f1": 0.7730398899587345
+          }
+        ],
+        "log_loss": 0.438044586717185,
+        "brier": 0.20293862716213062,
+        "ece": 0.06058529082473545,
+        "mean_confidence": 0.9270715401143955,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 3,
+            "correct": 2,
+            "accuracy": 0.6666666666666666,
+            "confidence": 0.36309175588354253
+          },
+          {
+            "lower": 0.4,
+            "count": 33,
+            "correct": 12,
+            "accuracy": 0.36363636363636365,
+            "confidence": 0.4637035612131946
+          },
+          {
+            "lower": 0.5,
+            "count": 76,
+            "correct": 48,
+            "accuracy": 0.631578947368421,
+            "confidence": 0.5499880940673785
+          },
+          {
+            "lower": 0.6,
+            "count": 111,
+            "correct": 71,
+            "accuracy": 0.6396396396396397,
+            "confidence": 0.6422524112741063
+          },
+          {
+            "lower": 0.7,
+            "count": 128,
+            "correct": 75,
+            "accuracy": 0.5859375,
+            "confidence": 0.7498696740617585
+          },
+          {
+            "lower": 0.8,
+            "count": 168,
+            "correct": 122,
+            "accuracy": 0.7261904761904762,
+            "confidence": 0.854820574378199
+          },
+          {
+            "lower": 0.9,
+            "count": 1827,
+            "correct": 1717,
+            "accuracy": 0.939792008757526,
+            "confidence": 0.988416011354514
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2346,
+            "accuracy": 0.8725490196078431
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9846547314578005,
+            "count": 2310,
+            "accuracy": 0.8800865800865801
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.9522591645353794,
+            "count": 2234,
+            "accuracy": 0.8885407341092211
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9049445865302643,
+            "count": 2123,
+            "accuracy": 0.9015544041450777
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.850383631713555,
+            "count": 1995,
+            "accuracy": 0.9218045112781955
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.7787723785166241,
+            "count": 1827,
+            "accuracy": 0.939792008757526
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.7182438192668372,
+            "count": 1685,
+            "accuracy": 0.9507418397626113
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.572463768115942,
+            "count": 1343,
+            "accuracy": 0.9672375279225615
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.8575555124223602,
+            0.8893563315103071
+          ]
+        },
+        "regions": {
+          "almelo": {
+            "n": 311,
+            "accuracy": 0.842443729903537
+          },
+          "deventer": {
+            "n": 292,
+            "accuracy": 0.9143835616438356
+          },
+          "enschede": {
+            "n": 283,
+            "accuracy": 0.8515901060070671
+          },
+          "hengelo": {
+            "n": 285,
+            "accuracy": 0.8947368421052632
+          },
+          "kampen": {
+            "n": 308,
+            "accuracy": 0.8571428571428571
+          },
+          "rijssen": {
+            "n": 249,
+            "accuracy": 0.8714859437751004
+          },
+          "zutphen": {
+            "n": 286,
+            "accuracy": 0.8916083916083916
+          },
+          "zwolle": {
+            "n": 332,
+            "accuracy": 0.8614457831325302
+          }
+        }
+      },
+      "scaled": {
+        "n": 2346,
+        "correct": 2047,
+        "accuracy": 0.8725490196078431,
+        "balanced_accuracy": 0.8658708199149375,
+        "macro_f1": 0.8636828961809129,
+        "weighted_f1": 0.8722381534728333,
+        "confusion": [
+          [
+            702,
+            13,
+            35,
+            15
+          ],
+          [
+            8,
+            450,
+            3,
+            20
+          ],
+          [
+            61,
+            14,
+            614,
+            51
+          ],
+          [
+            17,
+            17,
+            45,
+            281
+          ]
+        ],
+        "top2": 0.9671781756180733,
+        "per_class": [
+          {
+            "support": 765,
+            "predicted": 788,
+            "precision": 0.8908629441624365,
+            "recall": 0.9176470588235294,
+            "f1": 0.9040566645202833
+          },
+          {
+            "support": 481,
+            "predicted": 494,
+            "precision": 0.9109311740890689,
+            "recall": 0.9355509355509356,
+            "f1": 0.9230769230769231
+          },
+          {
+            "support": 740,
+            "predicted": 697,
+            "precision": 0.8809182209469153,
+            "recall": 0.8297297297297297,
+            "f1": 0.8545581071677105
+          },
+          {
+            "support": 360,
+            "predicted": 367,
+            "precision": 0.7656675749318801,
+            "recall": 0.7805555555555556,
+            "f1": 0.7730398899587345
+          }
+        ],
+        "log_loss": 0.37151194544793825,
+        "brier": 0.19565614197926384,
+        "ece": 0.024307724132020106,
+        "mean_confidence": 0.8573408443264212,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 24,
+            "correct": 10,
+            "accuracy": 0.4166666666666667,
+            "confidence": 0.37229882980692364
+          },
+          {
+            "lower": 0.4,
+            "count": 89,
+            "correct": 50,
+            "accuracy": 0.5617977528089888,
+            "confidence": 0.4526536867927546
+          },
+          {
+            "lower": 0.5,
+            "count": 176,
+            "correct": 109,
+            "accuracy": 0.6193181818181818,
+            "confidence": 0.5516053285067553
+          },
+          {
+            "lower": 0.6,
+            "count": 174,
+            "correct": 120,
+            "accuracy": 0.6896551724137931,
+            "confidence": 0.6458287959982446
+          },
+          {
+            "lower": 0.7,
+            "count": 204,
+            "correct": 158,
+            "accuracy": 0.7745098039215687,
+            "confidence": 0.7528497961030047
+          },
+          {
+            "lower": 0.8,
+            "count": 304,
+            "correct": 271,
+            "accuracy": 0.8914473684210527,
+            "confidence": 0.8532512934941274
+          },
+          {
+            "lower": 0.9,
+            "count": 1375,
+            "correct": 1329,
+            "accuracy": 0.9665454545454546,
+            "confidence": 0.9743081969467285
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2346,
+            "accuracy": 0.8725490196078431
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9518329070758739,
+            "count": 2233,
+            "accuracy": 0.8898343036274071
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.8768115942028986,
+            "count": 2057,
+            "accuracy": 0.912980068060282
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.8026427962489343,
+            "count": 1883,
+            "accuracy": 0.9336165693043016
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.7156862745098039,
+            "count": 1679,
+            "accuracy": 0.9529481834425253
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.5861040068201193,
+            "count": 1375,
+            "accuracy": 0.9665454545454546
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.4731457800511509,
+            "count": 1110,
+            "accuracy": 0.9873873873873874
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.2318840579710145,
+            "count": 544,
+            "accuracy": 0.9908088235294118
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.8575555124223602,
+            0.8893563315103071
+          ]
+        },
+        "regions": {
+          "almelo": {
+            "n": 311,
+            "accuracy": 0.842443729903537
+          },
+          "deventer": {
+            "n": 292,
+            "accuracy": 0.9143835616438356
+          },
+          "enschede": {
+            "n": 283,
+            "accuracy": 0.8515901060070671
+          },
+          "hengelo": {
+            "n": 285,
+            "accuracy": 0.8947368421052632
+          },
+          "kampen": {
+            "n": 308,
+            "accuracy": 0.8571428571428571
+          },
+          "rijssen": {
+            "n": 249,
+            "accuracy": 0.8714859437751004
+          },
+          "zutphen": {
+            "n": 286,
+            "accuracy": 0.8916083916083916
+          },
+          "zwolle": {
+            "n": 332,
+            "accuracy": 0.8614457831325302
+          }
+        }
+      },
+      "policy": {
+        "n": 2346,
+        "accepted": 1679,
+        "coverage": 0.7156862745098039,
+        "accepted_accuracy": 0.9529481834425253,
+        "wrong_at_90": 46
+      },
+      "by_truth": [
+        {
+          "n": 765,
+          "accepted": 561,
+          "coverage": 0.7333333333333333,
+          "accepted_accuracy": 0.9786096256684492,
+          "wrong_at_90": 5
+        },
+        {
+          "n": 481,
+          "accepted": 392,
+          "coverage": 0.814968814968815,
+          "accepted_accuracy": 0.9795918367346939,
+          "wrong_at_90": 6
+        },
+        {
+          "n": 740,
+          "accepted": 498,
+          "coverage": 0.672972972972973,
+          "accepted_accuracy": 0.9357429718875502,
+          "wrong_at_90": 21
+        },
+        {
+          "n": 360,
+          "accepted": 228,
+          "coverage": 0.6333333333333333,
+          "accepted_accuracy": 0.881578947368421,
+          "wrong_at_90": 14
+        }
+      ]
+    },
+    "v3": {
+      "raw": {
+        "n": 2346,
+        "correct": 2182,
+        "accuracy": 0.9300937766410913,
+        "balanced_accuracy": 0.9200164247958367,
+        "macro_f1": 0.92447842602468,
+        "weighted_f1": 0.9296914327028754,
+        "confusion": [
+          [
+            723,
+            8,
+            27,
+            7
+          ],
+          [
+            9,
+            459,
+            8,
+            5
+          ],
+          [
+            25,
+            6,
+            699,
+            10
+          ],
+          [
+            7,
+            20,
+            32,
+            301
+          ]
+        ],
+        "top2": 0.9829497016197783,
+        "per_class": [
+          {
+            "support": 765,
+            "predicted": 764,
+            "precision": 0.9463350785340314,
+            "recall": 0.9450980392156862,
+            "f1": 0.9457161543492478
+          },
+          {
+            "support": 481,
+            "predicted": 493,
+            "precision": 0.9310344827586207,
+            "recall": 0.9542619542619543,
+            "f1": 0.9425051334702259
+          },
+          {
+            "support": 740,
+            "predicted": 766,
+            "precision": 0.912532637075718,
+            "recall": 0.9445945945945946,
+            "f1": 0.9282868525896414
+          },
+          {
+            "support": 360,
+            "predicted": 323,
+            "precision": 0.9318885448916409,
+            "recall": 0.8361111111111111,
+            "f1": 0.8814055636896047
+          }
+        ],
+        "log_loss": 0.2324430549145568,
+        "brier": 0.10851715609641077,
+        "ece": 0.033526611579950696,
+        "mean_confidence": 0.9630143674182436,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "confidence": 0.28913759831746033
+          },
+          {
+            "lower": 0.3,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.4,
+            "count": 6,
+            "correct": 2,
+            "accuracy": 0.3333333333333333,
+            "confidence": 0.45286498519645496
+          },
+          {
+            "lower": 0.5,
+            "count": 53,
+            "correct": 28,
+            "accuracy": 0.5283018867924528,
+            "confidence": 0.5496330239941425
+          },
+          {
+            "lower": 0.6,
+            "count": 46,
+            "correct": 22,
+            "accuracy": 0.4782608695652174,
+            "confidence": 0.6494558935772876
+          },
+          {
+            "lower": 0.7,
+            "count": 59,
+            "correct": 35,
+            "accuracy": 0.5932203389830508,
+            "confidence": 0.7520252866745258
+          },
+          {
+            "lower": 0.8,
+            "count": 98,
+            "correct": 64,
+            "accuracy": 0.6530612244897959,
+            "confidence": 0.8529858649632889
+          },
+          {
+            "lower": 0.9,
+            "count": 2083,
+            "correct": 2030,
+            "accuracy": 0.9745559289486317,
+            "confidence": 0.993402664617023
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2346,
+            "accuracy": 0.9300937766410913
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9970161977834612,
+            "count": 2339,
+            "accuracy": 0.9315946985891407
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.9744245524296675,
+            "count": 2286,
+            "accuracy": 0.9409448818897638
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9548167092924126,
+            "count": 2240,
+            "accuracy": 0.9504464285714286
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.9296675191815856,
+            "count": 2181,
+            "accuracy": 0.9601100412654745
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.8878942881500427,
+            "count": 2083,
+            "accuracy": 0.9745559289486317
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.8473998294970162,
+            "count": 1988,
+            "accuracy": 0.9808853118712274
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.7506393861892583,
+            "count": 1761,
+            "accuracy": 0.9903463940942646
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.9123086895170452,
+            0.9476903397315877
+          ]
+        },
+        "regions": {
+          "almelo": {
+            "n": 311,
+            "accuracy": 0.8938906752411575
+          },
+          "deventer": {
+            "n": 292,
+            "accuracy": 0.9657534246575342
+          },
+          "enschede": {
+            "n": 283,
+            "accuracy": 0.9081272084805654
+          },
+          "hengelo": {
+            "n": 285,
+            "accuracy": 0.9192982456140351
+          },
+          "kampen": {
+            "n": 308,
+            "accuracy": 0.9545454545454546
+          },
+          "rijssen": {
+            "n": 249,
+            "accuracy": 0.9477911646586346
+          },
+          "zutphen": {
+            "n": 286,
+            "accuracy": 0.951048951048951
+          },
+          "zwolle": {
+            "n": 332,
+            "accuracy": 0.9066265060240963
+          }
+        }
+      },
+      "scaled": {
+        "n": 2346,
+        "correct": 2182,
+        "accuracy": 0.9300937766410913,
+        "balanced_accuracy": 0.9200164247958367,
+        "macro_f1": 0.92447842602468,
+        "weighted_f1": 0.9296914327028754,
+        "confusion": [
+          [
+            723,
+            8,
+            27,
+            7
+          ],
+          [
+            9,
+            459,
+            8,
+            5
+          ],
+          [
+            25,
+            6,
+            699,
+            10
+          ],
+          [
+            7,
+            20,
+            32,
+            301
+          ]
+        ],
+        "top2": 0.9829497016197783,
+        "per_class": [
+          {
+            "support": 765,
+            "predicted": 764,
+            "precision": 0.9463350785340314,
+            "recall": 0.9450980392156862,
+            "f1": 0.9457161543492478
+          },
+          {
+            "support": 481,
+            "predicted": 493,
+            "precision": 0.9310344827586207,
+            "recall": 0.9542619542619543,
+            "f1": 0.9425051334702259
+          },
+          {
+            "support": 740,
+            "predicted": 766,
+            "precision": 0.912532637075718,
+            "recall": 0.9445945945945946,
+            "f1": 0.9282868525896414
+          },
+          {
+            "support": 360,
+            "predicted": 323,
+            "precision": 0.9318885448916409,
+            "recall": 0.8361111111111111,
+            "f1": 0.8814055636896047
+          }
+        ],
+        "log_loss": 0.19857715321608255,
+        "brier": 0.10319659555048259,
+        "ece": 0.007265884551237145,
+        "mean_confidence": 0.9324888945482925,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "confidence": 0.27534995785702604
+          },
+          {
+            "lower": 0.3,
+            "count": 2,
+            "correct": 0,
+            "accuracy": 0.0,
+            "confidence": 0.3717326318740463
+          },
+          {
+            "lower": 0.4,
+            "count": 31,
+            "correct": 13,
+            "accuracy": 0.41935483870967744,
+            "confidence": 0.45952466891471033
+          },
+          {
+            "lower": 0.5,
+            "count": 80,
+            "correct": 47,
+            "accuracy": 0.5875,
+            "confidence": 0.5504654576918115
+          },
+          {
+            "lower": 0.6,
+            "count": 80,
+            "correct": 47,
+            "accuracy": 0.5875,
+            "confidence": 0.6543583986086208
+          },
+          {
+            "lower": 0.7,
+            "count": 103,
+            "correct": 76,
+            "accuracy": 0.7378640776699029,
+            "confidence": 0.7555789919287424
+          },
+          {
+            "lower": 0.8,
+            "count": 170,
+            "correct": 147,
+            "accuracy": 0.8647058823529412,
+            "confidence": 0.8527882597255526
+          },
+          {
+            "lower": 0.9,
+            "count": 1879,
+            "correct": 1851,
+            "accuracy": 0.9850984566258648,
+            "confidence": 0.9862534953838712
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2346,
+            "accuracy": 0.9300937766410913
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9855072463768116,
+            "count": 2312,
+            "accuracy": 0.9377162629757786
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.9514066496163683,
+            "count": 2232,
+            "accuracy": 0.9502688172043011
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9173060528559249,
+            "count": 2152,
+            "accuracy": 0.9637546468401487
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.8734015345268542,
+            "count": 2049,
+            "accuracy": 0.9751098096632503
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.8009377664109122,
+            "count": 1879,
+            "accuracy": 0.9850984566258648
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.731457800511509,
+            "count": 1716,
+            "accuracy": 0.993006993006993
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.5383631713554987,
+            "count": 1263,
+            "accuracy": 0.9984164687252574
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.9123086895170452,
+            0.9476903397315877
+          ]
+        },
+        "regions": {
+          "almelo": {
+            "n": 311,
+            "accuracy": 0.8938906752411575
+          },
+          "deventer": {
+            "n": 292,
+            "accuracy": 0.9657534246575342
+          },
+          "enschede": {
+            "n": 283,
+            "accuracy": 0.9081272084805654
+          },
+          "hengelo": {
+            "n": 285,
+            "accuracy": 0.9192982456140351
+          },
+          "kampen": {
+            "n": 308,
+            "accuracy": 0.9545454545454546
+          },
+          "rijssen": {
+            "n": 249,
+            "accuracy": 0.9477911646586346
+          },
+          "zutphen": {
+            "n": 286,
+            "accuracy": 0.951048951048951
+          },
+          "zwolle": {
+            "n": 332,
+            "accuracy": 0.9066265060240963
+          }
+        }
+      },
+      "policy": {
+        "n": 2346,
+        "accepted": 2232,
+        "coverage": 0.9514066496163683,
+        "accepted_accuracy": 0.9502688172043011,
+        "wrong_at_90": 28
+      },
+      "by_truth": [
+        {
+          "n": 765,
+          "accepted": 737,
+          "coverage": 0.9633986928104575,
+          "accepted_accuracy": 0.9633649932157394,
+          "wrong_at_90": 5
+        },
+        {
+          "n": 481,
+          "accepted": 454,
+          "coverage": 0.9438669438669439,
+          "accepted_accuracy": 0.973568281938326,
+          "wrong_at_90": 3
+        },
+        {
+          "n": 740,
+          "accepted": 704,
+          "coverage": 0.9513513513513514,
+          "accepted_accuracy": 0.9588068181818182,
+          "wrong_at_90": 6
+        },
+        {
+          "n": 360,
+          "accepted": 337,
+          "coverage": 0.9361111111111111,
+          "accepted_accuracy": 0.8724035608308606,
+          "wrong_at_90": 14
+        }
+      ],
+      "application_delta": 5.7220458984375e-05,
+      "application_disagreements": 0
+    }
+  },
+  "calibration": {
+    "v2": {
+      "raw": {
+        "n": 2223,
+        "correct": 1853,
+        "accuracy": 0.8335582546108862,
+        "balanced_accuracy": 0.8366533910965714,
+        "macro_f1": 0.8286756736290586,
+        "weighted_f1": 0.831397312705564,
+        "confusion": [
+          [
+            583,
+            30,
+            47,
+            20
+          ],
+          [
+            2,
+            429,
+            1,
+            1
+          ],
+          [
+            46,
+            34,
+            527,
+            59
+          ],
+          [
+            48,
+            49,
+            33,
+            314
+          ]
+        ],
+        "top2": 0.9469185784975259,
+        "per_class": [
+          {
+            "support": 680,
+            "predicted": 679,
+            "precision": 0.8586156111929307,
+            "recall": 0.8573529411764705,
+            "f1": 0.8579838116261957
+          },
+          {
+            "support": 433,
+            "predicted": 542,
+            "precision": 0.7915129151291513,
+            "recall": 0.9907621247113164,
+            "f1": 0.88
+          },
+          {
+            "support": 666,
+            "predicted": 608,
+            "precision": 0.8667763157894737,
+            "recall": 0.7912912912912913,
+            "f1": 0.8273155416012559
+          },
+          {
+            "support": 444,
+            "predicted": 394,
+            "precision": 0.7969543147208121,
+            "recall": 0.7072072072072072,
+            "f1": 0.7494033412887828
+          }
+        ],
+        "log_loss": 0.5828192862191678,
+        "brier": 0.25604333333792556,
+        "ece": 0.09265288735156196,
+        "mean_confidence": 0.9253211520229967,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 8,
+            "correct": 4,
+            "accuracy": 0.5,
+            "confidence": 0.37634702278746884
+          },
+          {
+            "lower": 0.4,
+            "count": 37,
+            "correct": 12,
+            "accuracy": 0.32432432432432434,
+            "confidence": 0.4693635534997035
+          },
+          {
+            "lower": 0.5,
+            "count": 75,
+            "correct": 34,
+            "accuracy": 0.4533333333333333,
+            "confidence": 0.5481882380378912
+          },
+          {
+            "lower": 0.6,
+            "count": 99,
+            "correct": 50,
+            "accuracy": 0.5050505050505051,
+            "confidence": 0.6484433226844604
+          },
+          {
+            "lower": 0.7,
+            "count": 114,
+            "correct": 62,
+            "accuracy": 0.543859649122807,
+            "confidence": 0.7550973401230284
+          },
+          {
+            "lower": 0.8,
+            "count": 157,
+            "correct": 91,
+            "accuracy": 0.5796178343949044,
+            "confidence": 0.8537602608062239
+          },
+          {
+            "lower": 0.9,
+            "count": 1733,
+            "correct": 1600,
+            "accuracy": 0.9232544720138488,
+            "confidence": 0.9874092491437548
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2223,
+            "accuracy": 0.8335582546108862
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.979757085020243,
+            "count": 2178,
+            "accuracy": 0.8434343434343434
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.9460188933873145,
+            "count": 2103,
+            "accuracy": 0.8573466476462197
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9014844804318488,
+            "count": 2004,
+            "accuracy": 0.874750499001996
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.8502024291497976,
+            "count": 1890,
+            "accuracy": 0.8947089947089947
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.7795771479982007,
+            "count": 1733,
+            "accuracy": 0.9232544720138488
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.7067026540710751,
+            "count": 1571,
+            "accuracy": 0.9478039465308721
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.5560053981106613,
+            "count": 1236,
+            "accuracy": 0.9749190938511327
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.7726389761231433,
+            0.8823820918143191
+          ]
+        },
+        "regions": {
+          "assen": {
+            "n": 295,
+            "accuracy": 0.8847457627118644
+          },
+          "drachten": {
+            "n": 287,
+            "accuracy": 0.8885017421602788
+          },
+          "groningen": {
+            "n": 316,
+            "accuracy": 0.8037974683544303
+          },
+          "haren": {
+            "n": 183,
+            "accuracy": 0.7759562841530054
+          },
+          "harlingen": {
+            "n": 206,
+            "accuracy": 0.8543689320388349
+          },
+          "heerenveen": {
+            "n": 290,
+            "accuracy": 0.6620689655172414
+          },
+          "leeuwarden": {
+            "n": 346,
+            "accuracy": 0.8554913294797688
+          },
+          "sneek": {
+            "n": 300,
+            "accuracy": 0.9233333333333333
+          }
+        }
+      },
+      "scaled": {
+        "n": 2223,
+        "correct": 1853,
+        "accuracy": 0.8335582546108862,
+        "balanced_accuracy": 0.8366533910965714,
+        "macro_f1": 0.8286756736290586,
+        "weighted_f1": 0.831397312705564,
+        "confusion": [
+          [
+            583,
+            30,
+            47,
+            20
+          ],
+          [
+            2,
+            429,
+            1,
+            1
+          ],
+          [
+            46,
+            34,
+            527,
+            59
+          ],
+          [
+            48,
+            49,
+            33,
+            314
+          ]
+        ],
+        "top2": 0.9469185784975259,
+        "per_class": [
+          {
+            "support": 680,
+            "predicted": 679,
+            "precision": 0.8586156111929307,
+            "recall": 0.8573529411764705,
+            "f1": 0.8579838116261957
+          },
+          {
+            "support": 433,
+            "predicted": 542,
+            "precision": 0.7915129151291513,
+            "recall": 0.9907621247113164,
+            "f1": 0.88
+          },
+          {
+            "support": 666,
+            "predicted": 608,
+            "precision": 0.8667763157894737,
+            "recall": 0.7912912912912913,
+            "f1": 0.8273155416012559
+          },
+          {
+            "support": 444,
+            "predicted": 394,
+            "precision": 0.7969543147208121,
+            "recall": 0.7072072072072072,
+            "f1": 0.7494033412887828
+          }
+        ],
+        "log_loss": 0.45443920988310255,
+        "brier": 0.23300737487355672,
+        "ece": 0.02063315551722415,
+        "mean_confidence": 0.8541914101281103,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 27,
+            "correct": 9,
+            "accuracy": 0.3333333333333333,
+            "confidence": 0.3666819854199235
+          },
+          {
+            "lower": 0.4,
+            "count": 97,
+            "correct": 44,
+            "accuracy": 0.4536082474226804,
+            "confidence": 0.45715560881234923
+          },
+          {
+            "lower": 0.5,
+            "count": 149,
+            "correct": 76,
+            "accuracy": 0.5100671140939598,
+            "confidence": 0.5491637859207505
+          },
+          {
+            "lower": 0.6,
+            "count": 173,
+            "correct": 100,
+            "accuracy": 0.5780346820809249,
+            "confidence": 0.651682620558168
+          },
+          {
+            "lower": 0.7,
+            "count": 210,
+            "correct": 136,
+            "accuracy": 0.6476190476190476,
+            "confidence": 0.7533967947486745
+          },
+          {
+            "lower": 0.8,
+            "count": 282,
+            "correct": 239,
+            "accuracy": 0.8475177304964538,
+            "confidence": 0.8562210932931386
+          },
+          {
+            "lower": 0.9,
+            "count": 1285,
+            "correct": 1249,
+            "accuracy": 0.9719844357976654,
+            "confidence": 0.9730652329875579
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2223,
+            "accuracy": 0.8335582546108862
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9442195231668916,
+            "count": 2099,
+            "accuracy": 0.857551214864221
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.8771929824561403,
+            "count": 1950,
+            "accuracy": 0.884102564102564
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.799370220422852,
+            "count": 1777,
+            "accuracy": 0.9138998311761396
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.7049032838506523,
+            "count": 1567,
+            "accuracy": 0.9495851946394385
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.5780476833108412,
+            "count": 1285,
+            "accuracy": 0.9719844357976654
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.4534412955465587,
+            "count": 1008,
+            "accuracy": 0.9861111111111112
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.23076923076923078,
+            "count": 513,
+            "accuracy": 0.9941520467836257
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.7726389761231433,
+            0.8823820918143191
+          ]
+        },
+        "regions": {
+          "assen": {
+            "n": 295,
+            "accuracy": 0.8847457627118644
+          },
+          "drachten": {
+            "n": 287,
+            "accuracy": 0.8885017421602788
+          },
+          "groningen": {
+            "n": 316,
+            "accuracy": 0.8037974683544303
+          },
+          "haren": {
+            "n": 183,
+            "accuracy": 0.7759562841530054
+          },
+          "harlingen": {
+            "n": 206,
+            "accuracy": 0.8543689320388349
+          },
+          "heerenveen": {
+            "n": 290,
+            "accuracy": 0.6620689655172414
+          },
+          "leeuwarden": {
+            "n": 346,
+            "accuracy": 0.8554913294797688
+          },
+          "sneek": {
+            "n": 300,
+            "accuracy": 0.9233333333333333
+          }
+        }
+      },
+      "policy": {
+        "n": 2223,
+        "accepted": 1567,
+        "coverage": 0.7049032838506523,
+        "accepted_accuracy": 0.9495851946394385,
+        "wrong_at_90": 36
+      },
+      "by_truth": [
+        {
+          "n": 680,
+          "accepted": 478,
+          "coverage": 0.7029411764705882,
+          "accepted_accuracy": 0.9644351464435147,
+          "wrong_at_90": 5
+        },
+        {
+          "n": 433,
+          "accepted": 399,
+          "coverage": 0.9214780600461894,
+          "accepted_accuracy": 1.0,
+          "wrong_at_90": 0
+        },
+        {
+          "n": 666,
+          "accepted": 460,
+          "coverage": 0.6906906906906907,
+          "accepted_accuracy": 0.9326086956521739,
+          "wrong_at_90": 16
+        },
+        {
+          "n": 444,
+          "accepted": 230,
+          "coverage": 0.5180180180180181,
+          "accepted_accuracy": 0.8652173913043478,
+          "wrong_at_90": 15
+        }
+      ],
+      "alternative": {
+        "by_prediction": [
+          0.8,
+          0.8,
+          0.8,
+          0.99
+        ],
+        "calibration": [
+          {
+            "n": 680,
+            "accepted": 473,
+            "coverage": 0.6955882352941176,
+            "accepted_accuracy": 0.9746300211416491,
+            "wrong_at_90": 5
+          },
+          {
+            "n": 433,
+            "accepted": 399,
+            "coverage": 0.9214780600461894,
+            "accepted_accuracy": 1.0,
+            "wrong_at_90": 0
+          },
+          {
+            "n": 666,
+            "accepted": 447,
+            "coverage": 0.6711711711711712,
+            "accepted_accuracy": 0.959731543624161,
+            "wrong_at_90": 16
+          },
+          {
+            "n": 444,
+            "accepted": 79,
+            "coverage": 0.17792792792792791,
+            "accepted_accuracy": 0.6075949367088608,
+            "wrong_at_90": 15
+          }
+        ]
+      }
+    },
+    "v3": {
+      "raw": {
+        "n": 2223,
+        "correct": 2073,
+        "accuracy": 0.9325236167341431,
+        "balanced_accuracy": 0.9318475306919473,
+        "macro_f1": 0.9315854600160085,
+        "weighted_f1": 0.9321502741184791,
+        "confusion": [
+          [
+            625,
+            10,
+            35,
+            10
+          ],
+          [
+            3,
+            428,
+            1,
+            1
+          ],
+          [
+            19,
+            5,
+            636,
+            6
+          ],
+          [
+            12,
+            27,
+            21,
+            384
+          ]
+        ],
+        "top2": 0.9847053531264057,
+        "per_class": [
+          {
+            "support": 680,
+            "predicted": 659,
+            "precision": 0.9484066767830045,
+            "recall": 0.9191176470588235,
+            "f1": 0.9335324869305451
+          },
+          {
+            "support": 433,
+            "predicted": 470,
+            "precision": 0.9106382978723404,
+            "recall": 0.9884526558891455,
+            "f1": 0.9479512735326688
+          },
+          {
+            "support": 666,
+            "predicted": 693,
+            "precision": 0.9177489177489178,
+            "recall": 0.954954954954955,
+            "f1": 0.9359823399558499
+          },
+          {
+            "support": 444,
+            "predicted": 401,
+            "precision": 0.9576059850374065,
+            "recall": 0.8648648648648649,
+            "f1": 0.9088757396449704
+          }
+        ],
+        "log_loss": 0.21952175669091495,
+        "brier": 0.10579535252194769,
+        "ece": 0.031708296731859764,
+        "mean_confidence": 0.9631372079581,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 2,
+            "correct": 0,
+            "accuracy": 0.0,
+            "confidence": 0.36021727591721886
+          },
+          {
+            "lower": 0.4,
+            "count": 8,
+            "correct": 5,
+            "accuracy": 0.625,
+            "confidence": 0.47290435349579213
+          },
+          {
+            "lower": 0.5,
+            "count": 44,
+            "correct": 23,
+            "accuracy": 0.5227272727272727,
+            "confidence": 0.5489474935263658
+          },
+          {
+            "lower": 0.6,
+            "count": 46,
+            "correct": 26,
+            "accuracy": 0.5652173913043478,
+            "confidence": 0.6524916939004555
+          },
+          {
+            "lower": 0.7,
+            "count": 63,
+            "correct": 36,
+            "accuracy": 0.5714285714285714,
+            "confidence": 0.7499362235826591
+          },
+          {
+            "lower": 0.8,
+            "count": 78,
+            "correct": 59,
+            "accuracy": 0.7564102564102564,
+            "confidence": 0.8527023080854559
+          },
+          {
+            "lower": 0.9,
+            "count": 1982,
+            "correct": 1924,
+            "accuracy": 0.970736629667003,
+            "confidence": 0.9932519042180131
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2223,
+            "accuracy": 0.9325236167341431
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9955015744489428,
+            "count": 2213,
+            "accuracy": 0.9344780840488025
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.9757085020242915,
+            "count": 2169,
+            "accuracy": 0.9428307976025818
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9550157444894287,
+            "count": 2123,
+            "accuracy": 0.9510127178520961
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.9266756635177688,
+            "count": 2060,
+            "accuracy": 0.9626213592233009
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.8915879442195231,
+            "count": 1982,
+            "accuracy": 0.970736629667003
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.8524516419253262,
+            "count": 1895,
+            "accuracy": 0.9794195250659631
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.7566351776878093,
+            "count": 1682,
+            "accuracy": 0.990487514863258
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.9091712793993646,
+            0.9536307961504812
+          ]
+        },
+        "regions": {
+          "assen": {
+            "n": 295,
+            "accuracy": 0.9084745762711864
+          },
+          "drachten": {
+            "n": 287,
+            "accuracy": 0.9616724738675958
+          },
+          "groningen": {
+            "n": 316,
+            "accuracy": 0.9177215189873418
+          },
+          "haren": {
+            "n": 183,
+            "accuracy": 0.9180327868852459
+          },
+          "harlingen": {
+            "n": 206,
+            "accuracy": 0.970873786407767
+          },
+          "heerenveen": {
+            "n": 290,
+            "accuracy": 0.8724137931034482
+          },
+          "leeuwarden": {
+            "n": 346,
+            "accuracy": 0.9566473988439307
+          },
+          "sneek": {
+            "n": 300,
+            "accuracy": 0.9566666666666667
+          }
+        }
+      },
+      "scaled": {
+        "n": 2223,
+        "correct": 2073,
+        "accuracy": 0.9325236167341431,
+        "balanced_accuracy": 0.9318475306919473,
+        "macro_f1": 0.9315854600160085,
+        "weighted_f1": 0.9321502741184791,
+        "confusion": [
+          [
+            625,
+            10,
+            35,
+            10
+          ],
+          [
+            3,
+            428,
+            1,
+            1
+          ],
+          [
+            19,
+            5,
+            636,
+            6
+          ],
+          [
+            12,
+            27,
+            21,
+            384
+          ]
+        ],
+        "top2": 0.9847053531264057,
+        "per_class": [
+          {
+            "support": 680,
+            "predicted": 659,
+            "precision": 0.9484066767830045,
+            "recall": 0.9191176470588235,
+            "f1": 0.9335324869305451
+          },
+          {
+            "support": 433,
+            "predicted": 470,
+            "precision": 0.9106382978723404,
+            "recall": 0.9884526558891455,
+            "f1": 0.9479512735326688
+          },
+          {
+            "support": 666,
+            "predicted": 693,
+            "precision": 0.9177489177489178,
+            "recall": 0.954954954954955,
+            "f1": 0.9359823399558499
+          },
+          {
+            "support": 444,
+            "predicted": 401,
+            "precision": 0.9576059850374065,
+            "recall": 0.8648648648648649,
+            "f1": 0.9088757396449704
+          }
+        ],
+        "log_loss": 0.1900195416324056,
+        "brier": 0.10119715659474791,
+        "ece": 0.007927928201832612,
+        "mean_confidence": 0.9329304737679541,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.1,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.2,
+            "count": 0,
+            "correct": 0,
+            "accuracy": null,
+            "confidence": null
+          },
+          {
+            "lower": 0.3,
+            "count": 5,
+            "correct": 1,
+            "accuracy": 0.2,
+            "confidence": 0.36283003970657224
+          },
+          {
+            "lower": 0.4,
+            "count": 25,
+            "correct": 16,
+            "accuracy": 0.64,
+            "confidence": 0.46662176099264596
+          },
+          {
+            "lower": 0.5,
+            "count": 71,
+            "correct": 38,
+            "accuracy": 0.5352112676056338,
+            "confidence": 0.5474923648997292
+          },
+          {
+            "lower": 0.6,
+            "count": 83,
+            "correct": 47,
+            "accuracy": 0.5662650602409639,
+            "confidence": 0.6466894114763326
+          },
+          {
+            "lower": 0.7,
+            "count": 88,
+            "correct": 69,
+            "accuracy": 0.7840909090909091,
+            "confidence": 0.749433928175122
+          },
+          {
+            "lower": 0.8,
+            "count": 168,
+            "correct": 145,
+            "accuracy": 0.8630952380952381,
+            "confidence": 0.8572892838840321
+          },
+          {
+            "lower": 0.9,
+            "count": 1783,
+            "correct": 1757,
+            "accuracy": 0.9854178351093662,
+            "confidence": 0.9859241640664436
+          }
+        ],
+        "thresholds": [
+          {
+            "threshold": 0,
+            "coverage": 1.0,
+            "count": 2223,
+            "accuracy": 0.9325236167341431
+          },
+          {
+            "threshold": 0.5,
+            "coverage": 0.9865047233468286,
+            "count": 2193,
+            "accuracy": 0.9375284997720018
+          },
+          {
+            "threshold": 0.6,
+            "coverage": 0.954565901934323,
+            "count": 2122,
+            "accuracy": 0.9509896324222432
+          },
+          {
+            "threshold": 0.7,
+            "coverage": 0.9172289698605488,
+            "count": 2039,
+            "accuracy": 0.9666503187837175
+          },
+          {
+            "threshold": 0.8,
+            "coverage": 0.877642825011246,
+            "count": 1951,
+            "accuracy": 0.9748846745258841
+          },
+          {
+            "threshold": 0.9,
+            "coverage": 0.8020692757534863,
+            "count": 1783,
+            "accuracy": 0.9854178351093662
+          },
+          {
+            "threshold": 0.95,
+            "coverage": 0.7296446243814665,
+            "count": 1622,
+            "accuracy": 0.9926017262638718
+          },
+          {
+            "threshold": 0.99,
+            "coverage": 0.5348627980206928,
+            "count": 1189,
+            "accuracy": 0.9974768713204374
+          }
+        ],
+        "interval": {
+          "groups": 8,
+          "seed": 20261214,
+          "replicates": 5000,
+          "accuracy_95": [
+            0.9091712793993646,
+            0.9536307961504812
+          ]
+        },
+        "regions": {
+          "assen": {
+            "n": 295,
+            "accuracy": 0.9084745762711864
+          },
+          "drachten": {
+            "n": 287,
+            "accuracy": 0.9616724738675958
+          },
+          "groningen": {
+            "n": 316,
+            "accuracy": 0.9177215189873418
+          },
+          "haren": {
+            "n": 183,
+            "accuracy": 0.9180327868852459
+          },
+          "harlingen": {
+            "n": 206,
+            "accuracy": 0.970873786407767
+          },
+          "heerenveen": {
+            "n": 290,
+            "accuracy": 0.8724137931034482
+          },
+          "leeuwarden": {
+            "n": 346,
+            "accuracy": 0.9566473988439307
+          },
+          "sneek": {
+            "n": 300,
+            "accuracy": 0.9566666666666667
+          }
+        }
+      },
+      "policy": {
+        "n": 2223,
+        "accepted": 2122,
+        "coverage": 0.954565901934323,
+        "accepted_accuracy": 0.9509896324222432,
+        "wrong_at_90": 26
+      },
+      "by_truth": [
+        {
+          "n": 680,
+          "accepted": 647,
+          "coverage": 0.9514705882352941,
+          "accepted_accuracy": 0.9412673879443586,
+          "wrong_at_90": 7
+        },
+        {
+          "n": 433,
+          "accepted": 428,
+          "coverage": 0.9884526558891455,
+          "accepted_accuracy": 0.9929906542056075,
+          "wrong_at_90": 1
+        },
+        {
+          "n": 666,
+          "accepted": 649,
+          "coverage": 0.9744744744744744,
+          "accepted_accuracy": 0.9676425269645609,
+          "wrong_at_90": 7
+        },
+        {
+          "n": 444,
+          "accepted": 398,
+          "coverage": 0.8963963963963963,
+          "accepted_accuracy": 0.8944723618090452,
+          "wrong_at_90": 11
+        }
+      ],
+      "application_delta": 2.956390380859375e-05,
+      "application_disagreements": 0,
+      "alternative": {
+        "by_prediction": [
+          0.6,
+          0.8,
+          0.7,
+          0.5
+        ],
+        "calibration": [
+          {
+            "n": 680,
+            "accepted": 637,
+            "coverage": 0.9367647058823529,
+            "accepted_accuracy": 0.9560439560439561,
+            "wrong_at_90": 7
+          },
+          {
+            "n": 433,
+            "accepted": 419,
+            "coverage": 0.9676674364896074,
+            "accepted_accuracy": 0.9904534606205251,
+            "wrong_at_90": 1
+          },
+          {
+            "n": 666,
+            "accepted": 640,
+            "coverage": 0.960960960960961,
+            "accepted_accuracy": 0.965625,
+            "wrong_at_90": 7
+          },
+          {
+            "n": 444,
+            "accepted": 403,
+            "coverage": 0.9076576576576577,
+            "accepted_accuracy": 0.9280397022332506,
+            "wrong_at_90": 11
+          }
+        ]
+      }
+    }
+  }
+}

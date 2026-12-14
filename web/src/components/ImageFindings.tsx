@@ -35,9 +35,17 @@ export function ImageFindings({
 
   return (
     <aside aria-label="Image findings" className="min-w-0 space-y-4 rounded-lg border border-white/10 bg-[#0B1016] p-4 text-sm [overflow-wrap:anywhere]">
+      <div className="assessment"><strong>{failedCredential||findings.length?'Review recommended':'Origin undetermined'}</strong>
+        {failedCredential||findings.length?'Check the findings against the source file and its history.':'Available checks cannot establish how this image was created.'}</div>
+      <details className="credential">
+        <summary>Content credentials · {credential?.status==='validated'?'Trusted':credential?.status==='invalid'?'Check failed':credential?.status==='present_unvalidated'?'Indicator found':credential?'None detected':'Unavailable'}</summary>
+        <p>Scope · {credential?.detail??'JPEG credential checks require the Python engine. Other formats are outside this check.'}</p>
+        <p>{credential?.status==='validated'?'The embedded active manifest passed the configured signer trust policy.':'Signer trust has not been established. A JPEG APP11 marker alone cannot verify a signature.'}</p>
+        <p>Missing credentials do not imply editing. A verified record cannot confirm that a depicted event occurred.</p>
+      </details>
       <div>
         {!reviewFirst && <h2 className="font-display text-lg font-semibold">Findings</h2>}
-        <ReviewHeading className={`mb-2 font-semibold ${reviewFirst ? 'font-display text-base' : 'mt-3 text-sm'} ${failedCredential || findings.length ? 'text-[#E6A74B]' : 'text-[#DCEAF2]'}`}>Needs review</ReviewHeading>
+        <ReviewHeading className={`mb-2 font-semibold ${reviewFirst ? 'font-display text-base' : 'mt-3 text-sm'} ${failedCredential || findings.length ? 'text-[#E6A74B]' : 'text-[#DCEAF2]'}`}>{failedCredential||findings.length?'Needs review':'Review flags'}</ReviewHeading>
         {failedCredential && (
           <div className="mb-2 rounded border border-[#E35D5B]/40 p-2">
             <p className="font-semibold text-[#E35D5B]">C2PA · Credential check failed</p>

@@ -1,0 +1,35 @@
+{
+  "seed": 20261214,
+  "batch": 16,
+  "workers": 2,
+  "size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "frozen_epochs": 3,
+  "epochs": 13,
+  "patience": 3,
+  "weight_decay": 0.01,
+  "head_lr": 0.001,
+  "tune_lr": 0.0002,
+  "backbone_lr": 4e-05,
+  "classes": [
+    "Building",
+    "Grass",
+    "Road",
+    "Water"
+  ],
+  "weights": "IMAGENET1K_V1",
+  "weight_sha": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "manifest": "6a558d011aac26eed82c92e33c0634288fb323b2b50927afe84014d56c102631",
+  "device": "mps",
+  "torch": "2.15.0",
+  "pilot": false
+}

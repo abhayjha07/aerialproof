@@ -1,0 +1,1939 @@
+[
+  {
+    "epoch": 1,
+    "depth": 0,
+    "lr": [
+      0.001,
+      0
+    ],
+    "batch": 16,
+    "seconds": 15.311935375008034,
+    "train": {
+      "accuracy": 0.8482614965550392,
+      "macro_f1": 0.8520124592650467,
+      "balanced_accuracy": 0.8572651723466427,
+      "log_loss": 0.4347955604679922,
+      "ece": 0.0152783037042411,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1891,
+          "precision": 0.8577472236911687,
+          "recall": 0.8258655804480651,
+          "f1": 0.8415045395590143
+        },
+        {
+          "support": 940,
+          "predicted": 1011,
+          "precision": 0.8407517309594461,
+          "recall": 0.9042553191489362,
+          "f1": 0.8713480266529985
+        },
+        {
+          "support": 1901,
+          "predicted": 1863,
+          "precision": 0.8389694041867954,
+          "recall": 0.8221988427143608,
+          "f1": 0.8304994686503719
+        },
+        {
+          "support": 1436,
+          "predicted": 1476,
+          "precision": 0.8529810298102981,
+          "recall": 0.8767409470752089,
+          "f1": 0.8646978021978022
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8082010582010583,
+      "macro_f1": 0.7947273933343811,
+      "balanced_accuracy": 0.7921998951612816,
+      "log_loss": 0.5123081669696142,
+      "ece": 0.05895058278349022,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 436,
+          "precision": 0.8715596330275229,
+          "recall": 0.8085106382978723,
+          "f1": 0.8388520971302428
+        },
+        {
+          "support": 344,
+          "predicted": 411,
+          "precision": 0.8223844282238443,
+          "recall": 0.9825581395348837,
+          "f1": 0.895364238410596
+        },
+        {
+          "support": 463,
+          "predicted": 494,
+          "precision": 0.7408906882591093,
+          "recall": 0.7904967602591793,
+          "f1": 0.7648902821316614
+        },
+        {
+          "support": 235,
+          "predicted": 171,
+          "precision": 0.8070175438596491,
+          "recall": 0.5872340425531914,
+          "f1": 0.6798029556650246
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 450592768,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 40,
+        "tensor_mb": 6
+      },
+      {
+        "peak_rss": 666632192,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 668172288,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 669253632,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 670367744,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 671481856,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 672579584,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 673693696,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1090,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798179328,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      }
+    ]
+  },
+  {
+    "epoch": 2,
+    "depth": 0,
+    "lr": [
+      0.0007750000000000001,
+      0
+    ],
+    "batch": 16,
+    "seconds": 11.663009042007616,
+    "train": {
+      "accuracy": 0.8944079474443198,
+      "macro_f1": 0.8969701052770673,
+      "balanced_accuracy": 0.9004042887100276,
+      "log_loss": 0.30588904326182087,
+      "ece": 0.0070103954789026,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1924,
+          "precision": 0.9007276507276507,
+          "recall": 0.8823828920570265,
+          "f1": 0.8914609053497943
+        },
+        {
+          "support": 940,
+          "predicted": 982,
+          "precision": 0.8890020366598778,
+          "recall": 0.9287234042553192,
+          "f1": 0.9084287200832466
+        },
+        {
+          "support": 1901,
+          "predicted": 1864,
+          "precision": 0.8878755364806867,
+          "recall": 0.8705944239873751,
+          "f1": 0.8791500664010624
+        },
+        {
+          "support": 1436,
+          "predicted": 1471,
+          "precision": 0.8980285520054385,
+          "recall": 0.91991643454039,
+          "f1": 0.9088407292741658
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8088624338624338,
+      "macro_f1": 0.7997704620696366,
+      "balanced_accuracy": 0.8056677964525826,
+      "log_loss": 0.5417728598123709,
+      "ece": 0.05532848118163963,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 477,
+          "precision": 0.8406708595387841,
+          "recall": 0.8531914893617021,
+          "f1": 0.8468848996832101
+        },
+        {
+          "support": 344,
+          "predicted": 432,
+          "precision": 0.7824074074074074,
+          "recall": 0.9825581395348837,
+          "f1": 0.8711340206185567
+        },
+        {
+          "support": 463,
+          "predicted": 391,
+          "precision": 0.8209718670076727,
+          "recall": 0.693304535637149,
+          "f1": 0.7517564402810304
+        },
+        {
+          "support": 235,
+          "predicted": 212,
+          "precision": 0.7688679245283019,
+          "recall": 0.6936170212765957,
+          "f1": 0.7293064876957495
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798326784,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798441472,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      }
+    ]
+  },
+  {
+    "epoch": 3,
+    "depth": 0,
+    "lr": [
+      0.00032500000000000015,
+      0
+    ],
+    "batch": 16,
+    "seconds": 11.635645292000845,
+    "train": {
+      "accuracy": 0.9072264060246755,
+      "macro_f1": 0.909072639297307,
+      "balanced_accuracy": 0.9127618020975414,
+      "log_loss": 0.2565317125982412,
+      "ece": 0.009589297632084444,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1954,
+          "precision": 0.9114636642784033,
+          "recall": 0.9068228105906314,
+          "f1": 0.9091373149566105
+        },
+        {
+          "support": 940,
+          "predicted": 988,
+          "precision": 0.895748987854251,
+          "recall": 0.9414893617021277,
+          "f1": 0.9180497925311203
+        },
+        {
+          "support": 1901,
+          "predicted": 1833,
+          "precision": 0.9083469721767594,
+          "recall": 0.875854813256181,
+          "f1": 0.8918050348152116
+        },
+        {
+          "support": 1436,
+          "predicted": 1466,
+          "precision": 0.907912687585266,
+          "recall": 0.9268802228412256,
+          "f1": 0.9172984148862853
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8465608465608465,
+      "macro_f1": 0.837419181427023,
+      "balanced_accuracy": 0.8354254343967178,
+      "log_loss": 0.43614752896242553,
+      "ece": 0.04372032760456191,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 438,
+          "precision": 0.8972602739726028,
+          "recall": 0.8361702127659575,
+          "f1": 0.8656387665198237
+        },
+        {
+          "support": 344,
+          "predicted": 377,
+          "precision": 0.8885941644562334,
+          "recall": 0.9738372093023255,
+          "f1": 0.9292649098474342
+        },
+        {
+          "support": 463,
+          "predicted": 494,
+          "precision": 0.7894736842105263,
+          "recall": 0.8423326133909287,
+          "f1": 0.8150470219435737
+        },
+        {
+          "support": 235,
+          "predicted": 203,
+          "precision": 0.7980295566502463,
+          "recall": 0.6893617021276596,
+          "f1": 0.7397260273972602
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      }
+    ]
+  },
+  {
+    "epoch": 4,
+    "depth": 3,
+    "lr": [
+      0.0002,
+      4e-05
+    ],
+    "batch": 16,
+    "seconds": 17.956539375009015,
+    "train": {
+      "accuracy": 0.9184425572824868,
+      "macro_f1": 0.9199874379826877,
+      "balanced_accuracy": 0.9230339680097935,
+      "log_loss": 0.2299722197754115,
+      "ece": 0.009831931322277878,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1941,
+          "precision": 0.9258114374034003,
+          "recall": 0.914969450101833,
+          "f1": 0.9203585147247119
+        },
+        {
+          "support": 940,
+          "predicted": 974,
+          "precision": 0.9127310061601642,
+          "recall": 0.9457446808510638,
+          "f1": 0.928944618599791
+        },
+        {
+          "support": 1901,
+          "predicted": 1849,
+          "precision": 0.9199567333693889,
+          "recall": 0.8947922146238821,
+          "f1": 0.9072
+        },
+        {
+          "support": 1436,
+          "predicted": 1477,
+          "precision": 0.9106296547054841,
+          "recall": 0.9366295264623955,
+          "f1": 0.9234466186062479
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8544973544973545,
+      "macro_f1": 0.8455486505156798,
+      "balanced_accuracy": 0.8426303844727553,
+      "log_loss": 0.42124105783335686,
+      "ece": 0.04144156570792722,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 489,
+          "precision": 0.8670756646216768,
+          "recall": 0.902127659574468,
+          "f1": 0.8842544316996872
+        },
+        {
+          "support": 344,
+          "predicted": 371,
+          "precision": 0.8867924528301887,
+          "recall": 0.9563953488372093,
+          "f1": 0.9202797202797203
+        },
+        {
+          "support": 463,
+          "predicted": 451,
+          "precision": 0.8270509977827051,
+          "recall": 0.8056155507559395,
+          "f1": 0.8161925601750547
+        },
+        {
+          "support": 235,
+          "predicted": 201,
+          "precision": 0.8258706467661692,
+          "recall": 0.7063829787234043,
+          "f1": 0.7614678899082569
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1099,
+        "tensor_mb": 15
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 23
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1101,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      }
+    ]
+  },
+  {
+    "epoch": 5,
+    "depth": 3,
+    "lr": [
+      0.00019559508646656385,
+      3.911901729331277e-05
+    ],
+    "batch": 16,
+    "seconds": 16.402722625003662,
+    "train": {
+      "accuracy": 0.9288575548790258,
+      "macro_f1": 0.9302266987992389,
+      "balanced_accuracy": 0.9324086052572667,
+      "log_loss": 0.2068001420629647,
+      "ece": 0.010215340595894053,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1958,
+          "precision": 0.9300306435137896,
+          "recall": 0.9271894093686355,
+          "f1": 0.928607853136155
+        },
+        {
+          "support": 940,
+          "predicted": 964,
+          "precision": 0.9273858921161826,
+          "recall": 0.951063829787234,
+          "f1": 0.9390756302521008
+        },
+        {
+          "support": 1901,
+          "predicted": 1852,
+          "precision": 0.9346652267818575,
+          "recall": 0.9105733824302998,
+          "f1": 0.9224620303756994
+        },
+        {
+          "support": 1436,
+          "predicted": 1467,
+          "precision": 0.9209270620313565,
+          "recall": 0.9408077994428969,
+          "f1": 0.9307612814330003
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8412698412698413,
+      "macro_f1": 0.8299750709918214,
+      "balanced_accuracy": 0.8309931932313303,
+      "log_loss": 0.4501990866048763,
+      "ece": 0.05646123759004981,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 457,
+          "precision": 0.8905908096280087,
+          "recall": 0.8659574468085106,
+          "f1": 0.8781014023732471
+        },
+        {
+          "support": 344,
+          "predicted": 399,
+          "precision": 0.8395989974937343,
+          "recall": 0.9738372093023255,
+          "f1": 0.901749663526245
+        },
+        {
+          "support": 463,
+          "predicted": 449,
+          "precision": 0.8195991091314031,
+          "recall": 0.7948164146868251,
+          "f1": 0.8070175438596491
+        },
+        {
+          "support": 235,
+          "predicted": 207,
+          "precision": 0.782608695652174,
+          "recall": 0.6893617021276596,
+          "f1": 0.7330316742081447
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      }
+    ]
+  },
+  {
+    "epoch": 6,
+    "depth": 6,
+    "lr": [
+      0.00018281152949374527,
+      3.656230589874905e-05
+    ],
+    "batch": 16,
+    "seconds": 18.63520050002262,
+    "train": {
+      "accuracy": 0.9379907066175293,
+      "macro_f1": 0.9389327323067088,
+      "balanced_accuracy": 0.9417795751387161,
+      "log_loss": 0.19267406892734576,
+      "ece": 0.010314985413324103,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1942,
+          "precision": 0.9449021627188465,
+          "recall": 0.9343177189409368,
+          "f1": 0.9395801331285202
+        },
+        {
+          "support": 940,
+          "predicted": 966,
+          "precision": 0.9347826086956522,
+          "recall": 0.9606382978723405,
+          "f1": 0.9475341028331584
+        },
+        {
+          "support": 1901,
+          "predicted": 1840,
+          "precision": 0.95,
+          "recall": 0.9195160441872698,
+          "f1": 0.9345094894413258
+        },
+        {
+          "support": 1436,
+          "predicted": 1493,
+          "precision": 0.9162759544541192,
+          "recall": 0.9526462395543176,
+          "f1": 0.9341072038238306
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8617724867724867,
+      "macro_f1": 0.8501070430862884,
+      "balanced_accuracy": 0.8482773547834135,
+      "log_loss": 0.41653188919735223,
+      "ece": 0.044353671969785215,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 474,
+          "precision": 0.8924050632911392,
+          "recall": 0.9,
+          "f1": 0.8961864406779662
+        },
+        {
+          "support": 344,
+          "predicted": 375,
+          "precision": 0.888,
+          "recall": 0.9680232558139535,
+          "f1": 0.9262865090403338
+        },
+        {
+          "support": 463,
+          "predicted": 459,
+          "precision": 0.8344226579520697,
+          "recall": 0.8272138228941684,
+          "f1": 0.8308026030368764
+        },
+        {
+          "support": 235,
+          "predicted": 204,
+          "precision": 0.803921568627451,
+          "recall": 0.6978723404255319,
+          "f1": 0.7471526195899773
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1109,
+        "tensor_mb": 22
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1118,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 7,
+    "depth": 6,
+    "lr": [
+      0.0001629006727063226,
+      3.258013454126452e-05
+    ],
+    "batch": 16,
+    "seconds": 17.14991412498057,
+    "train": {
+      "accuracy": 0.9501682422688672,
+      "macro_f1": 0.951290526534833,
+      "balanced_accuracy": 0.9530632914885322,
+      "log_loss": 0.1578238235844825,
+      "ece": 0.013728600941825946,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1956,
+          "precision": 0.9519427402862985,
+          "recall": 0.9480651731160896,
+          "f1": 0.95
+        },
+        {
+          "support": 940,
+          "predicted": 958,
+          "precision": 0.9488517745302714,
+          "recall": 0.9670212765957447,
+          "f1": 0.9578503688092729
+        },
+        {
+          "support": 1901,
+          "predicted": 1863,
+          "precision": 0.9538378958668814,
+          "recall": 0.9347711730668069,
+          "f1": 0.9442082890541976
+        },
+        {
+          "support": 1436,
+          "predicted": 1464,
+          "precision": 0.9439890710382514,
+          "recall": 0.9623955431754875,
+          "f1": 0.953103448275862
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8386243386243386,
+      "macro_f1": 0.8302557635668976,
+      "balanced_accuracy": 0.8360871686920168,
+      "log_loss": 0.4845852140430339,
+      "ece": 0.07028581349815806,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 485,
+          "precision": 0.8597938144329897,
+          "recall": 0.8872340425531915,
+          "f1": 0.8732984293193717
+        },
+        {
+          "support": 344,
+          "predicted": 407,
+          "precision": 0.8230958230958231,
+          "recall": 0.9738372093023255,
+          "f1": 0.8921438082556591
+        },
+        {
+          "support": 463,
+          "predicted": 392,
+          "precision": 0.8673469387755102,
+          "recall": 0.734341252699784,
+          "f1": 0.7953216374269005
+        },
+        {
+          "support": 235,
+          "predicted": 228,
+          "precision": 0.7719298245614035,
+          "recall": 0.7489361702127659,
+          "f1": 0.7602591792656588
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 8,
+    "depth": 6,
+    "lr": [
+      0.00013781152949374526,
+      2.7562305898749054e-05
+    ],
+    "batch": 16,
+    "seconds": 16.92492962500546,
+    "train": {
+      "accuracy": 0.950488703733376,
+      "macro_f1": 0.9513507441511635,
+      "balanced_accuracy": 0.9535424402366042,
+      "log_loss": 0.1444132577221227,
+      "ece": 0.009877831249226915,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1963,
+          "precision": 0.9505858380030565,
+          "recall": 0.9501018329938901,
+          "f1": 0.9503437738731857
+        },
+        {
+          "support": 940,
+          "predicted": 967,
+          "precision": 0.9431230610134437,
+          "recall": 0.9702127659574468,
+          "f1": 0.9564761405348715
+        },
+        {
+          "support": 1901,
+          "predicted": 1854,
+          "precision": 0.9579288025889967,
+          "recall": 0.9342451341399264,
+          "f1": 0.9459387483355526
+        },
+        {
+          "support": 1436,
+          "predicted": 1457,
+          "precision": 0.9457789979409746,
+          "recall": 0.9596100278551533,
+          "f1": 0.9526443138610439
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8657407407407407,
+      "macro_f1": 0.8556816496031677,
+      "balanced_accuracy": 0.8521269315278133,
+      "log_loss": 0.4203125586003837,
+      "ece": 0.05803086076978484,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 489,
+          "precision": 0.8813905930470347,
+          "recall": 0.9170212765957447,
+          "f1": 0.8988529718456726
+        },
+        {
+          "support": 344,
+          "predicted": 366,
+          "precision": 0.9043715846994536,
+          "recall": 0.9622093023255814,
+          "f1": 0.9323943661971831
+        },
+        {
+          "support": 463,
+          "predicted": 457,
+          "precision": 0.8336980306345733,
+          "recall": 0.8228941684665226,
+          "f1": 0.8282608695652174
+        },
+        {
+          "support": 235,
+          "predicted": 200,
+          "precision": 0.83,
+          "recall": 0.7063829787234043,
+          "f1": 0.7632183908045977
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 9,
+    "depth": 6,
+    "lr": [
+      0.00011000000000000002,
+      2.2000000000000003e-05
+    ],
+    "batch": 16,
+    "seconds": 17.01510491699446,
+    "train": {
+      "accuracy": 0.956897933023554,
+      "macro_f1": 0.957140394048586,
+      "balanced_accuracy": 0.9584315601411264,
+      "log_loss": 0.12752893229375747,
+      "ece": 0.009619758618200665,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1959,
+          "precision": 0.958141909137315,
+          "recall": 0.9557026476578412,
+          "f1": 0.9569207239357634
+        },
+        {
+          "support": 940,
+          "predicted": 952,
+          "precision": 0.9537815126050421,
+          "recall": 0.9659574468085106,
+          "f1": 0.959830866807611
+        },
+        {
+          "support": 1901,
+          "predicted": 1869,
+          "precision": 0.9652220438737292,
+          "recall": 0.9489742240925828,
+          "f1": 0.9570291777188329
+        },
+        {
+          "support": 1436,
+          "predicted": 1461,
+          "precision": 0.946611909650924,
+          "recall": 0.963091922005571,
+          "f1": 0.9547808077321367
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8670634920634921,
+      "macro_f1": 0.8570615534351682,
+      "balanced_accuracy": 0.8565851218790175,
+      "log_loss": 0.42872647892123206,
+      "ece": 0.05851726803433947,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 472,
+          "precision": 0.9004237288135594,
+          "recall": 0.9042553191489362,
+          "f1": 0.9023354564755839
+        },
+        {
+          "support": 344,
+          "predicted": 374,
+          "precision": 0.8877005347593583,
+          "recall": 0.9651162790697675,
+          "f1": 0.924791086350975
+        },
+        {
+          "support": 463,
+          "predicted": 452,
+          "precision": 0.8451327433628318,
+          "recall": 0.8250539956803455,
+          "f1": 0.8349726775956284
+        },
+        {
+          "support": 235,
+          "predicted": 214,
+          "precision": 0.8037383177570093,
+          "recall": 0.7319148936170212,
+          "f1": 0.7661469933184856
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 10,
+    "depth": 6,
+    "lr": [
+      8.218847050625476e-05,
+      1.643769410125095e-05
+    ],
+    "batch": 16,
+    "seconds": 17.04845241701696,
+    "train": {
+      "accuracy": 0.9637878545104951,
+      "macro_f1": 0.9643573239696372,
+      "balanced_accuracy": 0.9656608246495603,
+      "log_loss": 0.10666021135002579,
+      "ece": 0.013735814805336477,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1954,
+          "precision": 0.9672466734902764,
+          "recall": 0.9623217922606925,
+          "f1": 0.9647779479326187
+        },
+        {
+          "support": 940,
+          "predicted": 952,
+          "precision": 0.9621848739495799,
+          "recall": 0.9744680851063829,
+          "f1": 0.9682875264270613
+        },
+        {
+          "support": 1901,
+          "predicted": 1875,
+          "precision": 0.9669333333333333,
+          "recall": 0.9537085744345082,
+          "f1": 0.9602754237288136
+        },
+        {
+          "support": 1436,
+          "predicted": 1460,
+          "precision": 0.9561643835616438,
+          "recall": 0.9721448467966574,
+          "f1": 0.9640883977900553
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8644179894179894,
+      "macro_f1": 0.8550564467981349,
+      "balanced_accuracy": 0.8577070684914232,
+      "log_loss": 0.47458580059561284,
+      "ece": 0.06507139788003076,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 483,
+          "precision": 0.8923395445134575,
+          "recall": 0.9170212765957447,
+          "f1": 0.9045120671563484
+        },
+        {
+          "support": 344,
+          "predicted": 381,
+          "precision": 0.8740157480314961,
+          "recall": 0.9680232558139535,
+          "f1": 0.9186206896551724
+        },
+        {
+          "support": 463,
+          "predicted": 422,
+          "precision": 0.8649289099526066,
+          "recall": 0.7883369330453563,
+          "f1": 0.8248587570621468
+        },
+        {
+          "support": 235,
+          "predicted": 226,
+          "precision": 0.7876106194690266,
+          "recall": 0.7574468085106383,
+          "f1": 0.7722342733188721
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 11,
+    "depth": 6,
+    "lr": [
+      5.709932729367744e-05,
+      1.1419865458735488e-05
+    ],
+    "batch": 16,
+    "seconds": 17.019004834000953,
+    "train": {
+      "accuracy": 0.9665117769588207,
+      "macro_f1": 0.9668323624898123,
+      "balanced_accuracy": 0.9683554737601661,
+      "log_loss": 0.10210558953799787,
+      "ece": 0.009505198579137179,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1957,
+          "precision": 0.9693408277976495,
+          "recall": 0.9658859470468432,
+          "f1": 0.9676103034940067
+        },
+        {
+          "support": 940,
+          "predicted": 954,
+          "precision": 0.9633123689727463,
+          "recall": 0.9776595744680852,
+          "f1": 0.9704329461457233
+        },
+        {
+          "support": 1901,
+          "predicted": 1865,
+          "precision": 0.974798927613941,
+          "recall": 0.9563387690689111,
+          "f1": 0.9654806160382369
+        },
+        {
+          "support": 1436,
+          "predicted": 1465,
+          "precision": 0.9542662116040955,
+          "recall": 0.9735376044568245,
+          "f1": 0.9638055842812823
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.873015873015873,
+      "macro_f1": 0.865129405847527,
+      "balanced_accuracy": 0.8664521444914788,
+      "log_loss": 0.42291930277461565,
+      "ece": 0.06073490412336172,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 470,
+          "precision": 0.9063829787234042,
+          "recall": 0.9063829787234042,
+          "f1": 0.9063829787234042
+        },
+        {
+          "support": 344,
+          "predicted": 361,
+          "precision": 0.9085872576177285,
+          "recall": 0.9534883720930233,
+          "f1": 0.9304964539007092
+        },
+        {
+          "support": 463,
+          "predicted": 449,
+          "precision": 0.8530066815144766,
+          "recall": 0.8272138228941684,
+          "f1": 0.8399122807017544
+        },
+        {
+          "support": 235,
+          "predicted": 232,
+          "precision": 0.7887931034482759,
+          "recall": 0.7787234042553192,
+          "f1": 0.7837259100642399
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 12,
+    "depth": 6,
+    "lr": [
+      3.718847050625475e-05,
+      7.437694101250949e-06
+    ],
+    "batch": 16,
+    "seconds": 16.791541915998096,
+    "train": {
+      "accuracy": 0.9724403140522352,
+      "macro_f1": 0.9727930156481582,
+      "balanced_accuracy": 0.9740234716099092,
+      "log_loss": 0.08488146698202317,
+      "ece": 0.012569748373216342,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1951,
+          "precision": 0.9764223475140953,
+          "recall": 0.969959266802444,
+          "f1": 0.9731800766283525
+        },
+        {
+          "support": 940,
+          "predicted": 949,
+          "precision": 0.9726027397260274,
+          "recall": 0.9819148936170212,
+          "f1": 0.9772366331392272
+        },
+        {
+          "support": 1901,
+          "predicted": 1875,
+          "precision": 0.9792,
+          "recall": 0.9658074697527617,
+          "f1": 0.972457627118644
+        },
+        {
+          "support": 1436,
+          "predicted": 1466,
+          "precision": 0.9583901773533424,
+          "recall": 0.9784122562674095,
+          "f1": 0.9682977257064094
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8683862433862434,
+      "macro_f1": 0.8602723020311582,
+      "balanced_accuracy": 0.8590337832349959,
+      "log_loss": 0.43994584832509037,
+      "ece": 0.06516369558662126,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 480,
+          "precision": 0.8895833333333333,
+          "recall": 0.9085106382978724,
+          "f1": 0.8989473684210526
+        },
+        {
+          "support": 344,
+          "predicted": 369,
+          "precision": 0.8970189701897019,
+          "recall": 0.9622093023255814,
+          "f1": 0.9284712482468443
+        },
+        {
+          "support": 463,
+          "predicted": 450,
+          "precision": 0.8444444444444444,
+          "recall": 0.8207343412526998,
+          "f1": 0.8324205914567361
+        },
+        {
+          "support": 235,
+          "predicted": 213,
+          "precision": 0.8215962441314554,
+          "recall": 0.7446808510638298,
+          "f1": 0.78125
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  },
+  {
+    "epoch": 13,
+    "depth": 6,
+    "lr": [
+      2.4404913533436186e-05,
+      4.880982706687237e-06
+    ],
+    "batch": 16,
+    "seconds": 17.007952083979035,
+    "train": {
+      "accuracy": 0.9740426213747797,
+      "macro_f1": 0.9740117784010484,
+      "balanced_accuracy": 0.9746516006674919,
+      "log_loss": 0.0839817460433233,
+      "ece": 0.014178293283795027,
+      "per_class": [
+        {
+          "support": 1964,
+          "predicted": 1965,
+          "precision": 0.9755725190839695,
+          "recall": 0.9760692464358453,
+          "f1": 0.9758208195469585
+        },
+        {
+          "support": 940,
+          "predicted": 941,
+          "precision": 0.9744952178533475,
+          "recall": 0.975531914893617,
+          "f1": 0.9750132908027644
+        },
+        {
+          "support": 1901,
+          "predicted": 1871,
+          "precision": 0.9812934259754142,
+          "recall": 0.9658074697527617,
+          "f1": 0.9734888653234358
+        },
+        {
+          "support": 1436,
+          "predicted": 1464,
+          "precision": 0.962431693989071,
+          "recall": 0.9811977715877437,
+          "f1": 0.9717241379310345
+        }
+      ]
+    },
+    "validation": {
+      "accuracy": 0.8657407407407407,
+      "macro_f1": 0.8568829410413569,
+      "balanced_accuracy": 0.8576167840268969,
+      "log_loss": 0.44551962619955005,
+      "ece": 0.06685143237833709,
+      "per_class": [
+        {
+          "support": 470,
+          "predicted": 470,
+          "precision": 0.9,
+          "recall": 0.9,
+          "f1": 0.9
+        },
+        {
+          "support": 344,
+          "predicted": 376,
+          "precision": 0.8829787234042553,
+          "recall": 0.9651162790697675,
+          "f1": 0.9222222222222223
+        },
+        {
+          "support": 463,
+          "predicted": 446,
+          "precision": 0.8475336322869955,
+          "recall": 0.816414686825054,
+          "f1": 0.8316831683168316
+        },
+        {
+          "support": 235,
+          "predicted": 220,
+          "precision": 0.8,
+          "recall": 0.7489361702127659,
+          "f1": 0.7736263736263737
+        }
+      ]
+    },
+    "memory": [
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      },
+      {
+        "peak_rss": 798474240,
+        "pressure": 1,
+        "swap_mb": 0.0,
+        "driver_mb": 1119,
+        "tensor_mb": 24
+      }
+    ]
+  }
+]

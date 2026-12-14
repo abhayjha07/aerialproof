@@ -1,0 +1,10 @@
+{
+  "sha256": "8d7efeebc3da616fe48a6fd78442c543f2fb368dd263640c810dc7e513aee8fc",
+  "chrome": "158.0.8127.109",
+  "rows": 32,
+  "repeat_runs": 100,
+  "max_logit_delta": 0.00003063678741455078,
+  "init_ms": 258,
+  "median_ms": 6.5,
+  "p95_ms": 6.9000000059604645
+}

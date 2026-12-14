@@ -1,8 +1,7 @@
-import { useRef, type ReactNode } from 'react';
+import {UploadedImageReview} from '../UploadedImageReview';
+import {Info,Limitations} from '../InspectionFields';
+import { useEffect, useState, useRef } from 'react';
 import { ShieldCheck, UploadCloud } from 'lucide-react';
-import { SplitCurtainViewer } from '../SplitCurtainViewer';
-import { ImageFindings, reviewFlags, srmAdvisories } from '../ImageFindings';
-import { type LiveImageInspectionResult } from '../../lib/browserForensics';
 import { formatKeyIdFingerprint } from '../../lib/cryptoVerify';
 import {
   formatCheckStatus,
@@ -16,12 +15,6 @@ import type { WorkbenchMode } from '../../lib/dataClient';
 import type { SignerTrustStatus } from '../../types/aerialproof';
 
 export type { UploadIntent };
-
-const LIMITS = [
-  'Browser image inspection is an empirical diagnostic and does not establish capture authenticity.',
-  'No hardware root-of-trust or camera attestation is checked.',
-  'Patch-sensitivity or spectral checks do not prove a model benign or backdoor-free.',
-];
 
 export function LiveInspectTab({
   mode,
@@ -38,7 +31,7 @@ export function LiveInspectTab({
     remoteUrl,
     localPythonAvailable,
     targetApiUrl,
-    selectedFile,
+    selectedFile, stage, completion, cancel, remove,
     image,
     bundle,
     onnx,
@@ -55,7 +48,7 @@ export function LiveInspectTab({
     toggleRemote,
     setRemoteUrl,
     inspectFile,
-    loadSampleBundle,
+    loadSampleBundle, loadSampleImage,
     runFullPython,
     runDeepModel,
     selectBaseline,
@@ -67,8 +60,29 @@ export function LiveInspectTab({
   const baselineRef = useRef<HTMLInputElement | null>(null);
   const trustedPemRef = useRef<HTMLInputElement | null>(null);
 
+  const [dragging,setDragging]=useState(false);
+  const [source,setSource]=useState<{file:File;url:string}|null>(null);
+  useEffect(()=>{
+    if(!selectedFile|| !URL.createObjectURL || !selectedFile.size || selectedFile.size>52428800) return;
+    if(image ? image.engine_source!=='browser_local' : !busy || !/^image\/(jpeg|png|webp)$/.test(selectedFile.type))return;
+    const url=URL.createObjectURL(selectedFile.slice(0,selectedFile.size,image?'image/'+image.format.toLowerCase():selectedFile.type));
+    setSource({file:selectedFile,url});
+    return ()=>{URL.revokeObjectURL(url);setSource(null)};
+  },[image,selectedFile,busy]);
+  useEffect(()=>{
+    if(remoteActive || engine!=='browser' || intent==='bundle' || busy) return;
+    const paste=(event:ClipboardEvent)=>{
+      if (document.querySelector('dialog[open]')) return;
+      const file=event.clipboardData?.files[0];
+      if(file?.type.startsWith('image/')){event.preventDefault();inspectFile(file);}
+    };
+    window.addEventListener('paste',paste);
+    return ()=>window.removeEventListener('paste',paste);
+  },[remoteActive,engine,intent,busy,inspectFile]);
+
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    setDragging(false);
     inspectFile(event.dataTransfer.files[0]);
   };
 
@@ -82,11 +96,13 @@ export function LiveInspectTab({
 
   const inspectionFeedback = (
     <>
-      {busy && <p className="mt-2 text-xs text-[#13C8E8]">{progress?.message || 'Inspecting file…'}</p>}
-      {busy && progress && (
-        <progress aria-label="Analysis progress" value={progress.percent} max={100} className="mt-1 h-2 w-full max-w-sm accent-[#13C8E8]" />
+      {busy && <p className="mt-2 text-xs text-[#13C8E8]">{progress?.message || stage}</p>}
+      {busy && <button className="file-action" onClick={cancel}>Cancel</button>}
+      {busy && (
+        <progress aria-label="Analysis progress" className="mt-1 h-2 w-full max-w-sm accent-[#13C8E8]" />
       )}
       {pyodideReady && <p className="mt-2 text-xs text-[#A9B8C5]">Pyodide runtime cached for this tab.</p>}
+      {error && selectedFile && !image && !onnx && <button className="file-action" onClick={()=>inspectFile(selectedFile)}>Retry file</button>}
       {error && <p role="alert" className="mt-2 text-xs text-[#E35D5B] [overflow-wrap:anywhere]">{error}</p>}
     </>
   );
@@ -107,12 +123,17 @@ export function LiveInspectTab({
         {engine === 'python' ? 'Files are processed by the local Python engine.' : 'Browser analysis keeps files on this device.'}
       </p>
     )}
-    {image && (
-      <UploadedImageReview key={selectedFile?.name} image={image} busy={busy} onRunPython={() => void runFullPython()}
+    {selectedFile&&<div className="file-bar">
+      {source?.file===selectedFile&&(busy||image?.engine_source==='browser_local')&&<img width="48" height="36" src={source.url} alt=""/>}
+      <span>{!image&&selectedFile.name+' · '}{selectedFile.size.toLocaleString()} bytes {completion&&' · '+completion.elapsedMs+' ms'}</span>
+      <button onClick={()=>inputRef.current?.click()}>Replace</button><button onClick={remove}>Remove</button>
+    </div>}
+    {image && selectedFile && (
+      <UploadedImageReview key={selectedFile.name} sourceUrl={image.engine_source==='browser_local'&&source?.file===selectedFile?source.url:undefined} bytes={selectedFile.size} completion={error?null:completion} image={image} busy={busy} onRunPython={() => void runFullPython()}
         runPythonLabel={retryPyodide === 'image' && selectedFile ? `Retry Pyodide for ${selectedFile.name}` : 'Run Full Engine (Pyodide)'}
         feedback={inspectionFeedback} />
     )}
-    <section onDragOver={e=>e.preventDefault()} onDrop={onDrop} className={image
+    <section data-drop={image?'compact':dragging?'active':'ready'} onDragLeave={()=>setDragging(false)} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDrop={onDrop} className={image
       ? 'flex flex-wrap items-center gap-3 rounded-lg border border-white/10 px-4 py-3'
       : 'ws-panel rounded-lg border border-dashed border-[rgba(19,200,232,0.42)] bg-[#0A1119] p-6 text-center'}>
       {!image && (
@@ -122,16 +143,18 @@ export function LiveInspectTab({
             {intent === 'image' ? 'Drop an image here' : intent === 'bundle' ? 'Drop an .aproof bundle here' : 'Drop a file here'}
           </h2>
           <p className="mt-1 text-xs text-[#A9B8C5]">
-            {intent === 'image' ? 'JPEG, PNG or WebP · up to 50 MB'
-              : intent === 'bundle' ? 'AerialProof bundle (.aproof) · up to 50 MB'
-              : 'JPEG, PNG, WebP or .aproof · up to 50 MB. ONNX · up to 100 MB.'}
+            {intent === 'image' ? 'JPEG, PNG or WebP · up to 50 MiB'
+              : intent === 'bundle' ? 'AerialProof bundle (.aproof) · up to 50 MiB'
+              : 'JPEG, PNG, WebP or .aproof · up to 50 MiB. ONNX · up to 100 MiB.'}
           </p>
         </>
       )}
+      {!image&&intent!=='bundle'&&!remoteActive&&engine==='browser'&&<p className="mt-2 text-sm text-[#a7bdb6]">Paste an image with ⌘V or Ctrl+V · Minimum 8 × 8 px</p>}
       <div className={`flex flex-wrap gap-2 ${image ? '' : 'mt-4 justify-center'}`}>
         <button type="button" onClick={() => inputRef.current?.click()} className="min-h-10 rounded-md bg-[#13C8E8] px-4 text-sm font-semibold text-[#07151A] hover:bg-[#70E1F3]">
           {image ? 'Choose another file' : intent === 'image' ? 'Choose image' : intent === 'bundle' ? 'Choose bundle' : 'Choose file'}
         </button>
+        {!image && !busy && intent!=='bundle' && !remoteActive && engine==='browser' && <button className="file-action" onClick={()=>void loadSampleImage()}>Inspect Ontario sample</button>}
         {intent !== 'image' && (
           <button type="button" aria-disabled={busy} onClick={() => { if (!busy) void loadSampleBundle(); }} className="min-h-10 rounded-md px-3 text-sm text-[#A9B8C5] underline underline-offset-4 hover:text-[#13C8E8] aria-disabled:opacity-50">
             Load sample bundle
@@ -182,7 +205,7 @@ export function LiveInspectTab({
           )}
         </div>
       )}
-      <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream" className="visually-hidden" tabIndex={-1} aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{inspectFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
+      <input ref={inputRef} type="file" accept={intent==='image'?'image/jpeg,image/png,image/webp':intent==='bundle'?'.aproof,application/zip':'.jpg,.jpeg,.png,.webp,.aproof,.onnx,image/jpeg,image/png,image/webp,application/zip,application/octet-stream'} className="visually-hidden" tabIndex={-1} aria-label="Choose image, aproof bundle, or ONNX model" onChange={e=>{inspectFile(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/>
       {!image && inspectionFeedback}
     </section>
     <details className="space-y-3 border-b border-white/10 pb-4">
@@ -366,142 +389,6 @@ export function LiveInspectTab({
   </div>;
 }
 
-const ENGINE_LABELS: Record<LiveImageInspectionResult['engine_source'], string> = {
-  browser_local: 'Browser (native)',
-  local_python_fastapi: 'Python server',
-  browser_pyodide_worker: 'Python in browser (Pyodide)',
-};
-
-function UploadedImageReview({ image, busy, onRunPython, runPythonLabel, feedback }: {
-  image: LiveImageInspectionResult;
-  busy: boolean;
-  onRunPython: () => void;
-  runPythonLabel: string;
-  feedback: ReactNode;
-}) {
-  const { container, forensics } = image;
-  const browserContainer = 'segments' in container ? container : null;
-  const pythonContainer = 'jpeg_markers_found' in container ? container : null;
-  const jpeg = image.format === 'JPEG';
-  const overlaysAvailable = Boolean(image.ela_data_url && image.srm_data_url && (!forensics || forensics.spatial_tampering));
-  const review = forensics ? reviewFlags(forensics) : [
-    ...(jpeg && container.eoi_offset === null ? ['JPEG end-of-image marker was not found.'] : []),
-    ...(browserContainer?.unaccounted_trailing_ranges.map(({ reason }) => reason) ?? []),
-  ];
-  if (image.exif_status === 'unreadable') review.push('EXIF metadata could not be read.');
-  const credential = jpeg ? forensics?.c2pa : null;
-  const engineLabel = ENGINE_LABELS[image.engine_source] ?? image.engine_source;
-  const checked = [
-    jpeg ? 'Image decoding and JPEG structure' : 'Image decoding and file format',
-    image.blake3 ? 'SHA-256 and BLAKE3 file digests' : 'SHA-256 file digest',
-    ...(image.exif_status === 'unreadable' ? [] : [
-      image.exif_status === 'absent' ? 'EXIF metadata · none found' : 'EXIF metadata',
-    ]),
-    ...(overlaysAvailable
-      ? [forensics ? 'Full Python ELA and SRM overlays' : 'Approximate ELA and gradient overlays']
-      : []),
-    ...(forensics
-      ? [
-          ...(forensics.patch_quality ? ['Patch sharpness and exposure quality'] : []),
-          ...(forensics.perceptual_hashes ? ['Perceptual hashes (dHash / pHash)'] : []),
-          ...(forensics.kinematics ? ['Telemetry kinematics'] : []),
-        ]
-      : ['Approximate Laplacian patch sharpness']),
-  ];
-  const unavailable = [
-    ...(!jpeg ? ['JPEG marker and quantization checks for this format'] : []),
-    ...(!image.blake3 ? ['BLAKE3 digest'] : []),
-    ...(image.exif_status === 'unreadable' ? ['EXIF metadata'] : []),
-    ...(!overlaysAvailable ? ['ELA or SRM overlays'] : []),
-    ...(forensics
-      ? [
-          ...(!forensics.patch_quality ? ['Patch sharpness and exposure quality'] : []),
-          ...(!forensics.perceptual_hashes ? ['Perceptual hashes (dHash / pHash)'] : []),
-          ...(!forensics.kinematics ? ['Flight telemetry kinematics'] : []),
-        ]
-      : [
-          'Thresholded spatial tampering and blur flags',
-          'Exposure clipping, entropy, Tenengrad, and FFT sharpness',
-          'Perceptual hashes (dHash / pHash)',
-          'Flight telemetry kinematics',
-        ]),
-  ];
-
-  return (
-    <section aria-label="Uploaded image inspection" className="min-w-0 space-y-5">
-      <div>
-        <h2 className="font-display [overflow-wrap:anywhere] text-xl font-semibold">{image.filename}</h2>
-        <p className="mt-1 text-sm text-[#A9B8C5]">
-          {image.format} · {image.width} × {image.height} · Engine: {engineLabel}
-        </p>
-      </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
-        <SplitCurtainViewer liveImage={image} />
-        <ImageFindings review={review} advisories={forensics ? srmAdvisories(forensics) : []} checked={checked} unavailable={unavailable} credential={credential} />
-      </div>
-      <div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" aria-disabled={busy} onClick={() => { if (!busy) onRunPython(); }} className="min-h-10 rounded-md border border-[#13C8E8]/45 px-3 text-sm text-[#DCEAF2] hover:bg-[#13C8E8]/10 aria-disabled:opacity-50">
-            {runPythonLabel}
-          </button>
-          <p className="text-xs text-[#A9B8C5]">Loads the Python runtime on demand and analyzes the file in this browser.</p>
-        </div>
-        {feedback}
-      </div>
-      <details className="space-y-4 border-y border-white/10 py-3">
-        <summary className="w-fit cursor-pointer font-display text-base font-semibold">Metadata and check details</summary>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Info label="SHA-256" value={image.sha256} mono />
-          <Info label="BLAKE3" value={image.blake3 ?? 'Unavailable from this engine'} mono />
-          <Info label="Engine" value={engineLabel} />
-          <Info label="EXIF / GPS" value={image.exif_status === 'present' ? JSON.stringify(image.exif) : image.exif_status === 'unreadable' ? 'Unreadable' : 'Absent'} />
-          {overlaysAvailable && <>
-            <Info label="Error level (ELA)" value={`${image.ela_label} · Max / median block error ${image.ela_block_max_to_median_ratio}`} />
-            <Info label="Noise residual (SRM)" value={`Noise inconsistency ratio ${image.srm_noise_inconsistency_ratio}`} />
-          </>}
-          {(!forensics || forensics.patch_quality) && <Info label="Patch sharpness" value={`p90 ${image.patch_sharpness.p90} · p50 ${image.patch_sharpness.p50} · sharp fraction ${(image.patch_sharpness.sharp_fraction * 100).toFixed(1)}%`} />}
-          {credential && <Info label="C2PA check" value={credential.detail} />}
-        </div>
-        {jpeg && (
-          <div className="grid gap-4 md:grid-cols-2">
-            <section className="min-w-0 rounded-lg border border-white/10 p-4">
-              <h3 className="mb-2 text-sm font-semibold">JPEG structure</h3>
-              <ul className="max-h-52 space-y-1 overflow-auto break-words font-mono-tech text-xs text-[#A9B8C5]">
-                {browserContainer?.segments.map((segment, index) => <li key={index}>{segment.marker} {segment.name} · offset {segment.offset} · {segment.length} bytes</li>)}
-                {pythonContainer?.jpeg_markers_found.map((marker, index) => <li key={index}>{marker}</li>)}
-              </ul>
-              {browserContainer?.accounted_trailing_ranges.map(({ start, end, reason }, index) =>
-                <p key={index} className="mt-2 text-xs text-[#A9B8C5]">{reason} ({start}–{end})</p>,
-              )}
-              {browserContainer?.unaccounted_trailing_ranges.map(({ start, end, reason }, index) =>
-                <p key={index} className="mt-2 text-xs text-[#E6A74B]">{reason} ({start}–{end})</p>,
-              )}
-            </section>
-            <section className="min-w-0 rounded-lg border border-white/10 p-4">
-              <h3 className="mb-2 text-sm font-semibold">JPEG quantization tables</h3>
-              {container.dqt_tables.length === 0 && <p className="text-xs text-[#A9B8C5]">No tables available.</p>}
-              <ul className="space-y-1 break-words text-xs text-[#A9B8C5]">
-                {browserContainer?.dqt_tables.map(({ table_id, nearest_match }, index) => (
-                  <li key={index}>Table {table_id}{nearest_match
-                    ? ` · ${nearest_match.nearest_table} · distance ${nearest_match.distance} · estimated Q${nearest_match.estimated_quality} · ${nearest_match.exact_match ? 'exact reference match' : 'nearest reference only'}`
-                    : ' · no reference comparison'}</li>
-                ))}
-                {pythonContainer?.dqt_tables.map((table, index) => <li key={index}>Table {table.table_id} · estimated Q{table.estimated_quality} · max distance {table.max_abs_diff_from_standard}</li>)}
-              </ul>
-            </section>
-          </div>
-        )}
-        {forensics && forensics.flags.length > 0 && (
-          <ul aria-label="All forensic flags" className="list-disc space-y-1 pl-4 text-sm text-[#A9B8C5] [overflow-wrap:anywhere]">
-            {forensics.flags.map((flag, index) => <li key={index}>{flag.severity} · {flag.code} · {flag.message}</li>)}
-          </ul>
-        )}
-        <Limitations items={image.limitations.length ? image.limitations : LIMITS} />
-      </details>
-    </section>
-  );
-}
-
 function trustStatusBadgeClass(status: SignerTrustStatus): string {
   switch (status) {
     case 'trusted_key_matched':
@@ -522,7 +409,5 @@ function trustStatusBadgeClass(status: SignerTrustStatus): string {
   }
 }
 
-function Info({label,value,mono=false}:{label:string;value:string;mono?:boolean}){return <div><div className="text-[10px] font-semibold uppercase tracking-wider text-[#8194A5]">{label}</div><div className={`mt-0.5 break-all text-xs text-[#DCEAF2] ${mono?'font-mono-tech':''}`}>{value}</div></div>}
 function TensorList({title,values}:{title:string;values:Array<{name:string;dtype:number;shape:Array<number|string>}>}){return <section className="rounded border border-white/10 bg-[#0A1119] p-3"><h3 className="mb-1 text-xs font-semibold text-[#8194A5]">{title}</h3>{values.map((v,i)=><p key={`${v.name}-${i}`} className="break-all font-mono-tech text-[11px] text-[#DCEAF2]">{v.name} · dtype {v.dtype} · [{v.shape.join(', ')}]</p>)}</section>}
 function InfoCard({title,rows}:{title:string;rows:Array<[string,string]>}){return <section className="ws-panel space-y-3 rounded-lg p-4"><h3 className="text-sm font-semibold text-[#DCEAF2]">{title}</h3>{rows.map(([k,v])=><Info key={k} label={k} value={v}/>)}</section>}
-function Limitations({items}:{items:string[]}){return <section className="rounded-lg border border-[#E6A74B]/25 bg-[#E6A74B]/5 p-4"><h3 className="mb-2 text-sm font-semibold text-[#E6A74B]">What This Check Does NOT Prove</h3><ul className="list-disc space-y-1 pl-5 text-xs text-[#DCEAF2]">{items.map((item,i)=><li key={i}>{item}</li>)}</ul></section>}
