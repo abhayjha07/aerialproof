@@ -1,0 +1,482 @@
+{
+  "dataset": {
+    "schema_version": 1,
+    "dataset": "USDA NAIP AP-19 subject chips",
+    "version": "naip-ap19.v1 (2024\u20132025 acquisitions, frozen 2026-12-11)",
+    "source": "https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery",
+    "license": "Public domain. https://www.fpacbc.usda.gov/geospatial-services/customer-services",
+    "attribution": "USDA National Agriculture Imagery Program (NAIP), USDA FPAC Business Center Geospatial Enterprise Operations."
+  },
+  "approval_sha256": "f0f9479ac974e4c1ac79909826fc47a896864171f89db1bd7a7b41fe32548efd",
+  "sha256": "f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69",
+  "classes": [
+    "Building-non-flooded",
+    "Grass",
+    "Road-non-flooded",
+    "Water"
+  ],
+  "protocol": "scene-study.v1",
+  "runtime": {
+    "ort": "1.32.0",
+    "cv": "5.1.0"
+  },
+  "scores": {
+    "n": 11,
+    "correct": 6,
+    "accuracy": 0.5454545454545454,
+    "balanced_accuracy": 0.5833333333333333,
+    "macro_f1": 0.525,
+    "weighted_f1": 0.5,
+    "confusion": [
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "top2": 0.7272727272727273,
+    "per_class": [
+      {
+        "support": 2,
+        "predicted": 3,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      {
+        "support": 3,
+        "predicted": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "support": 3,
+        "predicted": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "support": 3,
+        "predicted": 5,
+        "precision": 0.4,
+        "recall": 0.6666666666666666,
+        "f1": 0.5
+      }
+    ],
+    "log_loss": 4.312942489144744,
+    "brier": 0.9526988908437073,
+    "ece": 0.5313718464491917,
+    "mean_confidence": 0.8972350569800216,
+    "bins": [
+      {
+        "lower": 0.0,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.1,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.2,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.3,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.4,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.5,
+        "count": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "confidence": 0.5606351322789209
+      },
+      {
+        "lower": 0.6,
+        "count": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "confidence": 0.6088060732527697
+      },
+      {
+        "lower": 0.7,
+        "count": 0,
+        "correct": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lower": 0.8,
+        "count": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "confidence": 0.8428064523878737
+      },
+      {
+        "lower": 0.9,
+        "count": 8,
+        "correct": 3,
+        "accuracy": 0.375,
+        "confidence": 0.9821672461075841
+      }
+    ],
+    "thresholds": [
+      {
+        "threshold": 0,
+        "coverage": 1.0,
+        "count": 11,
+        "accuracy": 0.5454545454545454
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 1.0,
+        "count": 11,
+        "accuracy": 0.5454545454545454
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.9090909090909091,
+        "count": 10,
+        "accuracy": 0.5
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.8181818181818182,
+        "count": 9,
+        "accuracy": 0.4444444444444444
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.8181818181818182,
+        "count": 9,
+        "accuracy": 0.4444444444444444
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.7272727272727273,
+        "count": 8,
+        "accuracy": 0.375
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.6363636363636364,
+        "count": 7,
+        "accuracy": 0.2857142857142857
+      },
+      {
+        "threshold": 0.99,
+        "coverage": 0.36363636363636365,
+        "count": 4,
+        "accuracy": 0.5
+      }
+    ]
+  },
+  "transformations": {
+    "bilinear": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": 0.0,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "jpeg75": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": -0.0025525019396200684,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "resize_half": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": 0.049952019632197066,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "brightness_1.15": {
+      "accuracy": 0.36363636363636365,
+      "accuracy_delta": -0.18181818181818177,
+      "agreement": 0.8181818181818182,
+      "confidence_delta": 0.06609056880220811,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.6666666666666666,
+        0.0
+      ]
+    },
+    "contrast_0.85": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": -0.010963247889821908,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotate90": {
+      "accuracy": 0.45454545454545453,
+      "accuracy_delta": -0.09090909090909088,
+      "agreement": 0.9090909090909091,
+      "confidence_delta": 0.04567380300878456,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.3333333333333333,
+        0.0
+      ]
+    },
+    "center_80": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": 0.013454662326898726,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "blur_1": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": 0.04685030714818995,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "png": {
+      "accuracy": 0.5454545454545454,
+      "accuracy_delta": 0.0,
+      "agreement": 1.0,
+      "confidence_delta": 0.0,
+      "flip_rate_by_class": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "geographic_bootstrap": {
+    "groups": 11,
+    "seed": 20261214,
+    "replicates": 5000,
+    "accuracy_95": [
+      0.2727272727272727,
+      0.8181818181818182
+    ]
+  },
+  "parent_bootstrap": {
+    "groups": 11,
+    "seed": 20261214,
+    "replicates": 5000,
+    "accuracy_95": [
+      0.2727272727272727,
+      0.8181818181818182
+    ]
+  },
+  "baselines": {
+    "training_majority_first_accuracy": 0.18181818181818182,
+    "uniform_expected_accuracy": 0.25,
+    "uniform_log_loss": 1.3862943611198906,
+    "uniform_brier": 0.75
+  },
+  "predictions": [
+    {
+      "path": "century-harbor-ca.png",
+      "truth": 2,
+      "prediction": 2,
+      "confidence": 0.5606351322789209,
+      "logits": [
+        1.7522811889648438,
+        -2.2032973766326904,
+        2.048839569091797,
+        -1.59754478931427
+      ]
+    },
+    {
+      "path": "dan-ryan-il.png",
+      "truth": 2,
+      "prediction": 0,
+      "confidence": 0.9795647671719973,
+      "logits": [
+        3.8061275482177734,
+        -1.9415526390075684,
+        -0.7954339981079102,
+        -1.068856120109558
+      ]
+    },
+    {
+      "path": "lake-champlain-ny.png",
+      "truth": 3,
+      "prediction": 1,
+      "confidence": 0.966942685020917,
+      "logits": [
+        -5.687643051147461,
+        6.472753524780273,
+        -3.8806114196777344,
+        3.095770835876465
+      ]
+    },
+    {
+      "path": "lake-mendota-wi.png",
+      "truth": 3,
+      "prediction": 3,
+      "confidence": 0.9403070840772136,
+      "logits": [
+        -5.307633399963379,
+        -1.727977991104126,
+        2.1286935806274414,
+        4.907181739807129
+      ]
+    },
+    {
+      "path": "lake-tahoe-ca.png",
+      "truth": 3,
+      "prediction": 3,
+      "confidence": 0.8428064523878737,
+      "logits": [
+        -4.422287940979004,
+        5.04672908782959,
+        -7.350246429443359,
+        6.726069927215576
+      ]
+    },
+    {
+      "path": "mass-pike-ma.png",
+      "truth": 2,
+      "prediction": 2,
+      "confidence": 0.6088060732527697,
+      "logits": [
+        2.2060461044311523,
+        -1.7131826877593994,
+        2.6725521087646484,
+        -3.1651289463043213
+      ]
+    },
+    {
+      "path": "moda-center-or.png",
+      "truth": 0,
+      "prediction": 0,
+      "confidence": 0.997802151105304,
+      "logits": [
+        6.141152381896973,
+        -2.884526491165161,
+        -0.07704448699951172,
+        -3.1792972087860107
+      ]
+    },
+    {
+      "path": "national-mall-dc.png",
+      "truth": 1,
+      "prediction": 3,
+      "confidence": 0.9943974513222512,
+      "logits": [
+        -2.858151435852051,
+        -6.358091831207275,
+        2.0148754119873047,
+        7.201641082763672
+      ]
+    },
+    {
+      "path": "polo-field-ca.png",
+      "truth": 1,
+      "prediction": 3,
+      "confidence": 0.9999986016673912,
+      "logits": [
+        -2.5632243156433105,
+        -4.691755771636963,
+        -3.9718017578125,
+        11.22706127166748
+      ]
+    },
+    {
+      "path": "ppg-arena-pa.png",
+      "truth": 0,
+      "prediction": 0,
+      "confidence": 0.9992836678790278,
+      "logits": [
+        7.068428993225098,
+        -2.730215072631836,
+        -0.27524662017822266,
+        -4.0626726150512695
+      ]
+    },
+    {
+      "path": "sheep-meadow-ny.png",
+      "truth": 1,
+      "prediction": 3,
+      "confidence": 0.9790415606165703,
+      "logits": [
+        -0.9706263542175293,
+        -4.051065444946289,
+        0.4792490005493164,
+        4.542719841003418
+      ]
+    }
+  ]
+}
