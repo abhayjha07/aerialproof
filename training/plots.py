@@ -41,7 +41,7 @@ def base(title, subtitle):
     for ax in axes.flat:
         ax.grid(axis="y", color=LIGHT, linewidth=0.7)
         ax.set_axisbelow(True)
-    return fig, axes.flat
+    return fig, list(axes.flat)
 
 
 def pct(ax):
@@ -161,7 +161,9 @@ def test():
         )
     pct(b)
     b.set_xticks(x, CLASSES)
-    b.legend(frameon=False, loc="lower center", ncol=2, facecolor="white", framealpha=1)
+    b.legend(frameon=False, loc="upper center", ncol=2, fontsize=9)
+    b.set_ylim(0, 1.16)
+    b.set_yticks(np.linspace(0, 1, 6))
     for i, key in enumerate(("historical", "statistical", "mobile")):
         vals = [
             data[group][key]["macro_f1"]
@@ -183,7 +185,8 @@ def test():
         bbox_to_anchor=(0.5, 1.02),
         frameon=False,
     )
-    c.set_ylim(0, 1.22)
+    c.set_ylim(0, 1.16)
+    c.set_yticks(np.linspace(0, 1, 6))
     d.plot([0, 1], [0, 1], ls="--", color=INK)
     for k, color, label in [("mobile", RUST, "Raw"), ("scaled", SEA, "Scaled")]:
         bins = [v for v in r[k]["bins"] if v["count"]]

@@ -1,0 +1,22 @@
+{
+  "Building": {
+    "support": 867,
+    "accepted": 574,
+    "correct_accepted": 551
+  },
+  "Grass": {
+    "support": 381,
+    "accepted": 300,
+    "correct_accepted": 295
+  },
+  "Road": {
+    "support": 784,
+    "accepted": 544,
+    "correct_accepted": 505
+  },
+  "Water": {
+    "support": 214,
+    "accepted": 94,
+    "correct_accepted": 73
+  }
+}
