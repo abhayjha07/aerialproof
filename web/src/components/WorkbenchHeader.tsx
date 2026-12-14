@@ -72,7 +72,7 @@ export function WorkbenchHeader({
       {live && (
         <>
           <select
-            aria-label="Sample mission"
+            disabled={busyAction !== null} aria-label="Sample mission"
             value={workspace.currentMissionId}
             onChange={(event) => onSelectMission(event.target.value)}
             className={`${control} max-w-full sm:max-w-56`}
@@ -126,7 +126,7 @@ export function WorkbenchHeader({
               aria-label="AerialProof home"
               className="font-display inline-flex min-h-10 items-center gap-2 text-lg font-bold hover:text-[#13C8E8]"
             >
-              <ShieldCheck className="h-5 w-5 text-[#13C8E8]" aria-hidden="true" />
+              <img src="./mark.svg" width="25" height="25" alt="" />
               AerialProof
             </button>
             <WorkspaceStatusBadge connection={connection} />

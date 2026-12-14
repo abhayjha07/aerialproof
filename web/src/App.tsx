@@ -1,17 +1,13 @@
 import { Loader2 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HeroLanding } from './components/HeroLanding';
 import {
   WorkbenchHeader,
   type WorkbenchTabId,
 } from './components/WorkbenchHeader';
-import { BenchmarkPolicyTab } from './components/tabs/BenchmarkPolicyTab';
-import { DatasetAuditTab } from './components/tabs/DatasetAuditTab';
 import { ForensicsInspectorTab } from './components/tabs/ForensicsInspectorTab';
 import { MissionTriageTab } from './components/tabs/MissionTriageTab';
 import { LiveInspectTab, type UploadIntent } from './components/tabs/LiveInspectTab';
-import { ModelAuditTab } from './components/tabs/ModelAuditTab';
-import { ProvenanceDagTab } from './components/tabs/ProvenanceDagTab';
 import {
   discoverWorkspaceConnection,
   loadWorkspaceMission,
@@ -23,6 +19,11 @@ import {
   type WorkspaceConnection,
   type MissionSampleBundleVerification,
 } from './lib/dataClient';
+
+const BenchmarkPolicyTab = lazy(() => import('./components/tabs/BenchmarkPolicyTab').then(module => ({default:module.BenchmarkPolicyTab})));
+const DatasetAuditTab = lazy(() => import('./components/tabs/DatasetAuditTab').then(module => ({default:module.DatasetAuditTab})));
+const ModelAuditTab = lazy(() => import('./components/tabs/ModelAuditTab').then(module => ({default:module.ModelAuditTab})));
+const ProvenanceDagTab = lazy(() => import('./components/tabs/ProvenanceDagTab').then(module => ({default:module.ProvenanceDagTab})));
 
 function isAbortError(err: unknown): boolean {
   return (
@@ -356,7 +357,8 @@ export function App() {
             />
           ) : null}
 
-          {workspace && activeTab === 'provenance' ? <ProvenanceDagTab workspace={workspace} /> : null}
+          <Suspense fallback={<p role="status">Opening analysis tools…</p>}>
+          {workspace && activeTab === 'provenance'  ? <ProvenanceDagTab workspace={workspace} /> : null}
 
           {workspace && activeTab === 'dataset' ? (
             <DatasetAuditTab
@@ -378,6 +380,7 @@ export function App() {
             />
           ) : null}
 
+          </Suspense>
           {activeTab === 'live-inspect' ? (
             <LiveInspectTab mode={connection?.mode ?? 'STATIC DEMO'} apiBaseUrl={connection?.apiBaseUrl ?? null} intent={uploadIntent} />
           ) : null}

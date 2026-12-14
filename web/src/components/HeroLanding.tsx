@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowRight, Cpu, FileSearch, GitBranch, Pause, Play, ShieldCheck } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FieldSample } from './FieldSample';
+import { ArrowDown, ArrowRight, Cpu, FileSearch, GitBranch, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import type { WorkbenchTabId } from './WorkbenchHeader';
 import type { UploadIntent } from './tabs/LiveInspectTab';
 import './HeroLanding.css';
@@ -66,59 +67,35 @@ export function HeroLanding({ onOpenUpload, onExploreMission }: {
   onOpenUpload: (intent: UploadIntent) => void;
   onExploreMission: (tab?: WorkbenchTabId) => void;
 }) {
-  const openingRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (!openingRef.current || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), { threshold: 0.15 });
-    observer.observe(openingRef.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div className="landing-page">
       <header className="landing-header">
         <div className="landing-shell">
-          <span className="landing-brand font-display"><ShieldCheck aria-hidden="true" /> AerialProof</span>
+          <span className="landing-brand font-display"><img src="./mark.svg" width="30" height="30" alt="" /> AerialProof</span>
           <a href="#workflow">How it works <ArrowDown size={14} aria-hidden="true" /></a>
         </div>
       </header>
       <main>
-        <section ref={openingRef} className="landing-opening" aria-labelledby="landing-title" data-motion={inView && !paused ? 'playing' : 'paused'}>
-          <div className="landing-glow" aria-hidden="true" />
+        <section className="landing-opening" aria-labelledby="landing-title">
           <div className="landing-shell landing-hero">
             <div className="landing-hero-copy">
-              <h1 id="landing-title" tabIndex={-1} className="font-display">Inspect and verify aerial imagery</h1>
-              <p>Review imagery for forensic clues, trace signed processing records, and verify evidence bundles offline.</p>
+              <div className="overline">Aerial image forensics</div>
+              <h1 id="landing-title" aria-label="Inspect and verify aerial imagery" tabIndex={-1}>Look beyond<br/>the <em>pixels.</em></h1>
+              <p>Inspect compression patterns, read camera metadata and trace signed records for aerial images.</p>
               <div className="landing-actions">
                 <button type="button" className="landing-button landing-primary" onClick={() => onOpenUpload('image')}>
-                  <FileSearch size={17} aria-hidden="true" /> Inspect image
+                  <FileSearch size={18} aria-hidden="true" /> Inspect image
                 </button>
-                <button type="button" className="landing-button landing-secondary" onClick={() => onOpenUpload('bundle')}>
-                  <ShieldCheck size={17} aria-hidden="true" /> Verify evidence bundle
-                </button>
+                <a className="landing-button landing-secondary" href="#sample-mission" onClick={event => { event.preventDefault(); onExploreMission(); }}>
+                  Explore a sample mission <ArrowRight size={16} aria-hidden="true" />
+                </a>
               </div>
-              <a className="landing-text-link" href="#sample-mission" onClick={event => { event.preventDefault(); onExploreMission(); }}>
-                Explore a sample mission <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <div className="landing-scroll">
-                <a href="#workflow"><span><ArrowDown size={15} aria-hidden="true" /></span> Follow the evidence workflow</a>
-              </div>
+              <small><LockKeyhole size={14}/> Browser by default · JPEG, PNG, WebP · 50 MiB</small>
+              <button type="button" className="landing-text-link" onClick={() => onOpenUpload('bundle')}>
+                <ShieldCheck size={17} aria-hidden="true" /> Verify evidence bundle
+              </button>
             </div>
-            <figure className="landing-hero-photo">
-              <div className="landing-hero-frame">
-                <img src="./images/ontario-interchange.jpg" alt="Aerial view of the Highway 401, 403 and 410 interchange in Ontario" width={640} height={480} fetchPriority="high" />
-                <button type="button" className="landing-motion-control" onClick={() => setPaused(value => !value)}
-                  aria-label={paused ? 'Play decorative motion' : 'Pause decorative motion'}>
-                  {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-                </button>
-              </div>
-              <figcaption>
-                <span>Highways 401, 403 and 410 · Ontario</span>
-                <span><a href="https://commons.wikimedia.org/wiki/File:Aerial_View_of_Interchange_Between_Ontario_Highways_401,_403,_and_410.jpg">Coolcaesar</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cropped</span>
-              </figcaption>
-            </figure>
+            <FieldSample/>
           </div>
         </section>
 
