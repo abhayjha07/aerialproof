@@ -19,7 +19,7 @@ from training.sites_v3 import MODELS, REPORT
 def predict(session, version, images):
     x = np.concatenate([tensor(im, version) for im in images])
     (z,) = session.run(["logits"], {"images": x})
-    if z.shape != (len(images), 4) or not np.isfinite(z).all():
+    if z.shape != (len(x), 4) or not np.isfinite(z).all():
         raise ValueError("Invalid logits")
     return z
 

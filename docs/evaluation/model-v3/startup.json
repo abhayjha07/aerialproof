@@ -1,0 +1,10 @@
+{
+  "sha256": "8dbd86d7d5948887f3e66c1e7ee840b4fca5159b88ad0558a773e3a9ff87187a",
+  "peak_before": 78118912,
+  "peak_init": 102416384,
+  "peak_inference": 106725376,
+  "init_ms": 5.986792,
+  "first_ms": 3.287167,
+  "median_ms": 2.9757499999999997,
+  "p95_ms": 3.10648335
+}

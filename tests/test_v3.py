@@ -150,3 +150,17 @@ def test_alternative_cannot_use_test():
 
     with pytest.raises(ValueError, match="Calibration"):
         alternative([{"split": "test"}], np.eye(4), 1.0)
+
+
+def test_score_accepts_streaming_batches():
+    from PIL import Image
+
+    from training.score_v3 import predict
+
+    class Session:
+        def run(self, outputs, feed):
+            assert feed["images"].shape == (2, 3, 224, 224)
+            return [np.ones((2, 4))]
+
+    stream = (Image.new("RGB", (128, 128)) for _ in range(2))
+    assert predict(Session(), "v3", stream).shape == (2, 4)
