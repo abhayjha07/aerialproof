@@ -1,9 +1,12 @@
+import { lazy, Suspense, useState } from 'react';
+import { initialScene, describe } from '../lib/localScene';
 import type { ReactNode } from 'react';
 import { Info, Limitations } from './InspectionFields';
 import { Report, Histogram, type Completion } from './Report';
 import { SplitCurtainViewer } from './SplitCurtainViewer';
 import { ImageFindings, reviewFlags, srmAdvisories } from './ImageFindings';
 import { type LiveImageInspectionResult } from '../lib/browserForensics';
+const LocalScene = lazy(() => import('./LocalScene'));
 const LIMITS = [
   'Browser image inspection is an empirical diagnostic and does not establish capture authenticity.',
   'No hardware root-of-trust or camera attestation is checked.',
@@ -35,6 +38,10 @@ export function UploadedImageReview({
   runPythonLabel: string;
   feedback: ReactNode;
 }) {
+  const identity = image.sha256 + image.engine_source;
+  const [entry, update] = useState({ identity, scene: initialScene });
+  const scene = entry.identity === identity ? entry.scene : initialScene;
+  const setScene = (next: typeof initialScene) => update({ identity, scene: next });
   const { container, forensics } = image;
   const browserContainer = 'segments' in container ? container : null;
   const pythonContainer = 'jpeg_markers_found' in container ? container : null;
@@ -101,6 +108,8 @@ export function UploadedImageReview({
         </div>
         {completion && (
           <Report
+            key={identity}
+            scene={describe(scene, image.width, image.height, !!sourceUrl)}
             image={image}
             bytes={bytes}
             completion={completion}
@@ -111,6 +120,16 @@ export function UploadedImageReview({
           />
         )}
       </div>
+      <Suspense fallback={<div style={{ height: 52 }}>Loading scene controls…</div>}>
+        <LocalScene
+          key={identity}
+          s={scene}
+          set={setScene}
+          w={image.width}
+          h={image.height}
+          url={sourceUrl}
+        />
+      </Suspense>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <div className="min-w-0">
           <SplitCurtainViewer

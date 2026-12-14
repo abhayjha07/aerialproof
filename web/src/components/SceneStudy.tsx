@@ -11,7 +11,7 @@ export function SceneStudy({ digest }: { digest: string }) {
     <details className="mt-3 border-t border-white/15 pt-3 text-sm">
       <summary className="cursor-pointer font-semibold">Experimental scene classifier · Unsuitable for decisions</summary>
       <div className="mt-3 space-y-3">
-        <p>Independent validation is insufficient. Scores do not estimate correctness. Four-class ONNX · {digest.slice(0, 12)} · 64 × 64 RGB · 12 fixed filters and a fitted linear head.
+        <p>Historical classifier · V1. Independent validation is insufficient. Scores do not estimate correctness. Four-class ONNX · {digest.slice(0, 12)} · 64 × 64 RGB · 12 fixed filters and a fitted linear head.
           Mission inference runs in Python. Static mode shows recorded outputs.
           Uploaded photos receive separate image diagnostics.</p>
         <p>14 December 2026 · FloodNet Challenge diagnostic v1 · {scores.correct}/{scores.n} correct

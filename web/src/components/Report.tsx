@@ -1,3 +1,4 @@
+import { displayScore } from '../lib/localScene';
 import { createPortal } from 'react-dom';
 import { useRef, useState } from 'react';
 import type { LiveImageInspectionResult } from '../lib/browserForensics';
@@ -37,6 +38,7 @@ export function Histogram({ bins }: { bins: number[] }) {
 }
 
 export function Report({
+  scene,
   image,
   bytes,
   completion,
@@ -45,6 +47,7 @@ export function Report({
   unavailable,
   busy,
 }: {
+  scene?: ReturnType<typeof import('../lib/localScene').describe>;
   image: LiveImageInspectionResult;
   bytes: number;
   completion: Completion;
@@ -53,6 +56,7 @@ export function Report({
   unavailable: string[];
   busy: boolean;
 }) {
+  const [include, setInclude] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const credential = image.format === 'JPEG' ? image.forensics?.c2pa : null;
   const credentialText =
@@ -73,7 +77,8 @@ export function Report({
       credentialText,
       guidance,
       residual,
-      image,
+      scene,
+      image: include ? image : { ...image, exif: null },
     };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
@@ -116,6 +121,32 @@ export function Report({
           ))}
           <p>{guidance}</p>
           <p>C2PA · {credentialText}</p>
+          <label className="privacy">
+            <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} /> Include
+            EXIF (may contain GPS)
+          </label>
+          {scene && (
+            <>
+              <h3>Experimental scene analysis · {scene.model}</h3>
+              <p>
+                {scene.processing} · {scene.status} ·{' '}
+                {scene.eligible ? 'Declared scale compatible' : 'Eligibility unconfirmed or incompatible'} ·{' '}
+                {scene.result
+                  ? scene.result.decision +
+                    ' / score ' +
+                    displayScore(scene.result.score) +
+                    ' / ' +
+                    scene.result.ms.toFixed(1) +
+                    ' ms'
+                  : 'No prediction'}
+              </p>
+              <p>{scene.limitations}</p>
+              <p>
+                Declared aerial · {scene.aerial ? 'Yes' : 'Unconfirmed'} · GSD {scene.scale || 'unknown'} m/px
+                · registered SHA-256 {scene.sha256.slice(0, 16)}…
+              </p>
+            </>
+          )}
           <h3>Methods</h3>
           <p>{checked.join(' · ')}</p>
           <p>Unavailable · {unavailable.join(' · ') || 'None reported'}</p>
@@ -140,7 +171,8 @@ export function Report({
             <p>Dimensions follow EXIF display orientation. Embedded previews use stored orientation.</p>
           )}
           <p>
-            EXIF · {image.exif_status} {image.exif && JSON.stringify(image.exif)}
+            EXIF · {image.exif_status}{' '}
+            {!include ? 'Details withheld' : image.exif && JSON.stringify(image.exif)}
           </p>
           {(!image.forensics || image.forensics.spatial_tampering) && (
             <p>
@@ -153,8 +185,8 @@ export function Report({
             <p key={i}>{item}</p>
           ))}
           <p>
-            JSON includes all returned fields, embedded image previews, maps, hashes and available metadata.
-            Both formats may expose location information.
+            JSON includes embedded previews, maps and hashes. EXIF details are shared only when enabled. Both
+            formats may expose location information.
           </p>
         </dialog>,
         document.body,

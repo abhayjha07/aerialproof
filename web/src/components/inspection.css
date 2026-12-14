@@ -378,3 +378,129 @@
     height: 80px;
   }
 }
+.local-scene {
+  padding: 15px 18px;
+  margin: 14px 0;
+  border: 1px solid #70eac545;
+  border-left: 3px solid #70eac5;
+  background: #10221f;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.local-scene summary {
+  cursor: pointer;
+  color: #96f1d4;
+  font-weight: 600;
+}
+.local-scene fieldset {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  padding-block: 18px;
+  min-width: 0;
+}
+.local-scene input:not([type='checkbox']),
+.local-scene select,
+.local-scene button {
+  display: block;
+  margin-top: 6px;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+  padding: 10px;
+  background: #0e1716;
+  max-width: 100%;
+  width: 100%;
+}
+.local-scene input {
+  accent-color: #7fedce;
+}
+.local-scene button:disabled {
+  opacity: 0.55;
+}
+.local-scene output {
+  font-size: 18px;
+  color: #7fedce;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .report .privacy {
+    display: none;
+  }
+  .report .report-maps,
+  .report p {
+    break-inside: avoid;
+  }
+  .report h3 {
+    break-after: avoid;
+  }
+  .report[open] {
+    font: 10pt/1.32 system-ui;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+.scene-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  padding: 16px;
+  align-items: center;
+}
+.scene-spec {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  color: #bdd1cc;
+}
+.scene-spec strong {
+  font-size: 21px;
+  color: white;
+}
+.scene-spec figure {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  max-width: 340px;
+}
+.scene-spec figure div {
+  position: relative;
+  flex: 0 0 128px;
+}
+.scene-spec figure span {
+  position: absolute;
+  border: 1px solid #8fffe0;
+  box-shadow: 0 0 0 100px #09141355;
+}
+.scene-spec figure div {
+  overflow: hidden;
+}
+.local-scene .scene-spec button {
+  width: auto;
+  border: 0;
+  background: none;
+  color: #90f4cd;
+  padding: 0;
+}
+.local-scene [aria-live]:not(:empty) {
+  color: #93ffda;
+  font: 600 16px/1.6 monospace;
+}
+.local-scene fieldset button:enabled {
+  background: #84efc9;
+  color: #102720;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .scene-grid {
+    grid-template-columns: 100%;
+    gap: 6px;
+    padding: 14px 0;
+  }
+  .scene-spec figure div {
+    flex-basis: 105px;
+  }
+}
