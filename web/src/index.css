@@ -311,3 +311,7 @@ button:enabled {cursor:pointer}
  [role=tabpanel]>div, .field, .ws-panel, details[open]>div{animation:reveal .21s ease-out}
  @keyframes reveal{from{opacity:.35;translate:0 4px}}
 }
+:is(.lab, .report, .lensFrame, .local-scene) :focus-visible {
+  outline: 3px solid #ffda84;
+  outline-offset: -3px;
+}

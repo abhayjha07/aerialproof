@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { outline } from './FieldSample';
+import { outline, residual } from '../lib/lensLayers';
 const photo = './images/ontario-interchange.jpg';
 const layers = ['Edges', 'Residual', 'Error level', 'Source'];
 export function Lens() {
@@ -17,10 +17,7 @@ export function Lens() {
       copy = d.slice();
     outline(d, 640, 480);
     g.putImageData(frame, 0, 0);
-    for (let i = 0; i < d.length; i += 4) {
-      const v = Math.min(255, Math.abs(copy[i + 1]! - (copy[i - 3] ?? 0)) * 6);
-      d.set([v, v * 0.77, v * 0.43, 255], i);
-    }
+    residual(d, copy, frame.width);
     h.putImageData(frame, 0, 0);
   }
   function move(x: number, y: number) {

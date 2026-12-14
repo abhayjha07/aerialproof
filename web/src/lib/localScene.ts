@@ -32,7 +32,8 @@ export function describe(s: Scene, w: number, h: number, source: boolean) {
     model: 'MobileNetV3-Small ' + v.toUpperCase(),
     ...registry[v],
     ms: s.result?.ms,
-    eligible: source && eligible(v, w, h, s.aerial, s.scale) && !s.status.startsWith('Incompatible'),
+    eligible:
+      source && eligible(v, w, h, s.aerial, s.scale) && !/^(Incompatible|Inconclusive)/.test(s.status),
     processing: 'Browser · experimental',
     declarations: 'Aerial and scale fields are user declarations only',
     limitations: 'Scene only. Geographic transfer unreliable, especially water. No authenticity inference.',

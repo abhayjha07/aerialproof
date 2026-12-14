@@ -15,7 +15,7 @@ const btn = (name) => p.getByRole('button', { name, exact: true });
 const wait = (n) => p.waitForTimeout(n);
 const shot = async (name) => {
   await wait(560);
-  await p.screenshot({ path: '../docs/images/product-' + name + '.jpg', quality: 90 });
+  await p.screenshot({ path: '../dist/product/product-' + name + '.jpg', quality: 90 });
 };
 const frames = async (name, step) => {
   for (let i = 0; i < 14; i++) {

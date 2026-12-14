@@ -36,3 +36,14 @@ it.each([
   );
   expect(createHash('sha256').update(tensor(rgba, n)).digest('hex')).toEqual(hash);
 });
+it('does not report a detail-rejected crop as eligible', async () => {
+  const { describe, initialScene } = await import('./localScene');
+  expect(
+    describe(
+      { ...initialScene, aerial: true, scale: '0.125', status: 'Inconclusive · insufficient detail' },
+      128,
+      128,
+      true,
+    ).eligible,
+  ).toBe(false);
+});

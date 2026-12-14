@@ -38,7 +38,7 @@ export default function ModelLab({ close }: { close: () => void }) {
     [raw, scale] = useState(false),
     [run, setRun] = useState(3);
   const cohort = lab.cohorts[idx]!,
-    models = cohort.models as unknown as Record<string, { scaled: Stats; raw: Stats }>,
+    models: Record<string, { scaled: Stats; raw: Stats } | undefined> = cohort.models,
     s = models[version]![raw ? 'raw' : 'scaled'],
     trial = lab.runs[run]!;
   const matrix = s.confusion.flat(),
@@ -70,7 +70,7 @@ export default function ModelLab({ close }: { close: () => void }) {
               onClick={() => {
                 choose(i);
                 focus('');
-                select(i === 3 ? 'V2' : 'V3');
+                select(c.models.V3 ? 'V3' : 'V2');
                 point(undefined);
                 scale(false);
               }}
@@ -95,7 +95,7 @@ export default function ModelLab({ close }: { close: () => void }) {
                 scale(false);
               }}
             >
-              {name}　{pct(v.scaled.accuracy)}
+              {name}　{pct(v!.scaled.accuracy)}
             </button>
           ))}
           <span>{cohort.source}</span>
@@ -178,6 +178,12 @@ export default function ModelLab({ close }: { close: () => void }) {
                     return (
                       <button
                         key={id}
+                        aria-label={
+                          classes[i] +
+                          ' predicted as ' +
+                          classes[j] +
+                          (total ? ', ' + n + ' of ' + total + ', ' + pct(f) : ', no reference samples')
+                        }
                         aria-pressed={active === id}
                         onMouseEnter={() => point(id)}
                         onFocus={() => point(id)}

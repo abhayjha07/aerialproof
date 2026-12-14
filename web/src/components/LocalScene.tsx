@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import registry from '../data/registry.json';
 import { classify, eligible, verifyGraph, displayScore, type Scene, type Version } from '../lib/localScene';
 export default function LocalScene({
@@ -15,6 +15,14 @@ export default function LocalScene({
   url?: string;
 }) {
   const graph = useRef<ArrayBuffer | null>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      graph.current = null;
+    };
+  }, []);
   const [pending, busy] = useState(false);
   const v = s.version,
     n = v === 'v3' ? 128 : 64,
@@ -25,11 +33,16 @@ export default function LocalScene({
     try {
       if (file) {
         graph.current = null;
-        graph.current = await verifyGraph(file, v);
+        const verified = await verifyGraph(file, v);
+        if (!mounted.current) return;
+        graph.current = verified;
         set({ ...s, status: 'Ready', result: undefined });
-      } else if (ok && graph.current)
-        set({ ...s, result: await classify(graph.current, v, url!), status: 'Ready' });
+      } else if (ok && graph.current && url) {
+        const result = await classify(graph.current, v, url);
+        if (mounted.current) set({ ...s, result, status: 'Ready' });
+      }
     } catch (e) {
+      if (!mounted.current) return;
       set({
         ...s,
         result: undefined,
@@ -39,7 +52,7 @@ export default function LocalScene({
             : 'Model unavailable · retry locally',
       });
     } finally {
-      busy(false);
+      if (mounted.current) busy(false);
     }
   }
   const change = (p: Partial<Scene>) =>

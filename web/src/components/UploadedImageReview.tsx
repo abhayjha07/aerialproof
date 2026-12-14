@@ -1,3 +1,4 @@
+import FeatureBoundary from './FeatureBoundary';
 import { lazy, Suspense, useState } from 'react';
 import { initialScene, describe } from '../lib/localScene';
 import type { ReactNode } from 'react';
@@ -120,16 +121,18 @@ export function UploadedImageReview({
           />
         )}
       </div>
-      <Suspense fallback={<div style={{ height: 52 }}>Loading scene controls…</div>}>
-        <LocalScene
-          key={identity}
-          s={scene}
-          set={setScene}
-          w={image.width}
-          h={image.height}
-          url={sourceUrl}
-        />
-      </Suspense>
+      <FeatureBoundary feature="Local scene controls">
+        <Suspense fallback={<div style={{ height: 52 }}>Loading scene controls…</div>}>
+          <LocalScene
+            key={identity}
+            s={scene}
+            set={setScene}
+            w={image.width}
+            h={image.height}
+            url={sourceUrl}
+          />
+        </Suspense>
+      </FeatureBoundary>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.5fr)_minmax(16rem,1fr)]">
         <div className="min-w-0">
           <SplitCurtainViewer

@@ -779,7 +779,7 @@
 }
 .lensSurface {
   cursor: crosshair;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
 }
 .lensSurface > img {
   filter: brightness(0.74) saturate(0.85);

@@ -66,28 +66,37 @@ export function Report({
   const guidance =
     'Origin remains undetermined. Compare with an independently obtained original and verify the source. This diagnostic record is not certified evidence.';
   const residual = image.engine_source === 'browser_local' ? 'Gradient residual' : 'SRM residual';
+  const [error, setError] = useState('');
   function download() {
-    const report = {
-      schema: 'aerialproof.inspection.v1',
-      completion,
-      bytes,
-      checked,
-      review,
-      unavailable,
-      credentialText,
-      guidance,
-      residual,
-      scene,
-      image: include ? image : { ...image, exif: null },
-    };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
-    );
-    const link = document.createElement('a');
-    link.download = image.filename + '.inspection.json';
-    link.href = url;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setError('');
+    try {
+      const report = {
+        schema: 'aerialproof.inspection.v1',
+        completion,
+        bytes,
+        checked,
+        review,
+        unavailable,
+        credentialText,
+        guidance,
+        residual,
+        scene,
+        image: include ? image : { ...image, exif: null },
+      };
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+      );
+      try {
+        const link = document.createElement('a');
+        link.download = image.filename + '.inspection.json';
+        link.href = url;
+        link.click();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      setError('Could not start the download. Check browser settings or use Print / PDF.');
+    }
   }
   return (
     <div className="report-actions">
@@ -96,14 +105,33 @@ export function Report({
         Report preview
       </button>
       {createPortal(
-        <dialog className="report" ref={dialog} aria-label="Inspection report">
+        <dialog
+          className="report"
+          ref={dialog}
+          onClose={() => {
+            setInclude(false);
+            setError('');
+          }}
+          aria-label="Inspection report"
+        >
+          {error && <p role="alert">{error}</p>}
           <div className="report-actions">
             <button onClick={() => dialog.current?.close()}>Close</button>
             <button disabled={busy} onClick={download}>
               <Download size={15} />
               Save JSON
             </button>
-            <button disabled={busy} onClick={() => window.print()}>
+            <button
+              disabled={busy}
+              onClick={() => {
+                setError('');
+                try {
+                  window.print();
+                } catch {
+                  setError('Print unavailable. Try Save JSON.');
+                }
+              }}
+            >
               <Printer size={15} />
               Print / PDF
             </button>

@@ -175,7 +175,7 @@ export function WorkbenchHeader({
           </nav>
         </div>
       </header>
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+      <div role="region" aria-labelledby="workspace-title" className="mx-auto max-w-[1600px] px-4 sm:px-6">
         <div className={`flex flex-wrap items-end justify-between border-b border-white/10 ${forensicsView ? 'gap-2 py-2.5' : 'gap-4 py-5 sm:py-6'}`}>
           <div className="min-w-0">
             {missionView && workspace && (

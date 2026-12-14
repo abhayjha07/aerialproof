@@ -265,3 +265,6 @@ dialog.lab {
 .lab .siteChart button[aria-pressed='true'] {
   border-color: #89ffdf;
 }
+.lab .plot-data { overflow-x: auto; margin-block: .75rem; }
+.lab .plot-data summary { cursor: pointer; color: #95e4d1; }
+.lab .plot-data :is(th, td) { padding: .35rem; font-variant-numeric: tabular-nums; text-align: right; }

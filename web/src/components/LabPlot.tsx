@@ -16,7 +16,7 @@ export default function Plot({
   lines,
   mark,
 }: {
-  rows: object[];
+  rows: Record<string, number | null>[];
   x: string;
   lines: string[];
   mark?: number;
@@ -28,7 +28,7 @@ export default function Plot({
         {lines.map((l, i) => (
           <button
             key={l}
-            style={{ color: colors[i], opacity: off.includes(l) ? 0.5 : 1 }}
+            style={{ color: colors[i], textDecoration: off.includes(l) ? 'line-through' : 'none' }}
             aria-pressed={!off.includes(l)}
             onClick={() => set(off.includes(l) ? off.filter((v) => v !== l) : off.concat(l))}
           >
@@ -62,6 +62,31 @@ export default function Plot({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      <details className="plot-data">
+        <summary>View data by {x}</summary>
+        <table>
+          <thead>
+            <tr>
+              {[x, ...lines].map((key) => (
+                <th scope="col" key={key}>
+                  {key}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                {[x, ...lines].map((key) => (
+                  <td key={key}>
+                    {r[key]?.toLocaleString(undefined, { maximumFractionDigits: 5 }) ?? 'Unavailable'}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </>
   );
 }

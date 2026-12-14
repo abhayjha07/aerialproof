@@ -72,6 +72,7 @@ export function LiveInspectTab({
   useEffect(()=>{
     if(remoteActive || engine!=='browser' || intent==='bundle' || busy) return;
     const paste=(event:ClipboardEvent)=>{
+      if (document.querySelector('dialog[open]')) return;
       const file=event.clipboardData?.files[0];
       if(file?.type.startsWith('image/')){event.preventDefault();inspectFile(file);}
     };
