@@ -92,7 +92,7 @@ def bhopal():
     for elem in vrt.findall("./VRTRasterBand")[0].findall("ComplexSource"):
         dst = elem.find("DstRect").attrib
         key = Path(elem.findtext("SourceFilename")).name
-        origins[key] = base * rasterio.Affine.translation(
+        origins[key] = base @ rasterio.Affine.translation(
             int(dst["xOff"]), int(dst["yOff"])
         )
     tiles = read(DOCS / "tiles.json")

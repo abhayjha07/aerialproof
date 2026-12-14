@@ -17,7 +17,7 @@ def grid(src):
     t = src.transform
     if t.b or t.d or t.a <= 0 or t.e >= 0:
         raise ValueError("Unexpected orientation")
-    x, y = t * (src.width / 2, src.height / 2)
+    x, y = t @ (src.width / 2, src.height / 2)
     (lon,), (lat,) = transform(src.crs, 4326, [x], [y])
     if not (68 < lon < 98 and 7 < lat < 36):
         raise ValueError("Outside study bounds")

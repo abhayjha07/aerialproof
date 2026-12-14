@@ -87,7 +87,7 @@ def select(refine=False):
         if min(int(dst["xSize"]), int(dst["ySize"])) < 2048:
             continue
         key = Path(elem.findtext("SourceFilename")).name
-        x, y = transform * (int(dst["xOff"]), int(dst["yOff"]))
+        x, y = transform @ (int(dst["xOff"]), int(dst["yOff"]))
         # Source bounds enclose 44.47 m. Sample a 43 m interior.
         idx = tree.query(box(x, y - 45, x + 45, y))
         if not len(idx):

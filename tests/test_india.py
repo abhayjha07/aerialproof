@@ -58,15 +58,15 @@ def test_metric_window_and_rotation():
     from training.india.prepare import collect
 
     a = window(500000, 2400000)
-    assert a * (32, 32) == (499996, 2400004)
-    assert a * (96, 96) == (500004, 2399996)
+    assert a @ (32, 32) == (499996, 2400004)
+    assert a @ (96, 96) == (500004, 2399996)
     with (
         rio.MemoryFile() as f,
         f.open(
             driver="GTiff",
             width=256,
             height=256,
-            transform=a * rio.Affine.scale(0.5),
+            transform=a @ rio.Affine.scale(0.5),
             crs=32643,
             count=3,
             dtype="uint8",
@@ -83,10 +83,10 @@ def test_metric_window_and_rotation():
         )
         rgb = extract(d, crs, a)
         assert rgb[32:96, 32:96, 0].min() == 255 and rgb.sum() == 64 * 64 * 255
-        d.transform = a * rio.Affine.rotation(5)
+        d.transform = a @ rio.Affine.rotation(5)
         with pytest.raises(ValueError, match="orientation"):
             grid(d)
-        d.transform = a * rio.Affine.scale(2)
+        d.transform = a @ rio.Affine.scale(2)
         with pytest.raises(ValueError, match="detail"):
             grid(d)
     with rio.MemoryFile() as f:
@@ -101,7 +101,7 @@ def test_metric_window_and_rotation():
         ) as d:
             d.write(data[:, ::2, ::2])
         with pytest.raises(ValueError, match="Unaligned"):
-            list(collect("tile", f.name, "A", [], a * rio.Affine.translation(1, 0)))
+            list(collect("tile", f.name, "A", [], a @ rio.Affine.translation(1, 0)))
 
 
 def test_missing_truth_and_frozen_policy():
