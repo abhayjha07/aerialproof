@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements/constraints.txt
+            pyproject.toml
       - name: Install dependencies
         run: python -m pip install -c requirements/constraints.txt '.[dev]'
       - name: Full suite and explicit crypto interoperability (offline)
@@ -66,6 +70,8 @@ jobs:
               npm run test -- src/lib/cryptoInterop.test.ts
               npm run build
             '
+      - name: Verify committed model evidence matches generated files
+        run: git diff --exit-code -- src/data/lab.json src/data/registry.json
 
   artifacts:
     name: Shipped artifacts
