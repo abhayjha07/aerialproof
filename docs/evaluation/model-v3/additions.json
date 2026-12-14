@@ -1,0 +1,33 @@
+{
+  "2": {
+    "n": 1621,
+    "2024": 822,
+    "dark": 151,
+    "green_dominant": 278,
+    "low_texture": 289,
+    "rijbaan lokale weg": 1476,
+    "gesloten verharding": 736,
+    "asfalt": 487,
+    "open verharding": 885,
+    "gebakken klinkers": 240,
+    "unspecified paving subtype": 495,
+    "sierbestrating": 13,
+    "2025": 799,
+    "rijbaan regionale weg": 99,
+    "betonstraatstenen": 363,
+    "tegels": 8,
+    "rijbaan autosnelweg": 46,
+    "cementbeton": 5,
+    "beton element": 10
+  },
+  "3": {
+    "n": 1641,
+    "2024": 823,
+    "dark": 859,
+    "green_dominant": 751,
+    "low_texture": 1285,
+    "waterloop": 1056,
+    "2025": 818,
+    "watervlakte": 585
+  }
+}
