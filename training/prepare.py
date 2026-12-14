@@ -16,6 +16,8 @@ from training.data import DOCS, PURITY, ROOT, SEED, SIZE, phash, sha, validate, 
 
 
 def eligible(p, k, year):
+    if k == 4:  # Conservative exclusion of mapped crossings, including elevated decks.
+        return p.get("status") == "bestaand" and not p.get("eind_registratie")
     if (
         p.get("status") != "bestaand"
         or p.get("eind_registratie")

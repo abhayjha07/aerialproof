@@ -1,0 +1,93 @@
+import numpy as np
+import pytest
+
+from training.data_v3 import check, store
+from training.select_v3 import rank
+from training.sites_v3 import audit, schedule
+
+
+def test_geographic_lock():
+    audit()
+    tiles = list(schedule())
+    assert len(tiles) == 324
+    assert len({r[1] for r in tiles if r[0] == "test"}) == 10
+
+
+def sample():
+    s, t, key, _, _, year = next(schedule())
+    return {
+        "tile": key,
+        "town": t,
+        "year": year,
+        "split": s,
+        "label": 3,
+        "x": 0,
+        "y": 0,
+        "path": key + "-0-0.png",
+        "sha": "a",
+        "context": "b",
+        "purity": 1.0,
+        "phash": "0",
+        "wide_hash": "0",
+    }
+
+
+def test_v3_partitions_and_duplicates():
+    row = sample()
+    assert check([row]) == {"train": [0, 0, 0, 1]}
+    with pytest.raises(ValueError, match="partition"):
+        check([{**row, "split": "test"}])
+    with pytest.raises(ValueError, match="partition"):
+        check(
+            [
+                {
+                    **row,
+                    "tile": "breda-00",
+                    "town": "breda",
+                    "split": "test",
+                    "year": 2024,
+                }
+            ]
+        )
+    other = {
+        **row,
+        "x": 96,
+        "path": row["tile"] + "-96-0.png",
+        "sha": "c",
+        "context": "d",
+        "phash": "ffff",
+    }
+    with pytest.raises(ValueError, match="Duplicate"):
+        check([row, other])
+
+
+def test_context_at_boundary_preserves_target(monkeypatch, tmp_path):
+    from training import data_v3
+    from training.data import phash
+
+    monkeypatch.setattr(data_v3, "WORK", tmp_path)
+    for key in ("sha", "context"):
+        (tmp_path / key).mkdir()
+    row = sample()
+    del row["sha"], row["context"], row["wide_hash"]
+    rgb = np.random.default_rng(0).integers(0, 255, (128, 128, 3), dtype=np.uint8)
+    row["phash"] = f"{phash(rgb[:64, :64]):016x}"
+    store(row, rgb)
+    wide = np.asarray(data_v3.chip(row, True))
+    np.testing.assert_array_equal(wide[32:96, 32:96], np.asarray(data_v3.chip(row)))
+    assert (wide[0, 0] == rgb[0, 0]).all()
+    row["context"] = "bad"
+    with pytest.raises(ValueError):
+        data_v3.chip(row, True)
+
+
+def test_selection_uses_validation_only():
+    v = {
+        "macro_f1": 0.8,
+        "balanced_accuracy": 0.85,
+        "per_class": [{"recall": 0.7, "f1": 0.8}] * 4,
+        "ece": 0.05,
+    }
+    a = {"regions": {"first": 0.6, "second": 0.7}, "validation": v}
+    b = {**a, "validation": {**v, "macro_f1": 0.79}, "test": {"accuracy": 1}}
+    assert rank(a) > rank(b)

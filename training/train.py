@@ -21,6 +21,7 @@ from torchvision.models import MobileNet_V3_Small_Weights, mobilenet_v3_small
 
 from cli.scene_metrics import summarize
 from training.data import CLASSES, ROOT, SEED, manifest, read, sha, write
+from training.sites_v3 import ARMS, EFFICIENT_SHA, MODELS
 
 CONFIG = {
     "seed": SEED,
@@ -67,7 +68,8 @@ def preprocess(im, rng=None):
 
 
 class Tiles(Dataset):
-    def __init__(self, rows, train=False):
+    def __init__(self, rows, train=False, arm=None):
+        self.arm = arm
         self.rows = rows
         self.train = train
 
@@ -78,7 +80,13 @@ class Tiles(Dataset):
         epoch, index = key if isinstance(key, tuple) else (0, key)
         row = self.rows[index]
         rng = random.Random(f"{SEED}-{epoch}-{index}") if self.train else None
-        return preprocess(read(row), rng), row["label"]
+        if self.arm:
+            from training.data_v3 import chip
+
+            im = chip(row, self.arm == "D")
+        else:
+            im = read(row)
+        return preprocess(im, rng), row["label"]
 
 
 class EpochOrder:
@@ -94,9 +102,23 @@ class EpochOrder:
         return self.n
 
 
-def model(pretrained=False):
+def model(pretrained=False, arm=None):
     torch.hub.set_dir(str(ROOT / "torch/hub"))
-    weights = MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None
+    if arm == "C":
+        from torchvision.models import EfficientNet_B0_Weights, efficientnet_b0
+
+        factory, preset, digest = (
+            efficientnet_b0,
+            EfficientNet_B0_Weights.IMAGENET1K_V1,
+            EFFICIENT_SHA,
+        )
+    else:
+        factory, preset, digest = (
+            mobilenet_v3_small,
+            MobileNet_V3_Small_Weights.IMAGENET1K_V1,
+            CONFIG["weight_sha"],
+        )
+    weights = preset if pretrained else None
     if pretrained:
         path = ROOT / "torch/hub/checkpoints" / weights.url.split("/")[-1]
         if not path.exists():
@@ -104,9 +126,9 @@ def model(pretrained=False):
 
             os.environ.setdefault("SSL_CERT_FILE", certifi.where())
             weights.get_state_dict(progress=False, check_hash=True)
-        if sha(path.read_bytes()) != CONFIG["weight_sha"]:
+        if sha(path.read_bytes()) != digest:
             raise ValueError("Unexpected ImageNet checkpoint")
-    net = mobilenet_v3_small(weights=weights)
+    net = factory(weights=weights)
     net.classifier[-1] = nn.Linear(net.classifier[-1].in_features, 4)
     return net
 
@@ -147,11 +169,27 @@ def save(path, payload):
     tmp.replace(path)
 
 
-def run(pilot=False, cpu=False):
+def run(pilot=False, cpu=False, arm=None):
+    if arm and (pilot or arm not in ARMS):
+        raise ValueError("Unknown experiment")
     out = ROOT / ("pilot" if pilot else "run")
-    out.mkdir(exist_ok=True)
+    if arm:
+        out = MODELS / arm
+    out.mkdir(exist_ok=True, parents=True)
     cfg = CONFIG.copy()
-    if pilot:
+    if arm:
+        from training.data_v3 import inventory
+
+        rows, digest = inventory()
+        cfg.update(
+            arm=arm,
+            backbone="efficientnet_b0" if arm == "C" else "mobilenet_v3_small",
+            footprint_m=16 if arm == "D" else 8,
+            weighted=arm != "B",
+        )
+        if arm == "C":
+            cfg["weight_sha"] = EFFICIENT_SHA
+    elif pilot:
         raw = (ROOT / "pilot.json").read_bytes()
         rows, digest = json.loads(raw), sha(raw)
         names = sorted({r["town"] for r in rows})
@@ -173,7 +211,7 @@ def run(pilot=False, cpu=False):
     np.random.seed(SEED)
     torch.manual_seed(SEED)
     latest = out / "last.pt"
-    net = model(not latest.exists()).to(device)
+    net = model(not latest.exists(), arm).to(device)
     opt = torch.optim.AdamW(
         [
             {"params": net.classifier.parameters()},
@@ -199,6 +237,8 @@ def run(pilot=False, cpu=False):
     weights = torch.tensor(
         len(train) / (4 * counts), dtype=torch.float32, device=device
     )
+    if arm == "B":
+        weights = None
     order = EpochOrder(len(train))
     loaders = None
     print(device, counts, "validation", len(val), "start", len(history), flush=True)
@@ -212,7 +252,7 @@ def run(pilot=False, cpu=False):
         if loaders is None:
             loaders = (
                 DataLoader(
-                    Tiles(train, True),
+                    Tiles(train, True, arm),
                     batch_size=batch,
                     sampler=order,
                     num_workers=cfg["workers"],
@@ -220,10 +260,13 @@ def run(pilot=False, cpu=False):
                     prefetch_factor=2,
                     generator=torch.Generator().manual_seed(SEED),
                 ),
-                DataLoader(Tiles(val), batch_size=batch, num_workers=0),
+                DataLoader(Tiles(val, arm=arm), batch_size=batch, num_workers=0),
             )
         tune = e - cfg["frozen_epochs"]
         depth = 0 if tune < 0 else (3 if tune < 2 else 6)
+        if arm == "C" and depth:
+            # EfficientNet features are stages, versus individual MobileNet blocks.
+            depth = 2 if tune < 2 else 3
         net.features.requires_grad_(False)
         if depth:
             net.features[-depth:].requires_grad_(True)
@@ -281,6 +324,12 @@ def run(pilot=False, cpu=False):
             "validation": compact(va),
             "memory": monitor,
         }
+        if arm:
+            towns = np.array([r["town"] for r in val])
+            correct = preds.argmax(1) == np.array([r["label"] for r in val])
+            entry["regions"] = {
+                str(t): float(correct[towns == t].mean()) for t in np.unique(towns)
+            }
         history.append(entry)
         if best < 0 or va["macro_f1"] > history[best]["validation"]["macro_f1"]:
             best = e
@@ -324,5 +373,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--cpu", action="store_true")
+    parser.add_argument("--arm", choices=ARMS)
     args = parser.parse_args()
-    run(args.pilot, args.cpu)
+    run(args.pilot, args.cpu, args.arm)
