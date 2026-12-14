@@ -1,0 +1,677 @@
+{
+  "10811": {
+    "gps_present": false,
+    "sha256": "a3cc71ef4f83f37a847f1b6d7121ae4884f57f974c37b56325967f818ecdf38b",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "10817": {
+    "gps_present": false,
+    "sha256": "d95879aff5658c1156a8b34538cb5e9bc125e56cbb3d1c2208100bbb98dbfad4",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "10836": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "567c898c6eb32967cf9165210261aa4ed2a4037ab1053ca1053a0c98d116f7b0",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "10837": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "65d7a74ca9fd58bff5e40fc202f7f31801c9f5c05642c94c06c35c2147a02ac2",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "10840": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "f5a5ef19adfe789eff2aebe38381026d42d5c5c85c58fbc7fee7e4147b11ad75",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "6338": {
+    "gps_present": false,
+    "sha256": "f6a6d74f47d9a092244fe978dfd15d25a13954097f819e870dc81f1a4079f31b",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6348": {
+    "gps_present": false,
+    "sha256": "6e2664fec68e009aa86bd7d800e1dac9928cdceb7664bf3ff469d91ea384a4d9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6370": {
+    "gps_present": false,
+    "sha256": "31381179d589a24294eb95efbbebf834963eef12bc0cd39b26c8ec53e42f8bf7",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6393": {
+    "gps_present": false,
+    "sha256": "c372b70f1e267bf13d268ca6c961f38e28ce1a141c8caeec629a882e310b1e76",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6413": {
+    "gps_present": false,
+    "sha256": "13256a97262c50b2073523c9c330a6dfea42a85c301de5cf6cef7b6c86ee2522",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6447": {
+    "gps_present": false,
+    "sha256": "7c154bc5ffb5e0be0df2f2b7692fea281359bd19d270e2728170dcebf6ce7b60",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6458": {
+    "gps_present": false,
+    "sha256": "63d8d5f44b401cb6c7b080bbf9f21107191b8cf64cec271277caf95464de9972",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6463": {
+    "gps_present": false,
+    "sha256": "4b5e01106b066685ec3ed4af4f26c8cb6df4ac40c58a0d3668a742b37fbdee75",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6465": {
+    "gps_present": false,
+    "sha256": "c5c3f5ed975a81c2f57c0c06319f472efc4a3fe9fe7b8d4aab1af60c8e78083f",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6555": {
+    "gps_present": false,
+    "sha256": "70a43cd174602c96361fe0f6d2fa0ce010102f99862bf2453ef57763cb38a257",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6564": {
+    "gps_present": false,
+    "sha256": "4296bd75fe1d5de81d79aa8dc67b363d86082b76907172062d7d26e5f4a25113",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6585": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "31578f6b2884fb88e3a1f6a65cb230dbebffcb3603e9970a1611890551e0c5ef",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "6586": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "b97919a7a1fb04f346f10177589d1929cedee13d2b537e755e29be3eda1e1b05",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "6628": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "583a128bcf793e12efc3243a08ec9db1676a9d842b33b2964997a61b039f5be0",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "6649": {
+    "gps_present": false,
+    "sha256": "9575e13fb852b89efb1df12990d34cdb51e368a8ca896f7890bb94751ae954e3",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6651": {
+    "gps_present": false,
+    "sha256": "ebe17201d08ae4479f3f6ce126f59658e6f581c965d320c7e7cbea63c8107673",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6742": {
+    "gps_present": false,
+    "sha256": "1e612d4a1ad427b4f997dcd13be9882df3c90720fc61452129391ddbd9c7cf2a",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6747": {
+    "gps_present": false,
+    "sha256": "af726ced5fb3b8ba135c514b521d0f06ae9d1013eb608dc7df150546c8206064",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6792": {
+    "gps_present": false,
+    "sha256": "556a4ac246c5c6412f98c2954f70b68e36411aa8b3c24e70ad68a697d407dfc9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6804": {
+    "gps_present": false,
+    "sha256": "bb50ff14d09eb1e5d68c70b953ffc1a724d679704ca85aaeb66e1533ac0f399d",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6832": {
+    "gps_present": false,
+    "sha256": "7bfd39b07988a8d1aa382a704957adcf16df24674fcc0d5cc423470b0c4c457e",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6843": {
+    "gps_present": false,
+    "sha256": "61db3836bed9720c56bed52d9edd558f48828f4e3b416402f62f7b670aeefedf",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6855": {
+    "gps_present": false,
+    "sha256": "7a31d6b32dbda1382f5c8e8509cf8b7a2e81f51736cede1e721542b3700cb6e7",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6860": {
+    "gps_present": false,
+    "sha256": "4a6481fb53304dd70a71a2d84cbd3d28456122d51390093eba39b47844aa6881",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6919": {
+    "gps_present": false,
+    "sha256": "8e9972f8e4246660c87da7db1c73d0d5474954852ce00fb435955fff666d7c0a",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6960": {
+    "gps_present": false,
+    "sha256": "6b62e81490cfb0eee85ba391cde4092918b51f676862d39d62b39b635421b26a",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6964": {
+    "gps_present": false,
+    "sha256": "55bb1f6481e66fb0d46476aa37357d82a9a6a37efa6b95fbb0afab2eb1511d55",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6982": {
+    "gps_present": false,
+    "sha256": "4602cdbbe61e946e1747abb6e50d36391844e43c81d9caef570bb4e532dc625d",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "6994": {
+    "excluded": "ambiguous alignment",
+    "mask_size": [
+      4000,
+      3000
+    ],
+    "orientation": 1,
+    "sha256": "c4109367ea4522552b40ed422fa9e9923293b83298d08de8728ee230f05a0fcd",
+    "size": [
+      4592,
+      3072
+    ]
+  },
+  "7046": {
+    "gps_present": false,
+    "sha256": "ba73a36689ca724edc6f3436db3ec489ffc2e0a0cfdd67faa49dd8b6f0ae8002",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7051": {
+    "gps_present": false,
+    "sha256": "1f62c1ceb4d481422c217191374c4bf136442da24582ed502359bc78b7264f0b",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7214": {
+    "gps_present": false,
+    "sha256": "b95625f12c8578ff07e4235ae6bf842bf80fa6d4c2a1224bc6880dfafc01d277",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7650": {
+    "gps_present": false,
+    "sha256": "a3abe54955d52861a899c6e0e1b46d8c0fd49f54dd319e93abccbdd25fab87e9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7654": {
+    "gps_present": false,
+    "sha256": "8c376ff3100316a96b5d7b7a96d04946386a37fdc8968fe64b64d255201163a2",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7672": {
+    "gps_present": false,
+    "sha256": "be594cb825d68118498c1d2ddb4a42c8cb3c47a1d09b516543ee9d6942d0153c",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7675": {
+    "gps_present": false,
+    "sha256": "3895b72cf7fcb3be11910cd394a047936e4414b59133be6df450291d3cc56e5f",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7711": {
+    "gps_present": false,
+    "sha256": "4962877804615f959598aefcb5346fc74cf9f05b53f3095152eaeae4003aa439",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7721": {
+    "gps_present": false,
+    "sha256": "91764aa8271da106aa08841e20749ab50fb4a8f2668ba0463b57669fb17b3497",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7727": {
+    "gps_present": false,
+    "sha256": "485b35f7916bfa2103706330ba78dd22a4b5ad324cfe32d8f19707a12fc5dc58",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7749": {
+    "gps_present": false,
+    "sha256": "82decdb9bd36b86ce1da65278cfa20b2e59020746600f64d32989ab06cd04898",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7751": {
+    "gps_present": false,
+    "sha256": "bf2fee7aa8269cfaf62c66de8eed20a9f8eb5e07cf1671a8f62d36644f974705",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7752": {
+    "gps_present": false,
+    "sha256": "ca6e7bddd1d47f4c6d2aa4188978cb9aac85c741aa5d99df63ff05c854b6613c",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7825": {
+    "gps_present": false,
+    "sha256": "92ba4183fb6c0898d40308a42375bd843892c6d4d4b0c00b9c26b9b58df09af6",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7829": {
+    "gps_present": false,
+    "sha256": "fdb224ec8af0e09cb32639de5fc769fa432927745b9d07eb2024cee8e6e83538",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7901": {
+    "gps_present": false,
+    "sha256": "b30ab5b53891952c123bfdae4270c0c33a41e8a40a0a987fafd0b49559fb01cb",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7917": {
+    "gps_present": false,
+    "sha256": "972dae286fd90db9fecf789d1a994fe84b0810ea08a81ae243929024dd3c8247",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7980": {
+    "gps_present": false,
+    "sha256": "26a281901b44f3dfc535656dc6098ac243912620c10fefca01bd4b4dd038d081",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "7982": {
+    "gps_present": false,
+    "sha256": "226bb69d57e10b32f0b1202aaa1cc79084afdf8e46e58a83679848e33aa1059a",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8117": {
+    "gps_present": false,
+    "sha256": "a7210ed2ab459c4ed62d4e876d597a6e69dacfe8f96f1d9e40b293fe27f79c70",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8153": {
+    "gps_present": false,
+    "sha256": "dbd976fd86a301265cb99d39950e28bc34d8775a9767827a29d3b1e6d280e55f",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8172": {
+    "gps_present": false,
+    "sha256": "681e59336934370de2c4aa8a92638bba95a6f24f04a79e811c7c47f7a328f496",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8229": {
+    "gps_present": false,
+    "sha256": "4bdd6e8a7f5d850c16196c8a6c144fca23d20e8e9b4325fdfabec227fab060f0",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8244": {
+    "gps_present": false,
+    "sha256": "370c86b957104e27186687bbf8a7d89dcad004cfb7465ac7443df34246ea5add",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8247": {
+    "gps_present": false,
+    "sha256": "23fcc6e2d2b26c3c585af819132ef170c27adfab7b5731343f9505f94696317b",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8306": {
+    "gps_present": false,
+    "sha256": "5013a2dc2730a65bc6502b3e55e178cdde1543b9e4596d9c79faa0ad766fb1f1",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8322": {
+    "gps_present": false,
+    "sha256": "dbe99842cf503a1f8c2581134b1536e9c4fbf267b80e0b5de03d25b9afbc0bc9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8334": {
+    "gps_present": false,
+    "sha256": "761bfad595050e51cca8a268b2fc1f54052570e6b3a0eeeb613b0288a31e8c52",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8386": {
+    "gps_present": false,
+    "sha256": "e03bde170809df972215b1278dbec29143c16ecd792dbcadc9789db86af5fce3",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8398": {
+    "gps_present": false,
+    "sha256": "0ea397a102663d5b8556003e9bcb12f97f0bcf7b1ec8d4b85b471abc4fae5ea9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8437": {
+    "gps_present": false,
+    "sha256": "b48f1c40a32739b77c1346aef82bec2efbbed2cd8cc5e8e92049d914419a2cce",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8472": {
+    "gps_present": false,
+    "sha256": "dfc76fca8e8add49932675b50dbaaf7579cf033d4360cd4206c6f382d3fb261f",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8479": {
+    "gps_present": false,
+    "sha256": "21cedd26ede94e128f4dc898dba43392bbb4a8ad3b280a8765d5b68514346eef",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8600": {
+    "gps_present": false,
+    "sha256": "be265f8194a8f5975e99993a3ac373ba26c40602d30ab5d58a0a3485a0675f32",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8786": {
+    "gps_present": false,
+    "sha256": "1601e9bb174e69a86bba470de5077199abe1f5f98cd88c5446a6c893c12389e9",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8809": {
+    "gps_present": false,
+    "sha256": "f067df2567fc267f5eb4602a8ece9bc8cf362d7582020803172e0b03e046ed16",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8822": {
+    "gps_present": false,
+    "sha256": "2806917ca6ea08d72abc11a60fcbfe6ad91a617b1d5d3dfcf248d796af798395",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8895": {
+    "gps_present": false,
+    "sha256": "444e43996af8dc26d25e29de88f22a4946da300c7030ea5d4d196ca37a58c826",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8911": {
+    "gps_present": false,
+    "sha256": "93309b3358e517f7c2eaf130fa696734bae7fadfc643796e7f61c251585ddcdf",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8924": {
+    "gps_present": false,
+    "sha256": "a5fd931e500140851004388aad0ffaf9ceff9e4423e425997aea68a455df70a6",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8928": {
+    "gps_present": false,
+    "sha256": "6bf4711166e27c82bce6b66e050a79f43f475394816d545c1d8e4bffb8715712",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "8971": {
+    "gps_present": false,
+    "sha256": "ec9ff3f4c9e2d06f5eca0597d1cb6fc19467029d0c5c2c4a408e5d77750cf6e3",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "9040": {
+    "gps_present": false,
+    "sha256": "c3909cf52737150618bb039de229cddc18148b8098842a71cb9974729d38fd1b",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "9050": {
+    "gps_present": false,
+    "sha256": "4501e89719f437b1c9549810521246b2665985e2c4ccc92a28aa1409af2434ee",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "9345": {
+    "gps_present": false,
+    "sha256": "98041c7ef8caaf8e555925df91969f4abb60d4740de19c0e17e6e68b8ec704b1",
+    "size": [
+      4000,
+      3000
+    ]
+  },
+  "9365": {
+    "gps_present": false,
+    "sha256": "ead11d32419a505197c8c2d99239bc8cb191f26e0d92e3280ec1d5ff640f5fc0",
+    "size": [
+      4000,
+      3000
+    ]
+  }
+}

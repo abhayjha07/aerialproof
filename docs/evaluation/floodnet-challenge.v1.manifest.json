@@ -1,0 +1,3314 @@
+{
+  "attribution": "Rahnemoonfar et al. (2021), DOI 10.1109/ACCESS.2021.3090981, TorchGeo mirror",
+  "dataset": "FloodNet Challenge non-flooded patches",
+  "exclusions": {
+    "ambiguous alignment": 7,
+    "non-flooded parents outside seeded selection": 267
+  },
+  "license": "https://cdla.dev/permissive-1-0/",
+  "samples": [
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Building-non-flooded",
+      "label_evidence": "6555_lab.png ID 2, 64467/65536 at (256,256)",
+      "parent": "floodnet/6555",
+      "path": "6555-256-256.png",
+      "sha256": "91b802eb3d0f83282a53f616b768857885f0db8a99c792731ed99f00f36171b6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Building-non-flooded",
+      "label_evidence": "6555_lab.png ID 2, 65532/65536 at (0,0)",
+      "parent": "floodnet/6555",
+      "path": "6555-0-0.png",
+      "sha256": "e49d1c692ff759928b8692f9fbb10d03db6fdce879202dcff5c5bec471718cf9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Grass",
+      "label_evidence": "6555_lab.png ID 9, 65536/65536 at (1536,0)",
+      "parent": "floodnet/6555",
+      "path": "6555-1536-0.png",
+      "sha256": "ff31a68de8b68ddd41419d0d9dc19e8ff10e84f24cdba660bea0ac4371397ee0",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Grass",
+      "label_evidence": "6555_lab.png ID 9, 65536/65536 at (1024,0)",
+      "parent": "floodnet/6555",
+      "path": "6555-1024-0.png",
+      "sha256": "12a9e059ea816f109aa971b4240be7bd14f66e56451db8a75f4b94656e20e0c5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Water",
+      "label_evidence": "6555_lab.png ID 5, 65209/65536 at (2560,2048)",
+      "parent": "floodnet/6555",
+      "path": "6555-2560-2048.png",
+      "sha256": "d4af73180fac7b76eb760b080674e1464a41db8ba3204658edebc06c9504d510",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6555",
+      "label": "Water",
+      "label_evidence": "6555_lab.png ID 5, 64153/65536 at (2560,2304)",
+      "parent": "floodnet/6555",
+      "path": "6555-2560-2304.png",
+      "sha256": "6a23afd432da4a1c76328e1b88228f535aec893d84f21beb9f01f7729107255b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8437",
+      "label": "Road-non-flooded",
+      "label_evidence": "8437_lab.png ID 4, 63742/65536 at (256,0)",
+      "parent": "floodnet/8437",
+      "path": "8437-256-0.png",
+      "sha256": "87ec42d8dbf77f17ef5c1c7430489d573fb21551f25935998140b349440cf544",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8437",
+      "label": "Road-non-flooded",
+      "label_evidence": "8437_lab.png ID 4, 65536/65536 at (768,512)",
+      "parent": "floodnet/8437",
+      "path": "8437-768-512.png",
+      "sha256": "31ee9375c17a7c01cb3a330f65cada0cf76bf3fde3fe78e4bd97c594d593fe79",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8437",
+      "label": "Building-non-flooded",
+      "label_evidence": "8437_lab.png ID 2, 63091/65536 at (768,0)",
+      "parent": "floodnet/8437",
+      "path": "8437-768-0.png",
+      "sha256": "4976a1429291eb7aa2bdbe6081425901fcfed04272a10ad4559ee57d699d2894",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8437",
+      "label": "Grass",
+      "label_evidence": "8437_lab.png ID 9, 65536/65536 at (2304,2048)",
+      "parent": "floodnet/8437",
+      "path": "8437-2304-2048.png",
+      "sha256": "19847e986551c9c59e4eeb9bef183951d6722c8f0d083b180b4c2d26c3bf915b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8437",
+      "label": "Grass",
+      "label_evidence": "8437_lab.png ID 9, 65536/65536 at (2048,2304)",
+      "parent": "floodnet/8437",
+      "path": "8437-2048-2304.png",
+      "sha256": "0e75aa18f3b6cadd8999ccf8d23476fb59214ddbeb85b354c7a0b94a3e24e9d4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Grass",
+      "label_evidence": "6370_lab.png ID 9, 65536/65536 at (3328,1792)",
+      "parent": "floodnet/6370",
+      "path": "6370-3328-1792.png",
+      "sha256": "888edc8f606958c0ac59311dc7a437ee71b6dae3a8e9fd99ca0d517b04bc5554",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Grass",
+      "label_evidence": "6370_lab.png ID 9, 65536/65536 at (0,1536)",
+      "parent": "floodnet/6370",
+      "path": "6370-0-1536.png",
+      "sha256": "d66688e2f7eeff2dc63e7ed6fca335e615c21483b2ffbcfa86c90c4949a42866",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Water",
+      "label_evidence": "6370_lab.png ID 5, 65536/65536 at (2560,512)",
+      "parent": "floodnet/6370",
+      "path": "6370-2560-512.png",
+      "sha256": "486b6746ec0ef2431404023e670f2cfb2c8858a7838353476ac2b5b58df6c0d9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Water",
+      "label_evidence": "6370_lab.png ID 5, 65536/65536 at (2560,256)",
+      "parent": "floodnet/6370",
+      "path": "6370-2560-256.png",
+      "sha256": "2275d1a45e6d04d8ffd47a6a9060cf7cf1f0bc73826c25ed66717b335a5a4997",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Road-non-flooded",
+      "label_evidence": "6370_lab.png ID 4, 63684/65536 at (512,2560)",
+      "parent": "floodnet/6370",
+      "path": "6370-512-2560.png",
+      "sha256": "36116bf02030ae5ce2dccc6353a064868eae6d5bca5d6f0f5c6e8b36d24e8d50",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6370",
+      "label": "Road-non-flooded",
+      "label_evidence": "6370_lab.png ID 4, 64371/65536 at (1024,2560)",
+      "parent": "floodnet/6370",
+      "path": "6370-1024-2560.png",
+      "sha256": "25fb9ce4fd754100179f39c5d02dd0466ea9738c0c00bf1965c1daf9286c63bb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Grass",
+      "label_evidence": "6832_lab.png ID 9, 63994/65536 at (768,256)",
+      "parent": "floodnet/6832",
+      "path": "6832-768-256.png",
+      "sha256": "9bd6531e1f018b91822bc707edf1906848d594cb5da929a73f5bb78098d9c334",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Grass",
+      "label_evidence": "6832_lab.png ID 9, 65536/65536 at (0,1792)",
+      "parent": "floodnet/6832",
+      "path": "6832-0-1792.png",
+      "sha256": "5176db9c78196221ff09b3c0f007adb80f13fc7a9ee5ddf7aba1e76c15bfb66c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Building-non-flooded",
+      "label_evidence": "6832_lab.png ID 2, 65536/65536 at (2816,256)",
+      "parent": "floodnet/6832",
+      "path": "6832-2816-256.png",
+      "sha256": "0027c134237890e5df4d09d391e44f9d684735b4a8f51544c93eacdb48302a56",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Building-non-flooded",
+      "label_evidence": "6832_lab.png ID 2, 65223/65536 at (3072,2560)",
+      "parent": "floodnet/6832",
+      "path": "6832-3072-2560.png",
+      "sha256": "804613d32a4efe3cc89ea1d727d593118ccc2740dd758e3e4cf158d780211714",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Road-non-flooded",
+      "label_evidence": "6832_lab.png ID 4, 65536/65536 at (1792,1280)",
+      "parent": "floodnet/6832",
+      "path": "6832-1792-1280.png",
+      "sha256": "0abd81af992d1e552fc87d53b8fc08cc4f2927e6cc4b3b692c7651ae4f21582c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6832",
+      "label": "Road-non-flooded",
+      "label_evidence": "6832_lab.png ID 4, 63554/65536 at (3328,1536)",
+      "parent": "floodnet/6832",
+      "path": "6832-3328-1536.png",
+      "sha256": "297297d1b43fb6ec0dbfc47d0da3b2893ad0464e3d5ff1ab5b1434a33178dc39",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8809",
+      "label": "Grass",
+      "label_evidence": "8809_lab.png ID 9, 65536/65536 at (768,512)",
+      "parent": "floodnet/8809",
+      "path": "8809-768-512.png",
+      "sha256": "6cc5619cf615b522d96506c58ef9348d33facbbee4f61681577afa5be2ab89b8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8809",
+      "label": "Grass",
+      "label_evidence": "8809_lab.png ID 9, 65536/65536 at (512,1536)",
+      "parent": "floodnet/8809",
+      "path": "8809-512-1536.png",
+      "sha256": "e13400ee01aa11872bd45f4de5c14db2c0445de321f9d7e2c1c374c626c523a4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7982",
+      "label": "Road-non-flooded",
+      "label_evidence": "7982_lab.png ID 4, 65536/65536 at (3328,2560)",
+      "parent": "floodnet/7982",
+      "path": "7982-3328-2560.png",
+      "sha256": "ef3398bbc0bd4229004fbe5d5f4d20e6d5ec9a383d3f726b851f3262f58ad0f3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7982",
+      "label": "Road-non-flooded",
+      "label_evidence": "7982_lab.png ID 4, 63706/65536 at (3072,2560)",
+      "parent": "floodnet/7982",
+      "path": "7982-3072-2560.png",
+      "sha256": "a9479e45c0a4f75151ab08029326d8ee9bbb2c6cbbb0881760b8b0c1b45933c1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7982",
+      "label": "Grass",
+      "label_evidence": "7982_lab.png ID 9, 64857/65536 at (2304,2304)",
+      "parent": "floodnet/7982",
+      "path": "7982-2304-2304.png",
+      "sha256": "7b355fb5517e68821f5b7219145fa0a8c9f93c8dbab2a85c2225d1c5bc8860a8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7982",
+      "label": "Grass",
+      "label_evidence": "7982_lab.png ID 9, 65536/65536 at (2304,256)",
+      "parent": "floodnet/7982",
+      "path": "7982-2304-256.png",
+      "sha256": "dc2e0b88de4c0481f6219ed5904af7c6c508eeb780b502a81da07ae3fc69212e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7214",
+      "label": "Grass",
+      "label_evidence": "7214_lab.png ID 9, 65536/65536 at (3584,1792)",
+      "parent": "floodnet/7214",
+      "path": "7214-3584-1792.png",
+      "sha256": "88cdccf5845384139c3709e9557788c218c74339d4217a00c2a881873757de46",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7214",
+      "label": "Grass",
+      "label_evidence": "7214_lab.png ID 9, 65536/65536 at (2816,512)",
+      "parent": "floodnet/7214",
+      "path": "7214-2816-512.png",
+      "sha256": "7da7ef94431fc937430fe32c933df0ea866182e7a5762b83f69bb73ea022e6b2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7214",
+      "label": "Water",
+      "label_evidence": "7214_lab.png ID 5, 65536/65536 at (1792,1024)",
+      "parent": "floodnet/7214",
+      "path": "7214-1792-1024.png",
+      "sha256": "df8fd2ad41877029ad96b7f0958037b9f6f2dd5fd125ec4847ad1514b4a95ac3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7214",
+      "label": "Water",
+      "label_evidence": "7214_lab.png ID 5, 65536/65536 at (2048,2048)",
+      "parent": "floodnet/7214",
+      "path": "7214-2048-2048.png",
+      "sha256": "2749d5022f52fdaca315aec5c0493803ddeaa9f4ee07dba0b4793ee9343b77bf",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7749",
+      "label": "Water",
+      "label_evidence": "7749_lab.png ID 5, 65536/65536 at (2816,512)",
+      "parent": "floodnet/7749",
+      "path": "7749-2816-512.png",
+      "sha256": "a8910df7bffac7718144b55d0253273a96d24463623067e7bb70bb5f88e5a3cd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7749",
+      "label": "Water",
+      "label_evidence": "7749_lab.png ID 5, 65037/65536 at (512,2304)",
+      "parent": "floodnet/7749",
+      "path": "7749-512-2304.png",
+      "sha256": "3fa754e8fb597f26425cfd508cb0d1b448f714865c236ef6b3f5fbcd30aac6ee",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7749",
+      "label": "Building-non-flooded",
+      "label_evidence": "7749_lab.png ID 2, 65529/65536 at (256,2560)",
+      "parent": "floodnet/7749",
+      "path": "7749-256-2560.png",
+      "sha256": "a875f76fd26b78d273415efbfd5d12704fba3989b860accbbcdeea42b1dd51f4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7749",
+      "label": "Building-non-flooded",
+      "label_evidence": "7749_lab.png ID 2, 65536/65536 at (256,2048)",
+      "parent": "floodnet/7749",
+      "path": "7749-256-2048.png",
+      "sha256": "66a55f63b41a172a6999e8e1a42bcd231178ca7dc844296d8c140f97b53469ac",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7901",
+      "label": "Road-non-flooded",
+      "label_evidence": "7901_lab.png ID 4, 65536/65536 at (0,2560)",
+      "parent": "floodnet/7901",
+      "path": "7901-0-2560.png",
+      "sha256": "7ebc4f4f669e7a4de29319ea14d880d17ed77cb915d38dd99522c5366fab3d17",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7901",
+      "label": "Road-non-flooded",
+      "label_evidence": "7901_lab.png ID 4, 65536/65536 at (768,2048)",
+      "parent": "floodnet/7901",
+      "path": "7901-768-2048.png",
+      "sha256": "aa665d0bddb8c4abe17d8d5bf98f20ba654e8a18dfefd77e9cd5421a1bc8c022",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7901",
+      "label": "Grass",
+      "label_evidence": "7901_lab.png ID 9, 65536/65536 at (2816,1024)",
+      "parent": "floodnet/7901",
+      "path": "7901-2816-1024.png",
+      "sha256": "2b260338ccb186b8a894ec18040176f92526100cfaee1ab1d8326f47aa2fb494",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7901",
+      "label": "Grass",
+      "label_evidence": "7901_lab.png ID 9, 65536/65536 at (3072,1024)",
+      "parent": "floodnet/7901",
+      "path": "7901-3072-1024.png",
+      "sha256": "e869f0ee5058d340756550d4ce10266fe770d89d909fc033b231163337f2ae36",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Grass",
+      "label_evidence": "8971_lab.png ID 9, 65536/65536 at (1280,2304)",
+      "parent": "floodnet/8971",
+      "path": "8971-1280-2304.png",
+      "sha256": "3c8997d067bf3b4284dabd4e82fd4e6ccf6ad47fb6bc8d1b696bfbe424689aa1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Grass",
+      "label_evidence": "8971_lab.png ID 9, 65536/65536 at (1792,1536)",
+      "parent": "floodnet/8971",
+      "path": "8971-1792-1536.png",
+      "sha256": "04642f8b714faca40cda0660f4b2d3a177a154bef2e41ddd8d6d0b0f59c7d775",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Water",
+      "label_evidence": "8971_lab.png ID 5, 65536/65536 at (2560,1280)",
+      "parent": "floodnet/8971",
+      "path": "8971-2560-1280.png",
+      "sha256": "2fc95a743aa9ffa13f67b99f73a2de08845e59a44904e401cc1d6598003d631c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Water",
+      "label_evidence": "8971_lab.png ID 5, 65536/65536 at (2560,2304)",
+      "parent": "floodnet/8971",
+      "path": "8971-2560-2304.png",
+      "sha256": "ed89b6d25a2d74f2fa65f5e68da05d983d363af2339fe8336cdd10203ebc3754",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Road-non-flooded",
+      "label_evidence": "8971_lab.png ID 4, 65456/65536 at (512,2304)",
+      "parent": "floodnet/8971",
+      "path": "8971-512-2304.png",
+      "sha256": "235da681cf319825310fc3406e358c5d6aaf05afcb3b3968eae319695c9f002e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8971",
+      "label": "Road-non-flooded",
+      "label_evidence": "8971_lab.png ID 4, 65536/65536 at (256,2560)",
+      "parent": "floodnet/8971",
+      "path": "8971-256-2560.png",
+      "sha256": "85bc27f1ab2961a1f3324c1c90446f8bee47e170888febec3854268c7c86d3d4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8386",
+      "label": "Water",
+      "label_evidence": "8386_lab.png ID 5, 65536/65536 at (0,512)",
+      "parent": "floodnet/8386",
+      "path": "8386-0-512.png",
+      "sha256": "90b91b59ad19dcdd6176ed85588ab29f607b80b36f3395d86cdcfcf160d2904f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8386",
+      "label": "Water",
+      "label_evidence": "8386_lab.png ID 5, 62521/65536 at (256,1024)",
+      "parent": "floodnet/8386",
+      "path": "8386-256-1024.png",
+      "sha256": "53798990cbcb27da4d82e84c23589931e9abf6d9d90aa49165ce8c2916f7c206",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8386",
+      "label": "Grass",
+      "label_evidence": "8386_lab.png ID 9, 65536/65536 at (2304,1280)",
+      "parent": "floodnet/8386",
+      "path": "8386-2304-1280.png",
+      "sha256": "3ee63ece7da43359b2060c4708bf04a69639cfbf699cea2c47e99189f2be3197",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8386",
+      "label": "Grass",
+      "label_evidence": "8386_lab.png ID 9, 65536/65536 at (2304,2304)",
+      "parent": "floodnet/8386",
+      "path": "8386-2304-2304.png",
+      "sha256": "0577d8f5be3f7235dfcb54d7b6a414f7c98db43273d22bce0c06470ff7ab1cf3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Grass",
+      "label_evidence": "6463_lab.png ID 9, 65536/65536 at (768,1792)",
+      "parent": "floodnet/6463",
+      "path": "6463-768-1792.png",
+      "sha256": "08198c13b6acb2a79bd85fb97bf7ef5f43fdc8bcfe1dc20ee9446102492518f6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Grass",
+      "label_evidence": "6463_lab.png ID 9, 65536/65536 at (1024,512)",
+      "parent": "floodnet/6463",
+      "path": "6463-1024-512.png",
+      "sha256": "69a4e1c138cf5684ae6da4f482802c2ead3683c68874e04b55015492744684ba",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Building-non-flooded",
+      "label_evidence": "6463_lab.png ID 2, 65473/65536 at (0,768)",
+      "parent": "floodnet/6463",
+      "path": "6463-0-768.png",
+      "sha256": "e43b17efda9b776730af5ecb88f6d5a3bff1b4b8fe7dfead2eda03cb8dda02c4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Building-non-flooded",
+      "label_evidence": "6463_lab.png ID 2, 65536/65536 at (0,512)",
+      "parent": "floodnet/6463",
+      "path": "6463-0-512.png",
+      "sha256": "f7721893177405de25ca3543475eadcf8ce0b31ca4e9048e3386bb7db9c3578a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Water",
+      "label_evidence": "6463_lab.png ID 5, 65536/65536 at (3584,1792)",
+      "parent": "floodnet/6463",
+      "path": "6463-3584-1792.png",
+      "sha256": "7be6ddea8b08592a03e33c016566860dc27d7a554a1349d62616080d92abc056",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6463",
+      "label": "Water",
+      "label_evidence": "6463_lab.png ID 5, 65536/65536 at (2816,2304)",
+      "parent": "floodnet/6463",
+      "path": "6463-2816-2304.png",
+      "sha256": "84008d8277894136bd784ea1f152c11bc9e1305f0e5a30d8f628131421d1d1a7",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6649",
+      "label": "Grass",
+      "label_evidence": "6649_lab.png ID 9, 65536/65536 at (2816,512)",
+      "parent": "floodnet/6649",
+      "path": "6649-2816-512.png",
+      "sha256": "fc603e5cc55ca9dfdacaef5cee601f3bf49426de33612d7ee3a1dc7efdaf66f0",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6649",
+      "label": "Grass",
+      "label_evidence": "6649_lab.png ID 9, 65536/65536 at (0,0)",
+      "parent": "floodnet/6649",
+      "path": "6649-0-0.png",
+      "sha256": "7bd2242434f91f0731fd91b36825c83ea596f8148a0d2b94bf0d23e562c77fe7",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6649",
+      "label": "Road-non-flooded",
+      "label_evidence": "6649_lab.png ID 4, 65536/65536 at (3584,2048)",
+      "parent": "floodnet/6649",
+      "path": "6649-3584-2048.png",
+      "sha256": "43711107f3f1e63f9a5d6c95dbe03325f1a88ce921bd83fb450178b26da38de4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7752",
+      "label": "Water",
+      "label_evidence": "7752_lab.png ID 5, 65536/65536 at (2304,1536)",
+      "parent": "floodnet/7752",
+      "path": "7752-2304-1536.png",
+      "sha256": "dd6f5c68249cd25058fb145a7c8c0f217acc7340774830d0041c2bf8e22c93d9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7752",
+      "label": "Water",
+      "label_evidence": "7752_lab.png ID 5, 65536/65536 at (768,512)",
+      "parent": "floodnet/7752",
+      "path": "7752-768-512.png",
+      "sha256": "9850733dfc4e130198c94a7f95398287ee94166b703475a31a14866872802f02",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7752",
+      "label": "Road-non-flooded",
+      "label_evidence": "7752_lab.png ID 4, 65536/65536 at (0,2304)",
+      "parent": "floodnet/7752",
+      "path": "7752-0-2304.png",
+      "sha256": "0906c6cb83dd0b42ca9e5d11c697f7407ffb3bbc874aebfe09834f0287e242f2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7752",
+      "label": "Road-non-flooded",
+      "label_evidence": "7752_lab.png ID 4, 65536/65536 at (1280,2048)",
+      "parent": "floodnet/7752",
+      "path": "7752-1280-2048.png",
+      "sha256": "fc89384d9b9067be933e1d923be0464da368945d302f2a2139495a7d914d828f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6742",
+      "label": "Grass",
+      "label_evidence": "6742_lab.png ID 9, 65536/65536 at (1536,1024)",
+      "parent": "floodnet/6742",
+      "path": "6742-1536-1024.png",
+      "sha256": "3cdc50d78fa41c9fecd751e8e2f0f400a6788af9dfe9e9b70ea217e11957858c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6742",
+      "label": "Grass",
+      "label_evidence": "6742_lab.png ID 9, 65536/65536 at (768,2560)",
+      "parent": "floodnet/6742",
+      "path": "6742-768-2560.png",
+      "sha256": "db399677353d93fe73a8fddeefa7ace90394961bfd1b61236db0d733d8726e34",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6742",
+      "label": "Water",
+      "label_evidence": "6742_lab.png ID 5, 65536/65536 at (2560,2560)",
+      "parent": "floodnet/6742",
+      "path": "6742-2560-2560.png",
+      "sha256": "ddc5726b59edc379fbcba2e5d464726dbe4d6fffda3729ad1cbf063046f7ff47",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6742",
+      "label": "Water",
+      "label_evidence": "6742_lab.png ID 5, 65536/65536 at (0,1280)",
+      "parent": "floodnet/6742",
+      "path": "6742-0-1280.png",
+      "sha256": "62edde7846402f26302fcae9b879b5fadc2585ddc47490548151b44ae19f1008",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6564",
+      "label": "Building-non-flooded",
+      "label_evidence": "6564_lab.png ID 2, 64688/65536 at (512,1024)",
+      "parent": "floodnet/6564",
+      "path": "6564-512-1024.png",
+      "sha256": "052e083b40d2e5afc6a68e64620288ddf48b9bf53c4b435893ddb5b056b85aec",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6564",
+      "label": "Building-non-flooded",
+      "label_evidence": "6564_lab.png ID 2, 64867/65536 at (512,1792)",
+      "parent": "floodnet/6564",
+      "path": "6564-512-1792.png",
+      "sha256": "26608df1427b12606266a5f9d51e2b42404f39c79b3f8b24cb75fc17cd7eed5d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6564",
+      "label": "Grass",
+      "label_evidence": "6564_lab.png ID 9, 65536/65536 at (1536,768)",
+      "parent": "floodnet/6564",
+      "path": "6564-1536-768.png",
+      "sha256": "d9f3c2b653dd332fda2146ab565fd01ca7e7bb262c6787ddcdd60a5372b5143c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6564",
+      "label": "Grass",
+      "label_evidence": "6564_lab.png ID 9, 65536/65536 at (1280,2048)",
+      "parent": "floodnet/6564",
+      "path": "6564-1280-2048.png",
+      "sha256": "a8827c3c71875b0f05ea60ab7fa9129c0e5ecec9c006100306aee2b73deb268e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6564",
+      "label": "Road-non-flooded",
+      "label_evidence": "6564_lab.png ID 4, 62332/65536 at (0,1024)",
+      "parent": "floodnet/6564",
+      "path": "6564-0-1024.png",
+      "sha256": "d40e1c408ef3bfb8e67efc0d3a9a9552d053f5105aba4587f8d80fe54879b50c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8117",
+      "label": "Grass",
+      "label_evidence": "8117_lab.png ID 9, 65536/65536 at (2560,2560)",
+      "parent": "floodnet/8117",
+      "path": "8117-2560-2560.png",
+      "sha256": "d972c607424fff1b604a34cb90e2363b051b824df8a6a1d93c249aa46277506a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8117",
+      "label": "Grass",
+      "label_evidence": "8117_lab.png ID 9, 65536/65536 at (0,1792)",
+      "parent": "floodnet/8117",
+      "path": "8117-0-1792.png",
+      "sha256": "02630f01d6e4650251f06ad980af938331c3c327cae64f89d4324b8ef89fd3c5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Grass",
+      "label_evidence": "9040_lab.png ID 9, 65536/65536 at (0,256)",
+      "parent": "floodnet/9040",
+      "path": "9040-0-256.png",
+      "sha256": "2bcdcc9ce4bce2158055039aab9592ec47887f16a94a9cd91d2ed29a025b1b2a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Grass",
+      "label_evidence": "9040_lab.png ID 9, 63159/65536 at (256,1280)",
+      "parent": "floodnet/9040",
+      "path": "9040-256-1280.png",
+      "sha256": "c4792793b2f1f199a3489bf79b17a2ad7894bc32a82d04adac3dca31736d6dfa",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Road-non-flooded",
+      "label_evidence": "9040_lab.png ID 4, 65536/65536 at (1536,256)",
+      "parent": "floodnet/9040",
+      "path": "9040-1536-256.png",
+      "sha256": "65ea3efdd58865adfc1a58e5da578a596e24d10f0a63b01bf30d96660a8700f4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Road-non-flooded",
+      "label_evidence": "9040_lab.png ID 4, 65536/65536 at (2304,768)",
+      "parent": "floodnet/9040",
+      "path": "9040-2304-768.png",
+      "sha256": "e283a834c2b8d7467c1c60ec0366ce8cdfd7b9183e306051d90744a1571afb6e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Building-non-flooded",
+      "label_evidence": "9040_lab.png ID 2, 65536/65536 at (3328,256)",
+      "parent": "floodnet/9040",
+      "path": "9040-3328-256.png",
+      "sha256": "3fbcfeaa2086de5c88bea979b56a39fc8fc31fc9ef783461d74db817c5e24d6c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9040",
+      "label": "Building-non-flooded",
+      "label_evidence": "9040_lab.png ID 2, 65536/65536 at (3584,0)",
+      "parent": "floodnet/9040",
+      "path": "9040-3584-0.png",
+      "sha256": "6e5fb0aeb2cdc9aaa8f74b7f7ed72f1032f62575d666d5c4d1264a72da759ad9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6348",
+      "label": "Grass",
+      "label_evidence": "6348_lab.png ID 9, 65536/65536 at (1280,1024)",
+      "parent": "floodnet/6348",
+      "path": "6348-1280-1024.png",
+      "sha256": "15e33873efdcf4934ab4ece2c9645f8bc754689fb05f09c223b545bc4c798390",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6348",
+      "label": "Grass",
+      "label_evidence": "6348_lab.png ID 9, 65536/65536 at (1536,1024)",
+      "parent": "floodnet/6348",
+      "path": "6348-1536-1024.png",
+      "sha256": "f9b99d32c5e7ee52e81f1d5bcb046b7e6e9c366aee557f3c56843b6f8c1fff45",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6348",
+      "label": "Water",
+      "label_evidence": "6348_lab.png ID 5, 65536/65536 at (2304,1536)",
+      "parent": "floodnet/6348",
+      "path": "6348-2304-1536.png",
+      "sha256": "94abe06811adada7d55371aa37f874b11f762ce41e43d1a21a2b382df75873ff",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6348",
+      "label": "Water",
+      "label_evidence": "6348_lab.png ID 5, 65536/65536 at (2304,512)",
+      "parent": "floodnet/6348",
+      "path": "6348-2304-512.png",
+      "sha256": "b5ed4e7b906d1514ff99de4e2dd3999b4aedc34d0a1aae7e3de605e166a3d91d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6348",
+      "label": "Road-non-flooded",
+      "label_evidence": "6348_lab.png ID 4, 63508/65536 at (512,1280)",
+      "parent": "floodnet/6348",
+      "path": "6348-512-1280.png",
+      "sha256": "35ebf199e8df3299bf4377265505a121a360da885988a3390a6d299fd5898cbf",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7046",
+      "label": "Grass",
+      "label_evidence": "7046_lab.png ID 9, 65536/65536 at (2560,2048)",
+      "parent": "floodnet/7046",
+      "path": "7046-2560-2048.png",
+      "sha256": "db63827d53e54b0ce9fb35ffdbfd4b10f6e4760d4c68a920340e1e760329a0fd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7046",
+      "label": "Grass",
+      "label_evidence": "7046_lab.png ID 9, 65536/65536 at (768,2048)",
+      "parent": "floodnet/7046",
+      "path": "7046-768-2048.png",
+      "sha256": "9c949c82eec1f23945df0e0a247b9db6745099c2e8dbb56996a6287b32137eeb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7046",
+      "label": "Building-non-flooded",
+      "label_evidence": "7046_lab.png ID 2, 65536/65536 at (3584,512)",
+      "parent": "floodnet/7046",
+      "path": "7046-3584-512.png",
+      "sha256": "e212cb866075c0f726708230355713512fe257cb7cbb58e4ad33618b7bb98f54",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7046",
+      "label": "Building-non-flooded",
+      "label_evidence": "7046_lab.png ID 2, 62360/65536 at (3584,768)",
+      "parent": "floodnet/7046",
+      "path": "7046-3584-768.png",
+      "sha256": "dc87256aa75625762a5658d2102981312fecdcf17d25c867e6bfd60c68c49310",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Road-non-flooded",
+      "label_evidence": "9050_lab.png ID 4, 65536/65536 at (3072,2048)",
+      "parent": "floodnet/9050",
+      "path": "9050-3072-2048.png",
+      "sha256": "4e59f76fa8a6d87aa08ca701d7839760064e55d9fe24bcd7dc3e1d14b08698fd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Road-non-flooded",
+      "label_evidence": "9050_lab.png ID 4, 65536/65536 at (3584,1024)",
+      "parent": "floodnet/9050",
+      "path": "9050-3584-1024.png",
+      "sha256": "6bb0620d204db0d89fb2f8611d480e87d133999ae867f691011ba9f40f754b25",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Building-non-flooded",
+      "label_evidence": "9050_lab.png ID 2, 63007/65536 at (1280,1536)",
+      "parent": "floodnet/9050",
+      "path": "9050-1280-1536.png",
+      "sha256": "701a1fc795b0d422617ddfe70bd2d577c02c79873047b2797aa9b3ff1f96d0c5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Building-non-flooded",
+      "label_evidence": "9050_lab.png ID 2, 65536/65536 at (1024,1280)",
+      "parent": "floodnet/9050",
+      "path": "9050-1024-1280.png",
+      "sha256": "643cf3cac2db1d0d4b6491ea6cc5d7840b0aee4b1a9fe2f39c1fd39d3d26a27d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Grass",
+      "label_evidence": "9050_lab.png ID 9, 65536/65536 at (2816,1024)",
+      "parent": "floodnet/9050",
+      "path": "9050-2816-1024.png",
+      "sha256": "1cb7d7318f57216485a7b1dea3a26fc311970541eee177814e7c3120f2af5392",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9050",
+      "label": "Grass",
+      "label_evidence": "9050_lab.png ID 9, 65536/65536 at (2816,1280)",
+      "parent": "floodnet/9050",
+      "path": "9050-2816-1280.png",
+      "sha256": "1089ce5d31f8d1b4cc5a7e1dbc192f987db27249f99647dbe93b5cc089b28af7",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8479",
+      "label": "Water",
+      "label_evidence": "8479_lab.png ID 5, 65536/65536 at (0,1792)",
+      "parent": "floodnet/8479",
+      "path": "8479-0-1792.png",
+      "sha256": "41fb9308cc86ea0dc2aefa7ad5355529eb37279950cde68ff023ed4e5b2647bd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8479",
+      "label": "Water",
+      "label_evidence": "8479_lab.png ID 5, 65536/65536 at (0,2048)",
+      "parent": "floodnet/8479",
+      "path": "8479-0-2048.png",
+      "sha256": "6209dced15ca7e386084f867b11315f0ed7e6636248d264e286c48bf96850f22",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8479",
+      "label": "Grass",
+      "label_evidence": "8479_lab.png ID 9, 65345/65536 at (2560,1024)",
+      "parent": "floodnet/8479",
+      "path": "8479-2560-1024.png",
+      "sha256": "b8cb6d3bd95fff28ab188ef74cadbb25c99ca36671272405d4a3e233da84073e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8479",
+      "label": "Grass",
+      "label_evidence": "8479_lab.png ID 9, 65536/65536 at (3328,1536)",
+      "parent": "floodnet/8479",
+      "path": "8479-3328-1536.png",
+      "sha256": "0badaddf81363cf9e8a871821aca0f7eb269f324065bc44cc0dedd24e66339ec",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8479",
+      "label": "Road-non-flooded",
+      "label_evidence": "8479_lab.png ID 4, 64609/65536 at (3584,768)",
+      "parent": "floodnet/8479",
+      "path": "8479-3584-768.png",
+      "sha256": "3c9904a6746b90befa513395412f20c90317408e75b144cfed03be8919532b4e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6919",
+      "label": "Grass",
+      "label_evidence": "6919_lab.png ID 9, 65536/65536 at (2048,1536)",
+      "parent": "floodnet/6919",
+      "path": "6919-2048-1536.png",
+      "sha256": "df428dc7a94b9b9779cf5eb14523f56d1d88c22fa64d22888f60fb4c1c1a4e75",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6919",
+      "label": "Grass",
+      "label_evidence": "6919_lab.png ID 9, 65536/65536 at (3584,256)",
+      "parent": "floodnet/6919",
+      "path": "6919-3584-256.png",
+      "sha256": "73648ba570c39c7b40a46a66cf035c4c4a5bb74097b97f3543a252087db0ea42",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6919",
+      "label": "Water",
+      "label_evidence": "6919_lab.png ID 5, 64683/65536 at (1280,2560)",
+      "parent": "floodnet/6919",
+      "path": "6919-1280-2560.png",
+      "sha256": "2f6160c00b7b327e1fe136dfd397146bf1302c3bc2c23a5d167f44e122d2b732",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6919",
+      "label": "Water",
+      "label_evidence": "6919_lab.png ID 5, 65525/65536 at (1536,2304)",
+      "parent": "floodnet/6919",
+      "path": "6919-1536-2304.png",
+      "sha256": "4743bb6ca24f8de8e0361919c1e050be5cb02b39b3112d32157ae2bc5bf1b695",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6960",
+      "label": "Grass",
+      "label_evidence": "6960_lab.png ID 9, 65536/65536 at (1536,1280)",
+      "parent": "floodnet/6960",
+      "path": "6960-1536-1280.png",
+      "sha256": "71ee3ad5d12fc0e434586a1feff04521c71c670c1fa9c9c6fb3d2c8c05bd456c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6960",
+      "label": "Grass",
+      "label_evidence": "6960_lab.png ID 9, 65536/65536 at (2816,2048)",
+      "parent": "floodnet/6960",
+      "path": "6960-2816-2048.png",
+      "sha256": "852ad2aa3124bd45dbd9cd7150ccfee1214f472eb4e715d1181e34fbe057357d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6960",
+      "label": "Building-non-flooded",
+      "label_evidence": "6960_lab.png ID 2, 64480/65536 at (2304,1280)",
+      "parent": "floodnet/6960",
+      "path": "6960-2304-1280.png",
+      "sha256": "8961c4ca67390c5af564b0571d63e2d73e4986239d628476d61f230e0b8f05cc",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6960",
+      "label": "Building-non-flooded",
+      "label_evidence": "6960_lab.png ID 2, 64610/65536 at (2560,0)",
+      "parent": "floodnet/6960",
+      "path": "6960-2560-0.png",
+      "sha256": "8220d1f263ddc83804b4a64a53169390f31a58dacc0c51bf14cc3241c9876c83",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7051",
+      "label": "Grass",
+      "label_evidence": "7051_lab.png ID 9, 65536/65536 at (2304,1792)",
+      "parent": "floodnet/7051",
+      "path": "7051-2304-1792.png",
+      "sha256": "9440bc48eae278b99283ba2f2d5b05408fec74f70c02332303cdfe95be9f19b5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7051",
+      "label": "Grass",
+      "label_evidence": "7051_lab.png ID 9, 65536/65536 at (1792,2048)",
+      "parent": "floodnet/7051",
+      "path": "7051-1792-2048.png",
+      "sha256": "51cb82ba0f5a2a201e2407d3726a544fe8774d121d6769fa117d9f7dfdf15c6b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7727",
+      "label": "Grass",
+      "label_evidence": "7727_lab.png ID 9, 65536/65536 at (3328,512)",
+      "parent": "floodnet/7727",
+      "path": "7727-3328-512.png",
+      "sha256": "d5bd074b8bcad40a73759314e4fe85e33d67197d8cdf344c93df24afbc9fdc94",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7727",
+      "label": "Grass",
+      "label_evidence": "7727_lab.png ID 9, 65536/65536 at (2048,512)",
+      "parent": "floodnet/7727",
+      "path": "7727-2048-512.png",
+      "sha256": "cb1fcf998d29983d3011f048cfdf491d05a0e69f44b042b9e96759c69fd2a191",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7727",
+      "label": "Water",
+      "label_evidence": "7727_lab.png ID 5, 65536/65536 at (1280,2560)",
+      "parent": "floodnet/7727",
+      "path": "7727-1280-2560.png",
+      "sha256": "1026c779ad4efd723bd7489cfc5644e9559edf95ba5b9b0d83f30a3599b499c5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7727",
+      "label": "Water",
+      "label_evidence": "7727_lab.png ID 5, 65536/65536 at (1536,2560)",
+      "parent": "floodnet/7727",
+      "path": "7727-1536-2560.png",
+      "sha256": "f4cdd83b92b5730e5d44b4be2d6fb1cd124d79f2cc0a2d7fbaf57b50bed5e93a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Building-non-flooded",
+      "label_evidence": "6843_lab.png ID 2, 65536/65536 at (2560,0)",
+      "parent": "floodnet/6843",
+      "path": "6843-2560-0.png",
+      "sha256": "02be67864b96b3523817e4031c732e719a10fe71d358a686eff9e30e3d83962a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Building-non-flooded",
+      "label_evidence": "6843_lab.png ID 2, 65508/65536 at (2560,512)",
+      "parent": "floodnet/6843",
+      "path": "6843-2560-512.png",
+      "sha256": "72ba27277c7cac0a19fc173d70b3505a5dbf65060b80d838c63f8315ad8d42b9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Grass",
+      "label_evidence": "6843_lab.png ID 9, 65536/65536 at (512,1792)",
+      "parent": "floodnet/6843",
+      "path": "6843-512-1792.png",
+      "sha256": "80d038297370c086f2f299177c743f4d7fdd5cc02e241381a68f1900614235cd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Grass",
+      "label_evidence": "6843_lab.png ID 9, 65536/65536 at (512,1280)",
+      "parent": "floodnet/6843",
+      "path": "6843-512-1280.png",
+      "sha256": "b2caf955c848af9d139dae8b0382956f5f803bec8633fb5ad764a14102272834",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Road-non-flooded",
+      "label_evidence": "6843_lab.png ID 4, 65536/65536 at (2048,1536)",
+      "parent": "floodnet/6843",
+      "path": "6843-2048-1536.png",
+      "sha256": "f166e2e55b5b13641edd1171272e9b23e5b1149530bfb8f00ccf38e3c2c9febf",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6843",
+      "label": "Road-non-flooded",
+      "label_evidence": "6843_lab.png ID 4, 65536/65536 at (2304,1792)",
+      "parent": "floodnet/6843",
+      "path": "6843-2304-1792.png",
+      "sha256": "022a3aa9662e2393d133f6f4fec4c4f0a4a05cd11fb18aa2185a2ebac9caebe4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8911",
+      "label": "Grass",
+      "label_evidence": "8911_lab.png ID 9, 64360/65536 at (768,2560)",
+      "parent": "floodnet/8911",
+      "path": "8911-768-2560.png",
+      "sha256": "3196a0c44014a9d55ae96848d3206c00db36b62112dcf0d0899b71107c2b0f13",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8911",
+      "label": "Grass",
+      "label_evidence": "8911_lab.png ID 9, 65536/65536 at (512,2048)",
+      "parent": "floodnet/8911",
+      "path": "8911-512-2048.png",
+      "sha256": "9124232fcc242aeb298fbea3262d37f83ab13218f1a9556dc237f8d7afae3a91",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8911",
+      "label": "Water",
+      "label_evidence": "8911_lab.png ID 5, 65536/65536 at (1792,1024)",
+      "parent": "floodnet/8911",
+      "path": "8911-1792-1024.png",
+      "sha256": "864494bef2cf1b7f4ca59bac4edc1e4c6063574e09c4374e7c76c012f5b6eb42",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8911",
+      "label": "Water",
+      "label_evidence": "8911_lab.png ID 5, 65536/65536 at (1792,768)",
+      "parent": "floodnet/8911",
+      "path": "8911-1792-768.png",
+      "sha256": "e468ce08e645de3c837901f03a7a205fd041025a5fedd359f5704dc0d7256e3f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8911",
+      "label": "Road-non-flooded",
+      "label_evidence": "8911_lab.png ID 4, 65536/65536 at (3328,2560)",
+      "parent": "floodnet/8911",
+      "path": "8911-3328-2560.png",
+      "sha256": "fb9af60c0defc6bae775d9a3f3581f50e562d9d8955f32a2f6b6d2e11dc2258e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8322",
+      "label": "Road-non-flooded",
+      "label_evidence": "8322_lab.png ID 4, 65536/65536 at (256,0)",
+      "parent": "floodnet/8322",
+      "path": "8322-256-0.png",
+      "sha256": "4622e8480770da8aa20693749f84ef2ba7344492a48ebb7ce2ebb018343a086a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8322",
+      "label": "Road-non-flooded",
+      "label_evidence": "8322_lab.png ID 4, 65536/65536 at (2304,768)",
+      "parent": "floodnet/8322",
+      "path": "8322-2304-768.png",
+      "sha256": "8dd0d87dee587c046350e47f95f33b7301902f5dd17632ce9c9e915ab45e3aee",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8322",
+      "label": "Grass",
+      "label_evidence": "8322_lab.png ID 9, 65536/65536 at (1280,2560)",
+      "parent": "floodnet/8322",
+      "path": "8322-1280-2560.png",
+      "sha256": "c71e1d00c0c96e5a21100299853f31564abb4ad6b8e6755dd855be340af90b48",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8322",
+      "label": "Grass",
+      "label_evidence": "8322_lab.png ID 9, 64241/65536 at (2048,512)",
+      "parent": "floodnet/8322",
+      "path": "8322-2048-512.png",
+      "sha256": "737b1c17d25329d4294d6072ce5bc78c58e2b2169b5c713ad9b04600c7d3ade5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7711",
+      "label": "Grass",
+      "label_evidence": "7711_lab.png ID 9, 65536/65536 at (2560,256)",
+      "parent": "floodnet/7711",
+      "path": "7711-2560-256.png",
+      "sha256": "01c82c768b280cb7053aeee0f2640bb195c9a488b6dfba5c88e8533f99205d61",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7711",
+      "label": "Grass",
+      "label_evidence": "7711_lab.png ID 9, 65536/65536 at (3584,2048)",
+      "parent": "floodnet/7711",
+      "path": "7711-3584-2048.png",
+      "sha256": "e69c31cb76054f225750055a8ac09fb2c18825e65eaf74685f575e95c694cb4c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7711",
+      "label": "Water",
+      "label_evidence": "7711_lab.png ID 5, 65536/65536 at (2048,2304)",
+      "parent": "floodnet/7711",
+      "path": "7711-2048-2304.png",
+      "sha256": "ab8acbdefb308cf951630f7a61a475c1f9392658a7c9dffc7f9f27d65fcc84cd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7711",
+      "label": "Water",
+      "label_evidence": "7711_lab.png ID 5, 65536/65536 at (2048,256)",
+      "parent": "floodnet/7711",
+      "path": "7711-2048-256.png",
+      "sha256": "46240a766572f54bd36a57769fa8387e49f576656a7dcac5bf4511b8ebe6860f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10817",
+      "label": "Grass",
+      "label_evidence": "10817_lab.png ID 9, 65536/65536 at (3072,1024)",
+      "parent": "floodnet/10817",
+      "path": "10817-3072-1024.png",
+      "sha256": "640615c579f89363fcad232b574fd557e7a1e8655980515308b51b46c94f11cc",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10817",
+      "label": "Grass",
+      "label_evidence": "10817_lab.png ID 9, 65536/65536 at (0,2048)",
+      "parent": "floodnet/10817",
+      "path": "10817-0-2048.png",
+      "sha256": "03e0a5361863638df78e1db9ae2046fc01dc54e26a9b374f5eb11b2298c9ffef",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10817",
+      "label": "Building-non-flooded",
+      "label_evidence": "10817_lab.png ID 2, 65536/65536 at (1536,2560)",
+      "parent": "floodnet/10817",
+      "path": "10817-1536-2560.png",
+      "sha256": "0de2cfcd739b7905c008480d5a3871869e72ad954a17b117d155c47102a676d6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10817",
+      "label": "Building-non-flooded",
+      "label_evidence": "10817_lab.png ID 2, 65536/65536 at (2816,1792)",
+      "parent": "floodnet/10817",
+      "path": "10817-2816-1792.png",
+      "sha256": "0bad68277dd132258dee04fdadfe23adab2bd28a6c65d7b9ca5334cf33d1b612",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Grass",
+      "label_evidence": "6855_lab.png ID 9, 65536/65536 at (256,1536)",
+      "parent": "floodnet/6855",
+      "path": "6855-256-1536.png",
+      "sha256": "a1ee23b4011bad7df651d1f1dc398a65d5394c0b2e9558c3fe72d90df42faf08",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Grass",
+      "label_evidence": "6855_lab.png ID 9, 65536/65536 at (1280,2304)",
+      "parent": "floodnet/6855",
+      "path": "6855-1280-2304.png",
+      "sha256": "cf44817741736fc57255b25c6a30adeacf6a3fede638a6294ad6f6668f7641e2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Building-non-flooded",
+      "label_evidence": "6855_lab.png ID 2, 65536/65536 at (3584,768)",
+      "parent": "floodnet/6855",
+      "path": "6855-3584-768.png",
+      "sha256": "6c84bdb1e393a189ac2586fb6c1484f6120bf35f4edb3a6e0834faac4a3e31ed",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Building-non-flooded",
+      "label_evidence": "6855_lab.png ID 2, 65536/65536 at (3584,1024)",
+      "parent": "floodnet/6855",
+      "path": "6855-3584-1024.png",
+      "sha256": "180540476f62a12de20ae8edfedc4ba68e7089f779d2d1888e692af1191a4086",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Road-non-flooded",
+      "label_evidence": "6855_lab.png ID 4, 65536/65536 at (3328,2304)",
+      "parent": "floodnet/6855",
+      "path": "6855-3328-2304.png",
+      "sha256": "ad98ac36b6260c029bee26b2e941ba2b5216bad88c6f0441ced68fcd6f9a3136",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6855",
+      "label": "Road-non-flooded",
+      "label_evidence": "6855_lab.png ID 4, 65536/65536 at (3072,2304)",
+      "parent": "floodnet/6855",
+      "path": "6855-3072-2304.png",
+      "sha256": "a694dd30803f9a0d7d9d7fe5a783ef32175a0f361e38c305caf749c34b2c5d7e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8928",
+      "label": "Grass",
+      "label_evidence": "8928_lab.png ID 9, 65536/65536 at (2048,2304)",
+      "parent": "floodnet/8928",
+      "path": "8928-2048-2304.png",
+      "sha256": "caa444d8e15cc14cfd8ade3cc4d04e0ecf5614d46f9a2d974b79dff30c585924",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8928",
+      "label": "Grass",
+      "label_evidence": "8928_lab.png ID 9, 65536/65536 at (512,2048)",
+      "parent": "floodnet/8928",
+      "path": "8928-512-2048.png",
+      "sha256": "b9421b2ef135f4b009795a09f1e700bd9bac0c8b81536fa605f64cf431e5da95",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8928",
+      "label": "Water",
+      "label_evidence": "8928_lab.png ID 5, 65536/65536 at (1280,1280)",
+      "parent": "floodnet/8928",
+      "path": "8928-1280-1280.png",
+      "sha256": "a9ef11e568e9ce72adc09e9c30903c9a2021d961db9d18fd84007e4fcabc0172",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8928",
+      "label": "Water",
+      "label_evidence": "8928_lab.png ID 5, 65536/65536 at (1536,2560)",
+      "parent": "floodnet/8928",
+      "path": "8928-1536-2560.png",
+      "sha256": "fa49607041a9f51c2624847b7ff6e5ed0a16bea18747a899d34c9e1023f844e9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8928",
+      "label": "Road-non-flooded",
+      "label_evidence": "8928_lab.png ID 4, 63300/65536 at (3584,2304)",
+      "parent": "floodnet/8928",
+      "path": "8928-3584-2304.png",
+      "sha256": "8e98882f8ddfcfa10b604b8f6a451ca8d4241fc4c4e83de8fd549b54df89f059",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Road-non-flooded",
+      "label_evidence": "7675_lab.png ID 4, 65536/65536 at (768,0)",
+      "parent": "floodnet/7675",
+      "path": "7675-768-0.png",
+      "sha256": "49f4e732a0d13521d75cb47dcf77c70d191fb5912817481b0149daaeceb4186e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Road-non-flooded",
+      "label_evidence": "7675_lab.png ID 4, 65536/65536 at (1280,256)",
+      "parent": "floodnet/7675",
+      "path": "7675-1280-256.png",
+      "sha256": "309b48ec0cd5022cce48d73131d7576eadf72f770cd740bca5d48f817c95cd05",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Grass",
+      "label_evidence": "7675_lab.png ID 9, 65536/65536 at (2304,2304)",
+      "parent": "floodnet/7675",
+      "path": "7675-2304-2304.png",
+      "sha256": "8ebd3c007962040b654d714bfdc0cc1517ee342ad049a2d53b881bb13a03edf2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Grass",
+      "label_evidence": "7675_lab.png ID 9, 65536/65536 at (1024,2304)",
+      "parent": "floodnet/7675",
+      "path": "7675-1024-2304.png",
+      "sha256": "16515bb2518de31dc2bf4858e557887f16138da8fa7255d80e7997cd20d46281",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Water",
+      "label_evidence": "7675_lab.png ID 5, 65536/65536 at (3584,512)",
+      "parent": "floodnet/7675",
+      "path": "7675-3584-512.png",
+      "sha256": "0f588d9a40dde9cc9e2cd407a1f8b6f60ab7b83295802f627ab0ba189684cd8f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7675",
+      "label": "Water",
+      "label_evidence": "7675_lab.png ID 5, 65536/65536 at (3072,2560)",
+      "parent": "floodnet/7675",
+      "path": "7675-3072-2560.png",
+      "sha256": "8741a5457607619ab4159436289bdc1be36e16a71bc152e1e48e8a72a45ac4d8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6964",
+      "label": "Grass",
+      "label_evidence": "6964_lab.png ID 9, 63087/65536 at (1280,512)",
+      "parent": "floodnet/6964",
+      "path": "6964-1280-512.png",
+      "sha256": "e3271c2842967e8ce139c08bdbc0111f524a3f8046c14ec9dc68385da84d4ef9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6964",
+      "label": "Grass",
+      "label_evidence": "6964_lab.png ID 9, 63718/65536 at (768,1024)",
+      "parent": "floodnet/6964",
+      "path": "6964-768-1024.png",
+      "sha256": "0802be934127a6a0b297b66bd66dc8d5ade68f481e7a3f8851f0463899749191",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6964",
+      "label": "Building-non-flooded",
+      "label_evidence": "6964_lab.png ID 2, 64526/65536 at (3584,1536)",
+      "parent": "floodnet/6964",
+      "path": "6964-3584-1536.png",
+      "sha256": "378bc3a63900a9a3a65e282fdf52cf114c5116d23bd68376dd0035cdce3608cc",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6964",
+      "label": "Building-non-flooded",
+      "label_evidence": "6964_lab.png ID 2, 65536/65536 at (3328,1792)",
+      "parent": "floodnet/6964",
+      "path": "6964-3328-1792.png",
+      "sha256": "bbc97cbac9325674fef06e9d986e446db5f2417f0eb2a0c0ef64c3f0541dd88e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8306",
+      "label": "Grass",
+      "label_evidence": "8306_lab.png ID 9, 65536/65536 at (0,256)",
+      "parent": "floodnet/8306",
+      "path": "8306-0-256.png",
+      "sha256": "065f98c1f0844ca85a02cec180078fcd2cc95dd3d40f2ac2af4601836f97afe9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8306",
+      "label": "Grass",
+      "label_evidence": "8306_lab.png ID 9, 65536/65536 at (1024,2304)",
+      "parent": "floodnet/8306",
+      "path": "8306-1024-2304.png",
+      "sha256": "b20cbcedad300f367bb8633e3e5bbdd2ec33291ccef891e00db6532a370b4ba0",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Road-non-flooded",
+      "label_evidence": "7751_lab.png ID 4, 63532/65536 at (1792,512)",
+      "parent": "floodnet/7751",
+      "path": "7751-1792-512.png",
+      "sha256": "14ba2cd883a839f710a946ef9b83f37f239725a2324f4fa2ae6a9eaf49450879",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Road-non-flooded",
+      "label_evidence": "7751_lab.png ID 4, 65536/65536 at (256,0)",
+      "parent": "floodnet/7751",
+      "path": "7751-256-0.png",
+      "sha256": "25f9929968ac604cec1ce8586699e10e3b9dc3ef0d549737b04d1c14ccc93399",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Water",
+      "label_evidence": "7751_lab.png ID 5, 65536/65536 at (3584,1792)",
+      "parent": "floodnet/7751",
+      "path": "7751-3584-1792.png",
+      "sha256": "83f8206f5d36789b4a50d53b92310e37a44428309d9b2c4f76d3f4618dd2384c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Water",
+      "label_evidence": "7751_lab.png ID 5, 65536/65536 at (3072,768)",
+      "parent": "floodnet/7751",
+      "path": "7751-3072-768.png",
+      "sha256": "23d811892b138bf76cbd06ccef1cb67a8a5d667f17577e7a5959cddc39adae01",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Building-non-flooded",
+      "label_evidence": "7751_lab.png ID 2, 63139/65536 at (1024,2304)",
+      "parent": "floodnet/7751",
+      "path": "7751-1024-2304.png",
+      "sha256": "76de78bd7b1c57f722b9c467f495122a512aa3e0dac90a7b5adf073e071a44c5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7751",
+      "label": "Building-non-flooded",
+      "label_evidence": "7751_lab.png ID 2, 65060/65536 at (512,2560)",
+      "parent": "floodnet/7751",
+      "path": "7751-512-2560.png",
+      "sha256": "537383cd158e89d22ec2176585f53d6929fb2926e1329587e04b105cabbabd30",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Grass",
+      "label_evidence": "6393_lab.png ID 9, 65536/65536 at (2304,256)",
+      "parent": "floodnet/6393",
+      "path": "6393-2304-256.png",
+      "sha256": "86aa0e3ae305598c1db3bfed32804218a26b4e34a8f502d132c4a59284aaca14",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Grass",
+      "label_evidence": "6393_lab.png ID 9, 65536/65536 at (1536,768)",
+      "parent": "floodnet/6393",
+      "path": "6393-1536-768.png",
+      "sha256": "20f80d593fe30978863512d006b7629005d88dc71af7b9695a65c17305daa957",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Road-non-flooded",
+      "label_evidence": "6393_lab.png ID 4, 65536/65536 at (1024,512)",
+      "parent": "floodnet/6393",
+      "path": "6393-1024-512.png",
+      "sha256": "3954a43e7a7daa0f08e7b58fbcd2361c6db8ad533c0874e97b4fb704b9a2125a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Road-non-flooded",
+      "label_evidence": "6393_lab.png ID 4, 65536/65536 at (768,1024)",
+      "parent": "floodnet/6393",
+      "path": "6393-768-1024.png",
+      "sha256": "38f683ba3c2e8ab955b1ad87b1e59158ba8bb4a729f404a985cebb0717e9cb71",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Water",
+      "label_evidence": "6393_lab.png ID 5, 65536/65536 at (2816,2560)",
+      "parent": "floodnet/6393",
+      "path": "6393-2816-2560.png",
+      "sha256": "ee615d6b7bada0bd5af13215ca490219c96d43c21c505a6b93f980babecac3ac",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6393",
+      "label": "Water",
+      "label_evidence": "6393_lab.png ID 5, 62716/65536 at (3072,2048)",
+      "parent": "floodnet/6393",
+      "path": "6393-3072-2048.png",
+      "sha256": "c53cfd142699ed8718a249db022939b1ad631eeca9fd9b36279ac5f668545c13",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Grass",
+      "label_evidence": "6458_lab.png ID 9, 65536/65536 at (1280,768)",
+      "parent": "floodnet/6458",
+      "path": "6458-1280-768.png",
+      "sha256": "c380d1feb7d3f8ec8e8e32707ae53600ca4ffd12235dd8334ea6f7b479239432",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Grass",
+      "label_evidence": "6458_lab.png ID 9, 65536/65536 at (1024,2304)",
+      "parent": "floodnet/6458",
+      "path": "6458-1024-2304.png",
+      "sha256": "706692c64eb79abdf26a02b8c02f5f96e59052733206fb56cf003cffddcccd1f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Water",
+      "label_evidence": "6458_lab.png ID 5, 65536/65536 at (3328,768)",
+      "parent": "floodnet/6458",
+      "path": "6458-3328-768.png",
+      "sha256": "35cf5e4e1aff17ca98011f7600496284cafe8e4300530a5c7b69b141d1021559",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Water",
+      "label_evidence": "6458_lab.png ID 5, 65536/65536 at (2816,256)",
+      "parent": "floodnet/6458",
+      "path": "6458-2816-256.png",
+      "sha256": "052a32e231aa07cb6e85dab8b187d4c91728101dc6a646474203cf5c87d66212",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Building-non-flooded",
+      "label_evidence": "6458_lab.png ID 2, 65292/65536 at (0,512)",
+      "parent": "floodnet/6458",
+      "path": "6458-0-512.png",
+      "sha256": "873ecb33fe726cbcc5074d06366c641c082e93a4f2bd98df282a28a880d613de",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6458",
+      "label": "Building-non-flooded",
+      "label_evidence": "6458_lab.png ID 2, 65536/65536 at (0,256)",
+      "parent": "floodnet/6458",
+      "path": "6458-0-256.png",
+      "sha256": "4ea84550cdcca269bc7f928a78cbe46dbb971923b7d82fa71817dd83560f5e76",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8244",
+      "label": "Grass",
+      "label_evidence": "8244_lab.png ID 9, 65536/65536 at (3072,1536)",
+      "parent": "floodnet/8244",
+      "path": "8244-3072-1536.png",
+      "sha256": "b82f8fcbda8ab8efe638edd630651b7b5b09a7b3cf32fa445b35e71d927a3a3c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8244",
+      "label": "Grass",
+      "label_evidence": "8244_lab.png ID 9, 65536/65536 at (512,2560)",
+      "parent": "floodnet/8244",
+      "path": "8244-512-2560.png",
+      "sha256": "88e0fb84f2548c66ee0264dbff886b1143263d76839aeeca11591c2706bde398",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8172",
+      "label": "Grass",
+      "label_evidence": "8172_lab.png ID 9, 65536/65536 at (3584,2304)",
+      "parent": "floodnet/8172",
+      "path": "8172-3584-2304.png",
+      "sha256": "c0898b1d3f200917a35496c7516826a35111a97c3f99b0f74ce4c3999735e842",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8172",
+      "label": "Grass",
+      "label_evidence": "8172_lab.png ID 9, 65536/65536 at (0,1024)",
+      "parent": "floodnet/8172",
+      "path": "8172-0-1024.png",
+      "sha256": "08521566c460f4d74de12b3273ad388ef0d3fe31a5f0e4e2876ad15605b5ac32",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8172",
+      "label": "Road-non-flooded",
+      "label_evidence": "8172_lab.png ID 4, 65536/65536 at (2048,1792)",
+      "parent": "floodnet/8172",
+      "path": "8172-2048-1792.png",
+      "sha256": "962eb450bad97d61ff92a0468005a942638c3f046a8e6b3d0503f65e3b90cbda",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8172",
+      "label": "Road-non-flooded",
+      "label_evidence": "8172_lab.png ID 4, 65536/65536 at (2048,768)",
+      "parent": "floodnet/8172",
+      "path": "8172-2048-768.png",
+      "sha256": "e53f90acbd19ed85fa12aac27d3793bfe4e21349e419c551516711968310050d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8822",
+      "label": "Grass",
+      "label_evidence": "8822_lab.png ID 9, 65536/65536 at (768,1280)",
+      "parent": "floodnet/8822",
+      "path": "8822-768-1280.png",
+      "sha256": "3322f8503f2cbe9373e4fc8fb79c9749fc578641bdebeffd5e6c3f03e831f8eb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8822",
+      "label": "Grass",
+      "label_evidence": "8822_lab.png ID 9, 65536/65536 at (768,512)",
+      "parent": "floodnet/8822",
+      "path": "8822-768-512.png",
+      "sha256": "5b8f394fb5417b3f7d2ea4b59975ee0a1cdd097180d5c06ba559009573f57dd5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8822",
+      "label": "Building-non-flooded",
+      "label_evidence": "8822_lab.png ID 2, 65536/65536 at (2304,2304)",
+      "parent": "floodnet/8822",
+      "path": "8822-2304-2304.png",
+      "sha256": "88acf7fe2c742e8f8e6e091a87f243173fe2e8ee7e6da8e9a2c766f3d926aeb3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8822",
+      "label": "Building-non-flooded",
+      "label_evidence": "8822_lab.png ID 2, 65536/65536 at (2560,2304)",
+      "parent": "floodnet/8822",
+      "path": "8822-2560-2304.png",
+      "sha256": "46910aea51dad36156373baf2cd96191f1823db6691e9a7c17e976af4a53f1c6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Road-non-flooded",
+      "label_evidence": "7825_lab.png ID 4, 63815/65536 at (0,0)",
+      "parent": "floodnet/7825",
+      "path": "7825-0-0.png",
+      "sha256": "f6ed284df4d9503b11446ab56ebf777b77ebaa884605c9262586d5d8f4984b3c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Road-non-flooded",
+      "label_evidence": "7825_lab.png ID 4, 62737/65536 at (0,256)",
+      "parent": "floodnet/7825",
+      "path": "7825-0-256.png",
+      "sha256": "6914eebd38a10f27b65aa9de3dd262cf9c7b0cc8d43935becbcfc50eede5fa32",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Grass",
+      "label_evidence": "7825_lab.png ID 9, 65536/65536 at (2048,1792)",
+      "parent": "floodnet/7825",
+      "path": "7825-2048-1792.png",
+      "sha256": "95be3918b9c9477ce6ccc116423be91b2abe3de3c39a61be47202a840a46676d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Grass",
+      "label_evidence": "7825_lab.png ID 9, 65536/65536 at (768,2304)",
+      "parent": "floodnet/7825",
+      "path": "7825-768-2304.png",
+      "sha256": "60a7067b3153fe78bbd5d4ceb3fda551061f155797b8125e0b7afddef5beee2e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Water",
+      "label_evidence": "7825_lab.png ID 5, 65536/65536 at (2816,2048)",
+      "parent": "floodnet/7825",
+      "path": "7825-2816-2048.png",
+      "sha256": "0a23f0f6733fd2807de859fc78c6d10921f82496113cf5c97a5df177c7535bea",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7825",
+      "label": "Water",
+      "label_evidence": "7825_lab.png ID 5, 65536/65536 at (3072,2560)",
+      "parent": "floodnet/7825",
+      "path": "7825-3072-2560.png",
+      "sha256": "126cd5f06a16334b9f693533a2d8d05042e0705a2b5295ff5f850164e771cc33",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7672",
+      "label": "Grass",
+      "label_evidence": "7672_lab.png ID 9, 65536/65536 at (1280,2560)",
+      "parent": "floodnet/7672",
+      "path": "7672-1280-2560.png",
+      "sha256": "fe90afdba625ae1583a891720fcd52887d27d5db4b4ac874db151d077b6beb04",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7672",
+      "label": "Grass",
+      "label_evidence": "7672_lab.png ID 9, 65536/65536 at (2304,0)",
+      "parent": "floodnet/7672",
+      "path": "7672-2304-0.png",
+      "sha256": "4026a5c0aefe0363d94ff67bc129fa291e52eb0633b25a29df1672ba95c90bd7",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7672",
+      "label": "Water",
+      "label_evidence": "7672_lab.png ID 5, 65536/65536 at (3328,1024)",
+      "parent": "floodnet/7672",
+      "path": "7672-3328-1024.png",
+      "sha256": "07541a3599715776e236c13f660ae1132e3aa93ae9ddf62872a6aaf3e851de23",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7672",
+      "label": "Water",
+      "label_evidence": "7672_lab.png ID 5, 65536/65536 at (3584,2048)",
+      "parent": "floodnet/7672",
+      "path": "7672-3584-2048.png",
+      "sha256": "c42cddf0af5309e902d147301c4e2e0959fed2a98d8c18dbcf11b274b214b0e8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6804",
+      "label": "Grass",
+      "label_evidence": "6804_lab.png ID 9, 65536/65536 at (1792,768)",
+      "parent": "floodnet/6804",
+      "path": "6804-1792-768.png",
+      "sha256": "2b4cd923e5e71fe8db4be9feb1488e50ae1cc0a67c811d70b0c24e0048019412",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6804",
+      "label": "Grass",
+      "label_evidence": "6804_lab.png ID 9, 65536/65536 at (1536,1024)",
+      "parent": "floodnet/6804",
+      "path": "6804-1536-1024.png",
+      "sha256": "9af0a40b291f2ba8d9fe3841b7dfd850d7d2f23289229499ba0cda68613e4a92",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6804",
+      "label": "Building-non-flooded",
+      "label_evidence": "6804_lab.png ID 2, 65536/65536 at (2560,256)",
+      "parent": "floodnet/6804",
+      "path": "6804-2560-256.png",
+      "sha256": "2faa098b26328c587b9ff3e0538a823fdf171be47a5bdfd79bf3af252613bb68",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6804",
+      "label": "Building-non-flooded",
+      "label_evidence": "6804_lab.png ID 2, 65536/65536 at (3072,1024)",
+      "parent": "floodnet/6804",
+      "path": "6804-3072-1024.png",
+      "sha256": "75857749298ea92aee22d5866855dadcbde93c3a688a0ce46efeca0e56a4ac93",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Grass",
+      "label_evidence": "7654_lab.png ID 9, 65536/65536 at (512,768)",
+      "parent": "floodnet/7654",
+      "path": "7654-512-768.png",
+      "sha256": "2e4857f753050ee71c7e2c3f5ad1ac6af54b89f4a6cd9e55cfb15a6b8d72ad7c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Grass",
+      "label_evidence": "7654_lab.png ID 9, 65536/65536 at (0,2560)",
+      "parent": "floodnet/7654",
+      "path": "7654-0-2560.png",
+      "sha256": "66a3c891c5fdb1acf815c6921f2617a81f0ec0af2ff8cae2cdbfeb9463d55c3e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Road-non-flooded",
+      "label_evidence": "7654_lab.png ID 4, 65536/65536 at (2560,768)",
+      "parent": "floodnet/7654",
+      "path": "7654-2560-768.png",
+      "sha256": "7ead821ab7f751628148a58371da7ed6f6f94321abd8af14765bfe9661bfa21e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Road-non-flooded",
+      "label_evidence": "7654_lab.png ID 4, 65536/65536 at (3072,768)",
+      "parent": "floodnet/7654",
+      "path": "7654-3072-768.png",
+      "sha256": "043e0f59a0e190ecbeee955009b417a73ce93426350ae7032b915258c207c906",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Building-non-flooded",
+      "label_evidence": "7654_lab.png ID 2, 65536/65536 at (1792,2048)",
+      "parent": "floodnet/7654",
+      "path": "7654-1792-2048.png",
+      "sha256": "decc3d9fc5b06314a841cfb2398643a4b98d0b4bc5e9ca91829c3ac95c010469",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7654",
+      "label": "Building-non-flooded",
+      "label_evidence": "7654_lab.png ID 2, 65536/65536 at (1024,2048)",
+      "parent": "floodnet/7654",
+      "path": "7654-1024-2048.png",
+      "sha256": "a48215bb5cf34db1513c70d9dabdaac473e864c70d495c89ddbebba6b964a139",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8600",
+      "label": "Grass",
+      "label_evidence": "8600_lab.png ID 9, 65536/65536 at (768,512)",
+      "parent": "floodnet/8600",
+      "path": "8600-768-512.png",
+      "sha256": "2e9e46aec8282d2513604d216fa2f0e9c9f8f8a8a659a4aae9027c63f98968bd",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8600",
+      "label": "Grass",
+      "label_evidence": "8600_lab.png ID 9, 65536/65536 at (2816,1024)",
+      "parent": "floodnet/8600",
+      "path": "8600-2816-1024.png",
+      "sha256": "35beb1060e8a6e4de90bcf125a65b2d2da83e78170930d607b62f4f4fbc44a08",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8600",
+      "label": "Water",
+      "label_evidence": "8600_lab.png ID 5, 63508/65536 at (2560,2560)",
+      "parent": "floodnet/8600",
+      "path": "8600-2560-2560.png",
+      "sha256": "657a4ac6dc24088844253aa319ea8ed3ae4e7afe21382c3699ab8823b1486623",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8398",
+      "label": "Water",
+      "label_evidence": "8398_lab.png ID 5, 65536/65536 at (0,768)",
+      "parent": "floodnet/8398",
+      "path": "8398-0-768.png",
+      "sha256": "56dc3d76f446e72b39bbc647380547d40598d22e1548a17eccc01ad386edf6fa",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8398",
+      "label": "Water",
+      "label_evidence": "8398_lab.png ID 5, 65536/65536 at (256,0)",
+      "parent": "floodnet/8398",
+      "path": "8398-256-0.png",
+      "sha256": "d84b25be56fcd1d0ed8cbe8443775d043fc296e08e6f86b0d4999d79ac6f8256",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8398",
+      "label": "Grass",
+      "label_evidence": "8398_lab.png ID 9, 65536/65536 at (2816,2560)",
+      "parent": "floodnet/8398",
+      "path": "8398-2816-2560.png",
+      "sha256": "d23ce7ab22bbd738ea2a4d9e237de556f6f55412fc3c357f3e8c9b137fcb7a2c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8398",
+      "label": "Grass",
+      "label_evidence": "8398_lab.png ID 9, 65536/65536 at (1536,0)",
+      "parent": "floodnet/8398",
+      "path": "8398-1536-0.png",
+      "sha256": "b86c794482e141a9ba421b1509c5dac0a2b4971f3aa6c6b724244e719cba96e1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8398",
+      "label": "Building-non-flooded",
+      "label_evidence": "8398_lab.png ID 2, 65536/65536 at (3328,0)",
+      "parent": "floodnet/8398",
+      "path": "8398-3328-0.png",
+      "sha256": "1a8e15849d43f7c091dc7b07d6d1186cf868a91e4e5b3a579a4cb3b155917b82",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8786",
+      "label": "Grass",
+      "label_evidence": "8786_lab.png ID 9, 65536/65536 at (2560,2560)",
+      "parent": "floodnet/8786",
+      "path": "8786-2560-2560.png",
+      "sha256": "dc3bb4e969b78da5f5d1e2c83c08d6f5c3480f99ee1e3b572e4539f1dea0d0b1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8786",
+      "label": "Grass",
+      "label_evidence": "8786_lab.png ID 9, 65536/65536 at (2816,2560)",
+      "parent": "floodnet/8786",
+      "path": "8786-2816-2560.png",
+      "sha256": "83ee4d9f31f71119c10ed3ca2cd93c711bbf816b6fe0e1ba0690ace937950c3a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Grass",
+      "label_evidence": "7650_lab.png ID 9, 65536/65536 at (256,768)",
+      "parent": "floodnet/7650",
+      "path": "7650-256-768.png",
+      "sha256": "7ecadce34e96a747cf948e03b403cc1f00b49347b59becc57f77f27fd0c36ad6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Grass",
+      "label_evidence": "7650_lab.png ID 9, 65536/65536 at (256,2048)",
+      "parent": "floodnet/7650",
+      "path": "7650-256-2048.png",
+      "sha256": "cdaed43ed3a88365e13a3f14188d46f95a6e11b1d9919be918661e1591930d3f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Building-non-flooded",
+      "label_evidence": "7650_lab.png ID 2, 65525/65536 at (2304,0)",
+      "parent": "floodnet/7650",
+      "path": "7650-2304-0.png",
+      "sha256": "5abe856416e236c9fa31640cee8202ce3c626c3bcb9fade3b76fdb42c4ed84f8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Building-non-flooded",
+      "label_evidence": "7650_lab.png ID 2, 65536/65536 at (1792,512)",
+      "parent": "floodnet/7650",
+      "path": "7650-1792-512.png",
+      "sha256": "82534ff81ca8135cde65264ddfe231daf4552df128c62c81d348ceeaa27db507",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Road-non-flooded",
+      "label_evidence": "7650_lab.png ID 4, 65536/65536 at (2560,1792)",
+      "parent": "floodnet/7650",
+      "path": "7650-2560-1792.png",
+      "sha256": "b5d30f5f46af4a714b7989b5de310fe346736a74cb75df7a867abd1e27e06a53",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7650",
+      "label": "Road-non-flooded",
+      "label_evidence": "7650_lab.png ID 4, 65536/65536 at (2304,2048)",
+      "parent": "floodnet/7650",
+      "path": "7650-2304-2048.png",
+      "sha256": "9219826bcbac9241206fe37c978a07362900f1897f9a5dd76620ee8f6b98e049",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Grass",
+      "label_evidence": "6447_lab.png ID 9, 65536/65536 at (1536,0)",
+      "parent": "floodnet/6447",
+      "path": "6447-1536-0.png",
+      "sha256": "3e34c6ec9723ece492efac68ee2ee774abeb452147ab8302931c33740a132cec",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Grass",
+      "label_evidence": "6447_lab.png ID 9, 65536/65536 at (1536,256)",
+      "parent": "floodnet/6447",
+      "path": "6447-1536-256.png",
+      "sha256": "d67c2866a1af4203f294ab999b135b0312ec3d969770725d0eb4e478ff0e1be2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Water",
+      "label_evidence": "6447_lab.png ID 5, 65536/65536 at (3584,1024)",
+      "parent": "floodnet/6447",
+      "path": "6447-3584-1024.png",
+      "sha256": "4e75808b9bb88d6ed81268eeaaba606e37bd1488998a736b9de47093a1ca62c9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Water",
+      "label_evidence": "6447_lab.png ID 5, 64948/65536 at (2560,2560)",
+      "parent": "floodnet/6447",
+      "path": "6447-2560-2560.png",
+      "sha256": "a5f5a70cd66b0c2f7f0b55faf0dcaee9af1cb4d9009e7cab998d76663657de55",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Building-non-flooded",
+      "label_evidence": "6447_lab.png ID 2, 62463/65536 at (0,1024)",
+      "parent": "floodnet/6447",
+      "path": "6447-0-1024.png",
+      "sha256": "247ae6b91c12aba2dbf1893d6a1255adc3873fd54ada8389369f2286ccc452db",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6447",
+      "label": "Building-non-flooded",
+      "label_evidence": "6447_lab.png ID 2, 65536/65536 at (256,1280)",
+      "parent": "floodnet/6447",
+      "path": "6447-256-1280.png",
+      "sha256": "f293f3420363fcf55fbfc6f4243d91432df6d4feda5f5d42db71b1ba2d4abea7",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7917",
+      "label": "Grass",
+      "label_evidence": "7917_lab.png ID 9, 65536/65536 at (1024,0)",
+      "parent": "floodnet/7917",
+      "path": "7917-1024-0.png",
+      "sha256": "6267ee71a4c8ebb9d2a2e9b72440bee9ddf8a5631453809087e625e437ad185f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7917",
+      "label": "Grass",
+      "label_evidence": "7917_lab.png ID 9, 65536/65536 at (1536,768)",
+      "parent": "floodnet/7917",
+      "path": "7917-1536-768.png",
+      "sha256": "aeccf4a662608ffd3f6720201a73b55844985079e96f4678a252a6f295595d82",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7829",
+      "label": "Grass",
+      "label_evidence": "7829_lab.png ID 9, 65536/65536 at (512,0)",
+      "parent": "floodnet/7829",
+      "path": "7829-512-0.png",
+      "sha256": "3681bca948d58d2242c928b04d74282c871c26aa7efd43cdad5757c28bd91a68",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7829",
+      "label": "Grass",
+      "label_evidence": "7829_lab.png ID 9, 65536/65536 at (512,768)",
+      "parent": "floodnet/7829",
+      "path": "7829-512-768.png",
+      "sha256": "59612fafc5784e4900c1cf15d5ab2fa5bda3be3467cac09be8494262497144d8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7829",
+      "label": "Water",
+      "label_evidence": "7829_lab.png ID 5, 65536/65536 at (3584,1024)",
+      "parent": "floodnet/7829",
+      "path": "7829-3584-1024.png",
+      "sha256": "94c77f38dad45171628fb16b45598c02a436868bcbe3bb076a7ef0fa2fe6e5ab",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7829",
+      "label": "Water",
+      "label_evidence": "7829_lab.png ID 5, 65536/65536 at (3584,2048)",
+      "parent": "floodnet/7829",
+      "path": "7829-3584-2048.png",
+      "sha256": "5fc853a3f7964c94c9c9cd3e0dc29a99e1a6680b9e7fa8ece4a64a0e11ef605b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7829",
+      "label": "Road-non-flooded",
+      "label_evidence": "7829_lab.png ID 4, 65536/65536 at (0,2560)",
+      "parent": "floodnet/7829",
+      "path": "7829-0-2560.png",
+      "sha256": "cc4c8f351a4c1a35251141a8579517d328422782e105fa6cf06cfece95fa1fa4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Grass",
+      "label_evidence": "6860_lab.png ID 9, 65536/65536 at (0,2304)",
+      "parent": "floodnet/6860",
+      "path": "6860-0-2304.png",
+      "sha256": "6977c26a6ab4b799f4cb67a9015506729d7b68855c2423a70896885a8b87ed1d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Grass",
+      "label_evidence": "6860_lab.png ID 9, 65536/65536 at (0,1280)",
+      "parent": "floodnet/6860",
+      "path": "6860-0-1280.png",
+      "sha256": "2c5ef7269965b69315da73fcede34d95ca230690a8236e44a52f14e0825fa3d8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Building-non-flooded",
+      "label_evidence": "6860_lab.png ID 2, 65536/65536 at (2816,512)",
+      "parent": "floodnet/6860",
+      "path": "6860-2816-512.png",
+      "sha256": "50608903503df76a79aadd34e91c5bab24905a5b12ba1d21efc5bac0f2bf5686",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Building-non-flooded",
+      "label_evidence": "6860_lab.png ID 2, 64180/65536 at (3584,1024)",
+      "parent": "floodnet/6860",
+      "path": "6860-3584-1024.png",
+      "sha256": "57c5e498a17318074badcda6cb0a8e0a2170f6ff17f092029e650353382055bc",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Road-non-flooded",
+      "label_evidence": "6860_lab.png ID 4, 65369/65536 at (3072,1792)",
+      "parent": "floodnet/6860",
+      "path": "6860-3072-1792.png",
+      "sha256": "723ce98e6c085910b4d6ebe0dd6cfb0ed0c3b03fb61e2db90db3b1f7c7189e07",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6860",
+      "label": "Road-non-flooded",
+      "label_evidence": "6860_lab.png ID 4, 65536/65536 at (3072,2304)",
+      "parent": "floodnet/6860",
+      "path": "6860-3072-2304.png",
+      "sha256": "d9203f61ea088f89d766ce58da0726962302ff3a68f6f386fd44b345bba2b83e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8247",
+      "label": "Grass",
+      "label_evidence": "8247_lab.png ID 9, 65536/65536 at (512,512)",
+      "parent": "floodnet/8247",
+      "path": "8247-512-512.png",
+      "sha256": "7e8229d154a8b465d1775cca06809895d8334238982692f9177d2fc82cb39fe3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8247",
+      "label": "Grass",
+      "label_evidence": "8247_lab.png ID 9, 65536/65536 at (0,1024)",
+      "parent": "floodnet/8247",
+      "path": "8247-0-1024.png",
+      "sha256": "4ff036ef18aac57000d5486bbc62655ff58b2ada065e1a3c3ae68d696eb4cb72",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Grass",
+      "label_evidence": "6982_lab.png ID 9, 63447/65536 at (0,2048)",
+      "parent": "floodnet/6982",
+      "path": "6982-0-2048.png",
+      "sha256": "e94b38d5949fe84f8fc340dfce2768a81483aeec7c27576d535535e6fa4624db",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Grass",
+      "label_evidence": "6982_lab.png ID 9, 62539/65536 at (1280,1024)",
+      "parent": "floodnet/6982",
+      "path": "6982-1280-1024.png",
+      "sha256": "30ae60cffe3dfe8e44fd5336f884ceda773618336e1e2793c741896a2a00a53a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Road-non-flooded",
+      "label_evidence": "6982_lab.png ID 4, 63822/65536 at (2816,0)",
+      "parent": "floodnet/6982",
+      "path": "6982-2816-0.png",
+      "sha256": "55a598523691d57adb23593c42c4270b195c9fef62663a7d33721d1bf594367a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Road-non-flooded",
+      "label_evidence": "6982_lab.png ID 4, 65536/65536 at (3328,768)",
+      "parent": "floodnet/6982",
+      "path": "6982-3328-768.png",
+      "sha256": "a4bd21adccdf9debc7cfea4b44f16a1afa1e3f1be256cfd3baa4c103bf138053",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Building-non-flooded",
+      "label_evidence": "6982_lab.png ID 2, 65073/65536 at (2048,1792)",
+      "parent": "floodnet/6982",
+      "path": "6982-2048-1792.png",
+      "sha256": "1abbebf39db22ad1f053c089e7ce901975c6bcf850180fdbf8c86b70744e33dc",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6982",
+      "label": "Building-non-flooded",
+      "label_evidence": "6982_lab.png ID 2, 65536/65536 at (1792,512)",
+      "parent": "floodnet/6982",
+      "path": "6982-1792-512.png",
+      "sha256": "d3289e08083e48849493c8fa38f6c8e006aaa8fce8920f95bbda2cef5c640184",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6792",
+      "label": "Water",
+      "label_evidence": "6792_lab.png ID 5, 65536/65536 at (2816,1792)",
+      "parent": "floodnet/6792",
+      "path": "6792-2816-1792.png",
+      "sha256": "243946590f571bbfffb97aea5906297b76def1c5f6582df114cc824d83c78066",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6792",
+      "label": "Water",
+      "label_evidence": "6792_lab.png ID 5, 63708/65536 at (2048,1280)",
+      "parent": "floodnet/6792",
+      "path": "6792-2048-1280.png",
+      "sha256": "00785a80eb302ac77d9cdfe28a579996bfe47193abbac99bc488c7340cdc27ff",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6792",
+      "label": "Grass",
+      "label_evidence": "6792_lab.png ID 9, 65536/65536 at (3072,1024)",
+      "parent": "floodnet/6792",
+      "path": "6792-3072-1024.png",
+      "sha256": "f6b74e5da0de866a1321e9e528b968810e84c616c879783ea66fc71431a027b5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6792",
+      "label": "Grass",
+      "label_evidence": "6792_lab.png ID 9, 65536/65536 at (3584,2304)",
+      "parent": "floodnet/6792",
+      "path": "6792-3584-2304.png",
+      "sha256": "3de5a02260832e814085882035c2097cefe1bb9aeec5f632baebffa49816fafb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Road-non-flooded",
+      "label_evidence": "9365_lab.png ID 4, 63601/65536 at (768,512)",
+      "parent": "floodnet/9365",
+      "path": "9365-768-512.png",
+      "sha256": "039b69215a83d5301ef200cbe45b3a6a79806b1411f2b7e91f32160f981fa1c4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Water",
+      "label_evidence": "9365_lab.png ID 5, 65536/65536 at (1792,1536)",
+      "parent": "floodnet/9365",
+      "path": "9365-1792-1536.png",
+      "sha256": "9f2748d851f271e4edb89ae94bbe956f1196052af993db43e4075fc08c81ff5b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Water",
+      "label_evidence": "9365_lab.png ID 5, 65536/65536 at (1792,2560)",
+      "parent": "floodnet/9365",
+      "path": "9365-1792-2560.png",
+      "sha256": "9f984eeed2d83b0d2aeca69eba6cb3471ef9a8e88c201ab340eae89e5d3afa8f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Grass",
+      "label_evidence": "9365_lab.png ID 9, 65536/65536 at (3072,2304)",
+      "parent": "floodnet/9365",
+      "path": "9365-3072-2304.png",
+      "sha256": "589ecabf08be359afe812152872aae9c6d52c0f60442ba4bccc412699d8c39b5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Grass",
+      "label_evidence": "9365_lab.png ID 9, 65536/65536 at (2560,1792)",
+      "parent": "floodnet/9365",
+      "path": "9365-2560-1792.png",
+      "sha256": "92a6724295eb5e9e36529e315a251b6a73ef2ef35c7eed6696ef361978519b20",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9365",
+      "label": "Building-non-flooded",
+      "label_evidence": "9365_lab.png ID 2, 65292/65536 at (256,2304)",
+      "parent": "floodnet/9365",
+      "path": "9365-256-2304.png",
+      "sha256": "384a815f17458c47e06f6d5119c13742eed421f09845063782c848d925d2426c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8229",
+      "label": "Grass",
+      "label_evidence": "8229_lab.png ID 9, 65536/65536 at (3328,768)",
+      "parent": "floodnet/8229",
+      "path": "8229-3328-768.png",
+      "sha256": "3a81612be584e33a7efa3d1345470e4a1f7b5284eb2c987970f6dc35bf666b68",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8229",
+      "label": "Grass",
+      "label_evidence": "8229_lab.png ID 9, 65462/65536 at (0,512)",
+      "parent": "floodnet/8229",
+      "path": "8229-0-512.png",
+      "sha256": "5f6e7b9863f232b31dac4c4ad0aec354d055cdce7a372e739891a396086d2d4b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8924",
+      "label": "Grass",
+      "label_evidence": "8924_lab.png ID 9, 65536/65536 at (512,256)",
+      "parent": "floodnet/8924",
+      "path": "8924-512-256.png",
+      "sha256": "f1ca43267893dde52365da1db69b9e65a862b68385b46a771496a13f8d685e85",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8924",
+      "label": "Grass",
+      "label_evidence": "8924_lab.png ID 9, 65536/65536 at (768,2560)",
+      "parent": "floodnet/8924",
+      "path": "8924-768-2560.png",
+      "sha256": "070d589935e97e098e563f1bcc48e0fa3ac1c4f13392b404d07b4429de9500e5",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8924",
+      "label": "Water",
+      "label_evidence": "8924_lab.png ID 5, 65536/65536 at (1536,0)",
+      "parent": "floodnet/8924",
+      "path": "8924-1536-0.png",
+      "sha256": "2d394b182e1b5dd7d32d8462ca33a3fe198011f8624cc0f47e58262b6804015b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8924",
+      "label": "Water",
+      "label_evidence": "8924_lab.png ID 5, 65536/65536 at (1536,256)",
+      "parent": "floodnet/8924",
+      "path": "8924-1536-256.png",
+      "sha256": "bac4edba8e313c3a34deaaca2c8a4d6b507bc69a75010cdc0bed0f4a4159a2f3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8924",
+      "label": "Road-non-flooded",
+      "label_evidence": "8924_lab.png ID 4, 63876/65536 at (3072,2560)",
+      "parent": "floodnet/8924",
+      "path": "8924-3072-2560.png",
+      "sha256": "4438fa1ee30b283cad4473fab1b3c9059ef604fa2f73a7aab5507f79af65ca62",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6747",
+      "label": "Water",
+      "label_evidence": "6747_lab.png ID 5, 65536/65536 at (2304,1280)",
+      "parent": "floodnet/6747",
+      "path": "6747-2304-1280.png",
+      "sha256": "be369305a5df5bfd5c333db2024b3fdb3d19c5449cee0f599de4b4811df053c2",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6747",
+      "label": "Water",
+      "label_evidence": "6747_lab.png ID 5, 65536/65536 at (2816,2304)",
+      "parent": "floodnet/6747",
+      "path": "6747-2816-2304.png",
+      "sha256": "9ac355405bbc037bd803672a5d3b821a352093d7dce67d2650a3de72317cd4ac",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6747",
+      "label": "Grass",
+      "label_evidence": "6747_lab.png ID 9, 63754/65536 at (3072,256)",
+      "parent": "floodnet/6747",
+      "path": "6747-3072-256.png",
+      "sha256": "89899cd19dfcdee08557cb3db5cc1f1bd4933f71411e58cd972b8a8f2bbb938a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6747",
+      "label": "Grass",
+      "label_evidence": "6747_lab.png ID 9, 65536/65536 at (1280,1024)",
+      "parent": "floodnet/6747",
+      "path": "6747-1280-1024.png",
+      "sha256": "6f25cef1641f63d3f4bf57c050c19b5a557468d8c0e39e506d142fc8ad2ce64d",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Water",
+      "label_evidence": "6413_lab.png ID 5, 62677/65536 at (0,512)",
+      "parent": "floodnet/6413",
+      "path": "6413-0-512.png",
+      "sha256": "17d60f9a74ee5635013218d2b004478037ac42988d731d67154ce02d2520b1b9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Water",
+      "label_evidence": "6413_lab.png ID 5, 65536/65536 at (0,256)",
+      "parent": "floodnet/6413",
+      "path": "6413-0-256.png",
+      "sha256": "834b15d4ccc2638e7b8ec4362e2ceb47a94960a8fb3c142b09f9e2fa249ca184",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Grass",
+      "label_evidence": "6413_lab.png ID 9, 65536/65536 at (768,2048)",
+      "parent": "floodnet/6413",
+      "path": "6413-768-2048.png",
+      "sha256": "bd20bade9e22023ad1203010eb4f5a96f87f0109c966dbd83d041b455b780294",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Grass",
+      "label_evidence": "6413_lab.png ID 9, 65536/65536 at (1024,1792)",
+      "parent": "floodnet/6413",
+      "path": "6413-1024-1792.png",
+      "sha256": "931cfa49e2b0f0279812570daeed62224b00a5c7422fccc0967a9f1b1d08a257",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Building-non-flooded",
+      "label_evidence": "6413_lab.png ID 2, 64718/65536 at (2304,1792)",
+      "parent": "floodnet/6413",
+      "path": "6413-2304-1792.png",
+      "sha256": "0c8fbcefacbef63ffe69abcb1d8a577aae34e1970b2569d7672a9bac3fe42689",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Building-non-flooded",
+      "label_evidence": "6413_lab.png ID 2, 65536/65536 at (2816,256)",
+      "parent": "floodnet/6413",
+      "path": "6413-2816-256.png",
+      "sha256": "e3d88068e8c5d90701f2980fb5dba1ea12c1916ae552dc31f483194b799c57b4",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Road-non-flooded",
+      "label_evidence": "6413_lab.png ID 4, 64035/65536 at (3584,1792)",
+      "parent": "floodnet/6413",
+      "path": "6413-3584-1792.png",
+      "sha256": "5c8fa91b6b77748ac7cf52c7cd1f7b58dfef78e97e3f29cce72f43abb5698fc6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6413",
+      "label": "Road-non-flooded",
+      "label_evidence": "6413_lab.png ID 4, 65536/65536 at (3584,2048)",
+      "parent": "floodnet/6413",
+      "path": "6413-3584-2048.png",
+      "sha256": "3416ac8fdba6fb39a0879c76f645b5c7b1f23bfd2c0b6a66adcb23ca972c9d58",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8472",
+      "label": "Water",
+      "label_evidence": "8472_lab.png ID 5, 65536/65536 at (3328,1280)",
+      "parent": "floodnet/8472",
+      "path": "8472-3328-1280.png",
+      "sha256": "7186ae2d5d589144e0aa60f814dde3eff74bd3e004df95199914f45777928083",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8472",
+      "label": "Water",
+      "label_evidence": "8472_lab.png ID 5, 65536/65536 at (3584,2304)",
+      "parent": "floodnet/8472",
+      "path": "8472-3584-2304.png",
+      "sha256": "63a28be40baccd8146922eef1d8949970026793e968e79a2850f87d4a0304a74",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8472",
+      "label": "Grass",
+      "label_evidence": "8472_lab.png ID 9, 65536/65536 at (1792,1280)",
+      "parent": "floodnet/8472",
+      "path": "8472-1792-1280.png",
+      "sha256": "2819d02eb7e21732d009bd19247496f04a72e5181ed36f962c7be88bb7e0d8cf",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8472",
+      "label": "Grass",
+      "label_evidence": "8472_lab.png ID 9, 65536/65536 at (0,1792)",
+      "parent": "floodnet/8472",
+      "path": "8472-0-1792.png",
+      "sha256": "ddc44f45f307afe87f75f2dfad3b0252b8f0dd678cef9c3c5fd6499b96ea687a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7980",
+      "label": "Grass",
+      "label_evidence": "7980_lab.png ID 9, 65536/65536 at (3328,256)",
+      "parent": "floodnet/7980",
+      "path": "7980-3328-256.png",
+      "sha256": "1980f19fbf6da0c90298842c23abdec442618e1dc0698d69296cded9a1731cb8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7980",
+      "label": "Grass",
+      "label_evidence": "7980_lab.png ID 9, 65536/65536 at (2816,512)",
+      "parent": "floodnet/7980",
+      "path": "7980-2816-512.png",
+      "sha256": "b5232c7cf4c9f32eb4666a34619a6c63165f2c8efda56173f9055d2aeb3d600c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7980",
+      "label": "Road-non-flooded",
+      "label_evidence": "7980_lab.png ID 4, 65536/65536 at (2816,1536)",
+      "parent": "floodnet/7980",
+      "path": "7980-2816-1536.png",
+      "sha256": "fdb508649252a3fe343534494b17f43e3ef51101f6bd4b40807bf5af674b317b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7980",
+      "label": "Road-non-flooded",
+      "label_evidence": "7980_lab.png ID 4, 65536/65536 at (1024,1792)",
+      "parent": "floodnet/7980",
+      "path": "7980-1024-1792.png",
+      "sha256": "fe8a38c1503f7cdf0798f8254a43f569fd9276860434c4508afb12607179eb32",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8895",
+      "label": "Grass",
+      "label_evidence": "8895_lab.png ID 9, 65536/65536 at (1024,512)",
+      "parent": "floodnet/8895",
+      "path": "8895-1024-512.png",
+      "sha256": "8aceccc50379fde685525612db19c6da910e240795cf2289d7b52261f62f0931",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8895",
+      "label": "Grass",
+      "label_evidence": "8895_lab.png ID 9, 65536/65536 at (0,1024)",
+      "parent": "floodnet/8895",
+      "path": "8895-0-1024.png",
+      "sha256": "91b202899c895b768bafd1c23cef4620666cd34a18f68d567c7e260b39c9ef25",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8895",
+      "label": "Water",
+      "label_evidence": "8895_lab.png ID 5, 65536/65536 at (1792,2560)",
+      "parent": "floodnet/8895",
+      "path": "8895-1792-2560.png",
+      "sha256": "bc32682c3768a1d54b671151d0ce3acc6ea2d9be06f09f0be98f8ce77b1ebbda",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8895",
+      "label": "Water",
+      "label_evidence": "8895_lab.png ID 5, 65444/65536 at (1536,512)",
+      "parent": "floodnet/8895",
+      "path": "8895-1536-512.png",
+      "sha256": "16a1805cdcb38697e64f83f786ddd661dadbe3eaa1c7cdb3820f2d261b00a919",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Grass",
+      "label_evidence": "7721_lab.png ID 9, 65536/65536 at (768,512)",
+      "parent": "floodnet/7721",
+      "path": "7721-768-512.png",
+      "sha256": "085f56470642693d2eeca4d1a83f3764f4235511585c54b0e65774f33296e00a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Grass",
+      "label_evidence": "7721_lab.png ID 9, 65536/65536 at (256,0)",
+      "parent": "floodnet/7721",
+      "path": "7721-256-0.png",
+      "sha256": "3cdf63c0eec0668a87396c6c40938f794f96bb1e1975f86a90a8a099520f93ff",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Water",
+      "label_evidence": "7721_lab.png ID 5, 65536/65536 at (3072,512)",
+      "parent": "floodnet/7721",
+      "path": "7721-3072-512.png",
+      "sha256": "2d6447e7a4ec5744ef5bcd32375c61c4c83dda27b4e07c81d3406e46bc1905f9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Water",
+      "label_evidence": "7721_lab.png ID 5, 65536/65536 at (3584,2560)",
+      "parent": "floodnet/7721",
+      "path": "7721-3584-2560.png",
+      "sha256": "c9d6f8379531037fe93b85e2ce51aad3b09a5a3cc1feb7871ff17fd13947ed12",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Building-non-flooded",
+      "label_evidence": "7721_lab.png ID 2, 62941/65536 at (512,1536)",
+      "parent": "floodnet/7721",
+      "path": "7721-512-1536.png",
+      "sha256": "06dc5f1eb021b5043e8dd495d1acef919423b5f03f65d7e11b40c6bbf08fd76b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 7721",
+      "label": "Building-non-flooded",
+      "label_evidence": "7721_lab.png ID 2, 65463/65536 at (0,1536)",
+      "parent": "floodnet/7721",
+      "path": "7721-0-1536.png",
+      "sha256": "c2ad8bb8018d64a48e86343e9a8c4c71bc9018ca2406ba09c47d60d4a37c29cb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6465",
+      "label": "Grass",
+      "label_evidence": "6465_lab.png ID 9, 65536/65536 at (3072,2304)",
+      "parent": "floodnet/6465",
+      "path": "6465-3072-2304.png",
+      "sha256": "0ad1d8c3967b842be11747d38ffddbbe124e069825850602c08ec35a8cfb0367",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6465",
+      "label": "Grass",
+      "label_evidence": "6465_lab.png ID 9, 65536/65536 at (1024,1792)",
+      "parent": "floodnet/6465",
+      "path": "6465-1024-1792.png",
+      "sha256": "5d85c56549f0a2a9cd196d0a1d3173b4959f7d394d8d878d138a4c7eee6cc9c6",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6465",
+      "label": "Building-non-flooded",
+      "label_evidence": "6465_lab.png ID 2, 65536/65536 at (3584,512)",
+      "parent": "floodnet/6465",
+      "path": "6465-3584-512.png",
+      "sha256": "c50cb4b0ffc9ae8d8bb51c47989e3e6291ac5050bf909ecb1bf4a0005bbd0796",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6465",
+      "label": "Building-non-flooded",
+      "label_evidence": "6465_lab.png ID 2, 65536/65536 at (1792,256)",
+      "parent": "floodnet/6465",
+      "path": "6465-1792-256.png",
+      "sha256": "4d20276fec9f83cfdd28297367277a129fef24fae0f67a0f5d102576502b31c3",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8153",
+      "label": "Grass",
+      "label_evidence": "8153_lab.png ID 9, 65536/65536 at (512,2048)",
+      "parent": "floodnet/8153",
+      "path": "8153-512-2048.png",
+      "sha256": "bab6caa0bf92b6b77eabc1dd224d2d094ee84145d7b43a7ef3ad44d4eceee04c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8153",
+      "label": "Grass",
+      "label_evidence": "8153_lab.png ID 9, 65536/65536 at (1536,2304)",
+      "parent": "floodnet/8153",
+      "path": "8153-1536-2304.png",
+      "sha256": "1f68e4692e0601ec616756e57c5d47e0f05d7b9fb8183623962f19b1fa1b4ed8",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8153",
+      "label": "Road-non-flooded",
+      "label_evidence": "8153_lab.png ID 4, 65052/65536 at (1280,512)",
+      "parent": "floodnet/8153",
+      "path": "8153-1280-512.png",
+      "sha256": "21cc7e3cad407c22d3916827a0125f11702c56169dffa8e2f83e1539e0dd3d75",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8153",
+      "label": "Road-non-flooded",
+      "label_evidence": "8153_lab.png ID 4, 64628/65536 at (1536,768)",
+      "parent": "floodnet/8153",
+      "path": "8153-1536-768.png",
+      "sha256": "b0e960a5bf279d3fcba8695b300953076f8af54c039f98080da9786d64100d07",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9345",
+      "label": "Water",
+      "label_evidence": "9345_lab.png ID 5, 65536/65536 at (1536,2048)",
+      "parent": "floodnet/9345",
+      "path": "9345-1536-2048.png",
+      "sha256": "82949f6fe1c113129ef236cbf0eb4248f2d82831f4fa7724f47d8b5c0500c37f",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9345",
+      "label": "Water",
+      "label_evidence": "9345_lab.png ID 5, 65536/65536 at (2560,2048)",
+      "parent": "floodnet/9345",
+      "path": "9345-2560-2048.png",
+      "sha256": "fb2012cd30e8d331b6c7f70979635df198ad502a57dec7f156a3337c2413d195",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 9345",
+      "label": "Building-non-flooded",
+      "label_evidence": "9345_lab.png ID 2, 62374/65536 at (0,2048)",
+      "parent": "floodnet/9345",
+      "path": "9345-0-2048.png",
+      "sha256": "511c7b26c0ab41e665b5b6909a0bc953180c7ba6ca916d9af654973777658ca9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Grass",
+      "label_evidence": "6651_lab.png ID 9, 65530/65536 at (1280,768)",
+      "parent": "floodnet/6651",
+      "path": "6651-1280-768.png",
+      "sha256": "9a6ceb9b623737bf24446ffdc300d4973518e46e693e09bf769c2ec99c21f492",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Grass",
+      "label_evidence": "6651_lab.png ID 9, 65536/65536 at (0,768)",
+      "parent": "floodnet/6651",
+      "path": "6651-0-768.png",
+      "sha256": "19d83cb7267bd7d23d7825311b1ce45f570e7a0ce19ee460b416d9f9fd6f2e4a",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Building-non-flooded",
+      "label_evidence": "6651_lab.png ID 2, 64418/65536 at (2560,0)",
+      "parent": "floodnet/6651",
+      "path": "6651-2560-0.png",
+      "sha256": "eb292b748c3de1b3ecbf73f7a5e570ccd70ce7c87fe4d7a7be10ad8a3fa59c82",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Building-non-flooded",
+      "label_evidence": "6651_lab.png ID 2, 65536/65536 at (2560,1024)",
+      "parent": "floodnet/6651",
+      "path": "6651-2560-1024.png",
+      "sha256": "ba51d4a85bf997302a6206b2a4e362a6435eebca778e91226e8f735e6ea05254",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Road-non-flooded",
+      "label_evidence": "6651_lab.png ID 4, 65536/65536 at (3584,1792)",
+      "parent": "floodnet/6651",
+      "path": "6651-3584-1792.png",
+      "sha256": "ad29828b46a0a112205999fa81e28b446b8ef540de4eaca4dc3704a8eda4d2c1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6651",
+      "label": "Road-non-flooded",
+      "label_evidence": "6651_lab.png ID 4, 63674/65536 at (3584,2048)",
+      "parent": "floodnet/6651",
+      "path": "6651-3584-2048.png",
+      "sha256": "83577df530b2b2f42eb79d0e44aa36d04809a51c67c0110a8cb78a89d2eb3be1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8334",
+      "label": "Grass",
+      "label_evidence": "8334_lab.png ID 9, 65536/65536 at (1792,512)",
+      "parent": "floodnet/8334",
+      "path": "8334-1792-512.png",
+      "sha256": "9043afbfc7e3e2762266425ca06a96708eb1e616a72363e9af31d922b6a88869",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 8334",
+      "label": "Grass",
+      "label_evidence": "8334_lab.png ID 9, 65536/65536 at (2304,2560)",
+      "parent": "floodnet/8334",
+      "path": "8334-2304-2560.png",
+      "sha256": "b974c0424dc6ab46504da1e1a843e6cd83ff3a6fe6b1f58e77d819457807c5b9",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Grass",
+      "label_evidence": "10811_lab.png ID 9, 65536/65536 at (256,1024)",
+      "parent": "floodnet/10811",
+      "path": "10811-256-1024.png",
+      "sha256": "55cc9835933c6e134e1d82a118c301a193121ed6e1d2c38209404284ea2eddeb",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Grass",
+      "label_evidence": "10811_lab.png ID 9, 65536/65536 at (0,1536)",
+      "parent": "floodnet/10811",
+      "path": "10811-0-1536.png",
+      "sha256": "6fed58544f8e316e691d494efa17d888feffcdc67bde276eaaa1839ea1a778c1",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Building-non-flooded",
+      "label_evidence": "10811_lab.png ID 2, 65339/65536 at (768,512)",
+      "parent": "floodnet/10811",
+      "path": "10811-768-512.png",
+      "sha256": "92a05241801b36eb7c263b9a8766af0affa734d98289e9a8e0478ed47169457c",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Building-non-flooded",
+      "label_evidence": "10811_lab.png ID 2, 65536/65536 at (1280,0)",
+      "parent": "floodnet/10811",
+      "path": "10811-1280-0.png",
+      "sha256": "b6d54f16acdee17accf716f075dbf7d8678ddd4c3fcafbc29d060070c8240c5e",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Road-non-flooded",
+      "label_evidence": "10811_lab.png ID 4, 65536/65536 at (2816,1792)",
+      "parent": "floodnet/10811",
+      "path": "10811-2816-1792.png",
+      "sha256": "2ccc334f42263f0fcf1cdfc7749999e08676708a190f17708a548196fcb77d66",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 10811",
+      "label": "Road-non-flooded",
+      "label_evidence": "10811_lab.png ID 4, 65536/65536 at (2816,1536)",
+      "parent": "floodnet/10811",
+      "path": "10811-2816-1536.png",
+      "sha256": "8367c98e89c41e297af4f44820167dd09687df3a62ed0665a8c6fca940ee89fe",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Grass",
+      "label_evidence": "6338_lab.png ID 9, 65536/65536 at (1792,2304)",
+      "parent": "floodnet/6338",
+      "path": "6338-1792-2304.png",
+      "sha256": "416103820e02e0dcbe09aa60689fbcd9352857caf982d11df8102d486b6b0a91",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Grass",
+      "label_evidence": "6338_lab.png ID 9, 65536/65536 at (1280,1024)",
+      "parent": "floodnet/6338",
+      "path": "6338-1280-1024.png",
+      "sha256": "69971f105a5a61306a1668dc173df78c2c4e38e14f92e84de536619224f7c7db",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Water",
+      "label_evidence": "6338_lab.png ID 5, 65536/65536 at (2560,256)",
+      "parent": "floodnet/6338",
+      "path": "6338-2560-256.png",
+      "sha256": "d85957bcf81025cf20c9296a12266cd976fe1aaf06dff14ab4b6f7efbac1ad6b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Water",
+      "label_evidence": "6338_lab.png ID 5, 64809/65536 at (3072,768)",
+      "parent": "floodnet/6338",
+      "path": "6338-3072-768.png",
+      "sha256": "ff840ac600397f6026b70fa973f9d0d1af4d3d70c57b43e64a3f0d1c1da9ab9b",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Road-non-flooded",
+      "label_evidence": "6338_lab.png ID 4, 65536/65536 at (512,1792)",
+      "parent": "floodnet/6338",
+      "path": "6338-512-1792.png",
+      "sha256": "06eea4cb7d8e33e5efe50d8671ac90a21fecc26806f1c510bf09d2bf09fb8b47",
+      "split": "evaluation"
+    },
+    {
+      "group": "harvey-2017",
+      "group_evidence": "One event, source frame 6338",
+      "label": "Road-non-flooded",
+      "label_evidence": "6338_lab.png ID 4, 65536/65536 at (512,2560)",
+      "parent": "floodnet/6338",
+      "path": "6338-512-2560.png",
+      "sha256": "97a03e0fe192107d176c5f4bf4ac5560b5b4fae13052e5564fca9b59482f7725",
+      "split": "evaluation"
+    }
+  ],
+  "schema_version": 1,
+  "source": "https://huggingface.co/datasets/torchgeo/floodnet/resolve/c5ea256ffb7832d5ae78cda3f4b812521faf32c5/floodnet.zip",
+  "version": "ap-fn.v1/c5ea256ffb7832d5ae78cda3f4b812521faf32c5"
+}
