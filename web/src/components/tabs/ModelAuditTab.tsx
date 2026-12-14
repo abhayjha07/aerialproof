@@ -1,3 +1,4 @@
+import { SceneStudy } from '../SceneStudy';
 import { AlertTriangle, CheckCircle2, Cpu, ShieldAlert, Thermometer } from 'lucide-react';
 import {
   Bar,
@@ -28,7 +29,6 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
         : 'Stress diagnostic population unrecorded';
 
   const measured = [diff,canary,modelAudit.calibration,perturbation,sensitivity].filter(Boolean).length;
-  const pinned = identity.file_sha256 === 'f2d04d6f2a6a1fc626a128325c90badd5b9538c2cbcec2d9c0f05536b5af4f69';
   const reliabilityData = calibration
     ? calibration.bin_confidences.map((conf, idx) => {
         const midpoint = Number(((idx + 0.5) / calibration.bin_confidences.length).toFixed(2));
@@ -63,7 +63,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
       <section className="assessment">
         <strong>Model integrity and behavior</strong>
         <p>{stressLabel}. The audit index averages available checks for identity, canaries, calibration, perturbation and sensitivity. Its value depends on which checks ran. It cannot estimate accuracy or certify safety.</p>
-        {pinned && <p className="mt-2">This registered model classifies building, grass, road and water scenes using 64 × 64 RGB inputs. Its highest logit selects the class. On 11 manually selected NAIP crops it classified 6 correctly. This small holdout cannot establish general performance. No synthetic-image detector ran.</p>}
+        <SceneStudy digest={identity.file_sha256} />
       </section>
       <section aria-label="ONNX model audit summary">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -319,7 +319,7 @@ export function ModelAuditTab({ modelAudit }: { modelAudit: ModelAuditReport }) 
                     <Line
                       type="monotone"
                       dataKey="confidence"
-                      name="Mean Confidence"
+                      name="Mean top softmax score"
                       stroke="#E6A74B"
                       strokeWidth={2}
                       dot={{ r: 3 }}
